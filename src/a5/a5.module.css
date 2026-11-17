@@ -1,0 +1,1421 @@
+/* A5 portfolio — black & white + one accent.
+   Everything is scoped under .root because src/style/global.css applies
+   `* { font-family: Inter }` and `section { padding; overflow:hidden }` globally. */
+
+.root {
+  --color-bg: #ffffff;
+  --color-fg: #0a0a0a;
+  --color-black: #000000;
+  --color-white: #ffffff;
+  --color-slab-top: #161616;
+  --color-slab-side: #3d3d3d;
+  --color-slab-text: #6b6b6b;
+  --color-fg-muted: #6b6b6b;
+  --color-fg-muted-on-black: #9a9a9a;
+  --color-border-on-black: #5a5a5a;
+  --color-oval: #2b2b2b;
+  --color-dot: #d6d6d6;
+  --color-field: #111111;
+  --color-fg-error: #ff7a6b;
+  --color-accent: #2340ff;
+  --color-accent-fg: #ffffff;
+  --color-accent-on-black: #7c8cff;
+  --font-display: "Unbounded", "Pretendard", sans-serif;
+  --font-serif: "Instrument Serif", "Pretendard", serif;
+  --font-body: "Pretendard", "Unbounded", system-ui, sans-serif;
+  /* 1% of the viewport, capped at 1% of 1680px: on ultra-wide screens the layout stops growing instead of stretching */
+  --u: min(1vw, 16.8px);
+  --max: 1680px;
+  --pad: calc(var(--u) * 3.3);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font: 400 15px/1.5 var(--font-body);
+  word-break: keep-all;
+  overflow-x: clip;
+}
+.root[data-accent="red"] {
+  --color-accent: #ff3b1f;
+  --color-accent-fg: #ffffff;
+  --color-accent-on-black: #ff3b1f;
+}
+.root[data-accent="lime"] {
+  --color-accent: #c6f432;
+  --color-accent-fg: #0a0a0a;
+  --color-accent-on-black: #c6f432;
+}
+.root[data-accent="pink"] {
+  --color-accent: #ff2e93;
+  --color-accent-fg: #ffffff;
+  --color-accent-on-black: #ff2e93;
+}
+
+/* undo the global `*` font + border colour inside this page */
+.root,
+.root * {
+  font-family: var(--font-body);
+  border-color: currentColor;
+  scroll-behavior: auto;
+}
+.root section {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.root a {
+  color: inherit;
+  text-decoration: none;
+}
+.root ul {
+  list-style: none;
+}
+.root img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.root button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-align: inherit;
+}
+.root :focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.dots {
+  background-image: radial-gradient(var(--color-dot) 1.1px, transparent 1.3px);
+  background-size: 26px 26px;
+}
+.onBlack {
+  background: var(--color-black);
+  color: var(--color-white);
+}
+.serif,
+.root .serif {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* ---------- scroll progress ---------- */
+.progress {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  height: 4px;
+  background: var(--color-accent);
+  transform-origin: 0 50%;
+  z-index: 60;
+  will-change: transform;
+}
+
+/* ---------- nav ---------- */
+.heroIn {
+  max-width: var(--max);
+  margin: 0 auto;
+}
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 22px var(--pad) 0;
+}
+.root .logo {
+  font: 800 26px/1 var(--font-display);
+  color: var(--color-fg-muted);
+  margin-right: 6px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.pills {
+  display: flex;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+.root .pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 26px;
+  border: 1.5px solid var(--color-fg);
+  border-radius: 999px;
+  font: 400 13px/1 var(--font-display);
+  white-space: nowrap;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.root .pill.fill {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-fg);
+  padding: 0 44px;
+}
+
+/* ---------- hero ---------- */
+.root .hero {
+  position: relative;
+  overflow: hidden;
+}
+/* ---------- hero headline (two-line logo) ---------- */
+.title {
+  position: relative;
+  width: min(84%, 1300px);
+  margin: clamp(30px, calc(var(--u) * 3.2), 60px) auto 0;
+}
+.titleSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+/* headline plate */
+.plate {
+  fill: url(#a5-plate);
+}
+.plateEdge {
+  fill: #5e5e5e;
+}
+.plateSide {
+  fill: #4a4a4a;
+}
+.logoBlack {
+  fill: var(--color-black);
+}
+.logoOutline {
+  fill: var(--color-black);
+  stroke: var(--color-black);
+  stroke-linejoin: round;
+}
+/* hand-drawn letters (see lettering.ts): a grey extrusion under a glossy face */
+.logoShade {
+  fill: #7c7c7c;
+}
+.logoFace {
+  fill: url(#a5-face);
+}
+.logoTab {
+  fill: #dcdcdc;
+}
+/* name on the slab: white block letters, black outline, one grey band around both lines */
+.nameBand {
+  fill: #b9b9b9;
+  stroke: #b9b9b9;
+  stroke-linejoin: round;
+}
+.nameLine {
+  fill: var(--color-black);
+  stroke: var(--color-black);
+  stroke-linejoin: round;
+}
+.nameFace {
+  fill: var(--color-white);
+}
+.glint {
+  fill: #fff;
+  opacity: 0.55;
+  transform: skewX(-24deg);
+  animation: glint 5.5s ease-in-out 1.6s infinite;
+}
+@keyframes glint {
+  0%,
+  72% {
+    translate: 0 0;
+  }
+  100% {
+    translate: 2200px 0; /* SVG user units: right across the plate */
+  }
+}
+/* The "O" of TO: the character's upper body over the ring drawn in the SVG.
+   The image is 1.55x the ring: the hair pokes out over the top and sides,
+   and the ring cuts the figure below the laptop (see .avatarImg mask). */
+.avatar {
+  position: absolute;
+  aspect-ratio: 1;
+  display: block;
+}
+/* Three mask layers are added together (percentages are of the image box; scale 1.55):
+   1) a block from the top down to the middle of the hair          -> the whole top of the head shows
+   2) an ellipse centred on the hair, used for its lower half only -> hair outside the ring ends on a
+      round edge that meets the ring, instead of a flat horizontal cut
+   3) a circle matching the inside of the ring                     -> below that, only what is inside the ring shows */
+.root .avatarImg {
+  --ring: radial-gradient(
+    ellipse 28.52% 26.05% at 50% 52.8%,
+    #000 98.5%,
+    transparent 100%
+  );
+  --hair: radial-gradient(
+    ellipse 46% 24.97% at 50% 41.1%,
+    #000 98.5%,
+    transparent 100%
+  );
+  position: absolute;
+  left: -27.5%;
+  top: -39.6%;
+  width: 155%;
+  max-width: none;
+  height: auto;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000, #000), var(--hair), var(--ring);
+  mask-image: linear-gradient(#000, #000), var(--hair), var(--ring);
+  -webkit-mask-size:
+    100% 41.1%,
+    100% 100%,
+    100% 100%;
+  mask-size:
+    100% 41.1%,
+    100% 100%,
+    100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 0 0;
+  mask-position: 0 0;
+}
+.stage {
+  position: relative;
+  margin-top: calc(var(--u) * 0.6);
+}
+/* the slab bleeds off the left edge of the screen, but must not spill over what sits below it */
+.slabClip {
+  clip-path: inset(0 0 0 -100vw);
+}
+.slab {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+/* idle bob: the slab keeps floating; scroll parallax lives on the wrapper outside this one */
+.float {
+  animation: float 5.5s ease-in-out infinite;
+  will-change: transform;
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, calc(var(--u) * -1.3), 0);
+  }
+}
+.side {
+  position: absolute;
+  left: 74.2%;
+  top: 30%;
+  width: 23%;
+}
+.root .stack {
+  font: italic 400 clamp(13px, calc(var(--u) * 1.35), 20px) / 1.3
+    var(--font-body);
+  color: #2b2b2b;
+}
+.intro {
+  margin-top: 14px;
+  font-size: clamp(13px, calc(var(--u) * 1.05), 16px);
+  line-height: 1.55;
+}
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+.root .cta .pill {
+  padding: 0 18px;
+  font-size: 12px;
+  gap: 6px;
+}
+.root .role {
+  font: 700 clamp(20px, calc(var(--u) * 2.5), 42px) / 1.1 var(--font-display);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  margin-bottom: clamp(14px, calc(var(--u) * 1.4), 24px);
+}
+.badge {
+  position: absolute;
+  left: 4%;
+  top: 4%;
+  width: clamp(92px, calc(var(--u) * 10.5), 150px);
+  aspect-ratio: 1;
+  will-change: transform;
+}
+.badgeSpin {
+  width: 100%;
+  height: 100%;
+  animation: spin 16s linear infinite;
+  will-change: transform;
+}
+.badgeSpin svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.root .badge text {
+  font: 700 15.5px var(--font-display);
+  letter-spacing: 0.06em;
+  fill: var(--color-accent-fg);
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- works ---------- */
+.root .works {
+  padding: 38px 0 0;
+  overflow: hidden;
+}
+.worksHead {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  padding: 0 var(--pad);
+  align-items: start;
+  max-width: var(--max);
+  margin: 0 auto;
+}
+.root .eyebrow {
+  font: 400 clamp(15px, calc(var(--u) * 1.6), 24px) / 1.2 var(--font-display);
+}
+.worksTitle {
+  font-size: clamp(44px, calc(var(--u) * 5.6), 86px);
+  line-height: 1.12;
+}
+.worksTitle span {
+  display: block;
+  font: inherit;
+}
+.worksTitle span + span {
+  padding-left: 1.9em;
+}
+.trackWrap {
+  position: relative;
+  margin-top: clamp(30px, calc(var(--u) * 5), 80px);
+}
+.track {
+  display: flex;
+  gap: 26px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 70px calc(50% - 115px) 110px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  cursor: grab;
+}
+.track::-webkit-scrollbar {
+  display: none;
+}
+.track.grabbing {
+  cursor: grabbing;
+}
+.wcard {
+  flex: none;
+  width: 230px;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+.root .wbtn {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 360px;
+  padding: 26px 24px 24px;
+  background: var(--color-white);
+  color: var(--color-fg);
+  border: 2px solid var(--color-white);
+  transition:
+    background 0.25s,
+    color 0.25s,
+    border-color 0.25s;
+}
+.root .inv .wbtn {
+  background: var(--color-black);
+  color: var(--color-white);
+}
+.root .wnum {
+  font: 300 24px/1 var(--font-display);
+  margin-bottom: 18px;
+}
+.root .wname {
+  font: 700 24px/1.2 var(--font-display);
+  letter-spacing: -0.02em;
+  margin-bottom: 14px;
+}
+.wdesc {
+  font-size: 14px;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.wstack {
+  font-size: 12px;
+  opacity: 0.6;
+  margin-top: 12px;
+}
+.root .wlink {
+  margin-top: auto;
+  padding-top: 22px;
+  font: 400 13px/1 var(--font-display);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.arrows {
+  position: absolute;
+  right: var(--pad);
+  bottom: 34px;
+  display: flex;
+  gap: 8px;
+}
+.root .arrow {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-white);
+  display: grid;
+  place-items: center;
+  font: 400 18px/1 var(--font-display);
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.root .hint {
+  position: absolute;
+  left: var(--pad);
+  bottom: 48px;
+  font: 400 12px/1 var(--font-display);
+  color: var(--color-fg-muted-on-black);
+}
+
+/* ---------- skills ---------- */
+.root .skills {
+  position: relative;
+  padding: 90px var(--pad) 110px;
+  overflow: hidden;
+}
+/* The grid keeps one shape (126:100) and takes whichever is smaller: the full width
+   or what fits the screen height. Everything inside is sized against it (% and cqw). */
+.skillsGrid {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 126 / 100;
+  width: min(100%, var(--max), calc((100svh - 150px) * 1.26));
+  margin: 0 auto;
+}
+/* centring lives on this <li>; the fade-in runs on a child so framer-motion never overwrites the translate */
+.skillsTitle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  width: min(calc(var(--u) * 56), 760px);
+  z-index: 2;
+  pointer-events: none;
+}
+.root .skillsTitle h2 {
+  font: 800 italic clamp(22px, 5.4cqw, 74px) / 1.1 var(--font-display);
+  letter-spacing: -0.03em;
+}
+.root .skillsTitle p {
+  font: 300 clamp(13px, 3.3cqw, 46px) / 1.25 var(--font-display);
+  letter-spacing: -0.02em;
+  margin-top: 0.3em;
+}
+.tile {
+  position: absolute;
+  width: var(--w);
+}
+.tileMove {
+  will-change: transform;
+}
+.tileIn {
+  transform: var(--tf);
+}
+.tileFace {
+  background: var(--color-black);
+  color: var(--color-white);
+  padding: 9% 10%;
+  aspect-ratio: var(--ar);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.root .tileN {
+  font: 300 clamp(10px, 1.5cqw, 20px) / 1 var(--font-display);
+  opacity: 0.7;
+}
+.root .tileFace li {
+  font: 700 var(--fs, clamp(11px, 2.15cqw, 30px)) / 1.25 var(--font-display);
+  letter-spacing: -0.02em;
+}
+.t2s,
+.t3s,
+.t5s {
+  --fs: clamp(10px, 1.6cqw, 23px);
+}
+.root .tileLabel {
+  font: 700 italic clamp(11px, 2cqw, 28px) / 1.2 var(--font-display);
+  letter-spacing: -0.02em;
+  margin-top: 14px;
+  color: var(--color-fg);
+}
+.t1s {
+  --w: 31%;
+  --ar: 1.55;
+  --tf: rotate(-7deg) skewX(-12deg);
+  left: 9%;
+  top: 0;
+}
+.t2s {
+  --w: 21%;
+  --ar: 0.72;
+  --tf: skewY(27deg);
+  right: 9%;
+  top: -2%;
+}
+.t3s {
+  --w: 16%;
+  --ar: 0.62;
+  --tf: skewY(-30deg);
+  left: 5%;
+  top: 43%;
+}
+.t3s .tileFace {
+  background: var(--color-accent);
+  color: var(--color-accent-fg);
+}
+.t4s {
+  --w: 32%;
+  --ar: 1.5;
+  --tf: rotate(6deg) skewX(9deg);
+  left: 27%;
+  bottom: -2%;
+}
+.t5s {
+  --w: 18%;
+  --ar: 0.66;
+  --tf: skewY(25deg);
+  right: 11%;
+  bottom: 2%;
+}
+
+/* ---------- clients ---------- */
+.root .clients {
+  padding: 54px 0;
+  overflow: hidden;
+  display: grid;
+  gap: 26px;
+}
+.clientsTitle {
+  font-size: clamp(44px, calc(var(--u) * 7), 120px);
+  line-height: 1;
+  padding: 0 var(--pad);
+}
+.mqRows {
+  display: grid;
+  gap: 26px;
+}
+.mq {
+  display: flex;
+  width: max-content;
+  animation: mq 34s linear infinite;
+  will-change: transform;
+}
+.mq.rev {
+  animation-direction: reverse;
+  animation-duration: 42s;
+}
+.paused .mq {
+  animation-play-state: paused;
+}
+.mq ul {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+.mq li {
+  width: clamp(130px, calc(var(--u) * 13), 190px);
+  flex: none;
+  padding: 0 14px;
+}
+.mq img {
+  width: 100%;
+}
+@keyframes mq {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* ---------- notes ---------- */
+.root .notes {
+  position: relative;
+  overflow: hidden;
+}
+.notesList {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 100 / 47;
+  width: min(100%, var(--max), calc((100svh - 110px) * 2.127));
+  margin: 0 auto;
+}
+/* <li> only places the card and plays the scroll-in; the inner card is what you drag */
+.note {
+  position: absolute;
+  width: 26%;
+}
+.noteCard {
+  background: var(--color-black);
+  color: var(--color-white);
+  padding: 8.5% 9.2% 7.7%;
+  font-size: clamp(10px, 1.46cqw, 19px);
+  line-height: 1.5;
+  outline: 1px solid rgba(255, 255, 255, 0.14);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  will-change: transform;
+}
+.noteCard:active {
+  cursor: grabbing;
+}
+.noteFoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 1.4em;
+  gap: 10px;
+}
+.noteDot {
+  width: clamp(22px, 5.4cqw, 74px);
+  aspect-ratio: 1;
+  background: repeating-linear-gradient(135deg, #fff 0 3px, #000 3px 7px);
+  flex: none;
+}
+.noteFoot div {
+  text-align: right;
+}
+.root .noteFoot b {
+  display: block;
+  font: italic 400 clamp(16px, 3cqw, 42px) / 1 var(--font-serif);
+}
+.root .noteFoot i {
+  font: 300 clamp(9px, 1.2cqw, 16px) / 1.4 var(--font-display);
+  font-style: normal;
+  color: var(--color-fg-muted-on-black);
+}
+.n1 {
+  left: 16%;
+  top: -9%;
+}
+.n2 {
+  left: 38%;
+  top: 14%;
+}
+.n3 {
+  left: 55%;
+  top: 44%;
+}
+.n4 {
+  left: 1.5%;
+  top: 44%;
+}
+.noteTitle {
+  position: absolute;
+  right: 3.6%;
+  top: 8%;
+  width: 26%;
+  aspect-ratio: 0.72;
+  background: var(--color-black);
+  color: var(--color-white);
+  display: grid;
+  place-items: center;
+  font-size: clamp(20px, 3.9cqw, 54px);
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* ---------- about ---------- */
+.root .about {
+  padding: 0 0 110px;
+  overflow: hidden;
+}
+.aboutTitle,
+.state,
+.cols,
+.timeline,
+.root .foot {
+  max-width: var(--max);
+  margin-left: auto;
+  margin-right: auto;
+}
+.root .outro {
+  padding: clamp(56px, calc(var(--u) * 7), 120px) 0 0;
+}
+.outroTitle {
+  font-size: clamp(54px, calc(var(--u) * 9), 150px);
+  line-height: 1;
+  padding: 0 var(--pad);
+  max-width: var(--max);
+  margin: 0 auto;
+  width: 100%;
+}
+.aboutTitle {
+  font-size: clamp(64px, calc(var(--u) * 10), 150px);
+  line-height: 1;
+  padding: 10px var(--pad) 0;
+}
+.state {
+  font-size: clamp(26px, calc(var(--u) * 3.7), 56px);
+  line-height: 1.38;
+  text-align: center;
+  padding: clamp(40px, calc(var(--u) * 7), 110px) var(--pad) 0;
+}
+.state span {
+  display: block;
+  font: inherit;
+}
+.root .state b {
+  font: italic 700 0.82em/1 var(--font-body);
+  color: #b8b8b8;
+  letter-spacing: -0.02em;
+}
+.root .state b.u {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent-on-black);
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.12em;
+  color: var(--color-white);
+}
+.cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10%;
+  padding: clamp(40px, calc(var(--u) * 5.5), 84px) 8.2% 0;
+}
+.cols h3 {
+  font: 400 clamp(17px, calc(var(--u) * 1.9), 28px) / 1.35 var(--font-body);
+  letter-spacing: -0.02em;
+}
+.cols h3 b,
+.cols p b {
+  font-weight: 700;
+}
+.cols p {
+  font-size: clamp(14px, calc(var(--u) * 1.3), 19px);
+  line-height: 1.6;
+  margin-top: 6px;
+}
+.colR {
+  text-align: right;
+  align-self: center;
+}
+.oval {
+  position: relative;
+  width: 84%;
+  max-width: calc(var(--max) * 0.84);
+  margin: clamp(40px, calc(var(--u) * 5), 70px) auto 0;
+  aspect-ratio: 1073/430;
+  display: grid;
+  place-items: center;
+}
+.ovalBg {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--color-oval);
+  will-change: transform;
+}
+.root .ovalName {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 1.2);
+  font: 700 clamp(30px, calc(var(--u) * 8.4), 128px) / 1 var(--font-display);
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+.root .ovalName span {
+  font: inherit;
+  display: inline-block;
+  will-change: transform;
+}
+.ovalMe {
+  width: 1.75em;
+  height: 2.1em;
+  border-radius: 50% 50% 46% 46%/42% 42% 58% 58%;
+  overflow: hidden;
+  flex: none;
+  background: #eee;
+  margin: -0.5em -0.06em 0;
+  position: relative;
+  z-index: 1;
+}
+.ovalMe img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+.timeline {
+  padding: clamp(40px, calc(var(--u) * 6), 96px) 8.2% 0;
+}
+.root .trow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: 74px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-border-on-black);
+  gap: 16px;
+  transition: padding 0.3s var(--ease);
+}
+.root .trow b {
+  display: block;
+  font: italic 400 clamp(16px, calc(var(--u) * 1.6), 22px) / 1.2
+    var(--font-body);
+  transition: color 0.2s;
+}
+.root .trow i {
+  font: italic 400 clamp(15px, calc(var(--u) * 1.3), 19px) / 1.3
+    var(--font-serif);
+  color: #d0d0d0;
+}
+.root .tyear {
+  font: 300 clamp(13px, calc(var(--u) * 1.25), 18px) / 1 var(--font-display);
+  white-space: nowrap;
+}
+
+/* ---------- outro ---------- */
+.root .foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 56px var(--pad) 64px;
+  font: 300 clamp(13px, calc(var(--u) * 1.35), 19px) / 1.5 var(--font-display);
+}
+.root .foot p {
+  font: inherit;
+}
+.root .footLink {
+  color: var(--color-fg-muted-on-black);
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  font: inherit;
+  transition: color 0.2s;
+}
+.socials {
+  display: flex;
+  gap: 10px;
+}
+.root .socials a {
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--color-white);
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font: 500 12px/1 var(--font-display);
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+/* ---------- modal ---------- */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(0, 0, 0, 0.72);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.dlg {
+  width: min(880px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  background: var(--color-white);
+  color: var(--color-fg);
+  display: grid;
+  grid-template-columns: 0.8fr 1fr;
+  will-change: transform;
+}
+.dlgImg {
+  background: var(--color-black);
+  display: grid;
+  place-items: center;
+  padding: 12%;
+  min-height: 220px;
+}
+.dlgBody {
+  padding: 30px 30px 34px;
+  position: relative;
+  min-width: 0;
+}
+.root .dlgNum {
+  font: 300 20px/1 var(--font-display);
+}
+.root .dlgBody h3 {
+  font: 800 clamp(24px, calc(var(--u) * 3), 36px) / 1.15 var(--font-display);
+  letter-spacing: -0.03em;
+  margin: 10px 0 2px;
+  padding-right: 44px;
+}
+.root .dlgArea {
+  font: italic 400 20px/1.3 var(--font-serif);
+  color: var(--color-fg-muted);
+}
+.dlgDesc {
+  margin: 16px 0 18px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.rows {
+  border-top: 1.5px solid var(--color-fg);
+}
+.rows > div {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid #d0d0d0;
+  font-size: 14px;
+}
+.root .rows dt {
+  font: 400 11px/1.8 var(--font-display);
+  color: var(--color-fg-muted);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chips li {
+  border: 1.5px solid var(--color-fg);
+  border-radius: 999px;
+  padding: 3px 11px;
+  font-size: 13px;
+}
+.root .rows a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 2px;
+}
+.root .x {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-fg);
+  display: grid;
+  place-items: center;
+  font: 400 16px/1 var(--font-display);
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+/* ---------- accent picker (temporary: remove once the colour is chosen) ---------- */
+.swatch {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--color-white);
+  border: 1.5px solid var(--color-fg);
+  border-radius: 999px;
+  padding: 6px 8px 6px 14px;
+}
+.root .swatch span {
+  font: 400 11px/1 var(--font-display);
+}
+.root .swatch button {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--color-white);
+  box-shadow: 0 0 0 1.5px #999;
+}
+.root .swatch button[aria-pressed="true"] {
+  box-shadow: 0 0 0 2.5px var(--color-fg);
+}
+
+@media (hover: hover) {
+  .root .pill:hover {
+    background: var(--color-fg);
+    color: var(--color-white);
+  }
+  .root .pill.fill:hover {
+    background: var(--color-fg);
+    border-color: var(--color-fg);
+    color: var(--color-white);
+  }
+  .root .wbtn:hover,
+  .root .inv .wbtn:hover {
+    background: var(--color-accent);
+    color: var(--color-accent-fg);
+    border-color: var(--color-accent);
+  }
+  .root .arrow:hover {
+    background: var(--color-white);
+    color: var(--color-black);
+  }
+  .root .trow:hover {
+    padding-left: 14px;
+  }
+  .root .trow:hover b {
+    color: var(--color-accent-on-black);
+  }
+  .root .socials a:hover {
+    background: var(--color-white);
+    color: var(--color-black);
+  }
+  .root .footLink:hover {
+    color: var(--color-white);
+  }
+  .root .x:hover {
+    background: var(--color-fg);
+    color: var(--color-white);
+  }
+}
+
+@media (max-width: 900px) {
+  .pills .pill:not(.keep) {
+    display: none;
+  }
+  .side {
+    position: static;
+    width: auto;
+    padding: 22px var(--pad) 0;
+  }
+  .root .role {
+    font-size: calc(var(--u) * 8.6);
+  }
+  .cols {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+  .colR {
+    text-align: left;
+  }
+}
+@media (max-width: 720px) {
+  .title {
+    width: 100%;
+    margin-top: 14px;
+  }
+  .root {
+    --pad: 16px;
+  }
+  .nav {
+    padding-top: 14px;
+    gap: 8px;
+  }
+  .root .logo {
+    font-size: 22px;
+  }
+  .pills {
+    justify-content: flex-end;
+  }
+  .root .pill {
+    padding: 0 18px;
+    font-size: 12px;
+  }
+  .root .pill.fill {
+    padding: 0 20px;
+  }
+  .stage {
+    margin-top: 14px;
+  }
+  .slab {
+    width: 146%;
+    max-width: none;
+  }
+  /* top-left is the only corner the slab and the name never reach */
+  .badge {
+    left: 4%;
+    top: 0;
+    width: 78px;
+  }
+  .worksHead {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .worksTitle span + span {
+    padding-left: 1.2em;
+  }
+  .track {
+    gap: 16px;
+    padding: 44px calc(50% - 115px) 104px;
+  }
+  .root .hint {
+    bottom: 44px;
+  }
+  .root .skills {
+    padding: 64px 16px 72px;
+  }
+  .skillsGrid {
+    aspect-ratio: auto;
+    width: 100%;
+    display: grid;
+    gap: 44px;
+  }
+  .skillsTitle {
+    position: static;
+    transform: none;
+    width: auto;
+    order: -1;
+  }
+  .tile {
+    position: static;
+    width: var(--mw, 72%);
+    justify-self: var(--mj, start);
+  }
+  .root .tileFace li {
+    font-size: 20px;
+  }
+  .root .tileN {
+    font-size: 14px;
+  }
+  .root .tileLabel {
+    font-size: 17px;
+    margin-top: 22px;
+  }
+  .t1s {
+    --mw: 78%;
+    --tf: rotate(-5deg) skewX(-9deg);
+  }
+  .t2s {
+    --mw: 52%;
+    --mj: end;
+    --tf: skewY(14deg);
+  }
+  .t3s {
+    --mw: 50%;
+    --tf: skewY(-14deg);
+  }
+  .t4s {
+    --mw: 80%;
+    --mj: end;
+    --tf: rotate(4deg) skewX(7deg);
+  }
+  .t5s {
+    --mw: 54%;
+    --tf: skewY(12deg);
+  }
+  .root .clients {
+    padding: 36px 0;
+    gap: 14px;
+  }
+  .root .notes {
+    padding: 56px 16px 64px;
+  }
+  .notesList {
+    aspect-ratio: auto;
+    width: 100%;
+    display: grid;
+    gap: 26px;
+  }
+  .note {
+    position: static;
+    width: auto;
+  }
+  .noteCard {
+    padding: 20px 20px 18px;
+    font-size: 15px;
+    cursor: default;
+    touch-action: auto;
+  }
+  .noteTitle {
+    position: static;
+    width: 58%;
+    aspect-ratio: auto;
+    padding: 26px 0;
+    order: -1;
+    font-size: 34px;
+  }
+  .root .about {
+    padding-bottom: 72px;
+  }
+  .cols,
+  .timeline {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .oval {
+    width: 100%;
+    aspect-ratio: auto;
+    padding: calc(var(--u) * 16) 0;
+  }
+  .root .ovalName {
+    font-size: calc(var(--u) * 8.4);
+    gap: calc(var(--u) * 1);
+  }
+  .root .foot {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 44px 16px 96px;
+  }
+  .root .footLink {
+    min-height: 44px;
+  }
+  .dlg {
+    grid-template-columns: 1fr;
+  }
+  .dlgImg {
+    padding: 26px 22%;
+    min-height: 0;
+  }
+  .dlgBody {
+    padding: 22px 18px 26px;
+  }
+  .swatch {
+    right: 10px;
+    bottom: 10px;
+    padding: 6px 8px;
+  }
+  .root .swatch span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .badgeSpin,
+  .mq,
+  .float,
+  .glint {
+    animation: none;
+  }
+  .root .trow,
+  .root .wbtn {
+    transition: none;
+  }
+}
+
+/* ================= one screen per section (large viewports) =================
+   Each section is exactly one viewport tall and the page snaps between them.
+   Keep SCREENS_QUERY in components/Screen.tsx in step with this media query. */
+@media (min-width: 901px) and (min-height: 620px) {
+  :global(html):has(.root) {
+    scroll-snap-type: y mandatory;
+  }
+  .root .hero,
+  .root .screen {
+    min-height: 100svh;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .root .screen {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  /* blocks with a max-width and auto side margins would otherwise shrink to their text inside the flex column */
+  .worksHead,
+  .aboutTitle,
+  .state,
+  .cols,
+  .timeline,
+  .clientsTitle,
+  .root .foot {
+    width: 100%;
+  }
+
+  /* hero: headline on top, the slab takes whatever height is left */
+  .root .hero {
+    height: 100svh;
+    display: flex;
+  }
+  .heroIn {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  .title {
+    width: min(88%, 1400px, 135svh);
+    flex: none;
+  }
+  .stage {
+    flex: 1;
+    min-height: 0;
+  }
+  .slabClip,
+  .float {
+    height: 100%;
+  }
+  .slab {
+    height: 100%;
+  }
+  .side {
+    top: 6%;
+  }
+
+  .root .works {
+    padding: 0;
+  }
+  .trackWrap {
+    margin-top: clamp(10px, 3svh, 60px);
+  }
+  .track {
+    padding-top: clamp(30px, 6svh, 70px);
+    padding-bottom: clamp(70px, 11svh, 110px);
+  }
+  .root .skills {
+    padding: 50px var(--pad);
+  }
+  .root .clients {
+    padding: 0;
+    gap: clamp(30px, 8svh, 90px);
+  }
+  .root .about {
+    padding: 0;
+  }
+  .aboutTitle {
+    padding-top: 0;
+  }
+  .state {
+    padding-top: clamp(24px, 6svh, 90px);
+  }
+  .cols {
+    padding-top: clamp(24px, 6svh, 84px);
+  }
+  .oval {
+    margin-top: 0;
+    width: min(84%, calc(var(--max) * 0.84), calc((100svh - 120px) * 2.495));
+  }
+  .timeline {
+    padding-top: 0;
+    width: 100%;
+  }
+  .root .trow {
+    min-height: clamp(48px, 9svh, 74px);
+    padding: clamp(4px, 1.2svh, 12px) 0;
+  }
+  .root .outro {
+    padding: 0;
+  }
+}
