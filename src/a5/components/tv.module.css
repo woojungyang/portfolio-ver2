@@ -1,0 +1,1045 @@
+/* TV screen after ntch.design (components/Tv.tsx).
+   `.root *` in a5.module.css sets the body font on every element, so every rule that sets a
+   font here is written as `.tv .x` to outrank it. */
+
+.tv {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  /* the reference's colours: --color-screen #111, --color-dot #303030 */
+  --dot: 1px;
+  background-color: #111;
+  /* dots on the plane: step, radius and position follow the camera (set in Tv.tsx) */
+  background-image: radial-gradient(circle, #303030 var(--dot), transparent calc(var(--dot) + 0.6px));
+  color: #f4f2ea;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.tv:active {
+  cursor: grabbing;
+}
+
+/* ---- tiles: placed and bent by the lens in Tv.tsx (matrix transform about their centre) ---- */
+.tile {
+  position: absolute;
+  display: block;
+  padding: 0;
+  transition: opacity 0.35s ease;
+  visibility: hidden; /* until the first draw puts it in place */
+  -webkit-tap-highlight-color: transparent;
+}
+/* while the camera moves, keep each tile's raster instead of repainting it every frame */
+.tv[data-moving] .tile {
+  will-change: transform;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 40px;
+  background: #252525;
+  box-shadow:
+    0 0 60px rgba(0, 0, 0, 0.9),
+    0 0 30px rgba(15, 95, 120, 0.2);
+}
+.scene::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 70px rgba(0, 0, 0, 0.45);
+  content: "";
+  pointer-events: none;
+}
+
+.tv .tile:not(.intro) {
+  cursor: pointer;
+}
+.tv .me {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+/* ---- the props: one hand for all of them ---- */
+.tv {
+  --ink: #0a0a0a;
+  --body: #e7e5de;
+  --body-2: #c9c6bd;
+  --paper: #f3f1ea;
+}
+.dev,
+.paper {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@media (hover: hover) {
+  .tv .tile:hover .dev,
+  .tv .tile:hover .paper,
+  .tv .about:hover .me {
+    transform: scale(1.03) rotate(-1deg);
+  }
+}
+.tv .tile:active .dev,
+.tv .tile:active .paper {
+  transform: scale(0.98);
+}
+/* a black screen with the white logo (the glass adds the scanlines) */
+.screen {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 40%, #1e1e1e, #050505 72%);
+}
+.tv .screen img {
+  width: auto;
+  max-width: 70%;
+  height: auto;
+  max-height: 34%;
+  pointer-events: none;
+}
+/* a captured page fills the screen from the top */
+.tv .screen .shot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  object-position: top center;
+}
+/* a drawn screen: grey blocks in the same hand, the real logo, one yellow */
+.ui {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  background: #f1efe9;
+}
+.ui i,
+.ui b {
+  display: block;
+  border-radius: 4px;
+  background: #d6d3ca;
+}
+.tv .ui .uiLogo {
+  width: auto;
+  max-width: 80%;
+  height: auto;
+  max-height: 26px;
+  filter: invert(1);
+}
+.tv .uiWord {
+  font: 800 16px / 1 "Bricolage Grotesque", "Pretendard", sans-serif;
+  font-stretch: 75%;
+  text-transform: uppercase;
+}
+/* a terminal: the AI checks running against the design system */
+.uiTerm {
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 20px;
+  background: #070707;
+  color: #cfcfcf;
+}
+.uiTerm > span {
+  font: 600 15px / 1.25 ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: nowrap;
+}
+.tv .termHead {
+  margin-bottom: 4px;
+  color: #7d7d7d;
+}
+.tv .termOk {
+  color: #e8e6df;
+}
+.tv .termPass {
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 3px 10px;
+  border-radius: 4px;
+  background: var(--color-yellow);
+  color: #0a0a0a;
+  font-weight: 800;
+}
+.uiAdmin .uiSide {
+  width: 27%;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 14px 12px;
+  background: #151515;
+}
+.uiAdmin .uiSide i {
+  height: 9px;
+  background: #3a3a3a;
+}
+.uiAdmin .uiSide i:nth-of-type(2) {
+  background: var(--color-yellow);
+}
+.tv .uiAdmin .uiSide .uiLogo {
+  max-height: 18px;
+  margin-bottom: 8px;
+  filter: none;
+}
+.uiMain {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+}
+.uiTop {
+  display: flex;
+  justify-content: space-between;
+}
+.uiTop i {
+  width: 38%;
+  height: 12px;
+}
+.uiTop b {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+.uiStats {
+  display: flex;
+  gap: 8px;
+}
+.uiStats i {
+  flex: 1;
+  height: 46px;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: inset 0 -8px 0 #e8e5dc;
+}
+.uiStats i:first-child {
+  box-shadow: inset 0 -8px 0 var(--color-yellow);
+}
+.uiTable {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  background: #fff;
+}
+.uiTable i {
+  height: 10px;
+}
+.uiTable i:first-child {
+  height: 12px;
+  background: #b9b6ad;
+}
+.uiApp,
+.uiLanding {
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+}
+.uiHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 30px;
+}
+.tv .uiApp .uiHead {
+  justify-content: center;
+  padding-top: 18px;
+}
+.uiHead b {
+  width: 22px;
+  height: 14px;
+}
+.uiHero {
+  height: 30%;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: var(--color-yellow);
+}
+.uiCards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.uiCards i {
+  height: 44px;
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  background: #fff;
+}
+.uiTabs {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-around;
+  padding-top: 10px;
+  border-top: 3px solid var(--ink);
+}
+.uiTabs i {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+.uiHeadline {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+.uiHeadline i {
+  height: 22px;
+  background: #1a1a1a;
+}
+.uiHeadline i:last-child {
+  width: 64%;
+}
+.uiButton {
+  width: 42%;
+  height: 30px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: var(--color-yellow);
+}
+.uiLanding .uiCards {
+  flex-direction: row;
+  margin-top: auto;
+}
+.uiLanding .uiCards i {
+  flex: 1;
+  height: 90px;
+}
+
+/* browser window */
+.browser {
+  overflow: hidden;
+  border: 6px solid var(--ink);
+  border-radius: 20px;
+  background: var(--body);
+}
+.bar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 16px;
+  border-bottom: 6px solid var(--ink);
+}
+.bar i {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border: 4px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+}
+.bar i:nth-child(2) {
+  background: var(--body-2);
+}
+.bar i:nth-child(3) {
+  background: var(--color-yellow);
+}
+.tv .address {
+  min-width: 0;
+  flex: 1;
+  margin-left: 8px;
+  padding: 0 12px;
+  overflow: hidden;
+  border: 4px solid var(--ink);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font: 700 13px / 20px "Figtree", "Pretendard", sans-serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* the light body shows as a bezel round the screen, so the window reads against the dark plane */
+.browser .screen {
+  inset: 50px 12px 12px;
+  border: 4px solid var(--ink);
+  border-radius: 6px 6px 10px 10px;
+}
+
+/* desk monitor: a CRT on a stand */
+.crt {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 340px;
+  border: 6px solid var(--ink);
+  border-radius: 40px;
+  background: var(--body);
+  box-shadow:
+    inset -12px -14px 0 rgba(0, 0, 0, 0.08);
+}
+.crt .screen {
+  inset: 24px 24px 58px;
+  border: 5px solid var(--ink);
+  border-radius: 30px / 26px;
+}
+.knobs {
+  position: absolute;
+  right: 30px;
+  bottom: 14px;
+  display: flex;
+  gap: 10px;
+}
+.knobs i {
+  width: 20px;
+  height: 20px;
+  border: 4px solid var(--ink);
+  border-radius: 50%;
+  background: var(--body-2);
+}
+.stand {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 230px;
+  height: 34px;
+  translate: -50% 0;
+  border: 6px solid var(--ink);
+  border-radius: 14px;
+  background: var(--body);
+}
+.stand::before {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 96px;
+  height: 52px;
+  translate: -50% 0;
+  border: 6px solid var(--ink);
+  border-bottom: 0;
+  background: var(--body-2);
+  content: "";
+}
+
+/* laptop: lid with the screen, base under it */
+.lid {
+  position: absolute;
+  top: 0;
+  right: 44px;
+  left: 44px;
+  height: 306px;
+  border: 6px solid var(--ink);
+  border-radius: 20px 20px 6px 6px;
+  background: var(--body);
+}
+.lid .screen {
+  inset: 16px;
+  border: 4px solid var(--ink);
+  border-radius: 8px;
+}
+.base {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 50px;
+  border: 6px solid var(--ink);
+  border-radius: 8px 8px 28px 28px;
+  background: var(--body);
+  box-shadow: inset 0 -10px 0 rgba(0, 0, 0, 0.1);
+}
+.base::after {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 110px;
+  height: 14px;
+  translate: -50% 0;
+  border: 5px solid var(--ink);
+  border-top: 0;
+  border-radius: 0 0 10px 10px;
+  background: var(--body-2);
+  content: "";
+}
+
+/* phone and tablet */
+.phone,
+.tablet {
+  border: 6px solid var(--ink);
+  background: var(--body);
+  box-shadow:
+    inset -10px -12px 0 rgba(0, 0, 0, 0.08);
+}
+.phone {
+  border-radius: 40px;
+}
+.phone .screen {
+  inset: 14px;
+  border: 4px solid var(--ink);
+  border-radius: 28px;
+}
+.tv .phone .screen img {
+  max-width: 80%;
+}
+.phone::after {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  z-index: 1;
+  width: 70px;
+  height: 18px;
+  translate: -50% 0;
+  border-radius: 999px;
+  background: var(--ink);
+  content: "";
+}
+.tablet {
+  border-radius: 34px;
+}
+.tablet .screen {
+  inset: 26px 18px;
+  border: 4px solid var(--ink);
+  border-radius: 14px;
+}
+.tablet::after {
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: var(--ink);
+  content: "";
+}
+
+/* paper things: the stack sheet, notes, the timeline, the résumé, a postcard */
+.paper {
+  display: flex;
+  flex-direction: column;
+  padding: 24px 26px;
+  border: 6px solid var(--ink);
+  border-radius: 18px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: left;
+  box-shadow:
+    inset -10px -12px 0 rgba(0, 0, 0, 0.07);
+}
+.tv .paperHead {
+  margin-bottom: 14px;
+  font: 800 42px / 0.92 "Bricolage Grotesque", sans-serif;
+  font-stretch: 75%;
+  text-transform: uppercase;
+}
+.skills {
+  rotate: -2deg;
+}
+.skillRow {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 0 5px;
+  border-top: 3px solid var(--ink);
+}
+.tv .skillLabel {
+  color: #6a675f;
+  font: 700 12px / 1.2 "Figtree", sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.tv .skillItems {
+  font: 700 19px / 1.25 "Figtree", sans-serif;
+}
+.note {
+  justify-content: flex-end;
+  border-radius: 6px;
+}
+.tape {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  width: 124px;
+  height: 38px;
+  translate: -50% 0;
+  rotate: -4deg;
+  border: 4px solid var(--ink);
+  background: rgba(247, 238, 19, 0.9);
+}
+.tv .noteTitle {
+  font: 800 66px / 0.9 "Bricolage Grotesque", sans-serif;
+  font-stretch: 75%;
+  text-transform: uppercase;
+}
+.tv .noteSub {
+  margin-top: 10px;
+  color: #6a675f;
+  font: 700 15px / 1.2 "Figtree", sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.career {
+  rotate: 1.5deg;
+}
+.careerRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 5px 0 4px;
+  border-top: 3px solid var(--ink);
+}
+.tv .careerRow span {
+  font: 700 16px / 1.2 "Figtree", "Pretendard", sans-serif;
+}
+.tv .careerRow span:first-child {
+  color: #6a675f;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 14px;
+}
+.resume {
+  rotate: -3deg;
+  border-radius: 8px;
+}
+.fold {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 72px;
+  height: 72px;
+  border-bottom: 6px solid var(--ink);
+  border-left: 6px solid var(--ink);
+  border-bottom-left-radius: 12px;
+  background: linear-gradient(225deg, #0c0c0c 50%, var(--body-2) 50%);
+}
+.lines i {
+  display: block;
+  height: 11px;
+  margin: 13px 0;
+  border-radius: 6px;
+  background: #d3d0c6;
+}
+.lines i:nth-child(2n) {
+  width: 72%;
+}
+.tv .pdf {
+  margin-top: auto;
+  align-self: flex-start;
+  padding: 7px 14px 6px;
+  border: 4px solid var(--ink);
+  border-radius: 10px;
+  background: var(--color-yellow);
+  font: 800 24px / 1 "Bricolage Grotesque", sans-serif;
+  font-stretch: 75%;
+}
+.postcard {
+  rotate: -3deg;
+  border-radius: 10px;
+}
+.stamp {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 66px;
+  height: 78px;
+  display: grid;
+  place-items: center;
+  border: 4px dashed var(--ink);
+  background: var(--color-yellow);
+  font-size: 34px;
+}
+.tv .postHead {
+  margin-top: auto;
+  font: 800 60px / 0.9 "Bricolage Grotesque", sans-serif;
+  font-stretch: 75%;
+  text-transform: uppercase;
+}
+.tv .postLine {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 3px solid var(--ink);
+  font: 700 18px / 1.3 "Figtree", sans-serif;
+}
+
+/* ---- caption of the tile in the middle ---- */
+.hud {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  pointer-events: none;
+}
+.tv .hudLabel {
+  position: absolute;
+  top: 9.5%;
+  left: 50%;
+  translate: -50% -100%;
+  margin: 0;
+  color: #fff;
+  font: 600 clamp(14px, 1.45vw, 20px) / 1.2 "Figtree", "Pretendard", sans-serif;
+  white-space: nowrap;
+  text-shadow:
+    -1.5px 0 rgba(255, 40, 90, 0.6),
+    1.5px 0 rgba(40, 190, 255, 0.6);
+}
+.hudFoot {
+  position: absolute;
+  top: 80%;
+  left: 50%;
+  width: min(88%, 640px);
+  translate: -50% 0;
+  text-align: center;
+}
+/* the text comes in only once you have zoomed in, as on the reference */
+.hudFoot:not([data-full]) .hudDesc {
+  display: none;
+}
+/* an opened tile: the whole text, its facts and its links (which take clicks) */
+.hudOpen {
+  pointer-events: auto;
+}
+.tv .hudOpen .hudDesc {
+  display: block;
+  -webkit-line-clamp: unset;
+}
+.tv .hudMeta {
+  margin: 0.7em 0 0;
+  color: rgba(244, 242, 234, 0.62);
+  font: 600 clamp(12px, 1.05vw, 15px) / 1.5 "Figtree", "Pretendard", sans-serif;
+  word-break: keep-all;
+}
+.hudLinks {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.tv .hudLinks a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 3px solid #0a0a0a;
+  border-radius: 999px;
+  background: var(--color-yellow);
+  color: #0a0a0a;
+  font: 800 15px / 1 "Figtree", "Pretendard", sans-serif;
+  text-decoration: none;
+  box-shadow: 3px 4px 0 #000;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+@media (hover: hover) {
+  .tv .hudLinks a:hover {
+    transform: translate(-1px, -2px);
+    box-shadow: 4px 6px 0 #000;
+  }
+}
+.tv .hudLinks a:active {
+  transform: translate(2px, 3px);
+  box-shadow: 1px 1px 0 #000;
+}
+
+/* ---- hover, as on the reference: stacked screens fan out, papers straighten up ---- */
+.fan {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.fan i {
+  position: absolute;
+  inset: 6% 9%;
+  border: 5px solid var(--ink);
+  border-radius: 20px;
+  background: var(--body-2);
+  transition: transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.fan i:last-child {
+  background: #b3b0a6;
+}
+@media (hover: hover) {
+  .tv .tile:hover .fan i:first-child {
+    transform: translate(-16%, -5%) rotate(-9deg);
+  }
+  .tv .tile:hover .fan i:last-child {
+    transform: translate(16%, -3%) rotate(8deg);
+  }
+  .tv .tile:hover .paper {
+    rotate: 0deg !important;
+  }
+}
+.hudHead {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+}
+/* the small burst the title pops out of when a tile opens */
+.hudPop {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  width: 150%;
+  height: 280%;
+  translate: -50% -50%;
+  fill: #fff;
+  stroke: #0a0a0a;
+  stroke-width: 4;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+.tv .hudTitle {
+  display: inline-block;
+  margin: 0;
+  color: #dfcd2e; /* the reference's --color-accent */
+  font: 800 clamp(28px, 3.3vw, 48px) / 1 "Bricolage Grotesque", "Pretendard", sans-serif;
+  font-stretch: 75%;
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+  text-shadow:
+    2px 3px 0 #000,
+    -2px 0 rgba(255, 40, 90, 0.45),
+    2px 0 rgba(40, 190, 255, 0.45);
+}
+.tv .hudDesc {
+  display: -webkit-box;
+  margin: 0.6em 0 0;
+  overflow: hidden;
+  color: #fff;
+  font: 600 clamp(14px, 1.4vw, 19px) / 1.45 "Figtree", "Pretendard", sans-serif;
+  word-break: keep-all;
+  text-wrap: balance;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  text-shadow:
+    -1px 0 rgba(255, 40, 90, 0.5),
+    1px 0 rgba(40, 190, 255, 0.5);
+}
+
+/* ---- the glass: rounded screen edge, vignette, scanlines ---- */
+/* the glass: the black frame round a bowed rounded window and its vignette (drawn in Tv.tsx) */
+.glass {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* scanlines as on the reference: a 2 px period, 30 % dark */
+.tv::after {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.3) 0 1px, transparent 1px 2px);
+  content: "";
+  pointer-events: none;
+}
+
+.tv .hint {
+  position: absolute;
+  z-index: 5;
+  bottom: 9%; /* the reference's hintBottom (15 % upright, below) */
+  left: 50%;
+  translate: -50% 0;
+  margin: 0;
+  padding: 0.55em 1em 0.5em;
+  background: #000;
+  color: #fff;
+  font: 800 clamp(14px, 1.3vw, 18px) / 1 "Bricolage Grotesque", sans-serif;
+  font-stretch: 75%;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ---- chrome over the glass ---- */
+/* the "?" as the reference's lemon sticker: about 86 × 66 at the glass's top-left corner */
+/* the lemon, as on the reference: about 90 layout px × fit, tucked into the glass's top-left
+   corner; upright on a phone it overhangs the corner, on an upright tablet it is about half size */
+.tv .help {
+  z-index: 6;
+  top: calc(var(--gy, 24px) + 30px * var(--fit, 1));
+  left: calc(var(--gx, 48px) + 4px * var(--fit, 1));
+  width: calc(92px * var(--fit, 1));
+  height: calc(61px * var(--fit, 1));
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: #0a0a0a;
+  cursor: pointer;
+  transform: rotate(3deg);
+}
+.tv .lemon {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.tv .lemonMark {
+  fill: #0a0a0a;
+  font: italic 900 38px / 1 "Bricolage Grotesque", "Figtree", sans-serif;
+}
+@media (hover: hover) {
+  .tv .help:hover {
+    transform: rotate(-4deg) scale(1.06);
+  }
+}
+@media (orientation: portrait) {
+  .tv .help {
+    top: var(--gy, 12px);
+    left: calc(var(--gx, 8px) + 4px);
+    width: calc(92px * var(--fit, 1) * 0.52);
+    height: calc(61px * var(--fit, 1) * 0.52);
+  }
+}
+@media (orientation: portrait) and (max-width: 500px) {
+  .tv .help {
+    top: calc(var(--gy, 12px) - 4px);
+    left: calc(var(--gx, 8px) - 8px);
+    width: calc(92px * var(--fit, 1) * 1.1);
+    height: calc(61px * var(--fit, 1) * 1.1);
+  }
+}
+.helpPanel {
+  position: absolute;
+  z-index: 7;
+  top: 128px;
+  left: 3.2%;
+  width: min(300px, calc(100% - 32px));
+  padding: 16px 18px;
+  border: 2px solid var(--color-yellow);
+  border-radius: 16px;
+  background: #0a0a0a;
+  color: #f4f2ea;
+  box-shadow: 4px 5px 0 #000;
+  transform-origin: 0 0;
+  cursor: auto;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.tv .helpHead {
+  margin: 0 0 8px;
+  color: var(--color-yellow);
+  font: 800 14px / 1 "Bricolage Grotesque", sans-serif;
+  font-stretch: 75%;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.tv .helpKeys {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  margin: 0 0 14px;
+  font: 500 14px / 1.3 "Figtree", "Pretendard", sans-serif;
+}
+.tv .helpKeys dt {
+  font-weight: 700;
+}
+.tv .helpKeys dd {
+  margin: 0;
+  color: rgba(244, 242, 234, 0.7);
+}
+.tv .helpLinks {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  font: 600 14px / 1.3 "Figtree", "Pretendard", sans-serif;
+}
+.tv .helpLinks a {
+  display: inline-block;
+  padding: 5px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* the reference's sticker: 252 layout px wide × fit (× .975 on an upright phone, × .55 on an
+   upright tablet), at the bottom-right corner, over the frame */
+.tv .sticker {
+  z-index: 6;
+  /* by the glass's bottom-right corner, hanging over it a little */
+  right: calc(var(--gx, 48px) - 28px * var(--fit, 1));
+  bottom: calc(var(--gy, 24px) - 8px * var(--fit, 1));
+  width: calc(252px * var(--fit, 1));
+  container-type: inline-size;
+}
+.tv .sticker span,
+.tv .sticker small {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-stretch: 75%;
+  font-weight: 800;
+}
+.tv .sticker span {
+  padding-top: 12%;
+  font-size: 9.5cqw;
+  line-height: 0.95;
+}
+.tv .sticker small {
+  margin-top: 2cqw;
+  font-size: 4.6cqw;
+  letter-spacing: 0.08em;
+}
+/* the reference's sticker turns into "SAY HELLO" under the pointer */
+.tv .sticker .stickerHello {
+  display: none;
+  padding-top: 24%;
+}
+.tv .sticker:focus-visible .stickerOpen {
+  display: none;
+}
+.tv .sticker:focus-visible .stickerHello {
+  display: block;
+}
+@media (hover: hover) {
+  .tv .sticker:hover .stickerOpen {
+    display: none;
+  }
+  .tv .sticker:hover .stickerHello {
+    display: block;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (orientation: portrait) {
+  .tv .sticker {
+    right: 0;
+    bottom: 0.5%;
+    width: calc(252px * var(--fit, 1) * 0.55);
+  }
+}
+@media (orientation: portrait) and (max-width: 500px) {
+  .tv .sticker {
+    width: calc(252px * var(--fit, 1) * 0.975);
+  }
+}
+
+@media (orientation: portrait) {
+  .tv .hint {
+    bottom: 15%;
+  }
+}

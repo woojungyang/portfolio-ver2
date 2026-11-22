@@ -17,9 +17,10 @@
   --color-dot: #d6d6d6;
   --color-field: #111111;
   --color-fg-error: #ff7a6b;
-  --color-accent: #2340ff;
-  --color-accent-fg: #ffffff;
-  --color-accent-on-black: #7c8cff;
+  --color-accent: #c8f432;
+  --color-accent-fg: #0a0a0a;
+  --color-accent-on-black: #c8f432;
+  --color-yellow: #f7ee13;
   --font-display: "Unbounded", "Pretendard", sans-serif;
   --font-serif: "Instrument Serif", "Pretendard", serif;
   --font-body: "Pretendard", "Unbounded", system-ui, sans-serif;
@@ -166,6 +167,515 @@
 .root .hero {
   position: relative;
   overflow: hidden;
+  padding: 12px var(--pad) 52px;
+  color: #f7f6f0;
+}
+.heroIn {
+  max-width: 1460px;
+  margin: 0 auto;
+}
+.heroNav {
+  height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 34px;
+  max-width: 1280px;
+  margin: 0 auto 14px;
+  color: #121212;
+}
+.heroMark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 9px;
+  font: 800 17px/1 var(--font-display);
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+.heroMark span {
+  font: 500 9px/1 var(--font-display);
+  letter-spacing: 0.12em;
+}
+.heroNavLinks {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.2vw, 34px);
+  margin-left: auto;
+}
+.heroNavLinks a,
+.heroResume {
+  font: 600 11px/1 var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  transition: color 0.2s ease;
+}
+.heroNavLinks a:hover,
+.heroResume:hover {
+  color: #667d00;
+}
+.heroResume {
+  border: 1px solid #121212;
+  border-radius: 999px;
+  min-height: 38px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+}
+.heroScreen {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 1280px);
+  aspect-ratio: 1.61;
+  min-height: 0;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 2px solid #151515;
+  border-radius: 28px;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(34, 34, 34, 0.28), transparent 64%),
+    radial-gradient(#292929 0.65px, transparent 0.75px) 0 0 / 12px 12px,
+    #050505;
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.16),
+    inset 0 0 80px rgba(0, 0, 0, 0.6);
+}
+.heroScreen::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: inherit;
+  content: "";
+  pointer-events: none;
+}
+.heroQuestion {
+  position: absolute;
+  z-index: 6;
+  left: 3.2%;
+  top: 5.2%;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  color: #111;
+  background: var(--color-yellow);
+  border: 2px solid #0a0a0a;
+  border-radius: 46% 54% 58% 42% / 54% 44% 56% 46%;
+  font-size: 17px;
+  transform: rotate(-11deg);
+  transition: transform 0.2s ease;
+}
+.heroQuestion:hover {
+  transform: rotate(8deg) scale(1.08);
+}
+.heroScreenCode {
+  position: absolute;
+  z-index: 5;
+  top: 6.5%;
+  right: 5%;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.64);
+  font: 600 10px/1 var(--font-display);
+  letter-spacing: 0.1em;
+}
+.heroScreenCode span {
+  margin-left: 12px;
+  color: rgba(255, 255, 255, 0.38);
+}
+.heroScene {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sceneRoom {
+  position: absolute;
+  z-index: 1;
+  top: 25%;
+  left: 24.5%;
+  width: 51%;
+  height: 50%;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 12px;
+  background: #252525;
+  box-shadow: 0 0 34px rgba(0, 0, 0, 0.85), 0 0 16px rgba(15, 95, 120, 0.2);
+  transform: perspective(900px) rotateX(1.5deg);
+}
+.sceneRoomImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  filter: grayscale(1) contrast(1.08) brightness(0.9);
+}
+.sceneRoomImage.sceneComposition {
+  filter: contrast(1.02) brightness(0.98);
+}
+.sceneLens {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.monitorTerminal {
+  fill: #142c25;
+  font: 700 22px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0;
+}
+.monitorCursor {
+  animation: terminalCursorBlink 1.1s steps(1, end) infinite;
+}
+@keyframes terminalCursorBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .monitorCursor { animation: none; }
+}
+.sceneRoom::after {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.42);
+  content: "";
+  pointer-events: none;
+}
+.sceneLayer {
+  position: absolute;
+  display: block;
+  height: auto;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.root .heroScreen .sceneCharacter {
+  z-index: 5;
+  height: 62%;
+  width: auto;
+  max-width: none;
+  left: 50%;
+  bottom: 20%;
+  object-position: center bottom;
+  transform: perspective(650px) rotateY(-2deg) rotateX(1deg) scaleX(0.99);
+  transform-origin: 50% 72%;
+  animation: none;
+}
+.root .heroScreen .sceneGlitch {
+  position: absolute;
+  z-index: 4;
+  top: 34%;
+  width: 122px;
+  height: auto;
+  opacity: 0.92;
+  animation: glitchFlicker 4.6s steps(1, end) infinite;
+}
+.root .heroScreen .sceneGlitchLeft {
+  left: -46px;
+}
+.root .heroScreen .sceneGlitchRight {
+  right: -46px;
+  animation-delay: 1.1s;
+}
+.heroCopy {
+  position: absolute;
+  z-index: 5;
+  left: 20.5%;
+  top: 40%;
+  width: 31%;
+  max-width: none;
+  color: #101010;
+  text-align: center;
+  transform: rotate(-2deg);
+}
+.heroCopy::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: -16% -9%;
+  background: #f5f3ea;
+  clip-path: polygon(50% 0, 58% 14%, 75% 4%, 78% 21%, 96% 15%, 89% 34%, 100% 47%, 86% 56%, 97% 72%, 77% 74%, 78% 94%, 60% 84%, 49% 100%, 39% 84%, 19% 96%, 22% 76%, 2% 73%, 14% 56%, 0 45%, 15% 34%, 5% 17%, 25% 22%, 27% 4%, 42% 14%);
+  filter: drop-shadow(2px 3px 0 #111);
+}
+.heroEyebrow,
+.root .heroCopy h1,
+.heroRole {
+  position: relative;
+  z-index: 1;
+}
+.heroEyebrow {
+  margin: 0 0 5px;
+  color: #111;
+  font: 900 clamp(7px, 0.8vw, 11px)/1.1 var(--font-display);
+  letter-spacing: 0.03em;
+}
+.root .heroCopy h1 {
+  margin: 0;
+  color: var(--color-yellow);
+  font: 900 clamp(28px, 4.6vw, 64px)/0.9 var(--font-display);
+  letter-spacing: -0.07em;
+  -webkit-text-stroke: 1.2px #111;
+  text-shadow: 2px 3px 0 #111;
+}
+.root .heroCopy h1 span {
+  display: inline-block;
+  padding-left: 0.24em;
+}
+.heroRole {
+  margin: 7px 0 0;
+  color: #111;
+  font: 900 clamp(7px, 0.82vw, 11px)/1.15 var(--font-display);
+  letter-spacing: 0.01em;
+}
+.heroIntro {
+  margin: 14px 0 0;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: clamp(13px, 1.05vw, 15px);
+  line-height: 1.65;
+  word-break: keep-all;
+}
+.heroIntro,
+.heroStack,
+.heroProjects {
+  display: none !important;
+}
+.heroStack {
+  margin: 18px 0 0;
+  color: #d0d0d0;
+  font: 600 9px/1.5 var(--font-display);
+  letter-spacing: 0.06em;
+}
+.root .heroProjects {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 42px;
+  margin-top: 24px;
+  padding: 0 17px;
+  color: #080808;
+  background: var(--color-yellow);
+  border: 1.5px solid #080808;
+  box-shadow: 3px 4px 0 #080808;
+  font: 800 10px/1 var(--font-display);
+  letter-spacing: 0.04em;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.root .heroProjects:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 2px 0 #080808;
+}
+.heroOpenSticker {
+  position: absolute;
+  z-index: 6;
+  right: 2.5%;
+  bottom: 5%;
+  width: clamp(145px, 17%, 210px);
+  aspect-ratio: 2.22;
+  color: #f7ee13;
+  text-align: center;
+  transform: rotate(-9deg);
+  transition: transform 0.2s ease;
+  animation:
+    slapOn 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) 1.5s both,
+    stickerLift 4.4s ease-in-out 2.1s infinite;
+}
+.heroOpenSticker:hover {
+  transform: rotate(-4deg) scale(1.05);
+}
+.heroOpenSticker img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.heroOpenSticker span,
+.heroOpenSticker small {
+  position: relative;
+  z-index: 1;
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 900;
+  line-height: 1.05;
+}
+.heroOpenSticker span {
+  padding-top: 15%;
+  font-size: clamp(11px, 1.2vw, 15px);
+}
+.heroOpenSticker small {
+  margin-top: 2px;
+  font-size: clamp(7px, 0.65vw, 9px);
+  letter-spacing: 0.04em;
+}
+.heroScroll {
+  position: absolute;
+  z-index: 5;
+  left: 4%;
+  bottom: 5%;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: rgba(255, 255, 255, 0.6);
+  font: 600 9px/1 var(--font-display);
+  letter-spacing: 0.12em;
+}
+.heroScroll svg {
+  color: var(--color-yellow);
+  animation: scrollNudge 1.8s ease-in-out infinite;
+}
+@keyframes typeBreath {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -5px; }
+}
+@keyframes chairRock {
+  0%, 100% { rotate: 0deg; }
+  50% { rotate: 0.7deg; }
+}
+@keyframes screenGlow {
+  0%, 100% { filter: drop-shadow(0 0 0 rgba(247, 238, 19, 0)); }
+  50% { filter: drop-shadow(0 0 10px rgba(247, 238, 19, 0.18)); }
+}
+@keyframes glitchFlicker {
+  0%, 8%, 10%, 64%, 68%, 100% { opacity: 0.92; }
+  9%, 66% { opacity: 0.4; }
+}
+@keyframes stickerLift {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -4px; }
+}
+@keyframes scrollNudge {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 4px; }
+}
+/* ---------- hero burst: comic "pow" holding the title plate (components/Burst.tsx) ---------- */
+.burst {
+  position: absolute;
+  z-index: 3;
+  left: 11%;
+  top: 24%;
+  width: 47%;
+  aspect-ratio: 370 / 256;
+  container-type: inline-size;
+  pointer-events: auto;
+}
+.burstSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.burstFace,
+.burstDrop {
+  stroke: #0a0a0a;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.burstFace {
+  fill: #fff;
+}
+.burstDrop {
+  fill: #0a0a0a;
+}
+.burstImpact {
+  fill: none;
+  stroke: var(--color-yellow);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+/* boil: exactly one of the three drawings is up at a time (delays set in Burst.tsx) */
+.burstFrame {
+  opacity: 0;
+  animation: burstBoil 0.48s steps(1, end) infinite;
+}
+@keyframes burstBoil {
+  0% { opacity: 1; }
+  33.333% { opacity: 0; }
+}
+.burstText {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  animation: burstShiver 0.48s steps(1, end) infinite;
+}
+@keyframes burstShiver {
+  0% { translate: 0 0; rotate: 0deg; }
+  33.333% { translate: 0.2cqw -0.15cqw; rotate: -0.4deg; }
+  66.666% { translate: -0.2cqw 0.1cqw; rotate: 0.3deg; }
+}
+.root .burstText .title {
+  width: 62%;
+  margin: 0;
+}
+/* the reference's lines round the name: white condensed caps with a black outline and drop */
+.root .burstLine {
+  margin: 0;
+  color: #fff;
+  font: 800 4.6cqw / 0.95 "Bricolage Grotesque", "Pretendard", sans-serif;
+  font-stretch: 75%;
+  letter-spacing: 0.01em;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: pre-line;
+  -webkit-text-stroke: 0.9cqw #0a0a0a;
+  paint-order: stroke fill;
+  text-shadow: 0.35cqw 0.5cqw 0 #0a0a0a;
+}
+.root .burstX {
+  margin: 0.6cqw 0;
+  color: #0a0a0a;
+  font: 700 1.6cqw / 1 "Figtree", sans-serif;
+}
+.root .burstSmall {
+  margin: 1.2cqw 0 0.6cqw;
+  color: #0a0a0a;
+  font: 800 1.7cqw / 1 "Figtree", sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.root .burstName {
+  margin: 2cqw 0 0;
+  color: #fff;
+  font: 900 4.4cqw/1.05 var(--font-display);
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  -webkit-text-stroke: 0.8cqw #0a0a0a;
+  paint-order: stroke fill;
+  text-shadow: 0.35cqw 0.5cqw 0 #0a0a0a;
+}
+/* the rest of the screen lands after the burst: badge pops, sticker slaps on, labels fade up */
+@keyframes popIn {
+  from { scale: 0; }
+  to { scale: 1; }
+}
+@keyframes slapOn {
+  from { scale: 2.1; opacity: 0; }
+  40% { opacity: 1; }
+  to { scale: 1; opacity: 1; }
+}
+@keyframes fadeUpIn {
+  from { opacity: 0; translate: 0 8px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes badgeWiggle {
+  0%, 82%, 100% { rotate: 0deg; }
+  86% { rotate: 14deg; }
+  90% { rotate: -10deg; }
+  94% { rotate: 6deg; }
+}
+.heroQuestion {
+  animation:
+    popIn 0.5s cubic-bezier(0.3, 1.7, 0.5, 1) 1.35s both,
+    badgeWiggle 3.6s ease-in-out 2.6s infinite;
+}
+.heroScreenCode,
+.heroScroll {
+  animation: fadeUpIn 0.5s ease 1.6s both;
 }
 /* ---------- hero headline (two-line logo) ---------- */
 .title {
@@ -439,6 +949,19 @@
     background 0.25s,
     color 0.25s,
     border-color 0.25s;
+}
+.wvisual {
+  display: grid;
+  place-items: center;
+  height: 108px;
+  margin: -26px -24px 20px;
+  background: #050505;
+  overflow: hidden;
+}
+.wvisual img {
+  width: 78%;
+  height: 70px;
+  object-fit: contain;
 }
 .root .inv .wbtn {
   background: var(--color-black);
@@ -1113,6 +1636,36 @@
     width: auto;
     padding: 22px var(--pad) 0;
   }
+  .heroScreen {
+    aspect-ratio: 1.61;
+    min-height: 0;
+  }
+  .heroCopy {
+    left: 6.5%;
+    width: 39%;
+  }
+  .root .heroScreen .sceneCharacter {
+    left: 43%;
+    height: 55%;
+    max-width: 40%;
+    bottom: 1%;
+  }
+  .root .heroScreen .sceneComputer {
+    left: 8%;
+    width: 70%;
+    bottom: 4%;
+  }
+  .root .heroScreen .sceneCharacterArm {
+    left: 44%;
+    bottom: 0;
+    height: 92%;
+  }
+  .root .heroScreen .sceneChair {
+    left: 52%;
+    height: 54%;
+    max-width: 28%;
+    bottom: 2%;
+  }
   .root .role {
     font-size: calc(var(--u) * 8.6);
   }
@@ -1125,6 +1678,128 @@
   }
 }
 @media (max-width: 720px) {
+  .root .hero {
+    padding: 8px 12px 34px;
+  }
+  .heroNav {
+    height: 48px;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .heroMark {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .heroMark span {
+    font-size: 7px;
+  }
+  .heroNavLinks {
+    gap: 10px;
+    overflow: hidden;
+  }
+  .heroNavLinks a {
+    font-size: 8px;
+  }
+  .heroNavLinks a:nth-child(2),
+  .heroNavLinks a:nth-child(3) {
+    display: none;
+  }
+  .heroResume {
+    min-height: 32px;
+    padding: 0 10px;
+    font-size: 8px;
+  }
+  .heroScreen {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 1.61;
+    border-radius: 18px;
+    background-position: center;
+  }
+  .heroScreenCode {
+    right: 5%;
+    top: 5%;
+    font-size: 7px;
+  }
+  .heroScreenCode span {
+    display: none;
+  }
+  .heroQuestion {
+    left: 5%;
+    top: 4%;
+    width: 34px;
+    height: 34px;
+    font-size: 14px;
+  }
+  .heroCopy {
+    left: 7%;
+    top: 14%;
+    width: 85%;
+    max-width: none;
+  }
+  .heroEyebrow {
+    margin-bottom: 9px;
+    font-size: 9px;
+  }
+  .root .heroCopy h1 {
+    font-size: clamp(36px, 10vw, 48px);
+  }
+  .heroRole {
+    margin-top: 12px;
+    font-size: 11px;
+  }
+  .heroIntro {
+    margin-top: 8px;
+    font-size: 11px;
+  }
+  .heroStack {
+    margin-top: 10px;
+    font-size: 7px;
+  }
+  .root .heroProjects {
+    min-height: 36px;
+    margin-top: 13px;
+    padding: 0 13px;
+    font-size: 8px;
+  }
+  .root .heroScreen .sceneChair {
+    left: 52%;
+    bottom: -1%;
+    height: 54%;
+    max-width: 48%;
+  }
+  .root .heroScreen .sceneComputer {
+    left: 6%;
+    bottom: 2%;
+    width: 75%;
+  }
+  .root .heroScreen .sceneCharacter {
+    left: 53%;
+    bottom: -1%;
+    height: 57%;
+    max-width: 64%;
+  }
+  .root .heroScreen .sceneGlitch {
+    display: none;
+  }
+  .heroOpenSticker {
+    width: 132px;
+    right: 2%;
+    bottom: 4%;
+  }
+  .heroOpenSticker span {
+    padding-top: 18%;
+    font-size: 10px;
+  }
+  .heroOpenSticker small {
+    font-size: 7px;
+  }
+  .heroScroll {
+    left: 5%;
+    bottom: 6%;
+    font-size: 7px;
+  }
   .title {
     width: 100%;
     margin-top: 14px;
@@ -1303,12 +1978,78 @@
     display: none;
   }
 }
+
+/* Reference hero: keep the original convex room panel centered; only the girl floats above it. */
+@media (max-width: 900px) {
+  .sceneRoom {
+    top: 25%;
+    left: 24.5%;
+    width: 51%;
+    height: 50%;
+  }
+  .root .heroScreen .sceneCharacter {
+    left: 50%;
+    bottom: 20%;
+    height: 62%;
+    max-width: none;
+    transform: perspective(650px) rotateY(-2deg) rotateX(1deg) scaleX(0.99);
+    transform-origin: 50% 72%;
+  }
+  .heroCopy {
+    left: 20.5%;
+    top: 40%;
+    width: 31%;
+  }
+}
+@media (max-width: 720px) {
+  .sceneRoom {
+    top: 25%;
+    left: 24.5%;
+    width: 51%;
+    height: 50%;
+    border-radius: 9px;
+  }
+  .root .heroScreen .sceneCharacter {
+    left: 50%;
+    bottom: 20%;
+    height: 62%;
+    max-width: none;
+    transform: perspective(650px) rotateY(-2deg) rotateX(1deg) scaleX(0.99);
+    transform-origin: 50% 72%;
+  }
+  .heroCopy {
+    left: 20.5%;
+    top: 40%;
+    width: 31%;
+  }
+  .heroRole {
+    margin-top: 5px;
+    font-size: 7px;
+  }
+  .root .heroCopy h1 {
+    font-size: clamp(18px, 4.6vw, 32px);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .badgeSpin,
   .mq,
   .float,
-  .glint {
+  .glint,
+  .sceneCharacter,
+  .sceneChair,
+  .sceneComputer,
+  .sceneGlitch,
+  .heroOpenSticker,
+  .heroScroll svg,
+  .heroQuestion,
+  .heroScreenCode,
+  .heroScroll,
+  .burstText,
+  .burstFrame {
     animation: none;
+  }
+  .burstFrame:not(.burstFrameAlt) {
+    opacity: 1;
   }
   .root .trow,
   .root .wbtn {
@@ -1417,5 +2158,28 @@
   }
   .root .outro {
     padding: 0;
+  }
+}
+
+/* Phones: the landscape screen is too small to read the burst, so (as on the reference)
+   the screen stands up: the room on top, the burst overlapping its lower half. */
+@media (max-width: 600px) {
+  .root .heroScreen {
+    aspect-ratio: 0.62;
+  }
+  /* a tall panel cropped to the character (viewBox in Hero.tsx), the burst over its lower part */
+  .root .heroScreen .sceneRoom {
+    top: 12%;
+    left: 21%;
+    width: 58%;
+    height: 51%;
+  }
+  .root .burst {
+    left: 0;
+    top: 45%;
+    width: 100%;
+  }
+  .root .burstText .title {
+    width: 76%;
   }
 }

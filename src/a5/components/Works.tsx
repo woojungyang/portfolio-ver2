@@ -43,6 +43,9 @@ function FanCard({ project, index, rotateY, y, onOpen }: FanCardProps) {
         aria-label={`${project.name} 상세 보기`}
         onClick={(e) => onOpen(project, e.currentTarget)}
       >
+        <span className={s.wvisual} aria-hidden="true">
+          <img src={project.logo} alt="" loading="lazy" decoding="async" />
+        </span>
         <span className={s.wnum}>/{project.id}</span>
         <span className={s.wname}>{project.name}</span>
         <span className={s.wdesc}>{project.desc}</span>

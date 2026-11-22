@@ -1,10 +1,6 @@
 import React, { lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import {
-  createBrowserRouter,
-  Navigate,
-  RouterProvider,
-} from "react-router-dom";
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import Portfolio from "./a5/Portfolio";
 import reportWebVitals from "./reportWebVitals";
 import "./style/global.css";
@@ -16,7 +12,9 @@ const Contact = lazy(() => import("./components/Contact"));
 
 const router = createBrowserRouter([
   // New A5 design (React + TypeScript + framer-motion). It carries its own nav and footer.
-  { path: "/", element: <Portfolio /> },
+  // One route for the TV page, so going between / and /work/<slug> (a project opened on the
+  // same screen; Tv reads the address itself) never remounts it. /legacy and /contact rank higher.
+  { path: "/*", element: <Portfolio /> },
   // Previous design, kept reachable for comparison.
   {
     element: (
@@ -28,10 +26,6 @@ const router = createBrowserRouter([
       { path: "/legacy", element: <Home /> },
       { path: "/contact", element: <Contact /> },
     ],
-  },
-  {
-    path: "*",
-    element: <Navigate to="/" />,
   },
 ]);
 

@@ -207,6 +207,75 @@ export const PUFF: Font = {
     ],
     holes: [slit(60, 22, 42)],
   },
+  // The name's letters, drawn by the same rules as the rest of this face:
+  // U is a block with a slit from the top, N with one from the bottom (M has two),
+  // J is a block missing its top-left quarter, G a C whose slit turns down.
+  J: {
+    w: 104,
+    outer: [
+      [50, 0],
+      [104, 0],
+      [104, 100, R],
+      [0, 100, R],
+      [0, 56],
+      [50, 56],
+    ],
+  },
+  U: {
+    w: 118,
+    outer: [
+      [0, 0],
+      [54.5, 0],
+      [54.5, 60],
+      [63.5, 60],
+      [63.5, 0],
+      [118, 0],
+      [118, 100, R],
+      [0, 100, R],
+    ],
+  },
+  N: {
+    w: 118,
+    outer: [
+      [0, 0, R],
+      [118, 0, R],
+      [118, 100],
+      [63.5, 100],
+      [63.5, 40],
+      [54.5, 40],
+      [54.5, 100],
+      [0, 100],
+    ],
+  },
+  G: {
+    w: 114,
+    outer: [
+      [0, 0, R],
+      [114, 0, 14],
+      [114, 36],
+      [52, 36],
+      [52, 64],
+      [61, 64],
+      [61, 45],
+      [114, 45],
+      [114, 100, 14],
+      [0, 100, R],
+    ],
+  },
+  A: {
+    w: 118,
+    outer: [
+      [0, 0, R],
+      [118, 0, R],
+      [118, 100],
+      [63.5, 100],
+      [63.5, 66],
+      [54.5, 66],
+      [54.5, 100],
+      [0, 100],
+    ],
+    holes: [slit(59, 24, 44)],
+  },
   F: {
     w: 106,
     outer: [

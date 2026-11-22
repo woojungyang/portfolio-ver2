@@ -1,6 +1,6 @@
 // About — three screens: who I am, the name, and the project timeline
 import s from "../a5.module.css";
-import bust from "../assets/me-bust.webp";
+import codingCharacter from "../../assets/img/hero-layered/character-coding.png";
 import { timeline } from "../data";
 import type { OpenProject } from "../data";
 import Screen from "./Screen";
@@ -72,10 +72,10 @@ export default function About({ onOpen }: AboutProps) {
               rotate={-25}
             >
               <img
-                src={bust}
-                alt="곱슬머리에 동그란 안경을 쓴 캐릭터 일러스트"
-                width={520}
-                height={624}
+                src={codingCharacter}
+                alt="검은 히피펌과 둥근 안경을 쓴 캐릭터가 코딩하는 모습"
+                width={1024}
+                height={1280}
                 loading="lazy"
                 decoding="async"
               />
