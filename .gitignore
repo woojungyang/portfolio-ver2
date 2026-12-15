@@ -29,3 +29,5 @@ yarn-error.log*
 .env
 
 .firebase/
+.claude/settings.local.json
+.claude/qa/

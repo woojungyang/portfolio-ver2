@@ -83,7 +83,8 @@ const IMPACT = Array.from({ length: 12 }, (_, i) => {
 });
 
 const DROP = "translate(1.5 3)"; // a soft shade, not a black line: the reference star has no outline
-/** Seconds each drawing stays up; keep in step with the burstBoil/burstShiver duration (3x this). */
+/** Seconds each drawing stays up; keep in step with the burstBoil duration (3x this). The boil runs
+ *  twice after the pop and then holds the first drawing, so the star settles like the reference. */
 const BOIL = 0.16;
 
 interface BurstProps {
@@ -118,7 +119,7 @@ export default function Burst({ delay = 0, style }: BurstProps) {
           <g
             key={d}
             className={k ? `${s.burstFrame} ${s.burstFrameAlt}` : s.burstFrame}
-            style={{ animationDelay: `${-k * BOIL}s` }}
+            style={{ animationDelay: `${delay - k * BOIL}s` }}
           >
             <path d={d} className={s.burstDrop} transform={DROP} />
             <path d={d} className={s.burstFace} />

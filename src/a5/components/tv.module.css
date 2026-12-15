@@ -727,27 +727,28 @@
   display: inline-flex;
   align-items: center;
   min-height: 40px;
-  padding: 0 16px;
-  border: 3px solid #0a0a0a;
-  border-radius: 999px;
-  background: var(--color-yellow);
-  color: #0a0a0a;
-  font: 800 15px / 1 "Figtree", "Pretendard", sans-serif;
-  text-decoration: none;
-  box-shadow: 3px 4px 0 #000;
+  padding: 0 4px;
+  color: var(--color-yellow);
+  font: 700 15px / 1 "Figtree", "Pretendard", sans-serif;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
   transition:
-    transform 0.15s ease,
-    box-shadow 0.15s ease;
+    color 0.15s ease,
+    text-underline-offset 0.15s ease;
 }
 @media (hover: hover) {
   .tv .hudLinks a:hover {
-    transform: translate(-1px, -2px);
-    box-shadow: 4px 6px 0 #000;
+    color: #fff;
+    text-underline-offset: 7px;
   }
 }
 .tv .hudLinks a:active {
-  transform: translate(2px, 3px);
-  box-shadow: 1px 1px 0 #000;
+  opacity: 0.7;
+}
+.tv .hudLinks a:focus-visible {
+  outline: 2px solid var(--color-yellow);
+  outline-offset: 4px;
 }
 
 /* ---- hover, as on the reference: stacked screens fan out, papers straighten up ---- */

@@ -585,11 +585,25 @@
 /* boil: exactly one of the three drawings is up at a time (delays set in Burst.tsx) */
 .burstFrame {
   opacity: 0;
-  animation: burstBoil 0.48s steps(1, end) infinite;
+  animation: burstBoil 0.48s steps(1, end) 2 both;
+}
+/* the first drawing stays up once the boil has run its two cycles */
+.burstFrame:not(.burstFrameAlt) {
+  animation-name: burstBoilHold;
 }
 @keyframes burstBoil {
   0% { opacity: 1; }
   33.333% { opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes burstBoilHold {
+  0% { opacity: 1; }
+  33.333% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .burstFrame { animation: none; }
+  .burstFrame:not(.burstFrameAlt) { opacity: 1; }
 }
 .burstText {
   position: absolute;
@@ -599,11 +613,6 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-}
-@keyframes burstShiver {
-  0% { translate: 0 0; rotate: 0deg; }
-  33.333% { translate: 0.2cqw -0.15cqw; rotate: -0.4deg; }
-  66.666% { translate: -0.2cqw 0.1cqw; rotate: 0.3deg; }
 }
 .root .burstText .title {
   width: 50%;
