@@ -20,7 +20,7 @@
   --color-accent: #c8f432;
   --color-accent-fg: #0a0a0a;
   --color-accent-on-black: #c8f432;
-  --color-yellow: #f7ee13;
+  --color-yellow: #ffee00; /* the reference's yellow (its stickers and logo) */
   --font-display: "Unbounded", "Pretendard", sans-serif;
   --font-serif: "Instrument Serif", "Pretendard", serif;
   --font-body: "Pretendard", "Unbounded", system-ui, sans-serif;
@@ -566,17 +566,15 @@
   height: 100%;
   overflow: visible;
 }
-.burstFace,
-.burstDrop {
-  stroke: #0a0a0a;
-  stroke-width: 2;
+/* as on the reference: flat white, no ink line; a round join softens the needle tips */
+.burstFace {
+  fill: #fefefe;
+  stroke: #fefefe;
+  stroke-width: 2.5;
   stroke-linejoin: round;
 }
-.burstFace {
-  fill: #fff;
-}
 .burstDrop {
-  fill: #0a0a0a;
+  fill: rgba(0, 0, 0, 0.28);
 }
 .burstImpact {
   fill: none;
@@ -601,7 +599,6 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  animation: burstShiver 0.48s steps(1, end) infinite;
 }
 @keyframes burstShiver {
   0% { translate: 0 0; rotate: 0deg; }
@@ -609,8 +606,21 @@
   66.666% { translate: -0.2cqw 0.1cqw; rotate: 0.3deg; }
 }
 .root .burstText .title {
-  width: 62%;
-  margin: 0;
+  width: 50%;
+  margin: -0.4cqw 0 -0.8cqw;
+}
+/* the name: yellow bubble caps, a thick ink outline and drop (see Title.tsx) */
+.root .burstNameInk,
+.root .burstNameFace {
+  font-family: "Lilita One", "Bricolage Grotesque", sans-serif;
+}
+.root .burstNameInk {
+  fill: #121212;
+  stroke: #121212;
+  stroke-width: 18px;
+}
+.root .burstNameFace {
+  fill: var(--color-yellow);
 }
 /* the reference's lines round the name: white condensed caps with a black outline and drop */
 .root .burstLine {
@@ -2180,6 +2190,6 @@
     width: 100%;
   }
   .root .burstText .title {
-    width: 76%;
+    width: 52%;
   }
 }

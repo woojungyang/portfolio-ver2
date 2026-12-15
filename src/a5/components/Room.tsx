@@ -41,13 +41,28 @@ export default function Room({ crop = false, aspect = 0.51 }: { crop?: boolean; 
     return () => clearTimeout(timer);
   }, [reduceMotion]);
 
+  const view = crop ? cropView(aspect) : FULL_VIEW;
+  const [vx, vy, vw, vh] = view.split(" ").map(Number);
   return (
-    <svg className={s.sceneLens} viewBox={crop ? cropView(aspect) : FULL_VIEW} preserveAspectRatio={crop ? "xMidYMid slice" : "xMaxYMid slice"} role="img" aria-label="의자에 앉은 캐릭터와 HELLO를 입력하는 모니터가 있는 볼록 렌즈 작업실">
+    <svg className={s.sceneLens} viewBox={view} preserveAspectRatio={crop ? "xMidYMid slice" : "xMaxYMid slice"} role="img" aria-label="의자에 앉은 캐릭터와 HELLO를 입력하는 모니터가 있는 볼록 렌즈 작업실">
       <defs>
         <filter id={filterId} x="0" y="0" width="1670" height="941" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
           <feImage href={lensMap} x="0" y="0" width="1670" height="941" preserveAspectRatio="none" result="lensMap" />
-          <feDisplacementMap in="SourceGraphic" in2="lensMap" scale="320" xChannelSelector="R" yChannelSelector="G" />
+          <feDisplacementMap in="SourceGraphic" in2="lensMap" scale="320" xChannelSelector="R" yChannelSelector="G" result="bent" />
+          {/* one world, as on the reference: the whole screen in black and white (the drawing's
+              face and eyes are coloured), with the greys pushed toward ink and paper */}
+          <feColorMatrix in="bent" type="saturate" values="0" />
+          <feComponentTransfer>
+            <feFuncR type="linear" slope="1.28" intercept="-0.1" />
+            <feFuncG type="linear" slope="1.28" intercept="-0.1" />
+            <feFuncB type="linear" slope="1.28" intercept="-0.1" />
+          </feComponentTransfer>
         </filter>
+        {/* the lamp's pool of light: the room falls off into shadow toward the edges */}
+        <radialGradient id={`${filterId}-pool`} cx={crop ? 0.5 : 0.6} cy="0.56" r="0.62">
+          <stop offset="0.45" stopColor="#000" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity="0.62" />
+        </radialGradient>
       </defs>
       <g filter={`url(#${filterId})`}>
         <image href={room} width="1670" height="941" />
@@ -56,6 +71,7 @@ export default function Room({ crop = false, aspect = 0.51 }: { crop?: boolean; 
           <text className={s.monitorCursor} x={(letters + 2) * 13.25} y="0">_</text>
         </g>
       </g>
+      <rect x={vx} y={vy} width={vw} height={vh} fill={`url(#${filterId}-pool)`} />
     </svg>
   );
 }

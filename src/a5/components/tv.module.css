@@ -836,14 +836,57 @@
   height: 100%;
   pointer-events: none;
 }
-/* scanlines as on the reference: a 2 px period, 30 % dark */
+/* scanlines as on the reference: a 2 device-pixel period (the reference draws them in its shader,
+   so on a 2x or 3x screen they stay fine instead of turning into stripes) */
 .tv::after {
   position: absolute;
   z-index: 4;
   inset: 0;
-  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.3) 0 1px, transparent 1px 2px);
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.24) 0 1px, transparent 1px 2px);
   content: "";
   pointer-events: none;
+}
+@media (min-resolution: 2dppx) {
+  .tv::after {
+    background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.22) 0 0.5px, transparent 0.5px 1px);
+  }
+}
+
+.tv .featuredCase {
+  position: absolute;
+  z-index: 6;
+  top: calc(var(--gy, 24px) + 2px);
+  right: calc(var(--gx, 48px) + 4px);
+  display: grid;
+  gap: 5px;
+  max-width: min(310px, calc(100% - 32px));
+  padding: 12px 16px;
+  border: 2px solid var(--color-yellow);
+  border-radius: 14px;
+  background: #0a0a0a;
+  color: #f4f2ea;
+  text-decoration: none;
+  box-shadow: 3px 4px 0 #000;
+  transition: transform 0.16s ease, background-color 0.16s ease;
+}
+.tv .featuredCase span {
+  color: var(--color-yellow);
+  font: 800 10px / 1 "Bricolage Grotesque", "Figtree", sans-serif;
+  letter-spacing: 0.12em;
+}
+.tv .featuredCase strong {
+  font: 800 clamp(12px, 1vw, 14px) / 1.15 "Figtree", "Pretendard", sans-serif;
+}
+@media (hover: hover) {
+  .tv .featuredCase:hover {
+    transform: translate(-1px, -2px);
+    background: #191a16;
+    box-shadow: 4px 6px 0 #000;
+  }
+}
+.tv .featuredCase:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
 }
 
 .tv .hint {
@@ -853,13 +896,11 @@
   left: 50%;
   translate: -50% 0;
   margin: 0;
-  padding: 0.55em 1em 0.5em;
-  background: #000;
-  color: #fff;
-  font: 800 clamp(14px, 1.3vw, 18px) / 1 "Bricolage Grotesque", sans-serif;
-  font-stretch: 75%;
+  padding: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.62);
+  font: 600 13px / 1 "Figtree", "Pretendard", sans-serif;
   letter-spacing: 0.02em;
-  text-transform: uppercase;
   white-space: nowrap;
   pointer-events: none;
 }
@@ -899,6 +940,15 @@
   }
 }
 @media (orientation: portrait) {
+  .tv .featuredCase {
+    top: var(--gy, 12px);
+    right: calc(var(--gx, 8px) + 4px);
+    gap: 3px;
+    max-width: 58vw;
+    padding: 8px 10px;
+  }
+  .tv .featuredCase span { font-size: 8px; }
+  .tv .featuredCase strong { font-size: 10px; }
   .tv .help {
     top: var(--gy, 12px);
     left: calc(var(--gx, 8px) + 4px);
@@ -975,28 +1025,48 @@
   right: calc(var(--gx, 48px) - 28px * var(--fit, 1));
   bottom: calc(var(--gy, 24px) - 8px * var(--fit, 1));
   width: calc(252px * var(--fit, 1));
+  aspect-ratio: 252 / 138;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-yellow);
   container-type: inline-size;
+  transform: rotate(-14deg);
 }
-.tv .sticker span,
-.tv .sticker small {
+@media (hover: hover) {
+  .tv .sticker:hover {
+    transform: rotate(-9deg) scale(1.05);
+  }
+}
+/* the lozenge: the reference's green with a yellow line inset, a soft shade under it */
+.tv .stickerShape {
+  position: absolute;
+  inset: -3% -2.4%;
+  width: 104.8%;
+  height: 106%;
+  overflow: visible;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+}
+.tv .sticker span {
+  padding-top: 0;
   font-family: "Bricolage Grotesque", sans-serif;
   font-stretch: 75%;
   font-weight: 800;
-}
-.tv .sticker span {
-  padding-top: 12%;
-  font-size: 9.5cqw;
-  line-height: 0.95;
+  font-size: 12.5cqw;
+  line-height: 0.86;
+  letter-spacing: -0.01em;
+  rotate: 4deg;
 }
 .tv .sticker small {
-  margin-top: 2cqw;
-  font-size: 4.6cqw;
-  letter-spacing: 0.08em;
+  margin-top: 3.4cqw;
+  font: 600 4.8cqw / 1 "Figtree", sans-serif;
+  letter-spacing: 0;
+  rotate: 4deg;
 }
 /* the reference's sticker turns into "SAY HELLO" under the pointer */
 .tv .sticker .stickerHello {
   display: none;
-  padding-top: 24%;
 }
 .tv .sticker:focus-visible .stickerOpen {
   display: none;

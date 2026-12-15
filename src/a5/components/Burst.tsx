@@ -1,5 +1,5 @@
 // Comic "pow" burst over the hero screen (after ntch.design):
-// a white jagged star with a black line and a black drop, the name plate in the middle. It pops in once with a ring of impact lines, then "boils":
+// a plain white star of long needles (no outline), the yellow name in the middle. It pops in once with a ring of impact lines, then "boils":
 // three slightly different drawings of the same outline swap a few times a second,
 // like a held cartoon cel, and the lettering shivers with them.
 import type { CSSProperties } from "react";
@@ -22,17 +22,18 @@ function seeded(seed: number) {
 
 type Spike = { a: number; tip: number; dip: number };
 
-const N = 17;
-const LONG = new Set([1, 5, 8, 12, 15]); // a few needles reach much further out, as in the reference
-const RX = 116; // the burst is wider than tall
-const RY = 78;
+// As on the reference's star: twelve needles round a big solid core, the side ones longest.
+const N = 12;
+const LONG = new Set([2, 3, 8, 9]); // the needles pointing left and right reach furthest
+const RX = 116; // the burst is wider than tall (the reference is 869 x 681)
+const RY = 90;
 const TAU = Math.PI * 2;
 
 const rand = seeded(23);
 const BASE: Spike[] = Array.from({ length: N }, (_, i) => ({
   a: ((i + (rand() - 0.5) * 0.45) / N) * TAU - Math.PI / 2,
-  tip: LONG.has(i) ? 1.3 + rand() * 0.18 : 0.94 + rand() * 0.16,
-  dip: 0.68 + rand() * 0.06,
+  tip: LONG.has(i) ? 1.3 + rand() * 0.1 : 1.0 + rand() * 0.18,
+  dip: 0.6 + rand() * 0.05,
 }));
 
 const mix = (p: number, q: number, k: number) => p + (q - p) * k;
@@ -54,8 +55,9 @@ function outline(sp: Spike[]): string {
   for (let i = 0; i < N; i++) {
     const p = sp[i];
     const v = valley(i);
-    d += `Q${pt(mix(prev.a, p.a, 0.72), mix(prev.r, p.tip, 0.3))} ${pt(p.a, p.tip)}`;
-    d += `Q${pt(mix(v.a, p.a, 0.72), mix(v.r, p.tip, 0.3))} ${pt(v.a, v.r)}`;
+    // the control point sits close to the needle's axis and low, so the flanks curve in hard
+    d += `Q${pt(mix(prev.a, p.a, 0.86), mix(prev.r, p.tip, 0.22))} ${pt(p.a, p.tip)}`;
+    d += `Q${pt(mix(v.a, p.a, 0.86), mix(v.r, p.tip, 0.22))} ${pt(v.a, v.r)}`;
     prev = v;
   }
   return `${d}Z`;
@@ -80,7 +82,7 @@ const IMPACT = Array.from({ length: 12 }, (_, i) => {
   return `M${pt(a, r0)}L${pt(a, r0 + 0.22)}`;
 });
 
-const DROP = "translate(2.5 3.5)";
+const DROP = "translate(1.5 3)"; // a soft shade, not a black line: the reference star has no outline
 /** Seconds each drawing stays up; keep in step with the burstBoil/burstShiver duration (3x this). */
 const BOIL = 0.16;
 
@@ -140,13 +142,25 @@ export default function Burst({ delay = 0, style }: BurstProps) {
           <br />
           my name is
         </motion.p>
-        <p className={s.burstX} aria-hidden="true">
+        <motion.p
+          className={s.burstX}
+          aria-hidden="true"
+          initial={{ scale: 0.6, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ type: "spring", stiffness: 520, damping: 16, delay: delay + 0.32 }}
+        >
           ×
-        </p>
+        </motion.p>
         <Title delay={delay + 0.3} />
-        <p className={s.burstSmall} aria-hidden="true">
+        <motion.p
+          className={s.burstSmall}
+          aria-hidden="true"
+          initial={{ scale: 0.6, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ type: "spring", stiffness: 520, damping: 16, delay: delay + 0.4 }}
+        >
           and i’m a
-        </p>
+        </motion.p>
         <motion.p
           className={s.burstLine}
           aria-hidden="true"

@@ -35,8 +35,8 @@ export const projects: Project[] = [
   {
     id: "10",
     name: "Dowhat DS",
-    area: "Design System · AI",
-    desc: "사내 어드민용 React 디자인시스템을 만들고, AI 명령(/ds-fix · /ds-make)으로 화면이 규약을 지키는지 적용하고 검증하게 했습니다.",
+    area: "디자인 시스템 · AI",
+    desc: "사내 어드민용 React 디자인 시스템을 만들고, Claude Code 스킬(/ds-make · /ds-fix)을 화면 제작과 규약 점검에 연결했습니다. 컴포넌트 사용 기준을 작업 흐름 안에서 적용하고 확인할 수 있게 했습니다.",
     url: null,
     logo: "",
     stacks: ["React", "TypeScript", "Radix UI", "Storybook", "Vite", "Verdaccio", "ts-morph", "Claude Code"],
@@ -50,7 +50,7 @@ export const projects: Project[] = [
   {
     id: "09",
     name: "키오름성장의원",
-    area: "Client Page",
+    area: "고객용 웹",
     desc: "소아 성장클리닉의 반응형 병원 사이트입니다. 검색 노출과 예약 전환을 위해 SEO·구조화 데이터·모바일 로딩까지 혼자 설계하고 구현했습니다.",
     url: "https://keyoreum.com/",
     logo: "",
@@ -65,7 +65,7 @@ export const projects: Project[] = [
   {
     id: "01",
     name: "WOOTEEK",
-    area: "Client Page",
+    area: "고객용 웹",
     desc: "무신사·W컨셉 같은 복합 쇼핑몰을 모델로 한 가상 쇼핑 플랫폼입니다. 기획·디자인부터 퍼블리싱·프론트까지 혼자 만들었고, 카테고리 필터와 반응형 화면을 구현했습니다.",
     url: "https://wootkeek.web.app/",
     logo: wooteek,
@@ -85,8 +85,8 @@ export const projects: Project[] = [
   {
     id: "02",
     name: "ONEMOVE",
-    area: "Admin Page",
-    desc: "운동센터 지점 관리자가 회원·강사·수업을 관리하는 관리자 페이지입니다. 강사 수업 일정을 한눈에 보고 조정하는 캘린더와 목록 필터·정렬을 만들었습니다.",
+    area: "운영 어드민",
+    desc: "운동센터 지점 관리자가 회원·강사·수업을 운영하는 어드민입니다. 강사별 수업 일정을 캘린더에서 확인·조정하고, 목록 필터와 정렬을 구현했습니다.",
     url: "https://onemove.co.kr/",
     logo: onemove,
     stacks: ["Next.js", "TypeScript", "Tailwind CSS", "react-query", "shadcn/ui", "react-big-calendar"],
@@ -100,8 +100,8 @@ export const projects: Project[] = [
   {
     id: "03",
     name: "같이운동",
-    area: "Admin Page",
-    desc: "운동센터 지점 관리자가 회원·강사·수업·매출을 관리하는 관리자 페이지입니다. 화면마다 흩어져 있던 API 타입을 도메인별 모델로 정리해 팀 컨벤션으로 정착시켰습니다.",
+    area: "운영 어드민",
+    desc: "회원·강사·수업·매출을 관리하는 운동센터 어드민입니다. 화면마다 흩어진 API 타입을 도메인 모델로 정리하고, 이를 팀 컨벤션으로 정착시켰습니다.",
     url: "https://togethertraining.kr/",
     logo: together,
     stacks: ["Next.js", "TypeScript", "Tailwind CSS", "react-query", "shadcn/ui", "ApexCharts", "react-big-calendar"],
@@ -115,8 +115,8 @@ export const projects: Project[] = [
   {
     id: "04",
     name: "사수래",
-    area: "Client / Admin Page",
-    desc: "멘토와 멘티를 연결하는 온라인 멘토링 플랫폼입니다. 멘티·멘토·기업·슈퍼관리자 화면을 만들고, 컨벤션 문서화와 신규 인력 온보딩을 맡았습니다.",
+    area: "고객 · 관리자 서비스",
+    desc: "멘토·멘티·기업·슈퍼관리자가 함께 쓰는 멘토링 플랫폼입니다. 역할별 화면을 구현하고, 신규 인력 온보딩에 필요한 개발 컨벤션과 문서를 정리했습니다.",
     url: "https://sasurae.kr/sasurae/main.do",
     logo: sasurea,
     stacks: ["React", "Redux", "react-query", "SCSS", "i18n", "CometChat", "ApexCharts"],
@@ -130,7 +130,7 @@ export const projects: Project[] = [
   {
     id: "05",
     name: "EventPlus",
-    area: "Admin Page",
+    area: "운영 어드민",
     desc: "고객이 이벤트를 의뢰하고 파트너사가 맡아 진행하는 이벤트 매칭 플랫폼의 관리자 페이지입니다. 의뢰 접수부터 입찰·계약·정산까지 단계별 화면을 만들었습니다.",
     url: "https://www.eventplus.co.kr/",
     logo: eventplus,
@@ -145,7 +145,7 @@ export const projects: Project[] = [
   {
     id: "06",
     name: "FitDoc",
-    area: "Client App / Admin Page",
+    area: "앱 · 관리자 웹",
     desc: "운동관리사가 방문 진단 후 맞춤 운동 처방전을 작성하는 관리 웹과 회원 앱입니다. 관리 웹과 React Native 앱(인앱 결제 포함)을 혼자 맡았습니다.",
     url: "https://www.fitdoc.co.kr/",
     logo: fitdoc,
@@ -160,7 +160,7 @@ export const projects: Project[] = [
   {
     id: "07",
     name: "Driven",
-    area: "Client Page",
+    area: "고객용 웹",
     desc: "빅데이터 기반 마케팅 웹 서비스의 다국어 작업입니다. 한국어를 적용하면 깨지던 화면을 번역본에 맞게 바로잡았습니다.",
     url: null,
     logo: driven,
@@ -173,7 +173,7 @@ export const projects: Project[] = [
   {
     id: "08",
     name: "BIZA SWAP",
-    area: "Client Page",
+    area: "고객용 웹",
     desc: "자체 암호화폐를 보관하고 환전·송금하는 개인 지갑 웹 서비스입니다. 실시간 환율을 첫 화면에 보여 주려고 Next.js(SSR)로 만들고, 영문·국문을 지원했습니다.",
     url: "https://amaxg.bizauto.io/",
     logo: biza,
@@ -205,7 +205,7 @@ export const skillGroups: SkillGroup[] = [
     label: "State & Styling",
     items: ["Redux", "Tailwind CSS", "styled-components"],
   },
-  { label: "Tools", items: ["Git", "SourceTree", "Bitbucket"] },
+  { label: "Tools · AI", items: ["Git", "Claude Code", "Custom Skills", "Output Review"] },
 ];
 
 export interface Note {
@@ -226,9 +226,9 @@ export const notes: Note[] = [
     sub: "Design System",
   },
   {
-    text: "열두 단계에 여덟 명, 외부 도구 일곱 개가 필요하던 과정을 네 단계, 화면당 한 명, 외부 도구 0으로 줄였습니다.",
-    title: "12 → 4",
-    sub: "Process",
+    text: "사람마다 다르게 기억하던 기준을 코드와 문서로 남깁니다. 다음 사람이 같은 방식으로 이어갈 수 있어야 제대로 정리된 거라고 생각합니다.",
+    title: "Repeatable",
+    sub: "Workflow",
   },
   {
     text: "완료는 '다 했다'는 말이 아니라 검사가 통과했을 때만 인정합니다. 마지막은 사람이 확인하고, 믿을 수 없으면 멈춥니다.",
@@ -242,7 +242,7 @@ export const profile = {
   nameKo: "양우정",
   role: "Front-end Developer",
   intro:
-    "사용자 경험을 최우선으로 하며, 협업과 성장을 통해 더 나은 웹을 만들어가는 프론트엔드 개발자입니다.",
+    "여러 분야의 어드민과 클라이언트 서비스를 만들어온 프론트엔드 개발자입니다. Dowhat DS에서는 Claude Code 스킬(/ds-make, /ds-fix)을 디자인 시스템 규약과 연결하고, 결과를 사람이 확인하는 흐름을 만들었습니다.",
   email: "woojungyang1113@gmail.com",
   github: "https://github.com/woojungyang",
   resume: "/resume.pdf",

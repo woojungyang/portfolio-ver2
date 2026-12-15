@@ -19,7 +19,6 @@ import Burst from "./Burst";
 import Room from "./Room";
 import { GROUP, INTRO, TileFace, buildTiles, glassBox, introFor } from "./tvTiles";
 import type { Tile } from "./tvTiles";
-import sticker from "../../assets/img/hero-layered/open-to-work-sticker.png";
 
 // ---- the lens ----------------------------------------------------------------------------
 // Barrel distortion: a point at u, v (shares of the half screen) is pulled toward the middle
@@ -61,9 +60,12 @@ type Pt = { x: number; y: number };
 // Insets per device (CSS px): desktop 48 × 24, a phone or tablet on its side 16 × 12, upright 8 × 12.
 // On a wide screen the glass keeps an aspect between 4:3 and 2:1 and its corners are 80 layout
 // px (×fit); upright, a phone's corners are 45 px and a tablet's 32. Its sides bow out a little.
-/** The help badge: a lemon with a nub at each end, a little lopsided like a drawn one. */
+/** The help badge: a round lemon with a blunt nub at each end, as the reference's sticker. */
 const LEMON =
-  "M5 39C9 34 13 31 17 28C25 13 41 5 60 6C79 7 94 14 102 29C107 32 111 35 115 41C111 46 107 49 103 52C95 67 79 75 60 74C41 74 25 67 17 53C13 49 9 45 5 39Z";
+  "M18 26C25 10 42 4 60 4C78 4 95 10 102 26C112 28 117 34 117 40C117 46 112 52 102 54C95 70 78 76 60 76C42 76 25 70 18 54C8 52 3 46 3 40C3 34 8 28 18 26Z";
+/** The open-to-work sticker: a rounded lozenge (252 × 138), and the line inset inside it. */
+const LOZENGE = "M110 4Q126 -3 142 4L238 50Q257 69 238 88L142 134Q126 141 110 134L14 88Q-5 69 14 50Z";
+const LOZENGE_IN = "M113 15Q126 9 139 15L224 55Q240 69 224 83L139 123Q126 129 113 123L28 83Q12 69 28 55Z";
 
 /** The glass outline: rounded corners, sides bowed out by `bow` of their length. */
 function glassPath(b: { x: number; y: number; w: number; h: number; r: number }) {
@@ -309,13 +311,14 @@ export default function Tv() {
       const scy = H / 2 + sy * f;
       boxes[i] = { x: W / 2 + sx * f, top: scy - (tile.h * d * z) / 2, bottom: scy + (tile.h * d * z) / 2 };
       node.style.transform = `matrix(${(a * z).toFixed(4)},${(sk * (H / W) * z).toFixed(4)},${(sk * (W / H) * z).toFixed(4)},${(d * z).toFixed(4)},${(W / 2 + sx * f).toFixed(1)},${(H / 2 + sy * f).toFixed(1)})`;
-      // colour fringes grow toward the rim (whole pixels only, so the filter rarely changes)
+      // toward the rim the picture splits into colour fringes and goes soft, as the reference's
+      // off-centre tiles do (whole pixels only, so the filter rarely changes)
       if (tile.kind !== "intro") {
-        const ca = r2 < 0.3 ? 0 : Math.min(6, Math.round(4 * r2));
+        const ca = r2 < 0.2 ? 0 : Math.min(8, Math.round(6 * r2));
         if (node.dataset.ca !== String(ca)) {
           node.dataset.ca = String(ca);
           node.style.filter = ca
-            ? `drop-shadow(${-ca}px 0 0 rgba(255,40,90,.55)) drop-shadow(${ca}px 0 0 rgba(40,190,255,.55))`
+            ? `blur(${(ca * 0.75).toFixed(1)}px) drop-shadow(${-ca}px 0 0 rgba(255,40,90,.65)) drop-shadow(${ca}px 0 0 rgba(40,190,255,.65))`
             : "";
         }
       }
@@ -1214,6 +1217,9 @@ export default function Tv() {
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.65 }}
                 >
+                  {cap.tile.project?.id === "10" && (
+                    <a href="/case/dowhat">사례 자세히 보기 ↗</a>
+                  )}
                   {cap.tile.project?.url && (
                     <a href={cap.tile.project.url} target="_blank" rel="noopener noreferrer">
                       사이트 열기 ↗
@@ -1250,21 +1256,43 @@ export default function Tv() {
         <svg className={t.glass} width={view.w} height={view.h} viewBox={`0 0 ${view.w} ${view.h}`} aria-hidden="true">
           <defs>
             <radialGradient id="tv-vignette" cx="50%" cy="50%" r="72%">
-              <stop offset="0.55" stopColor="#000" stopOpacity="0" />
-              <stop offset="1" stopColor="#000" stopOpacity="0.6" />
+              <stop offset="0.5" stopColor="#000" stopOpacity="0" />
+              <stop offset="1" stopColor="#000" stopOpacity="0.78" />
             </radialGradient>
+            {/* the glass's edge is soft, as on a real tube: the frame bleeds a little into it */}
+            <filter id="tv-feather" x="-10%" y="-10%" width="120%" height="120%">
+              <feGaussianBlur stdDeviation="14" />
+            </filter>
             <clipPath id="tv-glass">
               <path d={glassPath(glassBox(view.w, view.h, coarse))} />
             </clipPath>
           </defs>
           <rect width={view.w} height={view.h} fill="url(#tv-vignette)" clipPath="url(#tv-glass)" />
           <path
-            d={`M0 0H${view.w}V${view.h}H0Z${glassPath(glassBox(view.w, view.h, coarse))}`}
+            d={`M-60 -60H${view.w + 60}V${view.h + 60}H-60Z${glassPath(glassBox(view.w, view.h, coarse))}`}
             fill="#000"
             fillRule="evenodd"
+            filter="url(#tv-feather)"
           />
         </svg>
       )}
+
+      <AnimatePresence>
+        {!cap && (
+          <motion.a
+            data-chrome
+            className={t.featuredCase}
+            href="/work/dowhat"
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0, transition: { delay: 2.4 } }}
+            exit={{ opacity: 0, y: -4, transition: { duration: 0.15 } }}
+            aria-label="대표 사례 Dowhat DS: AI 워크플로 보기"
+          >
+            <span>대표 사례 · AI 워크플로</span>
+            <strong>Dowhat DS 자세히 보기 ↗</strong>
+          </motion.a>
+        )}
+      </AnimatePresence>
 
       <AnimatePresence>
         {!touched && (
@@ -1274,7 +1302,7 @@ export default function Tv() {
             animate={{ opacity: 1, y: 0, transition: { delay: 2.3 } }}
             exit={{ opacity: 0, transition: { duration: 0.2 } }}
           >
-            Drag to look around
+            드래그해서 둘러보기
           </motion.p>
         )}
       </AnimatePresence>
@@ -1289,14 +1317,14 @@ export default function Tv() {
         onClick={() => setHelp((v) => !v)}
       >
         <svg className={t.lemon} viewBox="0 0 120 80" aria-hidden="true">
-          <path d={LEMON} fill="#ffe600" />
+          <path d={LEMON} fill="var(--color-yellow)" />
+          {/* a thin ink line just inside the edge (it scales with the badge) */}
           <path
             d={LEMON}
             fill="none"
             stroke="#0a0a0a"
-            strokeWidth="5"
-            vectorEffect="non-scaling-stroke"
-            transform="translate(60 40) scale(0.8 0.74) translate(-60 -40)"
+            strokeWidth="4.4"
+            transform="translate(60 40) scale(0.86 0.82) translate(-60 -40)"
           />
           <text x="61" y="52" textAnchor="middle" className={t.lemonMark}>
             ?
@@ -1314,20 +1342,20 @@ export default function Tv() {
             exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.12 } }}
             transition={{ type: "spring", stiffness: 520, damping: 30 }}
           >
-            <p className={t.helpHead}>Keys and gestures</p>
+            <p className={t.helpHead}>둘러보기</p>
             <dl className={t.helpKeys}>
-              <dt>Click</dt>
-              <dd>Open</dd>
-              <dt>Drag · Two fingers</dt>
-              <dd>Move around</dd>
-              <dt>Wheel · Pinch</dt>
-              <dd>Zoom</dd>
+              <dt>클릭</dt>
+              <dd>열기</dd>
+              <dt>드래그 · 두 손가락</dt>
+              <dd>이동</dd>
+              <dt>휠 · 핀치</dt>
+              <dd>확대 · 축소</dd>
               <dt>← →</dt>
-              <dd>Previous · next</dd>
+              <dd>이전 · 다음</dd>
               <dt>Space · Esc</dt>
-              <dd>Back out</dd>
+              <dd>뒤로 가기</dd>
             </dl>
-            <p className={t.helpHead}>Contact</p>
+            <p className={t.helpHead}>연락</p>
             <ul className={t.helpLinks}>
               <li>
                 <a href={`mailto:${profile.email}`}>{profile.email}</a>
@@ -1339,7 +1367,7 @@ export default function Tv() {
               </li>
               <li>
                 <a href={profile.resume} target="_blank" rel="noopener noreferrer">
-                  Resume ↗
+                  이력서 ↗
                 </a>
               </li>
             </ul>
@@ -1348,13 +1376,16 @@ export default function Tv() {
       </AnimatePresence>
 
       <a data-chrome className={`${a5.heroOpenSticker} ${t.sticker}`} href={`mailto:${profile.email}`} aria-label="이메일로 연락하기">
-        <img src={sticker} alt="" draggable={false} />
+        <svg className={t.stickerShape} viewBox="-6 -4 264 146" aria-hidden="true">
+          <path d={LOZENGE} fill="#1d8139" />
+          <path d={LOZENGE_IN} fill="none" stroke="var(--color-yellow)" strokeWidth="4" />
+        </svg>
         <span className={t.stickerOpen}>
           OPEN
           <br />
           TO WORK
         </span>
-        <small className={t.stickerOpen}>LET’S TALK</small>
+        <small className={t.stickerOpen}>Let’s Talk</small>
         <span className={t.stickerHello}>
           SAY
           <br />

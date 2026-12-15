@@ -199,8 +199,12 @@ const host = (url: string | null) => (url ? new URL(url).host.replace(/^www\./, 
 const years = timeline.map((p) => p.year.split(" - ")).flat().sort();
 
 function content(): Omit<Tile, "x" | "y">[] {
-  // newest work first, so it sits nearest the room
-  const recent = [...projects].sort((a, b) => b.startedAt.localeCompare(a.startedAt));
+  // Lead with the strongest, most distinctive case; keep the rest newest first.
+  const recent = [...projects].sort((a, b) => {
+    if (a.id === "10") return -1;
+    if (b.id === "10") return 1;
+    return b.startedAt.localeCompare(a.startedAt);
+  });
   const work = recent.map((p) => {
     const [w, h] = DEVICE_SIZE[DEVICE[p.id]];
     return {
@@ -233,7 +237,7 @@ function content(): Omit<Tile, "x" | "y">[] {
       h: 380,
       label: "Skills",
       title: "What I do",
-      desc: "The stack I build with, every single day.",
+      desc: "React, TypeScript, design systems, and AI-assisted workflows I use to build reliable admin products.",
     },
     {
       id: "career",
