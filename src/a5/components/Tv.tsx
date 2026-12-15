@@ -50,6 +50,17 @@ const DEEPEST = 2.2;
 const LOOK = { x: 90, y: 60, easeMs: 300, eyeMs: 180, openScale: 0.5 };
 const PRESS = { depth: 0.08, inMs: 160, outMs: 100, speedMs: 60, glide: 0.02, stillMs: 40, backMs: 280, heldMs: 60 };
 const approach = (dt: number, ms: number) => 1 - Math.exp(-dt / ms);
+// Slash commands such as "/ds-make" must not break at their hyphen when a caption wraps.
+const keepCommandsWhole = (text: string) =>
+  text.split(/(\/[a-z]+(?:-[a-z]+)+)/g).map((part, i) =>
+    i % 2 ? (
+      <span key={i} style={{ whiteSpace: "nowrap" }}>
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
 // The plane's dots, as on the reference: every 40 plane px, radius 1.8, scaled with the camera.
 const DOTS = { step: 40, radius: 1.8 };
 
@@ -1193,7 +1204,7 @@ export default function Tv() {
                 animate={{ clipPath: "inset(0 0% 0 0)" }}
                 transition={{ duration: 0.5, delay: 0.18, ease: "linear" }}
               >
-                {cap.tile.desc}
+                {keepCommandsWhole(cap.tile.desc)}
               </motion.p>
               {cap.mode === "open" && cap.tile.project && (
                 <motion.p
@@ -1276,23 +1287,6 @@ export default function Tv() {
           />
         </svg>
       )}
-
-      <AnimatePresence>
-        {!cap && (
-          <motion.a
-            data-chrome
-            className={t.featuredCase}
-            href="/work/dowhat"
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0, transition: { delay: 2.4 } }}
-            exit={{ opacity: 0, y: -4, transition: { duration: 0.15 } }}
-            aria-label="대표 사례 Dowhat DS: AI 워크플로 보기"
-          >
-            <span>대표 사례 · AI 워크플로</span>
-            <strong>Dowhat DS 자세히 보기 ↗</strong>
-          </motion.a>
-        )}
-      </AnimatePresence>
 
       <AnimatePresence>
         {!touched && (
