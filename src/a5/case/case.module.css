@@ -284,17 +284,18 @@
 .root .cv .fine { margin: 0; padding: 10px 16px; border-top: 1px solid var(--line); color: var(--fg-3); }
 
 /* ---- try it ---- */
-.root .tryInput { display: grid; gap: 12px; padding: 20px; border-radius: 20px; background: var(--box); }
-.root .tryInput label { color: var(--fg-2); font-size: 14px; }
-.root .tryInput textarea { width: 100%; padding: 12px 14px; resize: vertical; border: 1px solid var(--line-2); border-radius: 12px; background: #fff; color: var(--fg); font: 400 16px/1.55 var(--sans); word-break: keep-all; }
-.root .tryInput textarea:focus { border-color: var(--fg); outline: none; }
+.root .tryInput { display: grid; gap: 14px; padding: 28px; border-radius: 16px; background: #000; }
+.root .tryInput label { color: #8b95a1; font-size: 14px; font-weight: 600; }
+.root .tryInput textarea { width: 100%; padding: 16px 18px; resize: vertical; border: 1px solid #2a2d33; border-radius: 12px; background: #15171a; color: #fff; font: 400 16px/1.6 var(--sans); word-break: keep-all; transition: border-color 0.2s, box-shadow 0.2s; }
+.root .tryInput textarea:focus { border-color: #ffee00; box-shadow: 0 0 0 3px rgba(255, 238, 0, 0.15); outline: none; }
 .root .tryRow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
 .root .presets { display: flex; flex-wrap: wrap; gap: 6px; }
-.root .presets button { height: 32px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 999px; background: #fff; color: var(--fg-2); font-size: 13px; }
-@media (hover: hover) { .root .presets button:hover { color: var(--fg); border-color: var(--fg-3); } }
-.root .run { height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--fg); color: #fff; font: 500 15px var(--sans); }
-.root .run:active { transform: scale(0.98); }
-.root .run:disabled { background: var(--line-2); color: var(--fg-3); cursor: not-allowed; }
+.root .presets button { height: 36px; padding: 0 14px; border: 1px solid #2a2d33; border-radius: 999px; background: #15171a; color: #c9cdd2; font-size: 13px; transition: border-color 0.2s, color 0.2s; }
+@media (hover: hover) { .root .presets button:hover { color: #fff; border-color: #6b7684; } }
+.root .run { height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: #ffee00; color: #000; font: 700 15px var(--mono); transition: transform 0.15s; }
+.root .run:active { transform: scale(0.97); }
+.root .run:disabled { background: #2a2d33; color: #6b7684; cursor: not-allowed; }
+.root .tryInput .fine { margin-top: 0; color: #6b7684; }
 .root .out { margin-top: 16px; display: grid; gap: 12px; justify-items: start; }
 .root .out > :not(.seg) { width: 100%; }
 .root .code { max-height: 480px; overflow: auto; margin: 0; padding: 16px; border-radius: 16px; background: #141518; font: 400 12.5px/1.7 var(--mono); }

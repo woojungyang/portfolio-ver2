@@ -9,7 +9,8 @@ import a from "./article.module.css";
 const CODE: { t: string; bad?: 1 | 2 }[] = [
   { t: "// pages/LostFoundPage.tsx" },
   { t: "<PagePanel>" },
-  { t: "  <div style={{ marginTop: 12, padding: '8px 16px', color: '#16835d', background: '#e5f5ee' }}>", bad: 1 },
+  { t: "  <div style={{ marginTop: 12, padding: '8px 16px',", bad: 1 },
+  { t: "               color: '#16835d', background: '#e5f5ee' }}>", bad: 1 },
   { t: "    <LostFoundTable rows={items} loading={isLoading} pagination={pagination} />" },
   { t: "  </div>", bad: 1 },
   { t: "</PagePanel>" },
@@ -32,7 +33,7 @@ export function ViolationQuiz() {
         {CODE.map((l, i) => (
           <code key={i} data-bad={shown && l.bad ? l.bad : undefined}>
             {l.t || " "}
-            {shown && l.bad && (l.t.includes("<div") || l.t.includes("EmptyState")) && <i>{l.bad}</i>}
+            {shown && l.bad && (l.t.includes("<div style") || l.t.includes("EmptyState")) && <i>{l.bad}</i>}
           </code>
         ))}
       </pre>
