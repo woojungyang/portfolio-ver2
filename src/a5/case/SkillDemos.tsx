@@ -3,7 +3,7 @@
 //  - Anatomy:    the files a skill is made of (real paths and line counts from the DS repo)
 //  - MakeDemo:   request → whole page (v0-style), rendered live with the real DS
 //  - FixDemo:    before/after with detector labels on the two violations of the real test run
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import CodeViewer from "./CodeViewer";
 import { sampleRows, type Spec } from "./makeFromPrompt";
 import s from "./story.module.css";
@@ -82,50 +82,79 @@ const FIX = `// FILE_AUDIT · LostFoundTable.tsx
 -  empty={{ content: <EmptyState size="md" … /> }}
 +  empty={{ content: <EmptyState size="sm" … /> }}`;
 
+type ChainStep = { no: string; name: string; tag: string; rule: string; role: string; without: string; code: string };
+const CHAIN: ChainStep[] = [
+  { no: "01", name: "JSDoc", tag: "원본은 한 곳", code: JSDOC,
+    rule: "값마다 쓰는 자리를 한 줄씩. sm 표 안 · md 목록 · lg 전체 페이지 (계약 14 jsdoc-grammar)",
+    role: "사람이 IDE 에서 읽는 설명 = 에이전트가 인용하는 조항",
+    without: "기준이 3천 줄 문서와 기준 코드에 흩어져, 화면마다 다시 탐색" },
+  { no: "02", name: "ds.api.json", tag: "752 심볼", code: API,
+    rule: "요약 없이 원문 그대로 옮김 (extract-contract.mjs · ts-morph)",
+    role: "에이전트가 읽는 유일한 기준. 패키지와 함께 배포",
+    without: "읽은 범위가 실행마다 달라, 같은 화면도 판정이 매번 다름" },
+  { no: "03", name: "계약 packet", tag: "쓰는 것만", code: PACKET,
+    rule: "화면이 쓰는 컴포넌트만 잘라냄. 없는 이름이면 exit 3",
+    role: "packet 밖 prop 은 ‘존재하지 않는다’ — 쓸 수 없음",
+    without: "타입을 일부만 인용한 채 판정" },
+  { no: "04", name: "판정 · 수정", tag: "근거 인용", code: FIX,
+    rule: "수정마다 clause(조항 원문) · evidence(파일:줄) · action 필수",
+    role: "01 의 sm 문장을 근거로 LostFoundTable.tsx:69 md → sm",
+    without: "보고만 믿다가 빈 자료로 “위반 0건” 보고" },
+];
+const HIT = /'sm'|compact|embedded contexts|"clause"/;
+const STEP_MS = 4200;
+
 export function JsdocChain() {
-  // [no, name, lead, rule, role, without, code]
-  const steps: [string, string, string, string, string, string, string][] = [
-    ["01", "JSDoc", "컴포넌트 코드 옆에 언제 · 어떻게 쓰는지 적습니다. 규칙의 원본은 여기 한 곳입니다.",
-      "prop 하나마다 값별로 ‘어디에 쓰는지’를 한 줄씩 씁니다. 예시처럼 sm 은 표 안, md 는 목록 · 카드, lg 는 전체 페이지. 문법은 계약 14번(jsdoc-grammar)으로 정해 두었습니다.",
-      "사람이 IDE 에서 보는 설명과 에이전트가 판정할 때 인용하는 조항이 같은 문장입니다. 규칙을 바꾸려면 이 주석만 고치면 됩니다.",
-      "1차 구조에선 기준이 3천 줄 규약 문서와 기준 코드에 흩어져 있어, 에이전트가 화면마다 그걸 전부 다시 탐색했습니다.",
-      JSDOC],
-    ["02", "ds.api.json", "빌드 때 ts-morph 가 모든 JSDoc 을 심볼 단위로 원문 그대로 모읍니다. 지금 752개 심볼.",
-      "요약하거나 다시 쓰지 않습니다. 주석 문장을 한 글자도 바꾸지 않고 심볼 → prop → 문장 구조로만 옮깁니다(scripts/ds-rules/extract-contract.mjs).",
-      "에이전트가 읽는 유일한 기준 파일입니다. 패키지와 함께 배포돼 소비 앱에서도 같은 버전의 규칙을 읽습니다.",
-      "에이전트가 직접 찾아 읽게 두면 읽은 범위가 실행마다 달라지고, 같은 화면을 두고도 판정이 매번 달랐습니다.",
-      API],
-    ["03", "계약 packet", "화면이 실제로 쓰는 컴포넌트의 계약만 잘라 에이전트에게 줍니다.",
-      "/ds-fix 는 잠근 파일들이 import 한 컴포넌트만, /ds-make 는 시안에 적은 컴포넌트 이름만 packet 으로 만듭니다. ds.api.json 에 없는 이름이면 스크립트가 exit 3 으로 멈춥니다.",
-      "에이전트는 문서를 찾으러 다니지 않고 이 packet 안에서만 판단합니다. packet 에 없는 prop 은 ‘존재하지 않는다’고 적혀 있어서 쓸 수 없습니다.",
-      "1차에선 타입 정의를 일부만 인용한 채 판정했습니다. 인용하지 않은 부분은 판정 근거에서 빠졌어요.",
-      PACKET],
-    ["04", "판정 · 수정", "에이전트는 조항 원문을 인용해야만 수정할 수 있습니다.",
-      "수정 하나마다 FILE_AUDIT 에 clause(조항 원문) · evidence(파일:줄) · action 을 함께 적어야 합니다. 근거 조항이 없는 수정은 하지 않습니다.",
-      "아래는 실제 /ds-fix 실행에서 01 의 문장(‘sm — compact, embedded contexts’)을 근거로 표 안 EmptyState 를 md → sm 으로 고친 한 줄입니다.",
-      "1차에선 에이전트의 보고만 보고 끝냈고, 빈 자료로 “위반 0건”이라 보고한 사고가 거기서 나왔습니다. 조항 · 줄 번호가 있으면 사람이 바로 대조할 수 있습니다.",
-      FIX],
-  ];
+  const [at, setAt] = useState(0);
+  const [auto, setAuto] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = root.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(([e]) => setAuto(e.isIntersecting), { threshold: 0.35 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!auto) return;
+    const t = setTimeout(() => setAt((i) => (i + 1) % CHAIN.length), STEP_MS);
+    return () => clearTimeout(t);
+  }, [auto, at]);
+  const step = CHAIN[at];
+  const pick = (i: number) => { setAt(i); setAuto(false); };
   return (
-    <ol className={s.chain}>
-      {steps.map(([n, name, desc, rule, role, without, code]) => (
-        <li key={n}>
-          <div className={s.chainHead}>
-            <span>{n}</span>
-            <b>{name}</b>
-          </div>
-          <p>{desc}</p>
-          <dl className={s.chainMeta}>
-            <dt>규칙</dt><dd>{rule}</dd>
-            <dt>역할</dt><dd>{role}</dd>
-            <dt>없으면</dt><dd>{without}</dd>
-          </dl>
-          <pre>
-            <code>{code}</code>
-          </pre>
-        </li>
-      ))}
-    </ol>
+    <div ref={root} className={s.jpipe} style={{ ["--at" as string]: at, ["--ms" as string]: `${STEP_MS}ms` }}>
+      <ol className={s.jpipeTrack} role="tablist" aria-label="JSDoc 한 문장이 수정 근거가 되기까지">
+        <i className={s.jpipeRail}><b /></i>
+        {CHAIN.map((c, i) => (
+          <li key={c.no} data-on={i === at || undefined} data-past={i < at || undefined}>
+            <button type="button" role="tab" aria-selected={i === at} onClick={() => pick(i)}>
+              <span className={s.jpipeDot}>{c.no}</span>
+              <b>{c.name}</b>
+              <em>{c.tag}</em>
+              {i === at && auto && <u key={`p${at}`} className={s.jpipeTimer} />}
+            </button>
+          </li>
+        ))}
+      </ol>
+      <div className={s.jpipeStage} key={at}>
+        <pre className={s.jpipeCode}>
+          {step.code.split("\n").map((ln, i) => (
+            <code key={i} style={{ ["--l" as string]: i }}
+              data-hit={HIT.test(ln) || undefined}
+              data-diff={ln.startsWith("-") ? "del" : ln.startsWith("+") ? "add" : undefined}>
+              {ln || " "}
+            </code>
+          ))}
+        </pre>
+        <dl className={s.jpipeMeta}>
+          <div><dt>규칙</dt><dd>{step.rule}</dd></div>
+          <div><dt>역할</dt><dd>{step.role}</dd></div>
+          <div data-bad=""><dt>없던 때</dt><dd>{step.without}</dd></div>
+        </dl>
+      </div>
+      <p className={s.jpipeHint}>노란 줄이 같은 문장입니다. JSDoc 주석 한 줄이 계약 파일 · packet 을 거쳐 실제 수정의 근거로 인용됩니다.</p>
+    </div>
   );
 }
 

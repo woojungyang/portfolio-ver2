@@ -222,13 +222,8 @@ export default function DowhatCase() {
           규칙과 구현이 어긋날 일이 줄어요.
         </p>
         <p className={a.p}>
-          빌드할 때 ts-morph 가 모든 컴포넌트의 JSDoc 과 Props 를 원문 그대로 읽어, 기계가 읽는 계약 파일 하나(<code>ds.api.json</code>, 심볼 752개)로
-          모읍니다. 3천 줄이던 규약 문서는 이 계약을 가리키는 얇은 문서가 됐어요. 쓰면 안 되는 경우도 문장으로 적어 둡니다. “…이 아닌”, “금지”, 둘
-          중 하나만 쓰는 prop, <code>@conflictsWith</code> 같은 문법이에요.
-        </p>
-        <p className={a.p}>
-          처음 퀴즈의 2번을 기억하시나요? 정답의 근거가 바로 이 한 문장이었습니다. EmptyState 의 <code>size</code> JSDoc 이 계약 파일을 거쳐, 실제 수정의
-          근거가 되기까지의 실제 기록이에요.
+          처음 퀴즈의 2번을 기억하시나요? 정답의 근거가 바로 이 한 문장이었습니다. 아래는 EmptyState 의 <code>size</code> 주석 한 줄이 실제 수정의
+          근거가 되기까지의 기록이에요. 단계를 눌러 보세요.
         </p>
         <Fig wide>
           <JsdocChain />
