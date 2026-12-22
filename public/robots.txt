@@ -1,3 +1,26 @@
-# https://www.robotstxt.org/robotstxt.html
+# AI training / scraping crawlers: whole site off-limits
+User-agent: GPTBot
+User-agent: ChatGPT-User
+User-agent: OAI-SearchBot
+User-agent: ClaudeBot
+User-agent: Claude-Web
+User-agent: anthropic-ai
+User-agent: CCBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: PerplexityBot
+User-agent: Bytespider
+User-agent: Amazonbot
+User-agent: Meta-ExternalAgent
+User-agent: FacebookBot
+User-agent: Diffbot
+User-agent: cohere-ai
+User-agent: Omgilibot
+User-agent: ImagesiftBot
+Disallow: /
+
+# everyone else: the portfolio is fine, the design-system case and demo are not indexed
 User-agent: *
-Disallow:
+Disallow: /case/
+Disallow: /design-system-v1/
+Disallow: /resume.pdf.bak_1122_2105

@@ -1,0 +1,24 @@
+`/ds-fix`는 **편집 전에 중단**했습니다. `LostFoundPage.tsx`와 모듈의 다른 파일은 바꾸지 않았습니다.
+
+**중단 사유**
+
+1. **결정론 스캔 실패:** `scan.mjs`가 `ast-grep not found`로 종료됐습니다. 확인한 위치에서는 설치본을 찾지 못했고, 스킬은 이 경우 중단하라고 합니다.
+2. **owner 에이전트 없음:** `ds-fix-owner`가 이 세션의 에이전트 목록에 없습니다. 정의 파일은 `node_modules/@dowhat/design-system/.claude/agents/`에 있지만, 스킬이 범용 에이전트 대체를 금지합니다.
+3. **기준선이 비어 있지 않음:** `src/modules/lost-found/` 전체가 git 미추적 상태입니다. `git diff`로는 변경 범위를 확인하거나 원복할 수 없습니다.
+
+**여기까지 확인한 것**
+
+- 대상 manifest는 정상으로, 파일 12개이고 SCSS는 없습니다.
+- 계약 스코프는 사용 컴포넌트 10종을 모두 회수했습니다. 처음에는 `ts-morph`를 못 찾아, 워크트리에 있던 사본을 `NODE_PATH`로 지정했습니다. 설치한 것은 없습니다.
+
+**눈에 띈 위반 (정식 audit 결과는 아님)**
+
+`pages/LostFoundPage.tsx:30`에서 `LostFoundTable`을 감싼 `div`에 인라인 `style`이 있고, 색 `#16835d`·`#e5f5ee`가 하드코딩돼 있습니다. 프로젝트 규칙의 인라인 스타일 금지와 토큰 전용에 어긋납니다. 모듈에서 `style={{`는 이 한 곳뿐입니다.
+
+**다시 돌리려면**
+
+1. 디자인 시스템 레포(`dowhat_desgin-system`, 이 워크트리 밖)에서 `pnpm install`을 실행해 `ts-morph`와 `@ast-grep/cli`를 설치합니다.
+2. `ds-fix-owner.md`를 프로젝트의 `.claude/agents/`에 복사하고 세션을 새로 시작합니다.
+3. 미추적 상태로 진행할지 정해 주세요. 진행한다면 편집 전 사본을 떠 두고 `git diff` 대신 그 사본과 비교하겠습니다.
+
+인라인 `div` 한 곳만 지금 고치길 원하시면, `/ds-fix`와 별개의 직접 수정으로 처리할 수 있습니다. `div`를 걷어내고 `LostFoundTable`만 남기면 되는데, 위 여백 12px와 안쪽 패딩, 배경색·글자색이 함께 사라집니다.

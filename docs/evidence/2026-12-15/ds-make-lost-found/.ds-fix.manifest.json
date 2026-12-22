@@ -1,0 +1,21 @@
+{
+  "route": "",
+  "dir": "src/modules/lost-found",
+  "entry": "pages/LostFoundPage.tsx",
+  "files": [
+    "pages/LostFoundPage.tsx",
+    "queries/useLostFoundQueries.ts",
+    "stores/lostFound.store.ts",
+    "ui/LostFoundTable.tsx",
+    "ui/LostFoundToolbar.tsx",
+    "ui/LostItemDrawer.tsx",
+    "model/types.ts",
+    "repository/lostFound.repository.ts",
+    "model/lostFound.model.ts",
+    "api/lostFound.api.ts",
+    "model/lostFound.raw.ts",
+    "api/__mock__/lostFound.mock.ts"
+  ],
+  "styleFiles": [],
+  "generatedAt": "2026-12-16T14:44:13.177Z"
+}

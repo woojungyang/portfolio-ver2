@@ -1,0 +1,38 @@
+diff --git a/packages/modules/housekeeping/src/modules/lost-found/pages/LostFoundPage.tsx b/packages/modules/housekeeping/src/modules/lost-found/pages/LostFoundPage.tsx
+index ecf23cef6..e3bd76455 100644
+--- a/packages/modules/housekeeping/src/modules/lost-found/pages/LostFoundPage.tsx
++++ b/packages/modules/housekeeping/src/modules/lost-found/pages/LostFoundPage.tsx
+@@ -27,14 +27,12 @@ function LostFoundBody() {
+         {isLoadingError ? (
+           <EmptyState size="lg" title={t('message.load_failed')} description={t('message.load_failed_desc')} />
+         ) : (
+-          <div style={{ marginTop: 12, padding: '8px 16px', color: '#16835d', background: '#e5f5ee' }}>
+-            <LostFoundTable
+-              rows={items}
+-              loading={isLoading}
+-              pagination={pagination}
+-              onPageChange={onPageChange}
+-            />
+-          </div>
++          <LostFoundTable
++            rows={items}
++            loading={isLoading}
++            pagination={pagination}
++            onPageChange={onPageChange}
++          />
+         )}
+       </PagePanel>
+ 
+diff --git a/packages/modules/housekeeping/src/modules/lost-found/ui/LostFoundTable.tsx b/packages/modules/housekeeping/src/modules/lost-found/ui/LostFoundTable.tsx
+index b20e7ec9c..afb7f8ee5 100644
+--- a/packages/modules/housekeeping/src/modules/lost-found/ui/LostFoundTable.tsx
++++ b/packages/modules/housekeeping/src/modules/lost-found/ui/LostFoundTable.tsx
+@@ -66,7 +66,7 @@ export function LostFoundTable({ rows, loading, pagination, onPageChange }: Lost
+       rowClick={(r) => openItem(r.id)}
+       pagination={pagination}
+       onPageChange={onPageChange}
+-      empty={{ content: <EmptyState size="md" title={t('message.empty')} /> }}
++      empty={{ content: <EmptyState size="sm" title={t('message.empty')} /> }}
+     />
+   );
+ }

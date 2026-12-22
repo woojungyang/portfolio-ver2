@@ -1,0 +1,43 @@
+분실물 관리 목록 화면을 `src/modules/lost-found`에 만들었고, 라우트는 `/lost-found`입니다. 메뉴는 하우스키핑 '기록' 그룹에 넣었습니다. **브라우저에서는 아직 확인하지 않았습니다.**
+
+**화면 구성**
+- 상단: 습득일 기간(기본 최근 30일), 보관 상태(전체/보관중/반환완료/폐기), 키워드 검색
+- 표: **상태**·습득일·물품명·습득 장소·객실·보관 위치. 페이지는 서버 페이징입니다.
+- 행 클릭: 읽기 전용 상세 Drawer (단건 조회로 채움)
+
+**요청과 다른 점**
+- **상태 컬럼을 맨 앞에 뒀습니다.** 프로젝트 규칙(상태 컬럼은 맨 앞)을 따랐습니다. 말씀하신 순서대로 맨 뒤가 맞다면 바로 옮기겠습니다.
+- **컬럼 설정 기어는 없습니다.** 자매 화면에는 있지만, 그 방식이 DS에서 deprecated라 스캔에 걸렸고 요청에도 없었습니다.
+
+**배포 전에 알아야 할 것**
+- **분실물 서버 API가 없습니다.** 계약(`lostFound.raw.ts`)은 제가 제안한 초안이라 BE 확인이 필요합니다.
+- dev에서는 영문 가짜 데이터 8건이 보이고, **운영 빌드에서는 "불러오지 못했습니다"가 뜹니다.** 메뉴는 이미 노출되므로, API 전에 배포한다면 `navManifest.tsx`의 메뉴 한 줄을 주석 처리하세요.
+
+**게이트 결과**
+
+| 항목 | 결과 |
+|---|---|
+| DS 스캔 | 위반 0건 (처음 1건 나온 것을 수정) |
+| 인라인 `style=` | 0건 |
+| `pnpm gates` | 26개 통과 |
+| 새 단위 테스트 | 2개 통과 |
+| 모듈 타입 체크 | 새 파일 오류 0건. 다른 파일에 오류 71건이 남아 있고, 확인한 일부는 DS 링크의 타입 중복이었습니다 |
+| host 타입 체크 | **확인 못 함** (타입 정의를 찾지 못해 실패) |
+| `pnpm docs:modules:check` | **실패** (문서 4개가 낡음). `housekeeping.md`와 `_overview.md`는 `pnpm docs:modules`로 갱신이 필요할 수 있습니다. 다른 모듈 문서도 바뀌므로 실행하지 않았습니다 |
+
+- DS 스캔에 필요한 `ast-grep`은 임시 폴더에만 설치했습니다. `ts-morph`는 저장소에 있던 사본을 썼습니다.
+- `ds-consultant`는 따로 부르지 않고, `/ds-make`의 계약 확인 단계로 대신했습니다.
+
+```json
+CREATE_REPORT {
+  "entry": "src/modules/lost-found/pages/LostFoundPage.tsx",
+  "created": ["src/modules/lost-found/**", "src/locales/{ko,en,ja,zh}/domains/hk-lost-found.json"],
+  "edited": ["screenRegistry.tsx", "locales/*/housekeeping.json", "host: integrations/index.tsx, navManifest.tsx, locales/*/shell.json"],
+  "components": [
+    "ListPageTemplate + PagePanel: header에 툴바, 본문에 표 (설명과 일치)",
+    "DataFilter: title + search/date-range/select (설명과 일치)",
+    "DataTable: rowClick + 내장 pagination (설명과 일치)",
+    "ViewDrawer + DataList: 읽기 전용 상세 (기존 리마크 화면과 같은 조립)"
+  ]
+}
+```

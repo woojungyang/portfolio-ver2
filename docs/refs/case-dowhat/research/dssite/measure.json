@@ -1,0 +1,779 @@
+{
+ "seed": {
+  "home": {
+   "url": "https://seed-design.io/",
+   "title": "SEED Design System",
+   "h1": "\"Pretendard Variable\" 52px/700 rgb(255, 255, 255) lh56.16px",
+   "h2": "\"Pretendard Variable\" 28px/700 rgb(255, 255, 255) lh33.6px",
+   "body": "\"Pretendard Variable\" 16px/400 rgb(26, 28, 32) lh24px",
+   "bg": "rgb(255, 255, 255)",
+   "side": "1044,82",
+   "status": "Get Started Foundations Components Patterns Develop AI & Too"
+  },
+  "overview": {
+   "url": "https://seed-design.io/react/components/action-button",
+   "title": "Action Button",
+   "h1": "\"Pretendard Variable\" 60px/500 rgb(26, 28, 32) lh66px",
+   "h2": "\"Pretendard Variable\" 24px/500 rgb(26, 28, 32) lh31.9999px",
+   "body": "\"Pretendard Variable\" 16px/400 rgb(26, 28, 32) lh24px",
+   "bg": "rgb(255, 255, 255)",
+   "side": "0,240",
+   "status": "Skip to Content Get Started Foundations Components Patterns "
+  },
+  "component": {
+   "url": "https://seed-design.io/foundations/color/overview",
+   "title": "",
+   "h1": "\"Pretendard Variable\" 24px/500 rgb(26, 28, 32) lh32px",
+   "h2": null,
+   "body": "\"Pretendard Variable\" 16px/400 rgb(26, 28, 32) lh24px",
+   "bg": "rgb(255, 255, 255)",
+   "side": null,
+   "status": "Skip to Content Get Started Foundations Components Patterns "
+  },
+  "color": {
+   "url": "https://seed-design.io/react/components/action-button",
+   "title": "Action Button",
+   "h1": "\"Pretendard Variable\" 60px/500 rgb(26, 28, 32) lh66px",
+   "h2": "\"Pretendard Variable\" 24px/500 rgb(26, 28, 32) lh31.9999px",
+   "body": "\"Pretendard Variable\" 16px/400 rgb(26, 28, 32) lh24px",
+   "bg": "rgb(255, 255, 255)",
+   "side": "0,240",
+   "status": "Skip to Content Get Started Foundations Components Patterns "
+  }
+ },
+ "geist": {
+  "home": {
+   "url": "https://vercel.com/geist/introduction",
+   "title": "Geist Design System",
+   "h1": "GeistSans 40px/600 rgb(23, 23, 23) lh48px",
+   "h2": null,
+   "body": "GeistSans 16px/400 rgb(23, 23, 23) lh24px",
+   "bg": "rgb(255, 255, 255)",
+   "side": "110,1220",
+   "status": "Geist Design System  Search Geist ⌘ K Select a display theme"
+  },
+  "overview": {
+   "url": "https://vercel.com/geist/introduction",
+   "title": "Geist Design System",
+   "h1": "GeistSans 40px/600 rgb(23, 23, 23) lh48px",
+   "h2": null,
+   "body": "GeistSans 16px/400 rgb(23, 23, 23) lh24px",
+   "bg": "rgb(255, 255, 255)",
+   "side": "110,1220",
+   "status": "Geist Design System  Search Geist ⌘ K Select a display theme"
+  },
+  "component": {
+   "url": "https://vercel.com/geist/button",
+   "title": "Button",
+   "h1": "GeistSans 40px/600 rgb(23, 23, 23) lh48px",
+   "h2": "GeistSans 24px/600 rgb(23, 23, 23) lh32px",
+   "body": "GeistSans 16px/400 rgb(23, 23, 23) lh24px",
+   "bg": "rgb(255, 255, 255)",
+   "side": "110,1220",
+   "status": "Geist Design System  Search Geist ⌘ K Select a display theme"
+  },
+  "color": {
+   "url": "https://vercel.com/geist/colors",
+   "title": "Colors",
+   "h1": "GeistSans 40px/600 rgb(23, 23, 23) lh48px",
+   "h2": "GeistSans 24px/600 rgb(23, 23, 23) lh32px",
+   "body": "GeistSans 16px/400 rgb(23, 23, 23) lh24px",
+   "bg": "rgb(255, 255, 255)",
+   "side": "110,1220",
+   "status": "Geist Design System  Search Geist ⌘ K Select a display theme"
+  }
+ },
+ "radix": {
+  "home": {
+   "url": "https://www.radix-ui.com/",
+   "title": "Radix UI",
+   "h1": "adobeTextPro 66px/400 rgb(28, 32, 36) lh60px",
+   "h2": null,
+   "body": "untitledSans 16px/400 rgb(32, 32, 32) lhnormal",
+   "bg": "rgba(0, 0, 0, 0)",
+   "side": "39,384",
+   "status": "Radix Homepage Made by WorkOS Themes Primitives Icons Colors"
+  },
+  "overview": {
+   "url": "https://www.radix-ui.com/themes/docs/components/button",
+   "title": "Button – Radix Themes",
+   "h1": "untitledSans 35px/500 rgb(28, 32, 36) lh40px",
+   "h2": "untitledSans 24px/500 rgb(28, 32, 36) lh30px",
+   "body": "untitledSans 16px/400 rgb(32, 32, 32) lhnormal",
+   "bg": "rgba(0, 0, 0, 0)",
+   "side": "1190,250",
+   "status": "Radix Homepage Made by WorkOS Themes Primitives Icons Colors"
+  },
+  "component": {
+   "url": "https://www.radix-ui.com/themes/docs/components/button",
+   "title": "Button – Radix Themes",
+   "h1": "untitledSans 35px/500 rgb(28, 32, 36) lh40px",
+   "h2": "untitledSans 24px/500 rgb(28, 32, 36) lh30px",
+   "body": "untitledSans 16px/400 rgb(32, 32, 32) lhnormal",
+   "bg": "rgba(0, 0, 0, 0)",
+   "side": "1190,250",
+   "status": "Radix Homepage Made by WorkOS Themes Primitives Icons Colors"
+  },
+  "color": {
+   "url": "https://www.radix-ui.com/themes/docs/theme/color",
+   "title": "Color – Radix Themes",
+   "h1": "untitledSans 35px/500 rgb(28, 32, 36) lh40px",
+   "h2": "untitledSans 24px/500 rgb(28, 32, 36) lh30px",
+   "body": "untitledSans 16px/400 rgb(32, 32, 32) lhnormal",
+   "bg": "rgba(0, 0, 0, 0)",
+   "side": "1190,250",
+   "status": "Radix Homepage Made by WorkOS Themes Primitives Icons Colors"
+  }
+ },
+ "shadcn": {
+  "home": {
+   "url": "https://ui.shadcn.com/",
+   "title": "shadcn/ui - The Foundation for your Design System",
+   "h1": "Geist 48px/600 lab(0 0 0) lh52.8px",
+   "h2": null,
+   "body": "Geist 16px/400 rgb(0, 0, 0) lh24px",
+   "bg": "rgba(0, 0, 0, 0)",
+   "side": "24,153",
+   "status": "Home Docs Components Blocks Charts Directory Typeset Create "
+  },
+  "overview": {
+   "url": "https://ui.shadcn.com/docs/components",
+   "title": "Components - shadcn/ui",
+   "h1": "Geist 30px/600 lab(0 0 0) lh36px",
+   "h2": "Geist 18.75px/600 lab(0 0 0) lh26.25px",
+   "body": "Geist 16px/400 rgb(0, 0, 0) lh24px",
+   "bg": "rgba(0, 0, 0, 0)",
+   "side": "8,1424",
+   "status": "Home Docs Components Blocks Charts Directory Typeset Create "
+  },
+  "component": {
+   "url": "https://ui.shadcn.com/docs/components/base/button",
+   "title": "Button - shadcn/ui",
+   "h1": "Geist 30px/600 lab(0 0 0) lh36px",
+   "h2": "Geist 18.75px/600 lab(0 0 0) lh26.25px",
+   "body": "Geist 16px/400 rgb(0, 0, 0) lh24px",
+   "bg": "rgba(0, 0, 0, 0)",
+   "side": "8,1424",
+   "status": "Home Docs Components Blocks Charts Directory Typeset Create "
+  },
+  "color": {
+   "url": "https://ui.shadcn.com/colors",
+   "title": "Tailwind Colors in Every Format - shadcn/ui",
+   "h1": "Geist 48px/600 lab(0 0 0) lh52.8px",
+   "h2": "Geist 14px/500 rgb(0, 0, 0) lh20px",
+   "body": "Geist 16px/400 rgb(0, 0, 0) lh24px",
+   "bg": "rgba(0, 0, 0, 0)",
+   "side": null,
+   "status": "Home Docs Components Blocks Charts Directory Typeset Create "
+  }
+ },
+ "primer": {
+  "home": {
+   "url": "https://primer.style/",
+   "title": "Primer",
+   "h1": "\"Mona Sans\" 56px/440 rgb(0, 0, 0) lh61.6px",
+   "h2": "\"Mona Sans\" 34px/500 rgb(88, 99, 91) lh44.2px",
+   "body": "-apple-system 16px/400 rgb(0, 0, 0) lh24px",
+   "bg": "rgb(255, 255, 255)",
+   "side": "119,1137",
+   "status": "Skip to main content Primer Product UI Brand UI Octicons Acc"
+  },
+  "overview": {
+   "url": "https://primer.style/product/components/",
+   "title": "Components | Primer",
+   "h1": "\"Mona Sans\" 40px/460 rgb(0, 0, 0) lh48px",
+   "h2": "\"Mona Sans\" 24px/700 rgb(31, 35, 40) lh36px",
+   "body": "-apple-system 16px/400 rgb(0, 0, 0) lh24px",
+   "bg": "rgb(255, 255, 255)",
+   "side": "119,1137",
+   "status": "Skip to main content Skip to filter input Primer Product UI "
+  },
+  "component": {
+   "url": "https://primer.style/product/components/button/",
+   "title": "Button | Primer",
+   "h1": "\"Mona Sans\" 40px/460 rgb(0, 0, 0) lh48px",
+   "h2": "\"Mona Sans\" 24px/700 rgb(31, 35, 40) lh36px",
+   "body": "-apple-system 16px/400 rgb(0, 0, 0) lh24px",
+   "bg": "rgb(255, 255, 255)",
+   "side": "119,1137",
+   "status": "Skip to main content Skip to filter input Primer Product UI "
+  },
+  "color": {
+   "url": "https://primer.style/product/primitives/color/",
+   "title": "Color | Primer",
+   "h1": "\"Mona Sans\" 40px/460 rgb(0, 0, 0) lh48px",
+   "h2": "\"Mona Sans\" 24px/700 rgb(31, 35, 40) lh36px",
+   "body": "-apple-system 16px/400 rgb(0, 0, 0) lh24px",
+   "bg": "rgb(255, 255, 255)",
+   "side": "119,1137",
+   "status": "Skip to main content Skip to filter input Primer Product UI "
+  }
+ },
+ "polaris": {
+  "home": {
+   "url": "https://shopify.dev/docs/api/polaris",
+   "title": "Polaris references",
+   "h1": "Inter 32px/600 rgb(32, 34, 35) lh40px",
+   "h2": "Inter 24px/600 rgb(32, 34, 35) lh28px",
+   "body": "Inter 16px/400 rgb(68, 71, 74) lh24px",
+   "bg": "rgb(255, 255, 255)",
+   "side": "0,284",
+   "status": "Skip to main content Apps Storefronts Agents References Chan"
+  },
+  "overview": {
+   "url": "https://shopify.dev/docs/api/polaris",
+   "title": "Polaris references",
+   "h1": "Inter 32px/600 rgb(32, 34, 35) lh40px",
+   "h2": "Inter 24px/600 rgb(32, 34, 35) lh28px",
+   "body": "Inter 16px/400 rgb(68, 71, 74) lh24px",
+   "bg": "rgb(255, 255, 255)",
+   "side": "0,284",
+   "status": "Skip to main content Apps Storefronts Agents References Chan"
+  },
+  "component": {
+   "url": "https://shopify.dev/docs/api/polaris",
+   "title": "Polaris references",
+   "h1": "Inter 32px/600 rgb(32, 34, 35) lh40px",
+   "h2": "Inter 24px/600 rgb(32, 34, 35) lh28px",
+   "body": "Inter 16px/400 rgb(68, 71, 74) lh24px",
+   "bg": "rgb(255, 255, 255)",
+   "side": "0,284",
+   "status": "Skip to main content Apps Storefronts Agents References Chan"
+  },
+  "color": {
+   "url": "https://shopify.dev/docs/api/polaris",
+   "title": "Polaris references",
+   "h1": "Inter 32px/600 rgb(32, 34, 35) lh40px",
+   "h2": "Inter 24px/600 rgb(32, 34, 35) lh28px",
+   "body": "Inter 16px/400 rgb(68, 71, 74) lh24px",
+   "bg": "rgb(255, 255, 255)",
+   "side": "0,284",
+   "status": "Skip to main content Apps Storefronts Agents References Chan"
+  }
+ },
+ "carbon": {
+  "home": {
+   "url": "https://www.carbondesignsystem.com/",
+   "title": "Home | Carbon Design System",
+   "h1": "\"IBM Plex Serif\" 94.608px/200 rgb(0, 45, 156) lh104.069px",
+   "h2": "\"IBM Plex Sans\" 16px/600 rgb(22, 22, 22) lh24px",
+   "body": "\"IBM Plex Sans\" 16px/400 rgb(22, 22, 22) lh16px",
+   "bg": "rgb(244, 244, 244)",
+   "side": "1440,256",
+   "status": "Carbon Design System Employee login Search Getting started B"
+  },
+  "overview": {
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/overview/components",
+   "title": "Overview | Carbon Design System",
+   "h1": "\"IBM Plex Serif\" 53.6471px/300 rgb(22, 22, 22) lh62.7671px",
+   "h2": "\"IBM Plex Sans\" 32px/400 rgb(22, 22, 22) lh40px",
+   "body": "\"IBM Plex Sans\" 16px/400 rgb(22, 22, 22) lh16px",
+   "bg": "rgb(244, 244, 244)",
+   "side": "1440,256",
+   "status": "Carbon Design System Employee login Search Getting started B"
+  },
+  "component": {
+   "url": "https://www.carbondesignsystem.com/building-blocks/core/components/button/guidelines",
+   "title": "Button | Carbon Design System",
+   "h1": "\"IBM Plex Serif\" 53.6471px/300 rgb(22, 22, 22) lh62.7671px",
+   "h2": "\"IBM Plex Sans\" 32px/400 rgb(22, 22, 22) lh40px",
+   "body": "\"IBM Plex Sans\" 16px/400 rgb(22, 22, 22) lh16px",
+   "bg": "rgb(244, 244, 244)",
+   "side": "1440,256",
+   "status": "Carbon Design System Employee login Search Getting started B"
+  },
+  "color": {
+   "url": "https://www.carbondesignsystem.com/building-blocks/foundations/color/overview",
+   "title": "Color | Carbon Design System",
+   "h1": "\"IBM Plex Serif\" 53.6471px/300 rgb(22, 22, 22) lh62.7671px",
+   "h2": "\"IBM Plex Sans\" 32px/400 rgb(22, 22, 22) lh40px",
+   "body": "\"IBM Plex Sans\" 16px/400 rgb(22, 22, 22) lh16px",
+   "bg": "rgb(244, 244, 244)",
+   "side": "1440,256",
+   "status": "Carbon Design System Employee login Search Getting started B"
+  }
+ },
+ "antd": {
+  "home": {
+   "url": "https://ant.design/",
+   "title": "Ant Design - The world's second most popular React UI framework",
+   "h1": "AlibabaSans 14px/400 rgba(0, 0, 0, 0.88) lh22px",
+   "h2": "-apple-system 16px/500 rgba(0, 0, 0, 0.88) lh24px",
+   "body": "-apple-system 14px/400 rgba(0, 0, 0, 0.88) lh22px",
+   "bg": "rgb(255, 255, 255)",
+   "side": null,
+   "status": "Ant Design DesignDevelopmentComponentsBlogResources 6.7.4 中 "
+  },
+  "overview": {
+   "url": "https://ant.design/components/overview",
+   "title": "Components Overview - Ant Design",
+   "h1": "AlibabaSans 14px/400 rgba(0, 0, 0, 0.88) lh22px",
+   "h2": "Avenir 24px/500 rgba(0, 0, 0, 0.88) lh32px",
+   "body": "-apple-system 14px/400 rgba(0, 0, 0, 0.88) lh22px",
+   "bg": "rgb(255, 255, 255)",
+   "side": null,
+   "status": "Ant Design DesignDevelopmentComponentsBlogResources 6.7.4 中 "
+  },
+  "component": {
+   "url": "https://ant.design/components/button",
+   "title": "Button - Ant Design",
+   "h1": "AlibabaSans 14px/400 rgba(0, 0, 0, 0.88) lh22px",
+   "h2": "Avenir 24px/500 rgba(0, 0, 0, 0.88) lh32px",
+   "body": "-apple-system 14px/400 rgba(0, 0, 0, 0.88) lh22px",
+   "bg": "rgb(255, 255, 255)",
+   "side": null,
+   "status": "Ant Design DesignDevelopmentComponentsBlogResources 6.7.4 中 "
+  },
+  "color": {
+   "url": "https://ant.design/docs/spec/colors",
+   "title": "Colors - Ant Design",
+   "h1": "AlibabaSans 14px/400 rgba(0, 0, 0, 0.88) lh22px",
+   "h2": "Avenir 24px/500 rgba(0, 0, 0, 0.88) lh32px",
+   "body": "-apple-system 14px/400 rgba(0, 0, 0, 0.88) lh22px",
+   "bg": "rgb(255, 255, 255)",
+   "side": null,
+   "status": "Ant Design DesignDevelopmentComponentsBlogResources 6.7.4 中 "
+  }
+ },
+ "m3": {
+  "home": {
+   "url": "https://m3.material.io/",
+   "title": "Material Design 3 - Google's latest open source design system",
+   "h1": "\"Google Sans\" 96px/475 rgb(28, 27, 29) lh96px",
+   "h2": "\"Google Sans\" 57px/475 rgb(28, 27, 29) lh64px",
+   "body": "\"Google Sans Text\" 16px/400 rgb(31, 31, 31) lh24px",
+   "bg": "rgba(0, 0, 0, 0)",
+   "side": "0,88",
+   "status": "Skip to main content search material_design Home apps Get st"
+  },
+  "overview": {
+   "url": "https://m3.material.io/components",
+   "title": "Components – Material Design 3",
+   "h1": "\"Google Sans\" 96px/475 rgb(28, 27, 29) lh96px",
+   "h2": "\"Google Sans\" 57px/475 rgb(28, 27, 29) lh64px",
+   "body": "\"Google Sans Text\" 16px/400 rgb(31, 31, 31) lh24px",
+   "bg": "rgba(0, 0, 0, 0)",
+   "side": "0,88",
+   "status": "Skip to main content search material_design Home apps Get st"
+  },
+  "component": {
+   "url": "https://m3.material.io/components/buttons/overview",
+   "title": "Buttons – Material Design 3",
+   "h1": "\"Google Sans\" 96px/475 rgb(28, 27, 29) lh96px",
+   "h2": "\"Google Sans\" 24px/475 rgb(28, 27, 29) lh32px",
+   "body": "\"Google Sans Text\" 16px/400 rgb(31, 31, 31) lh24px",
+   "bg": "rgba(0, 0, 0, 0)",
+   "side": "0,88",
+   "status": "Skip to main content search material_design Home apps Get st"
+  },
+  "color": {
+   "url": "https://m3.material.io/styles/color/system/overview",
+   "title": "Color - Material Design 3 - Create personal color schemes",
+   "h1": "\"Google Sans\" 96px/475 rgb(28, 27, 29) lh96px",
+   "h2": "\"Google Sans\" 24px/475 rgb(28, 27, 29) lh32px",
+   "body": "\"Google Sans Text\" 16px/400 rgb(31, 31, 31) lh24px",
+   "bg": "rgba(0, 0, 0, 0)",
+   "side": "0,88",
+   "status": "Skip to main content search material_design Home apps Get st"
+  }
+ },
+ "fluent2": {
+  "home": {
+   "url": "https://fluent2.microsoft.design/",
+   "title": "Home - Fluent 2 Design System",
+   "h1": "\"Segoe UI\" 40px/600 rgb(36, 36, 36) lh52px",
+   "h2": "\"Segoe UI\" 24px/600 rgb(36, 36, 36) lh32px",
+   "body": "\"Segoe UI\" 18px/400 rgb(0, 0, 0) lh20.7px",
+   "bg": "rgb(255, 255, 255)",
+   "side": "0,320",
+   "status": "Skip to main content Search / Theme Employee sign-in Get sta"
+  },
+  "overview": {
+   "url": "https://fluent2.microsoft.design/components/web/react/core/button/usage",
+   "title": "React Button - Fluent 2 Design System",
+   "h1": "\"Segoe UI\" 68px/600 rgb(0, 0, 0) lh92px",
+   "h2": "\"Segoe UI\" 32px/600 rgb(0, 0, 0) lh40px",
+   "body": "\"Segoe UI\" 18px/400 rgb(0, 0, 0) lh20.7px",
+   "bg": "rgb(255, 255, 255)",
+   "side": "0,320",
+   "status": "Skip to main content Search / Theme Employee sign-in Get sta"
+  },
+  "component": {
+   "url": "https://fluent2.microsoft.design/components/web/react/core/button/usage",
+   "title": "React Button - Fluent 2 Design System",
+   "h1": "\"Segoe UI\" 68px/600 rgb(0, 0, 0) lh92px",
+   "h2": "\"Segoe UI\" 32px/600 rgb(0, 0, 0) lh40px",
+   "body": "\"Segoe UI\" 18px/400 rgb(0, 0, 0) lh20.7px",
+   "bg": "rgb(255, 255, 255)",
+   "side": "0,320",
+   "status": "Skip to main content Search / Theme Employee sign-in Get sta"
+  },
+  "color": {
+   "url": "https://fluent2.microsoft.design/color",
+   "title": "Color - Fluent 2 Design System",
+   "h1": "\"Segoe UI\" 68px/600 rgb(0, 0, 0) lh92px",
+   "h2": "\"Segoe UI\" 32px/600 rgb(0, 0, 0) lh40px",
+   "body": "\"Segoe UI\" 18px/400 rgb(0, 0, 0) lh20.7px",
+   "bg": "rgb(255, 255, 255)",
+   "side": "0,320",
+   "status": "Skip to main content Search / Theme Employee sign-in Get sta"
+  }
+ },
+ "mantine": {
+  "home": {
+   "url": "https://mantine.dev/",
+   "title": "Mantine",
+   "h1": "Outfit 72px/450 rgb(0, 0, 0) lh79.2px",
+   "h2": "Outfit 54px/450 rgb(0, 0, 0) lh59.4px",
+   "body": "-apple-system 16px/400 rgb(0, 0, 0) lh24.8px",
+   "bg": "rgb(255, 255, 255)",
+   "side": null,
+   "status": "Mantine 10.0 alpha is now available! Read the release notes "
+  },
+  "overview": {
+   "url": "https://mantine.dev/core/package/",
+   "title": "Get started | Mantine",
+   "h1": "Outfit 40px/600 rgb(0, 0, 0) lh52px",
+   "h2": "Outfit 26px/600 rgb(0, 0, 0) lh35.1px",
+   "body": "-apple-system 16px/400 rgb(0, 0, 0) lh24.8px",
+   "bg": "rgb(255, 255, 255)",
+   "side": null,
+   "status": "Mantine 10.0 alpha is now available! Read the release notes "
+  },
+  "component": {
+   "url": "https://mantine.dev/core/button/",
+   "title": "Button | Mantine",
+   "h1": "Outfit 44px/600 rgb(0, 0, 0) lh57.2px",
+   "h2": "Outfit 26px/600 rgb(0, 0, 0) lh35.1px",
+   "body": "-apple-system 16px/400 rgb(0, 0, 0) lh24.8px",
+   "bg": "rgb(255, 255, 255)",
+   "side": null,
+   "status": "Mantine 10.0 alpha is now available! Read the release notes "
+  },
+  "color": {
+   "url": "https://mantine.dev/theming/colors/",
+   "title": "Colors | Mantine",
+   "h1": "Outfit 40px/600 rgb(0, 0, 0) lh52px",
+   "h2": "Outfit 26px/600 rgb(0, 0, 0) lh35.1px",
+   "body": "-apple-system 16px/400 rgb(0, 0, 0) lh24.8px",
+   "bg": "rgb(255, 255, 255)",
+   "side": null,
+   "status": "Mantine 10.0 alpha is now available! Read the release notes "
+  }
+ },
+ "chakra": {
+  "home": {
+   "url": "https://chakra-ui.com/",
+   "title": "Chakra UI",
+   "h1": "\"Wix Madefor Text\" 48px/600 rgb(9, 9, 11) lh60px",
+   "h2": "\"Wix Madefor Text\" 20px/500 rgb(9, 9, 11) lh30px",
+   "body": "\"Wix Madefor Text\" 16px/400 rgb(9, 9, 11) lh24px",
+   "bg": "rgba(0, 0, 0, 0)",
+   "side": "908,500",
+   "status": "Build faster with Premium Chakra UI Components 💎  Learn mor"
+  },
+  "overview": {
+   "url": "https://chakra-ui.com/docs/components/concepts/overview",
+   "title": "Components | Chakra UI",
+   "h1": "\"Wix Madefor Text\" 30px/600 rgb(9, 9, 11) lh38px",
+   "h2": null,
+   "body": "\"Wix Madefor Text\" 16px/400 rgb(9, 9, 11) lh24px",
+   "bg": "rgba(0, 0, 0, 0)",
+   "side": "32,1376",
+   "status": "Build faster with Premium Chakra UI Components 💎  Learn mor"
+  },
+  "component": {
+   "url": "https://chakra-ui.com/docs/components/button",
+   "title": "Button | Chakra UI",
+   "h1": "\"Wix Madefor Text\" 30px/600 rgb(9, 9, 11) lh38px",
+   "h2": "\"Wix Madefor Text\" 20.8px/600 rgb(9, 9, 11) lh29.12px",
+   "body": "\"Wix Madefor Text\" 16px/400 rgb(9, 9, 11) lh24px",
+   "bg": "rgba(0, 0, 0, 0)",
+   "side": "32,1376",
+   "status": "Build faster with Premium Chakra UI Components 💎  Learn mor"
+  },
+  "color": {
+   "url": "https://chakra-ui.com/docs/theming/customization/colors",
+   "title": "Colors | Chakra UI",
+   "h1": "\"Wix Madefor Text\" 30px/600 rgb(9, 9, 11) lh38px",
+   "h2": "\"Wix Madefor Text\" 20.8px/600 rgb(9, 9, 11) lh29.12px",
+   "body": "\"Wix Madefor Text\" 16px/400 rgb(9, 9, 11) lh24px",
+   "bg": "rgba(0, 0, 0, 0)",
+   "side": "32,1376",
+   "status": "Build faster with Premium Chakra UI Components 💎  Learn mor"
+  }
+ },
+ "ark": {
+  "home": {
+   "err": "TimeoutError: page.goto: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - navigating "
+  },
+  "overview": {
+   "url": "https://ark-ui.com/docs/components/accordion",
+   "title": "Accordion | Ark UI",
+   "h1": "\"Wix Madefor Text\" 36px/700 rgb(33, 32, 28) lh44px",
+   "h2": "\"Wix Madefor Text\" 24px/700 rgb(33, 32, 28) lh32px",
+   "body": "\"Wix Madefor Text\" 16px/400 rgb(33, 32, 28) lh24px",
+   "bg": "rgb(253, 253, 252)",
+   "side": "0,272",
+   "status": "[New] Navigation Menu component Docs Showcase Blog Plus Reac"
+  },
+  "component": {
+   "url": "https://ark-ui.com/docs/components/dialog",
+   "title": "Dialog | Ark UI",
+   "h1": "\"Wix Madefor Text\" 36px/700 rgb(33, 32, 28) lh44px",
+   "h2": "\"Wix Madefor Text\" 18px/600 rgb(99, 99, 94) lh28px",
+   "body": "\"Wix Madefor Text\" 16px/400 rgb(33, 32, 28) lh24px",
+   "bg": "rgb(253, 253, 252)",
+   "side": "0,272",
+   "status": "[New] Navigation Menu component Docs Showcase Blog Plus Reac"
+  },
+  "color": {
+   "url": "https://ark-ui.com/docs/components/color-picker",
+   "title": "Color Picker | Ark UI",
+   "h1": "\"Wix Madefor Text\" 36px/700 rgb(33, 32, 28) lh44px",
+   "h2": "\"Wix Madefor Text\" 24px/700 rgb(33, 32, 28) lh32px",
+   "body": "\"Wix Madefor Text\" 16px/400 rgb(33, 32, 28) lh24px",
+   "bg": "rgb(253, 253, 252)",
+   "side": "0,272",
+   "status": "[New] Navigation Menu component Docs Showcase Blog Plus Reac"
+  }
+ },
+ "spectrum": {
+  "home": {
+   "url": "https://spectrum.adobe.com/",
+   "title": "Start with Spectrum",
+   "h1": "adobe-clean-spectrum-vf 64px/500 rgb(0, 0, 0) lh64px",
+   "h2": "adobe-clean-spectrum-vf 18px/600 rgb(41, 41, 41) lh21.6px",
+   "body": "adobe-clean-spectrum-vf 16px/400 rgb(113, 113, 113) lh24px",
+   "bg": "rgb(247, 247, 247)",
+   "side": "24,220",
+   "status": "Skip to main content  Expand search Change color scheme Gett"
+  },
+  "overview": {
+   "url": "https://spectrum.adobe.com/page/components/",
+   "title": "404",
+   "h1": "adobe-clean-spectrum-vf 40px/600 rgb(0, 0, 0) lh48px",
+   "h2": null,
+   "body": "adobe-clean-spectrum-vf 16px/400 rgb(113, 113, 113) lh24px",
+   "bg": "rgb(247, 247, 247)",
+   "side": "24,56",
+   "status": "Skip to main content  Expand search Change color scheme Gett"
+  },
+  "component": {
+   "url": "https://spectrum.adobe.com/page/button/",
+   "title": "404",
+   "h1": "adobe-clean-spectrum-vf 40px/600 rgb(0, 0, 0) lh48px",
+   "h2": null,
+   "body": "adobe-clean-spectrum-vf 16px/400 rgb(113, 113, 113) lh24px",
+   "bg": "rgb(247, 247, 247)",
+   "side": "24,56",
+   "status": "Skip to main content  Expand search Change color scheme Gett"
+  },
+  "color": {
+   "url": "https://spectrum.adobe.com/page/color-system/",
+   "title": "Colors",
+   "h1": "adobe-clean-spectrum-vf 40px/600 rgb(0, 0, 0) lh48px",
+   "h2": "adobe-clean-spectrum-vf 28px/600 rgb(0, 0, 0) lh33.6px",
+   "body": "adobe-clean-spectrum-vf 16px/400 rgb(113, 113, 113) lh24px",
+   "bg": "rgb(247, 247, 247)",
+   "side": "24,56",
+   "status": "Skip to main content  Expand search Change color scheme Gett"
+  }
+ },
+ "atlassian": {
+  "home": {
+   "url": "https://atlassian.design/",
+   "title": "Atlassian Design",
+   "h1": "\"Atlassian Sans\" 112px/700 rgb(41, 42, 46) lh116px",
+   "h2": "\"Atlassian Sans\" 68px/700 rgb(41, 42, 46) lh72px",
+   "body": "\"Atlassian Sans\" 14px/400 rgb(41, 42, 46) lh20px",
+   "bg": "rgb(255, 255, 255)",
+   "side": null,
+   "status": "Skip to main content Skip to footer Design system News Searc"
+  },
+  "overview": {
+   "url": "https://atlassian.design/components",
+   "title": "Overview - Components - Atlassian Design",
+   "h1": "\"Atlassian Sans\" 48px/700 rgb(41, 42, 46) lh52px",
+   "h2": "\"Atlassian Sans\" 32px/700 rgb(41, 42, 46) lh36px",
+   "body": "\"Atlassian Sans\" 14px/400 rgb(41, 42, 46) lh20px",
+   "bg": "rgb(255, 255, 255)",
+   "side": "0,350",
+   "status": "Skip to: Top Bar Sidebar Main Content Design system News Sea"
+  },
+  "component": {
+   "url": "https://atlassian.design/components/button/examples",
+   "title": "Button - Examples - Components - Atlassian Design",
+   "h1": "\"Atlassian Sans\" 40px/700 rgb(41, 42, 46) lh44px",
+   "h2": "\"Atlassian Sans\" 16px/653 rgb(41, 42, 46) lh20px",
+   "body": "\"Atlassian Sans\" 14px/400 rgb(41, 42, 46) lh20px",
+   "bg": "rgb(255, 255, 255)",
+   "side": "0,350",
+   "status": "Skip to: Top Bar Sidebar Main Content Design system News Sea"
+  },
+  "color": {
+   "url": "https://atlassian.design/foundations/color",
+   "title": "Overview - Color - Atlassian Design",
+   "h1": "\"Atlassian Sans\" 48px/700 rgb(41, 42, 46) lh52px",
+   "h2": "\"Atlassian Sans\" 24px/700 rgb(41, 42, 46) lh28px",
+   "body": "\"Atlassian Sans\" 14px/400 rgb(41, 42, 46) lh20px",
+   "bg": "rgb(255, 255, 255)",
+   "side": "0,350",
+   "status": "Skip to: Top Bar Sidebar Main Content Design system News Sea"
+  }
+ },
+ "govuk": {
+  "home": {
+   "url": "https://design-system.service.gov.uk/",
+   "title": "Home – GOV.UK Design System",
+   "h1": "\"GDS Transport\" 48px/700 rgb(255, 255, 255) lh50px",
+   "h2": "\"GDS Transport\" 24px/700 rgb(11, 12, 12) lh30px",
+   "body": "Times 16px/400 rgb(0, 0, 0) lhnormal",
+   "bg": "rgb(255, 255, 255)",
+   "side": "170,1100",
+   "status": "Cookies on GOV.UK Design System  We’d like to use analytics "
+  },
+  "overview": {
+   "url": "https://design-system.service.gov.uk/components/",
+   "title": "Components – GOV.UK Design System",
+   "h1": "\"GDS Transport\" 48px/700 rgb(11, 12, 12) lh50px",
+   "h2": "\"GDS Transport\" 24px/700 rgb(11, 12, 12) lh30px",
+   "body": "Times 16px/400 rgb(0, 0, 0) lhnormal",
+   "bg": "rgb(255, 255, 255)",
+   "side": "170,1100",
+   "status": "Cookies on GOV.UK Design System  We’d like to use analytics "
+  },
+  "component": {
+   "url": "https://design-system.service.gov.uk/components/button/",
+   "title": "Button – GOV.UK Design System",
+   "h1": "\"GDS Transport\" 48px/700 rgb(11, 12, 12) lh50px",
+   "h2": "\"GDS Transport\" 24px/700 rgb(11, 12, 12) lh30px",
+   "body": "Times 16px/400 rgb(0, 0, 0) lhnormal",
+   "bg": "rgb(255, 255, 255)",
+   "side": "170,1100",
+   "status": "Cookies on GOV.UK Design System  We’d like to use analytics "
+  },
+  "color": {
+   "url": "https://design-system.service.gov.uk/styles/colour/",
+   "title": "Colour – GOV.UK Design System",
+   "h1": "\"GDS Transport\" 48px/700 rgb(11, 12, 12) lh50px",
+   "h2": "\"GDS Transport\" 24px/700 rgb(11, 12, 12) lh30px",
+   "body": "Times 16px/400 rgb(0, 0, 0) lhnormal",
+   "bg": "rgb(255, 255, 255)",
+   "side": "170,1100",
+   "status": "Cookies on GOV.UK Design System  We’d like to use analytics "
+  }
+ },
+ "untitled": {
+  "home": {
+   "url": "https://www.untitledui.com/react",
+   "title": "Untitled UI React — React UI Component Library",
+   "h1": "Inter 44px/600 rgb(23, 23, 23) lh55px",
+   "h2": "Inter 32px/600 rgb(23, 23, 23) lh44.8px",
+   "body": "Inter 16px/400 rgb(82, 82, 82) lh24px",
+   "bg": "rgb(255, 255, 255)",
+   "side": null,
+   "status": "Products Pricing Components Blog FAQs Docs Sign in Buy now U"
+  },
+  "overview": {
+   "url": "https://www.untitledui.com/react/components",
+   "title": "Open-source React UI components | Untitled UI",
+   "h1": "Inter 24px/600 lab(7.78201 -0.0000149012 0) lh32px",
+   "h2": "Inter 16px/600 lab(7.78201 -0.0000149012 0) lh24px",
+   "body": "Inter 16px/400 rgb(0, 0, 0) lh24px",
+   "bg": "rgb(255, 255, 255)",
+   "side": "0,248",
+   "status": "Documentation Introduction Installation Theming Dark mode Ty"
+  },
+  "component": {
+   "url": "https://www.untitledui.com/react/components/buttons",
+   "title": "Free React button components | Untitled UI",
+   "h1": "Inter 24px/600 lab(7.78201 -0.0000149012 0) lh32px",
+   "h2": "Inter 20px/600 lab(7.78201 -0.0000149012 0) lh30px",
+   "body": "Inter 16px/400 rgb(0, 0, 0) lh24px",
+   "bg": "rgb(255, 255, 255)",
+   "side": "0,248",
+   "status": "Documentation Introduction Installation Theming Dark mode Ty"
+  },
+  "color": {
+   "url": "https://www.untitledui.com/react/foundations/colors",
+   "title": "Untitled UI React — the largest collection of React components",
+   "h1": "Inter 16px/600 lab(7.78201 -0.0000149012 0) lh24px",
+   "h2": null,
+   "body": "Inter 16px/400 rgb(0, 0, 0) lh24px",
+   "bg": "rgb(255, 255, 255)",
+   "side": null,
+   "status": "404 - Page Not Found  The page you are looking for does not "
+  }
+ },
+ "parkui": {
+  "home": {
+   "err": "TimeoutError: page.goto: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - navigating "
+  },
+  "overview": {
+   "err": "TimeoutError: page.goto: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - navigating "
+  },
+  "component": {
+   "err": "Error: page.goto: net::ERR_CONNECTION_TIMED_OUT at https://park-ui.com/docs/comp"
+  },
+  "color": {
+   "err": "Error: page.goto: net::ERR_CONNECTION_TIMED_OUT at https://park-ui.com/docs/them"
+  }
+ },
+ "montage": {
+  "home": {
+   "url": "https://montage.wanted.co.kr/",
+   "title": "Wanted Design System - Montage",
+   "h1": "\"Wanted Sans Variable\" 72px/500 rgb(23, 23, 25) lh72px",
+   "h2": "\"Wanted Sans Variable\" 32px/600 rgb(0, 0, 0) lh42.56px",
+   "body": "\"Pretendard Variable\" 16px/400 rgb(0, 0, 0) lh16px",
+   "bg": "rgb(255, 255, 255)",
+   "side": "634,480",
+   "status": "Skip to Main menu Main content Getting started Foundations C"
+  },
+  "overview": {
+   "url": "https://montage.wanted.co.kr/docs/components/overview",
+   "title": "Wanted Design System - Montage",
+   "h1": "\"Pretendard Variable\" 120px/700 rgba(55, 56, 60, 0.28) lh85px",
+   "h2": null,
+   "body": "\"Pretendard Variable\" 16px/400 rgb(0, 0, 0) lh16px",
+   "bg": "rgb(255, 255, 255)",
+   "side": "634,480",
+   "status": "Skip to Main menu Main content Getting started Foundations C"
+  },
+  "component": {
+   "url": "https://montage.wanted.co.kr/docs/components/button",
+   "title": "Wanted Design System - Montage",
+   "h1": "\"Pretendard Variable\" 120px/700 rgba(55, 56, 60, 0.28) lh85px",
+   "h2": null,
+   "body": "\"Pretendard Variable\" 16px/400 rgb(0, 0, 0) lh16px",
+   "bg": "rgb(255, 255, 255)",
+   "side": "634,480",
+   "status": "Skip to Main menu Main content Getting started Foundations C"
+  },
+  "color": {
+   "url": "https://montage.wanted.co.kr/docs/foundation/color",
+   "title": "Wanted Design System - Montage",
+   "h1": "\"Pretendard Variable\" 120px/700 rgba(55, 56, 60, 0.28) lh85px",
+   "h2": null,
+   "body": "\"Pretendard Variable\" 16px/400 rgb(0, 0, 0) lh16px",
+   "bg": "rgb(255, 255, 255)",
+   "side": "634,480",
+   "status": "Skip to Main menu Main content Getting started Foundations C"
+  }
+ },
+ "encore": {
+  "home": {
+   "err": "Error: page.goto: net::ERR_NAME_NOT_RESOLVED at https://encore.spotify.com/\nCall"
+  },
+  "overview": {
+   "err": "Error: page.goto: net::ERR_NAME_NOT_RESOLVED at https://encore.spotify.com/web/c"
+  },
+  "component": {
+   "err": "Error: page.goto: net::ERR_NAME_NOT_RESOLVED at https://encore.spotify.com/web/c"
+  },
+  "color": {
+   "err": "Error: page.goto: net::ERR_NAME_NOT_RESOLVED at https://encore.spotify.com/web/f"
+  }
+ }
+}

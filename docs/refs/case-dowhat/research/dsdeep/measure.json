@@ -1,0 +1,7429 @@
+{
+ "seed-overview": {
+  "url": "https://seed-design.io/components",
+  "title": "Components",
+  "docH": 6151,
+  "h1": {
+   "text": "Components",
+   "rect": {
+    "x": 272,
+    "y": 140,
+    "w": 1136,
+    "h": 66
+   },
+   "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+   "fontSize": "60px",
+   "fontWeight": "500",
+   "lineHeight": "66px",
+   "letterSpacing": "-1.5px",
+   "color": "rgb(26, 28, 32)",
+   "marginTop": "0px",
+   "marginBottom": "0px"
+  },
+  "h2": [
+   {
+    "text": "Accordion",
+    "rect": {
+     "x": 272,
+     "y": 526,
+     "w": 363,
+     "h": 30
+    },
+    "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+    "fontSize": "20px",
+    "fontWeight": "500",
+    "lineHeight": "30px",
+    "letterSpacing": "normal",
+    "color": "rgb(26, 28, 32)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Action Button",
+    "rect": {
+     "x": 659,
+     "y": 526,
+     "w": 363,
+     "h": 30
+    },
+    "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+    "fontSize": "20px",
+    "fontWeight": "500",
+    "lineHeight": "30px",
+    "letterSpacing": "normal",
+    "color": "rgb(26, 28, 32)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Alert Dialog",
+    "rect": {
+     "x": 1045,
+     "y": 526,
+     "w": 363,
+     "h": 30
+    },
+    "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+    "fontSize": "20px",
+    "fontWeight": "500",
+    "lineHeight": "30px",
+    "letterSpacing": "normal",
+    "color": "rgb(26, 28, 32)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   }
+  ],
+  "h3": [],
+  "p": [
+   {
+    "text": "SEED의 모든 컴포넌트를 둘러보세요.",
+    "rect": {
+     "x": 272,
+     "y": 222,
+     "w": 1136,
+     "h": 24
+    },
+    "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+    "fontSize": "16px",
+    "fontWeight": "300",
+    "lineHeight": "24px",
+    "letterSpacing": "normal",
+    "color": "rgb(85, 93, 109)",
+    "marginTop": "16px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Rooted in Daangn.",
+    "rect": {
+     "x": 272,
+     "y": 5658,
+     "w": 228,
+     "h": 42
+    },
+    "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+    "fontSize": "28px",
+    "fontWeight": "700",
+    "lineHeight": "42px",
+    "letterSpacing": "-0.7px",
+    "color": "rgb(26, 28, 32)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "© 2026 daangn. All rights reserved.",
+    "rect": {
+     "x": 272,
+     "y": 5706,
+     "w": 228,
+     "h": 16
+    },
+    "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+    "fontSize": "12px",
+    "fontWeight": "400",
+    "lineHeight": "16px",
+    "letterSpacing": "normal",
+    "color": "rgb(85, 93, 109)",
+    "marginTop": "6px",
+    "marginBottom": "0px"
+   }
+  ],
+  "body": {
+   "backgroundColor": "rgb(255, 255, 255)",
+   "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+   "fontSize": "16px",
+   "color": "rgb(26, 28, 32)"
+  },
+  "frame": [
+   {
+    "tag": "HEADER",
+    "cls": "sticky top-0 z-40 [grid-area:header]",
+    "pos": "sticky",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 1440,
+     "h": 76
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgba(0, 0, 0, 0.063)"
+   },
+   {
+    "tag": "NAV",
+    "cls": "flex items-center gap-0.5",
+    "pos": "static",
+    "rect": {
+     "x": 366,
+     "y": 20,
+     "w": 708,
+     "h": 36
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgba(0, 0, 0, 0.063)"
+   },
+   {
+    "tag": "DIV",
+    "cls": "pointer-events-none sticky top-(--fd-doc",
+    "pos": "sticky",
+    "rect": {
+     "x": 0,
+     "y": 76,
+     "w": 240,
+     "h": 824
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgba(0, 0, 0, 0.063)"
+   },
+   {
+    "tag": "ASIDE",
+    "cls": "absolute inset-y-0 start-0 flex w-full f",
+    "pos": "absolute",
+    "rect": {
+     "x": 0,
+     "y": 76,
+     "w": 240,
+     "h": 824
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgba(0, 0, 0, 0.063)"
+   },
+   {
+    "tag": "NAV",
+    "cls": "seed-side-navigation__root seed-side-nav",
+    "pos": "relative",
+    "rect": {
+     "x": 0,
+     "y": 76,
+     "w": 240,
+     "h": 824
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgba(0, 0, 0, 0.063)"
+   },
+   {
+    "tag": "DIV",
+    "cls": "seed-side-navigation__content seed-side-",
+    "pos": "static",
+    "rect": {
+     "x": 0,
+     "y": 76,
+     "w": 240,
+     "h": 2592
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgba(0, 0, 0, 0.063)"
+   },
+   {
+    "tag": "HEADER",
+    "cls": "not-prose mb-10 md:mb-14",
+    "pos": "static",
+    "rect": {
+     "x": 272,
+     "y": 140,
+     "w": 1136,
+     "h": 106
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgba(0, 0, 0, 0.063)"
+   },
+   {
+    "tag": "NAV",
+    "cls": "grid grid-cols-2 gap-x-12 gap-y-8",
+    "pos": "static",
+    "rect": {
+     "x": 1199,
+     "y": 5611,
+     "w": 209,
+     "h": 484
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgba(0, 0, 0, 0.063)"
+   }
+  ],
+  "sidebarActive": {
+   "text": "Overview",
+   "rect": {
+    "x": 12,
+    "y": 96,
+    "w": 216,
+    "h": 40
+   },
+   "fontSize": "14px",
+   "fontWeight": "400",
+   "color": "rgb(26, 28, 32)",
+   "backgroundColor": "rgba(0, 0, 0, 0.047)",
+   "borderRadius": "8px",
+   "padding": "0px 8px",
+   "lineHeight": "20px"
+  },
+  "boxes": [],
+  "demoEls": [],
+  "iframes": 0,
+  "finalUrl": "https://seed-design.io/components"
+ },
+ "seed-button": {
+  "url": "https://seed-design.io/react/components/action-button",
+  "title": "Action Button",
+  "docH": 8994,
+  "h1": {
+   "text": "Action Button",
+   "rect": {
+    "x": 290,
+    "y": 192,
+    "w": 900,
+    "h": 66
+   },
+   "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+   "fontSize": "60px",
+   "fontWeight": "500",
+   "lineHeight": "66px",
+   "letterSpacing": "-1.5px",
+   "color": "rgb(26, 28, 32)",
+   "marginTop": "0px",
+   "marginBottom": "0px"
+  },
+  "h2": [
+   {
+    "text": "InstallationCopy Anchor Link",
+    "rect": {
+     "x": 290,
+     "y": 871,
+     "w": 900,
+     "h": 32
+    },
+    "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+    "fontSize": "24px",
+    "fontWeight": "500",
+    "lineHeight": "31.9999px",
+    "letterSpacing": "normal",
+    "color": "rgb(26, 28, 32)",
+    "marginTop": "48px",
+    "marginBottom": "24px"
+   },
+   {
+    "text": "PropsCopy Anchor Link",
+    "rect": {
+     "x": 290,
+     "y": 1158,
+     "w": 900,
+     "h": 32
+    },
+    "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+    "fontSize": "24px",
+    "fontWeight": "500",
+    "lineHeight": "31.9999px",
+    "letterSpacing": "normal",
+    "color": "rgb(26, 28, 32)",
+    "marginTop": "48px",
+    "marginBottom": "24px"
+   },
+   {
+    "text": "ExamplesCopy Anchor Link",
+    "rect": {
+     "x": 290,
+     "y": 1965,
+     "w": 900,
+     "h": 32
+    },
+    "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+    "fontSize": "24px",
+    "fontWeight": "500",
+    "lineHeight": "31.9999px",
+    "letterSpacing": "normal",
+    "color": "rgb(26, 28, 32)",
+    "marginTop": "48px",
+    "marginBottom": "24px"
+   }
+  ],
+  "h3": [
+   {
+    "text": "Manual Installation",
+    "rect": {
+     "x": 290,
+     "y": 1054,
+     "w": 900,
+     "h": 56
+    },
+    "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "lineHeight": "28px",
+    "letterSpacing": "normal",
+    "color": "oklab(0.226043 -0.000803605 -0.0082874 / 0.9)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Brand SolidCopy Anchor Link",
+    "rect": {
+     "x": 290,
+     "y": 2021,
+     "w": 900,
+     "h": 32
+    },
+    "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+    "fontSize": "20px",
+    "fontWeight": "500",
+    "lineHeight": "32px",
+    "letterSpacing": "normal",
+    "color": "rgb(26, 28, 32)",
+    "marginTop": "0px",
+    "marginBottom": "12px"
+   }
+  ],
+  "p": [
+   {
+    "text": "명확한 액션을 쉽게 수행할 수 있도록 돕는 기본 인터랙션 컴포넌트입니다.",
+    "rect": {
+     "x": 290,
+     "y": 274,
+     "w": 900,
+     "h": 24
+    },
+    "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+    "fontSize": "16px",
+    "fontWeight": "300",
+    "lineHeight": "24px",
+    "letterSpacing": "normal",
+    "color": "rgb(85, 93, 109)",
+    "marginTop": "0px",
+    "marginBottom": "32px"
+   },
+   {
+    "text": "Prop",
+    "rect": {
+     "x": 307,
+     "y": 1223,
+     "w": 217,
+     "h": 20
+    },
+    "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+    "fontSize": "14px",
+    "fontWeight": "500",
+    "lineHeight": "20px",
+    "letterSpacing": "normal",
+    "color": "rgb(85, 93, 109)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Type",
+    "rect": {
+     "x": 524,
+     "y": 1223,
+     "w": 32,
+     "h": 20
+    },
+    "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+    "fontSize": "14px",
+    "fontWeight": "500",
+    "lineHeight": "20px",
+    "letterSpacing": "normal",
+    "color": "rgb(85, 93, 109)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   }
+  ],
+  "body": {
+   "backgroundColor": "rgb(255, 255, 255)",
+   "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+   "fontSize": "16px",
+   "color": "rgb(26, 28, 32)"
+  },
+  "frame": [
+   {
+    "tag": "HEADER",
+    "cls": "sticky top-0 z-40 [grid-area:header]",
+    "pos": "sticky",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 1440,
+     "h": 76
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgba(0, 0, 0, 0.063)"
+   },
+   {
+    "tag": "NAV",
+    "cls": "flex items-center gap-0.5",
+    "pos": "static",
+    "rect": {
+     "x": 366,
+     "y": 20,
+     "w": 708,
+     "h": 36
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgba(0, 0, 0, 0.063)"
+   },
+   {
+    "tag": "DIV",
+    "cls": "pointer-events-none sticky top-(--fd-doc",
+    "pos": "sticky",
+    "rect": {
+     "x": 0,
+     "y": 76,
+     "w": 240,
+     "h": 824
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgba(0, 0, 0, 0.063)"
+   },
+   {
+    "tag": "ASIDE",
+    "cls": "absolute inset-y-0 start-0 flex w-full f",
+    "pos": "absolute",
+    "rect": {
+     "x": 0,
+     "y": 76,
+     "w": 240,
+     "h": 824
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgba(0, 0, 0, 0.063)"
+   },
+   {
+    "tag": "NAV",
+    "cls": "seed-side-navigation__root seed-side-nav",
+    "pos": "relative",
+    "rect": {
+     "x": 0,
+     "y": 76,
+     "w": 240,
+     "h": 824
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgba(0, 0, 0, 0.063)"
+   },
+   {
+    "tag": "DIV",
+    "cls": "seed-side-navigation__content seed-side-",
+    "pos": "static",
+    "rect": {
+     "x": 0,
+     "y": 76,
+     "w": 240,
+     "h": 4660
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgba(0, 0, 0, 0.063)"
+   },
+   {
+    "tag": "MAIN",
+    "cls": "grid [grid-area:main]",
+    "pos": "static",
+    "rect": {
+     "x": 240,
+     "y": 76,
+     "w": 1000,
+     "h": 8289
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgba(0, 0, 0, 0.063)"
+   },
+   {
+    "tag": "DIV",
+    "cls": "sticky top-(--fd-docs-row-3) [grid-area:",
+    "pos": "sticky",
+    "rect": {
+     "x": 1240,
+     "y": 76,
+     "w": 200,
+     "h": 824
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgba(0, 0, 0, 0.063)"
+   },
+   {
+    "tag": "NAV",
+    "cls": "grid grid-cols-2 gap-x-12 gap-y-8",
+    "pos": "static",
+    "rect": {
+     "x": 981,
+     "y": 8454,
+     "w": 209,
+     "h": 484
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgba(0, 0, 0, 0.063)"
+   }
+  ],
+  "sidebarActive": {
+   "text": "Action Button",
+   "rect": {
+    "x": 12,
+    "y": 1342,
+    "w": 216,
+    "h": 40
+   },
+   "fontSize": "14px",
+   "fontWeight": "400",
+   "color": "rgb(26, 28, 32)",
+   "backgroundColor": "rgba(0, 0, 0, 0.047)",
+   "borderRadius": "8px",
+   "padding": "0px 8px",
+   "lineHeight": "20px"
+  },
+  "boxes": [
+   {
+    "tag": "DIV",
+    "cls": "seed-chip-tabs__root seed-chip-tabs__root--size_me",
+    "rect": {
+     "x": 290,
+     "y": 440,
+     "w": 900,
+     "h": 383
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.063)",
+    "borderRadius": "12px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "flex",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 4
+   },
+   {
+    "tag": "DIV",
+    "cls": "seed-chip-tabs__root seed-chip-tabs__root--size_me",
+    "rect": {
+     "x": 290,
+     "y": 927,
+     "w": 900,
+     "h": 111
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.063)",
+    "borderRadius": "12px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "flex",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 6
+   },
+   {
+    "tag": "DIV",
+    "cls": "grid grid-cols-[1fr_3fr] gap-y-4 text-sm p-3 overf",
+    "rect": {
+     "x": 296,
+     "y": 1343,
+     "w": 888,
+     "h": 321
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.063)",
+    "borderRadius": "0px",
+    "padding": "12px",
+    "boxShadow": "none",
+    "display": "grid",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "16px normal",
+    "gridTemplateColumns": "216px 648px",
+    "kids": 5
+   },
+   {
+    "tag": "DIV",
+    "cls": "grid grid-cols-[1fr_3fr] gap-y-4 text-sm p-3 overf",
+    "rect": {
+     "x": 296,
+     "y": 1382,
+     "w": 888,
+     "h": 178
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.063)",
+    "borderRadius": "0px",
+    "padding": "12px",
+    "boxShadow": "none",
+    "display": "grid",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "16px normal",
+    "gridTemplateColumns": "216px 648px",
+    "kids": 5
+   },
+   {
+    "tag": "DIV",
+    "cls": "grid grid-cols-[1fr_3fr] gap-y-4 text-sm p-3 overf",
+    "rect": {
+     "x": 296,
+     "y": 1420,
+     "w": 888,
+     "h": 123
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.063)",
+    "borderRadius": "0px",
+    "padding": "12px",
+    "boxShadow": "none",
+    "display": "grid",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "16px normal",
+    "gridTemplateColumns": "216px 648px",
+    "kids": 5
+   },
+   {
+    "tag": "DIV",
+    "cls": "grid grid-cols-[1fr_3fr] gap-y-4 text-sm p-3 overf",
+    "rect": {
+     "x": 296,
+     "y": 1519,
+     "w": 888,
+     "h": 103
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.063)",
+    "borderRadius": "0px",
+    "padding": "12px",
+    "boxShadow": "none",
+    "display": "grid",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "16px normal",
+    "gridTemplateColumns": "216px 648px",
+    "kids": 3
+   },
+   {
+    "tag": "DIV",
+    "cls": "grid grid-cols-[1fr_3fr] gap-y-4 text-sm p-3 overf",
+    "rect": {
+     "x": 296,
+     "y": 1619,
+     "w": 888,
+     "h": 103
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.063)",
+    "borderRadius": "0px",
+    "padding": "12px",
+    "boxShadow": "none",
+    "display": "grid",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "16px normal",
+    "gridTemplateColumns": "216px 648px",
+    "kids": 3
+   },
+   {
+    "tag": "DIV",
+    "cls": "grid grid-cols-[1fr_3fr] gap-y-4 text-sm p-3 overf",
+    "rect": {
+     "x": 296,
+     "y": 1719,
+     "w": 888,
+     "h": 103
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.063)",
+    "borderRadius": "0px",
+    "padding": "12px",
+    "boxShadow": "none",
+    "display": "grid",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "16px normal",
+    "gridTemplateColumns": "216px 648px",
+    "kids": 3
+   }
+  ],
+  "pre": {
+   "rect": {
+    "x": 291,
+    "y": 1003,
+    "w": 898,
+    "h": 22
+   },
+   "backgroundColor": "rgba(0, 0, 0, 0)",
+   "borderTop": "0px solid rgba(0, 0, 0, 0.063)",
+   "borderRadius": "0px",
+   "padding": "0px",
+   "boxShadow": "none",
+   "display": "block",
+   "justifyContent": "normal",
+   "alignItems": "normal",
+   "gap": "normal",
+   "gridTemplateColumns": "none",
+   "code": {
+    "fontFamily": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace",
+    "fontSize": "12.88px",
+    "lineHeight": "22px",
+    "color": "oklab(0.226043 -0.000803605 -0.0082874 / 0.9)"
+   }
+  },
+  "preParent": {
+   "rect": {
+    "x": 291,
+    "y": 991,
+    "w": 898,
+    "h": 46
+   },
+   "backgroundColor": "rgba(0, 0, 0, 0)",
+   "borderTop": "0px solid rgba(0, 0, 0, 0.063)",
+   "borderRadius": "0px",
+   "padding": "12px 0px",
+   "boxShadow": "none",
+   "display": "block",
+   "justifyContent": "normal",
+   "alignItems": "normal",
+   "gap": "normal",
+   "gridTemplateColumns": "none"
+  },
+  "cardCount": 2,
+  "cards": [
+   {
+    "href": "/react/components/accordion",
+    "text": "이전 문서Accordion",
+    "rect": {
+     "x": 290,
+     "y": 8264,
+     "w": 438,
+     "h": 77
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0.047)",
+    "borderTop": "0px solid rgba(0, 0, 0, 0.063)",
+    "borderRadius": "12px",
+    "padding": "14px 20px",
+    "boxShadow": "none",
+    "display": "flex",
+    "justifyContent": "center",
+    "alignItems": "normal",
+    "gap": "8px",
+    "gridTemplateColumns": "none",
+    "imgs": 0,
+    "svgs": 1,
+    "iframes": 0,
+    "canvas": 0,
+    "kids": [
+     {
+      "tag": "SPAN",
+      "rect": {
+       "x": 310,
+       "y": 8278,
+       "w": 398,
+       "h": 19
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTop": "0px solid rgba(0, 0, 0, 0.063)",
+      "borderRadius": "0px",
+      "padding": "0px",
+      "boxShadow": "none",
+      "display": "flex",
+      "justifyContent": "normal",
+      "alignItems": "center",
+      "gap": "8px",
+      "gridTemplateColumns": "none",
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "color": "rgb(26, 28, 32)"
+     },
+     {
+      "tag": "SPAN",
+      "rect": {
+       "x": 310,
+       "y": 8305,
+       "w": 398,
+       "h": 22
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTop": "0px solid rgba(0, 0, 0, 0.063)",
+      "borderRadius": "0px",
+      "padding": "0px",
+      "boxShadow": "none",
+      "display": "block",
+      "justifyContent": "normal",
+      "alignItems": "normal",
+      "gap": "normal",
+      "gridTemplateColumns": "none",
+      "fontSize": "16px",
+      "fontWeight": "500",
+      "color": "rgb(26, 28, 32)"
+     }
+    ]
+   },
+   {
+    "href": "/react/components/alert-dialog",
+    "text": "다음 문서Alert Dialog",
+    "rect": {
+     "x": 752,
+     "y": 8264,
+     "w": 438,
+     "h": 77
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0.047)",
+    "borderTop": "0px solid rgba(0, 0, 0, 0.063)",
+    "borderRadius": "12px",
+    "padding": "14px 20px",
+    "boxShadow": "none",
+    "display": "flex",
+    "justifyContent": "center",
+    "alignItems": "flow-end",
+    "gap": "8px",
+    "gridTemplateColumns": "none",
+    "imgs": 0,
+    "svgs": 1,
+    "iframes": 0,
+    "canvas": 0,
+    "kids": [
+     {
+      "tag": "SPAN",
+      "rect": {
+       "x": 1096,
+       "y": 8278,
+       "w": 74,
+       "h": 19
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTop": "0px solid rgba(0, 0, 0, 0.063)",
+      "borderRadius": "0px",
+      "padding": "0px",
+      "boxShadow": "none",
+      "display": "flex",
+      "justifyContent": "normal",
+      "alignItems": "center",
+      "gap": "8px",
+      "gridTemplateColumns": "none",
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "color": "rgb(26, 28, 32)"
+     },
+     {
+      "tag": "SPAN",
+      "rect": {
+       "x": 772,
+       "y": 8305,
+       "w": 398,
+       "h": 22
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTop": "0px solid rgba(0, 0, 0, 0.063)",
+      "borderRadius": "0px",
+      "padding": "0px",
+      "boxShadow": "none",
+      "display": "block",
+      "justifyContent": "normal",
+      "alignItems": "normal",
+      "gap": "normal",
+      "gridTemplateColumns": "none",
+      "fontSize": "16px",
+      "fontWeight": "500",
+      "color": "rgb(26, 28, 32)"
+     }
+    ]
+   }
+  ],
+  "cardGrid": {
+   "rect": {
+    "x": 290,
+    "y": 8264,
+    "w": 900,
+    "h": 77
+   },
+   "display": "grid",
+   "gridTemplateColumns": "438px 438px",
+   "gap": "24px",
+   "columnGap": "24px",
+   "rowGap": "24px"
+  },
+  "cardCols": 2,
+  "demoEls": [
+   {
+    "tag": "BUTTON",
+    "rect": {
+     "x": 1083,
+     "y": 132,
+     "w": 107,
+     "h": 36
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0.047)",
+    "color": "rgb(26, 28, 32)",
+    "borderRadius": "8px",
+    "fontSize": "14px",
+    "fontWeight": "500",
+    "padding": "8px 14px",
+    "height": "36px",
+    "border": "0px solid rgba(0, 0, 0, 0.063)"
+   },
+   {
+    "tag": "BUTTON",
+    "rect": {
+     "x": 307,
+     "y": 453,
+     "w": 76,
+     "h": 36
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0.047)",
+    "color": "rgb(26, 28, 32)",
+    "borderRadius": "9999px",
+    "fontSize": "14px",
+    "fontWeight": "500",
+    "padding": "0px 14px",
+    "height": "36px",
+    "border": "0px none rgba(0, 0, 0, 0)"
+   }
+  ],
+  "iframes": 0,
+  "finalUrl": "https://seed-design.io/react/components/action-button"
+ },
+ "seed-textfield": {
+  "url": "https://seed-design.io/react/components/text-field-input",
+  "title": "Text Field Input",
+  "docH": 9952,
+  "h1": {
+   "text": "Text Field Input",
+   "rect": {
+    "x": 290,
+    "y": 192,
+    "w": 900,
+    "h": 66
+   },
+   "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+   "fontSize": "60px",
+   "fontWeight": "500",
+   "lineHeight": "66px",
+   "letterSpacing": "-1.5px",
+   "color": "rgb(26, 28, 32)",
+   "marginTop": "0px",
+   "marginBottom": "0px"
+  },
+  "h2": [
+   {
+    "text": "InstallationCopy Anchor Link",
+    "rect": {
+     "x": 290,
+     "y": 871,
+     "w": 900,
+     "h": 32
+    },
+    "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+    "fontSize": "24px",
+    "fontWeight": "500",
+    "lineHeight": "31.9999px",
+    "letterSpacing": "normal",
+    "color": "rgb(26, 28, 32)",
+    "marginTop": "48px",
+    "marginBottom": "24px"
+   },
+   {
+    "text": "PropsCopy Anchor Link",
+    "rect": {
+     "x": 290,
+     "y": 1158,
+     "w": 900,
+     "h": 32
+    },
+    "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+    "fontSize": "24px",
+    "fontWeight": "500",
+    "lineHeight": "31.9999px",
+    "letterSpacing": "normal",
+    "color": "rgb(26, 28, 32)",
+    "marginTop": "48px",
+    "marginBottom": "24px"
+   },
+   {
+    "text": "ExamplesCopy Anchor Link",
+    "rect": {
+     "x": 290,
+     "y": 2400,
+     "w": 900,
+     "h": 32
+    },
+    "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+    "fontSize": "24px",
+    "fontWeight": "500",
+    "lineHeight": "31.9999px",
+    "letterSpacing": "normal",
+    "color": "rgb(26, 28, 32)",
+    "marginTop": "48px",
+    "marginBottom": "24px"
+   }
+  ],
+  "h3": [
+   {
+    "text": "Manual Installation",
+    "rect": {
+     "x": 290,
+     "y": 1054,
+     "w": 900,
+     "h": 56
+    },
+    "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "lineHeight": "28px",
+    "letterSpacing": "normal",
+    "color": "oklab(0.226043 -0.000803605 -0.0082874 / 0.9)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "TextFieldCopy Anchor Link",
+    "rect": {
+     "x": 290,
+     "y": 1214,
+     "w": 900,
+     "h": 32
+    },
+    "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+    "fontSize": "20px",
+    "fontWeight": "500",
+    "lineHeight": "32px",
+    "letterSpacing": "normal",
+    "color": "rgb(26, 28, 32)",
+    "marginTop": "0px",
+    "marginBottom": "12px"
+   }
+  ],
+  "p": [
+   {
+    "text": "한 줄 텍스트를 입력받는 컴포넌트입니다.",
+    "rect": {
+     "x": 290,
+     "y": 274,
+     "w": 900,
+     "h": 24
+    },
+    "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+    "fontSize": "16px",
+    "fontWeight": "300",
+    "lineHeight": "24px",
+    "letterSpacing": "normal",
+    "color": "rgb(85, 93, 109)",
+    "marginTop": "0px",
+    "marginBottom": "32px"
+   },
+   {
+    "text": "Prop",
+    "rect": {
+     "x": 307,
+     "y": 1267,
+     "w": 217,
+     "h": 20
+    },
+    "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+    "fontSize": "14px",
+    "fontWeight": "500",
+    "lineHeight": "20px",
+    "letterSpacing": "normal",
+    "color": "rgb(85, 93, 109)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Type",
+    "rect": {
+     "x": 524,
+     "y": 1267,
+     "w": 32,
+     "h": 20
+    },
+    "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+    "fontSize": "14px",
+    "fontWeight": "500",
+    "lineHeight": "20px",
+    "letterSpacing": "normal",
+    "color": "rgb(85, 93, 109)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   }
+  ],
+  "body": {
+   "backgroundColor": "rgb(255, 255, 255)",
+   "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+   "fontSize": "16px",
+   "color": "rgb(26, 28, 32)"
+  },
+  "frame": [
+   {
+    "tag": "HEADER",
+    "cls": "sticky top-0 z-40 [grid-area:header]",
+    "pos": "sticky",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 1440,
+     "h": 76
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgba(0, 0, 0, 0.063)"
+   },
+   {
+    "tag": "NAV",
+    "cls": "flex items-center gap-0.5",
+    "pos": "static",
+    "rect": {
+     "x": 366,
+     "y": 20,
+     "w": 708,
+     "h": 36
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgba(0, 0, 0, 0.063)"
+   },
+   {
+    "tag": "DIV",
+    "cls": "pointer-events-none sticky top-(--fd-doc",
+    "pos": "sticky",
+    "rect": {
+     "x": 0,
+     "y": 76,
+     "w": 240,
+     "h": 824
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgba(0, 0, 0, 0.063)"
+   },
+   {
+    "tag": "ASIDE",
+    "cls": "absolute inset-y-0 start-0 flex w-full f",
+    "pos": "absolute",
+    "rect": {
+     "x": 0,
+     "y": 76,
+     "w": 240,
+     "h": 824
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgba(0, 0, 0, 0.063)"
+   },
+   {
+    "tag": "NAV",
+    "cls": "seed-side-navigation__root seed-side-nav",
+    "pos": "relative",
+    "rect": {
+     "x": 0,
+     "y": 76,
+     "w": 240,
+     "h": 824
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgba(0, 0, 0, 0.063)"
+   },
+   {
+    "tag": "DIV",
+    "cls": "seed-side-navigation__content seed-side-",
+    "pos": "static",
+    "rect": {
+     "x": 0,
+     "y": 76,
+     "w": 240,
+     "h": 4660
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgba(0, 0, 0, 0.063)"
+   },
+   {
+    "tag": "MAIN",
+    "cls": "grid [grid-area:main]",
+    "pos": "static",
+    "rect": {
+     "x": 240,
+     "y": 76,
+     "w": 1000,
+     "h": 9247
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgba(0, 0, 0, 0.063)"
+   },
+   {
+    "tag": "DIV",
+    "cls": "sticky top-(--fd-docs-row-3) [grid-area:",
+    "pos": "sticky",
+    "rect": {
+     "x": 1240,
+     "y": 76,
+     "w": 200,
+     "h": 824
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgba(0, 0, 0, 0.063)"
+   },
+   {
+    "tag": "NAV",
+    "cls": "grid grid-cols-2 gap-x-12 gap-y-8",
+    "pos": "static",
+    "rect": {
+     "x": 981,
+     "y": 9412,
+     "w": 209,
+     "h": 484
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgba(0, 0, 0, 0.063)"
+   }
+  ],
+  "sidebarActive": {
+   "text": "Text Field Input",
+   "rect": {
+    "x": 12,
+    "y": 3526,
+    "w": 216,
+    "h": 40
+   },
+   "fontSize": "14px",
+   "fontWeight": "400",
+   "color": "rgb(26, 28, 32)",
+   "backgroundColor": "rgba(0, 0, 0, 0.047)",
+   "borderRadius": "8px",
+   "padding": "0px 8px",
+   "lineHeight": "20px"
+  },
+  "boxes": [
+   {
+    "tag": "DIV",
+    "cls": "seed-chip-tabs__root seed-chip-tabs__root--size_me",
+    "rect": {
+     "x": 290,
+     "y": 440,
+     "w": 900,
+     "h": 383
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.063)",
+    "borderRadius": "12px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "flex",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 4
+   },
+   {
+    "tag": "DIV",
+    "cls": "seed-chip-tabs__root seed-chip-tabs__root--size_me",
+    "rect": {
+     "x": 290,
+     "y": 927,
+     "w": 900,
+     "h": 111
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.063)",
+    "borderRadius": "12px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "flex",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 6
+   },
+   {
+    "tag": "DIV",
+    "cls": "grid grid-cols-[1fr_3fr] gap-y-4 text-sm p-3 overf",
+    "rect": {
+     "x": 296,
+     "y": 2155,
+     "w": 888,
+     "h": 123
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.063)",
+    "borderRadius": "0px",
+    "padding": "12px",
+    "boxShadow": "none",
+    "display": "grid",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "16px normal",
+    "gridTemplateColumns": "216px 648px",
+    "kids": 5
+   },
+   {
+    "tag": "DIV",
+    "cls": "grid grid-cols-[1fr_3fr] gap-y-4 text-sm p-3 overf",
+    "rect": {
+     "x": 296,
+     "y": 2193,
+     "w": 888,
+     "h": 171
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.063)",
+    "borderRadius": "0px",
+    "padding": "12px",
+    "boxShadow": "none",
+    "display": "grid",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "16px normal",
+    "gridTemplateColumns": "216px 648px",
+    "kids": 5
+   },
+   {
+    "tag": "DIV",
+    "cls": "seed-chip-tabs__root seed-chip-tabs__root--size_me",
+    "rect": {
+     "x": 290,
+     "y": 2532,
+     "w": 900,
+     "h": 383
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.063)",
+    "borderRadius": "12px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "flex",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 4
+   },
+   {
+    "tag": "DIV",
+    "cls": "not-prose leading-[normal] w-full flex flex-col ju",
+    "rect": {
+     "x": 311,
+     "y": 2660,
+     "w": 858,
+     "h": 188
+    },
+    "backgroundColor": "rgb(255, 255, 255)",
+    "borderTop": "0px solid rgba(0, 0, 0, 0.063)",
+    "borderRadius": "0px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "flex",
+    "justifyContent": "center",
+    "alignItems": "center",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 1
+   },
+   {
+    "tag": "DIV",
+    "cls": "seed-chip-tabs__root seed-chip-tabs__root--size_me",
+    "rect": {
+     "x": 290,
+     "y": 2971,
+     "w": 900,
+     "h": 383
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.063)",
+    "borderRadius": "12px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "flex",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 4
+   },
+   {
+    "tag": "DIV",
+    "cls": "not-prose leading-[normal] w-full flex flex-col ju",
+    "rect": {
+     "x": 311,
+     "y": 3099,
+     "w": 858,
+     "h": 188
+    },
+    "backgroundColor": "rgb(255, 255, 255)",
+    "borderTop": "0px solid rgba(0, 0, 0, 0.063)",
+    "borderRadius": "0px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "flex",
+    "justifyContent": "center",
+    "alignItems": "center",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 1
+   }
+  ],
+  "pre": {
+   "rect": {
+    "x": 291,
+    "y": 1003,
+    "w": 898,
+    "h": 22
+   },
+   "backgroundColor": "rgba(0, 0, 0, 0)",
+   "borderTop": "0px solid rgba(0, 0, 0, 0.063)",
+   "borderRadius": "0px",
+   "padding": "0px",
+   "boxShadow": "none",
+   "display": "block",
+   "justifyContent": "normal",
+   "alignItems": "normal",
+   "gap": "normal",
+   "gridTemplateColumns": "none",
+   "code": {
+    "fontFamily": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace",
+    "fontSize": "12.88px",
+    "lineHeight": "22px",
+    "color": "oklab(0.226043 -0.000803605 -0.0082874 / 0.9)"
+   }
+  },
+  "preParent": {
+   "rect": {
+    "x": 291,
+    "y": 991,
+    "w": 898,
+    "h": 46
+   },
+   "backgroundColor": "rgba(0, 0, 0, 0)",
+   "borderTop": "0px solid rgba(0, 0, 0, 0.063)",
+   "borderRadius": "0px",
+   "padding": "12px 0px",
+   "boxShadow": "none",
+   "display": "block",
+   "justifyContent": "normal",
+   "alignItems": "normal",
+   "gap": "normal",
+   "gridTemplateColumns": "none"
+  },
+  "cardCount": 2,
+  "cards": [
+   {
+    "href": "/react/components/tag-group",
+    "text": "이전 문서Tag Group",
+    "rect": {
+     "x": 290,
+     "y": 9222,
+     "w": 438,
+     "h": 77
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0.047)",
+    "borderTop": "0px solid rgba(0, 0, 0, 0.063)",
+    "borderRadius": "12px",
+    "padding": "14px 20px",
+    "boxShadow": "none",
+    "display": "flex",
+    "justifyContent": "center",
+    "alignItems": "normal",
+    "gap": "8px",
+    "gridTemplateColumns": "none",
+    "imgs": 0,
+    "svgs": 1,
+    "iframes": 0,
+    "canvas": 0,
+    "kids": [
+     {
+      "tag": "SPAN",
+      "rect": {
+       "x": 310,
+       "y": 9236,
+       "w": 398,
+       "h": 19
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTop": "0px solid rgba(0, 0, 0, 0.063)",
+      "borderRadius": "0px",
+      "padding": "0px",
+      "boxShadow": "none",
+      "display": "flex",
+      "justifyContent": "normal",
+      "alignItems": "center",
+      "gap": "8px",
+      "gridTemplateColumns": "none",
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "color": "rgb(26, 28, 32)"
+     },
+     {
+      "tag": "SPAN",
+      "rect": {
+       "x": 310,
+       "y": 9263,
+       "w": 398,
+       "h": 22
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTop": "0px solid rgba(0, 0, 0, 0.063)",
+      "borderRadius": "0px",
+      "padding": "0px",
+      "boxShadow": "none",
+      "display": "block",
+      "justifyContent": "normal",
+      "alignItems": "normal",
+      "gap": "normal",
+      "gridTemplateColumns": "none",
+      "fontSize": "16px",
+      "fontWeight": "500",
+      "color": "rgb(26, 28, 32)"
+     }
+    ]
+   },
+   {
+    "href": "/react/components/text-field-textarea",
+    "text": "다음 문서Text Field Textarea",
+    "rect": {
+     "x": 752,
+     "y": 9222,
+     "w": 438,
+     "h": 77
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0.047)",
+    "borderTop": "0px solid rgba(0, 0, 0, 0.063)",
+    "borderRadius": "12px",
+    "padding": "14px 20px",
+    "boxShadow": "none",
+    "display": "flex",
+    "justifyContent": "center",
+    "alignItems": "flow-end",
+    "gap": "8px",
+    "gridTemplateColumns": "none",
+    "imgs": 0,
+    "svgs": 1,
+    "iframes": 0,
+    "canvas": 0,
+    "kids": [
+     {
+      "tag": "SPAN",
+      "rect": {
+       "x": 1096,
+       "y": 9236,
+       "w": 74,
+       "h": 19
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTop": "0px solid rgba(0, 0, 0, 0.063)",
+      "borderRadius": "0px",
+      "padding": "0px",
+      "boxShadow": "none",
+      "display": "flex",
+      "justifyContent": "normal",
+      "alignItems": "center",
+      "gap": "8px",
+      "gridTemplateColumns": "none",
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "color": "rgb(26, 28, 32)"
+     },
+     {
+      "tag": "SPAN",
+      "rect": {
+       "x": 772,
+       "y": 9263,
+       "w": 398,
+       "h": 22
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTop": "0px solid rgba(0, 0, 0, 0.063)",
+      "borderRadius": "0px",
+      "padding": "0px",
+      "boxShadow": "none",
+      "display": "block",
+      "justifyContent": "normal",
+      "alignItems": "normal",
+      "gap": "normal",
+      "gridTemplateColumns": "none",
+      "fontSize": "16px",
+      "fontWeight": "500",
+      "color": "rgb(26, 28, 32)"
+     }
+    ]
+   }
+  ],
+  "cardGrid": {
+   "rect": {
+    "x": 290,
+    "y": 9222,
+    "w": 900,
+    "h": 77
+   },
+   "display": "grid",
+   "gridTemplateColumns": "438px 438px",
+   "gap": "24px",
+   "columnGap": "24px",
+   "rowGap": "24px"
+  },
+  "cardCols": 2,
+  "demoEls": [
+   {
+    "tag": "BUTTON",
+    "rect": {
+     "x": 1083,
+     "y": 132,
+     "w": 107,
+     "h": 36
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0.047)",
+    "color": "rgb(26, 28, 32)",
+    "borderRadius": "8px",
+    "fontSize": "14px",
+    "fontWeight": "500",
+    "padding": "8px 14px",
+    "height": "36px",
+    "border": "0px solid rgba(0, 0, 0, 0.063)"
+   },
+   {
+    "tag": "BUTTON",
+    "rect": {
+     "x": 307,
+     "y": 453,
+     "w": 76,
+     "h": 36
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0.047)",
+    "color": "rgb(26, 28, 32)",
+    "borderRadius": "9999px",
+    "fontSize": "14px",
+    "fontWeight": "500",
+    "padding": "0px 14px",
+    "height": "36px",
+    "border": "0px none rgba(0, 0, 0, 0)"
+   }
+  ],
+  "iframes": 0,
+  "finalUrl": "https://seed-design.io/react/components/text-field-input"
+ },
+ "seed-tabs": {
+  "url": "https://seed-design.io/react/components/tabs",
+  "title": "Tabs",
+  "docH": 12757,
+  "h1": {
+   "text": "Tabs",
+   "rect": {
+    "x": 290,
+    "y": 192,
+    "w": 900,
+    "h": 66
+   },
+   "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+   "fontSize": "60px",
+   "fontWeight": "500",
+   "lineHeight": "66px",
+   "letterSpacing": "-1.5px",
+   "color": "rgb(26, 28, 32)",
+   "marginTop": "0px",
+   "marginBottom": "0px"
+  },
+  "h2": [
+   {
+    "text": "InstallationCopy Anchor Link",
+    "rect": {
+     "x": 290,
+     "y": 931,
+     "w": 900,
+     "h": 32
+    },
+    "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+    "fontSize": "24px",
+    "fontWeight": "500",
+    "lineHeight": "31.9999px",
+    "letterSpacing": "normal",
+    "color": "rgb(26, 28, 32)",
+    "marginTop": "48px",
+    "marginBottom": "24px"
+   },
+   {
+    "text": "PropsCopy Anchor Link",
+    "rect": {
+     "x": 290,
+     "y": 1218,
+     "w": 900,
+     "h": 32
+    },
+    "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+    "fontSize": "24px",
+    "fontWeight": "500",
+    "lineHeight": "31.9999px",
+    "letterSpacing": "normal",
+    "color": "rgb(26, 28, 32)",
+    "marginTop": "48px",
+    "marginBottom": "24px"
+   },
+   {
+    "text": "ExamplesCopy Anchor Link",
+    "rect": {
+     "x": 290,
+     "y": 2858,
+     "w": 900,
+     "h": 32
+    },
+    "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+    "fontSize": "24px",
+    "fontWeight": "500",
+    "lineHeight": "31.9999px",
+    "letterSpacing": "normal",
+    "color": "rgb(26, 28, 32)",
+    "marginTop": "48px",
+    "marginBottom": "24px"
+   }
+  ],
+  "h3": [
+   {
+    "text": "Manual Installation",
+    "rect": {
+     "x": 290,
+     "y": 1114,
+     "w": 900,
+     "h": 56
+    },
+    "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "lineHeight": "28px",
+    "letterSpacing": "normal",
+    "color": "oklab(0.226043 -0.000803605 -0.0082874 / 0.9)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "TabsRootCopy Anchor Link",
+    "rect": {
+     "x": 290,
+     "y": 1274,
+     "w": 900,
+     "h": 32
+    },
+    "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+    "fontSize": "20px",
+    "fontWeight": "500",
+    "lineHeight": "32px",
+    "letterSpacing": "normal",
+    "color": "rgb(26, 28, 32)",
+    "marginTop": "0px",
+    "marginBottom": "12px"
+   }
+  ],
+  "p": [
+   {
+    "text": "한 화면 내에서 콘텐츠를 탭 단위로 구분하여 전환할 수 있는 컴포넌트입니다.",
+    "rect": {
+     "x": 290,
+     "y": 274,
+     "w": 900,
+     "h": 24
+    },
+    "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+    "fontSize": "16px",
+    "fontWeight": "300",
+    "lineHeight": "24px",
+    "letterSpacing": "normal",
+    "color": "rgb(85, 93, 109)",
+    "marginTop": "0px",
+    "marginBottom": "32px"
+   },
+   {
+    "text": "Prop",
+    "rect": {
+     "x": 307,
+     "y": 1327,
+     "w": 217,
+     "h": 20
+    },
+    "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+    "fontSize": "14px",
+    "fontWeight": "500",
+    "lineHeight": "20px",
+    "letterSpacing": "normal",
+    "color": "rgb(85, 93, 109)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Type",
+    "rect": {
+     "x": 524,
+     "y": 1327,
+     "w": 32,
+     "h": 20
+    },
+    "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+    "fontSize": "14px",
+    "fontWeight": "500",
+    "lineHeight": "20px",
+    "letterSpacing": "normal",
+    "color": "rgb(85, 93, 109)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   }
+  ],
+  "body": {
+   "backgroundColor": "rgb(255, 255, 255)",
+   "fontFamily": "\"Pretendard Variable\", Pretendard, -apple-system, \"system-ui\", system-ui, Roboto, \"Helvetica Neue\", \"Segoe UI\", \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif",
+   "fontSize": "16px",
+   "color": "rgb(26, 28, 32)"
+  },
+  "frame": [
+   {
+    "tag": "HEADER",
+    "cls": "sticky top-0 z-40 [grid-area:header]",
+    "pos": "sticky",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 1440,
+     "h": 76
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgba(0, 0, 0, 0.063)"
+   },
+   {
+    "tag": "NAV",
+    "cls": "flex items-center gap-0.5",
+    "pos": "static",
+    "rect": {
+     "x": 366,
+     "y": 20,
+     "w": 708,
+     "h": 36
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgba(0, 0, 0, 0.063)"
+   },
+   {
+    "tag": "DIV",
+    "cls": "pointer-events-none sticky top-(--fd-doc",
+    "pos": "sticky",
+    "rect": {
+     "x": 0,
+     "y": 76,
+     "w": 240,
+     "h": 824
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgba(0, 0, 0, 0.063)"
+   },
+   {
+    "tag": "ASIDE",
+    "cls": "absolute inset-y-0 start-0 flex w-full f",
+    "pos": "absolute",
+    "rect": {
+     "x": 0,
+     "y": 76,
+     "w": 240,
+     "h": 824
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgba(0, 0, 0, 0.063)"
+   },
+   {
+    "tag": "NAV",
+    "cls": "seed-side-navigation__root seed-side-nav",
+    "pos": "relative",
+    "rect": {
+     "x": 0,
+     "y": 76,
+     "w": 240,
+     "h": 824
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgba(0, 0, 0, 0.063)"
+   },
+   {
+    "tag": "DIV",
+    "cls": "seed-side-navigation__content seed-side-",
+    "pos": "static",
+    "rect": {
+     "x": 0,
+     "y": 76,
+     "w": 240,
+     "h": 4660
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgba(0, 0, 0, 0.063)"
+   },
+   {
+    "tag": "MAIN",
+    "cls": "grid [grid-area:main]",
+    "pos": "static",
+    "rect": {
+     "x": 240,
+     "y": 76,
+     "w": 1000,
+     "h": 12052
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgba(0, 0, 0, 0.063)"
+   },
+   {
+    "tag": "DIV",
+    "cls": "sticky top-(--fd-docs-row-3) [grid-area:",
+    "pos": "sticky",
+    "rect": {
+     "x": 1240,
+     "y": 76,
+     "w": 200,
+     "h": 824
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgba(0, 0, 0, 0.063)"
+   },
+   {
+    "tag": "NAV",
+    "cls": "grid grid-cols-2 gap-x-12 gap-y-8",
+    "pos": "static",
+    "rect": {
+     "x": 981,
+     "y": 12217,
+     "w": 209,
+     "h": 484
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgba(0, 0, 0, 0.063)"
+   }
+  ],
+  "sidebarActive": {
+   "text": "Tabs",
+   "rect": {
+    "x": 12,
+    "y": 3442,
+    "w": 216,
+    "h": 40
+   },
+   "fontSize": "14px",
+   "fontWeight": "400",
+   "color": "rgb(26, 28, 32)",
+   "backgroundColor": "rgba(0, 0, 0, 0.047)",
+   "borderRadius": "8px",
+   "padding": "0px 8px",
+   "lineHeight": "20px"
+  },
+  "boxes": [
+   {
+    "tag": "DIV",
+    "cls": "seed-chip-tabs__root seed-chip-tabs__root--size_me",
+    "rect": {
+     "x": 290,
+     "y": 440,
+     "w": 900,
+     "h": 443
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.063)",
+    "borderRadius": "12px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "flex",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 4
+   },
+   {
+    "tag": "DIV",
+    "cls": "not-prose leading-[normal] w-full flex flex-col ju",
+    "rect": {
+     "x": 311,
+     "y": 522,
+     "w": 858,
+     "h": 340
+    },
+    "backgroundColor": "rgb(255, 255, 255)",
+    "borderTop": "0px solid rgba(0, 0, 0, 0.063)",
+    "borderRadius": "0px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "flex",
+    "justifyContent": "center",
+    "alignItems": "center",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 1
+   },
+   {
+    "tag": "DIV",
+    "cls": "seed-chip-tabs__root seed-chip-tabs__root--size_me",
+    "rect": {
+     "x": 290,
+     "y": 987,
+     "w": 900,
+     "h": 111
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.063)",
+    "borderRadius": "12px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "flex",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 6
+   },
+   {
+    "tag": "DIV",
+    "cls": "rounded-r3 border border-solid border-stroke-neutr",
+    "rect": {
+     "x": 290,
+     "y": 1318,
+     "w": 900,
+     "h": 575
+    },
+    "backgroundColor": "rgb(255, 255, 255)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.063)",
+    "borderRadius": "12px",
+    "padding": "4px",
+    "boxShadow": "none",
+    "display": "flex",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 15
+   },
+   {
+    "tag": "DIV",
+    "cls": "rounded-r3 border border-solid border-stroke-neutr",
+    "rect": {
+     "x": 290,
+     "y": 2083,
+     "w": 900,
+     "h": 153
+    },
+    "backgroundColor": "rgb(255, 255, 255)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.063)",
+    "borderRadius": "12px",
+    "padding": "4px",
+    "boxShadow": "none",
+    "display": "flex",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 4
+   },
+   {
+    "tag": "DIV",
+    "cls": "rounded-r3 border border-solid border-stroke-neutr",
+    "rect": {
+     "x": 290,
+     "y": 2313,
+     "w": 900,
+     "h": 307
+    },
+    "backgroundColor": "rgb(255, 255, 255)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.063)",
+    "borderRadius": "12px",
+    "padding": "4px",
+    "boxShadow": "none",
+    "display": "flex",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 8
+   },
+   {
+    "tag": "DIV",
+    "cls": "rounded-r3 border border-solid border-stroke-neutr",
+    "rect": {
+     "x": 290,
+     "y": 2695,
+     "w": 900,
+     "h": 115
+    },
+    "backgroundColor": "rgb(255, 255, 255)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.063)",
+    "borderRadius": "12px",
+    "padding": "4px",
+    "boxShadow": "none",
+    "display": "flex",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 3
+   },
+   {
+    "tag": "DIV",
+    "cls": "seed-chip-tabs__root seed-chip-tabs__root--size_me",
+    "rect": {
+     "x": 290,
+     "y": 2958,
+     "w": 900,
+     "h": 443
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.063)",
+    "borderRadius": "12px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "flex",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 4
+   }
+  ],
+  "pre": {
+   "rect": {
+    "x": 291,
+    "y": 1063,
+    "w": 898,
+    "h": 22
+   },
+   "backgroundColor": "rgba(0, 0, 0, 0)",
+   "borderTop": "0px solid rgba(0, 0, 0, 0.063)",
+   "borderRadius": "0px",
+   "padding": "0px",
+   "boxShadow": "none",
+   "display": "block",
+   "justifyContent": "normal",
+   "alignItems": "normal",
+   "gap": "normal",
+   "gridTemplateColumns": "none",
+   "code": {
+    "fontFamily": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace",
+    "fontSize": "12.88px",
+    "lineHeight": "22px",
+    "color": "oklab(0.226043 -0.000803605 -0.0082874 / 0.9)"
+   }
+  },
+  "preParent": {
+   "rect": {
+    "x": 291,
+    "y": 1051,
+    "w": 898,
+    "h": 46
+   },
+   "backgroundColor": "rgba(0, 0, 0, 0)",
+   "borderTop": "0px solid rgba(0, 0, 0, 0.063)",
+   "borderRadius": "0px",
+   "padding": "12px 0px",
+   "boxShadow": "none",
+   "display": "block",
+   "justifyContent": "normal",
+   "alignItems": "normal",
+   "gap": "normal",
+   "gridTemplateColumns": "none"
+  },
+  "cardCount": 2,
+  "cards": [
+   {
+    "href": "/react/components/table-pagination",
+    "text": "이전 문서Table Pagination",
+    "rect": {
+     "x": 290,
+     "y": 12027,
+     "w": 438,
+     "h": 77
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0.047)",
+    "borderTop": "0px solid rgba(0, 0, 0, 0.063)",
+    "borderRadius": "12px",
+    "padding": "14px 20px",
+    "boxShadow": "none",
+    "display": "flex",
+    "justifyContent": "center",
+    "alignItems": "normal",
+    "gap": "8px",
+    "gridTemplateColumns": "none",
+    "imgs": 0,
+    "svgs": 1,
+    "iframes": 0,
+    "canvas": 0,
+    "kids": [
+     {
+      "tag": "SPAN",
+      "rect": {
+       "x": 310,
+       "y": 12041,
+       "w": 398,
+       "h": 19
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTop": "0px solid rgba(0, 0, 0, 0.063)",
+      "borderRadius": "0px",
+      "padding": "0px",
+      "boxShadow": "none",
+      "display": "flex",
+      "justifyContent": "normal",
+      "alignItems": "center",
+      "gap": "8px",
+      "gridTemplateColumns": "none",
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "color": "rgb(26, 28, 32)"
+     },
+     {
+      "tag": "SPAN",
+      "rect": {
+       "x": 310,
+       "y": 12068,
+       "w": 398,
+       "h": 22
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTop": "0px solid rgba(0, 0, 0, 0.063)",
+      "borderRadius": "0px",
+      "padding": "0px",
+      "boxShadow": "none",
+      "display": "block",
+      "justifyContent": "normal",
+      "alignItems": "normal",
+      "gap": "normal",
+      "gridTemplateColumns": "none",
+      "fontSize": "16px",
+      "fontWeight": "500",
+      "color": "rgb(26, 28, 32)"
+     }
+    ]
+   },
+   {
+    "href": "/react/components/tag-group",
+    "text": "다음 문서Tag Group",
+    "rect": {
+     "x": 752,
+     "y": 12027,
+     "w": 438,
+     "h": 77
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0.047)",
+    "borderTop": "0px solid rgba(0, 0, 0, 0.063)",
+    "borderRadius": "12px",
+    "padding": "14px 20px",
+    "boxShadow": "none",
+    "display": "flex",
+    "justifyContent": "center",
+    "alignItems": "flow-end",
+    "gap": "8px",
+    "gridTemplateColumns": "none",
+    "imgs": 0,
+    "svgs": 1,
+    "iframes": 0,
+    "canvas": 0,
+    "kids": [
+     {
+      "tag": "SPAN",
+      "rect": {
+       "x": 1096,
+       "y": 12041,
+       "w": 74,
+       "h": 19
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTop": "0px solid rgba(0, 0, 0, 0.063)",
+      "borderRadius": "0px",
+      "padding": "0px",
+      "boxShadow": "none",
+      "display": "flex",
+      "justifyContent": "normal",
+      "alignItems": "center",
+      "gap": "8px",
+      "gridTemplateColumns": "none",
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "color": "rgb(26, 28, 32)"
+     },
+     {
+      "tag": "SPAN",
+      "rect": {
+       "x": 772,
+       "y": 12068,
+       "w": 398,
+       "h": 22
+      },
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "borderTop": "0px solid rgba(0, 0, 0, 0.063)",
+      "borderRadius": "0px",
+      "padding": "0px",
+      "boxShadow": "none",
+      "display": "block",
+      "justifyContent": "normal",
+      "alignItems": "normal",
+      "gap": "normal",
+      "gridTemplateColumns": "none",
+      "fontSize": "16px",
+      "fontWeight": "500",
+      "color": "rgb(26, 28, 32)"
+     }
+    ]
+   }
+  ],
+  "cardGrid": {
+   "rect": {
+    "x": 290,
+    "y": 12027,
+    "w": 900,
+    "h": 77
+   },
+   "display": "grid",
+   "gridTemplateColumns": "438px 438px",
+   "gap": "24px",
+   "columnGap": "24px",
+   "rowGap": "24px"
+  },
+  "cardCols": 2,
+  "demoEls": [
+   {
+    "tag": "BUTTON",
+    "rect": {
+     "x": 1083,
+     "y": 132,
+     "w": 107,
+     "h": 36
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0.047)",
+    "color": "rgb(26, 28, 32)",
+    "borderRadius": "8px",
+    "fontSize": "14px",
+    "fontWeight": "500",
+    "padding": "8px 14px",
+    "height": "36px",
+    "border": "0px solid rgba(0, 0, 0, 0.063)"
+   },
+   {
+    "tag": "BUTTON",
+    "rect": {
+     "x": 307,
+     "y": 453,
+     "w": 76,
+     "h": 36
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0.047)",
+    "color": "rgb(26, 28, 32)",
+    "borderRadius": "9999px",
+    "fontSize": "14px",
+    "fontWeight": "500",
+    "padding": "0px 14px",
+    "height": "36px",
+    "border": "0px none rgba(0, 0, 0, 0)"
+   }
+  ],
+  "iframes": 0,
+  "finalUrl": "https://seed-design.io/react/components/tabs"
+ },
+ "geist-overview": {
+  "url": "https://vercel.com/geist/introduction",
+  "title": "Geist Design System",
+  "docH": 966,
+  "h1": {
+   "text": "Geist Design System",
+   "rect": {
+    "x": 418,
+    "y": 112,
+    "w": 862,
+    "h": 48
+   },
+   "fontFamily": "GeistSans, \"GeistSans Fallback\"",
+   "fontSize": "40px",
+   "fontWeight": "600",
+   "lineHeight": "48px",
+   "letterSpacing": "-2.4px",
+   "color": "rgb(23, 23, 23)",
+   "marginTop": "0px",
+   "marginBottom": "12px"
+  },
+  "h2": [],
+  "h3": [],
+  "p": [
+   {
+    "text": "Geist Design System",
+    "rect": {
+     "x": 177,
+     "y": 20,
+     "w": 153,
+     "h": 24
+    },
+    "fontFamily": "GeistSans, \"GeistSans Fallback\"",
+    "fontSize": "16px",
+    "fontWeight": "600",
+    "lineHeight": "24px",
+    "letterSpacing": "-0.32px",
+    "color": "rgb(23, 23, 23)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Vercel design system for building consistent web e",
+    "rect": {
+     "x": 418,
+     "y": 172,
+     "w": 862,
+     "h": 30
+    },
+    "fontFamily": "GeistSans, \"GeistSans Fallback\"",
+    "fontSize": "20px",
+    "fontWeight": "400",
+    "lineHeight": "30px",
+    "letterSpacing": "normal",
+    "color": "rgb(77, 77, 77)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Brand Assets",
+    "rect": {
+     "x": 402,
+     "y": 467,
+     "w": 415,
+     "h": 24
+    },
+    "fontFamily": "GeistSans, \"GeistSans Fallback\"",
+    "fontSize": "16px",
+    "fontWeight": "600",
+    "lineHeight": "24px",
+    "letterSpacing": "-0.32px",
+    "color": "rgb(23, 23, 23)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   }
+  ],
+  "body": {
+   "backgroundColor": "rgb(255, 255, 255)",
+   "fontFamily": "GeistSans, \"GeistSans Fallback\", Inter, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif",
+   "fontSize": "16px",
+   "color": "rgb(23, 23, 23)"
+  },
+  "frame": [
+   {
+    "tag": "HEADER",
+    "cls": "z-100 fixed top-0 mx-auto w-full max-w-[",
+    "pos": "sticky",
+    "rect": {
+     "x": 110,
+     "y": 0,
+     "w": 1220,
+     "h": 65
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgb(235, 235, 235)"
+   },
+   {
+    "tag": "MAIN",
+    "cls": "sidebar -mx-px flex max-w-[1220px] flex-",
+    "pos": "static",
+    "rect": {
+     "x": 110,
+     "y": 65,
+     "w": 1220,
+     "h": 901
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgb(235, 235, 235)"
+   },
+   {
+    "tag": "NAV",
+    "cls": "relative flex justify-between flex-wrap ",
+    "pos": "relative",
+    "rect": {
+     "x": 418,
+     "y": 878,
+     "w": 862,
+     "h": 56
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgb(235, 235, 235)"
+   },
+   {
+    "tag": "ASIDE",
+    "cls": "z-100 border-gray-400 sticky bottom-0 to",
+    "pos": "sticky",
+    "rect": {
+     "x": 110,
+     "y": 65,
+     "w": 260,
+     "h": 835
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgb(235, 235, 235)"
+   }
+  ],
+  "boxes": [
+   {
+    "tag": "DIV",
+    "cls": "z-100 pointer-events-none absolute inset-0 border ",
+    "rect": {
+     "x": 370,
+     "y": 251,
+     "w": 479,
+     "h": 296
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "2px solid rgb(0, 114, 245)",
+    "borderRadius": "0px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 0
+   },
+   {
+    "tag": "DIV",
+    "cls": "z-100 pointer-events-none absolute inset-0 border ",
+    "rect": {
+     "x": 850,
+     "y": 251,
+     "w": 479,
+     "h": 296
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "2px solid rgb(0, 114, 245)",
+    "borderRadius": "0px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 0
+   },
+   {
+    "tag": "DIV",
+    "cls": "z-100 pointer-events-none absolute inset-0 border ",
+    "rect": {
+     "x": 370,
+     "y": 548,
+     "w": 479,
+     "h": 296
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "2px solid rgb(0, 114, 245)",
+    "borderRadius": "0px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 0
+   },
+   {
+    "tag": "DIV",
+    "cls": "relative grid h-40 grow grid-cols-2 place-items-st",
+    "rect": {
+     "x": 882,
+     "y": 580,
+     "w": 415,
+     "h": 160
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "1px dashed rgb(235, 235, 235)",
+    "borderRadius": "4px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "grid",
+    "justifyContent": "normal",
+    "alignItems": "stretch",
+    "gap": "normal",
+    "gridTemplateColumns": "206.25px 206.25px",
+    "kids": 4
+   },
+   {
+    "tag": "DIV",
+    "cls": "z-100 pointer-events-none absolute inset-0 border ",
+    "rect": {
+     "x": 850,
+     "y": 548,
+     "w": 479,
+     "h": 296
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "2px solid rgb(0, 114, 245)",
+    "borderRadius": "0px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 0
+   }
+  ],
+  "pre": {
+   "rect": {
+    "x": 895,
+    "y": 327,
+    "w": 184,
+    "h": 20
+   },
+   "backgroundColor": "rgba(0, 0, 0, 0)",
+   "borderTop": "0px solid rgb(235, 235, 235)",
+   "borderRadius": "0px",
+   "padding": "0px",
+   "boxShadow": "none",
+   "display": "block",
+   "justifyContent": "normal",
+   "alignItems": "normal",
+   "gap": "normal",
+   "gridTemplateColumns": "none",
+   "code": {
+    "fontFamily": "\"Geist Mono\", Menlo, Monaco, \"Lucida Console\", \"Liberation Mono\", \"DejaVu Sans Mono\", \"Bitstream Vera Sans Mono\", \"Courier New\", monospace",
+    "fontSize": "13px",
+    "lineHeight": "20px",
+    "color": "rgb(143, 143, 143)"
+   }
+  },
+  "preParent": {
+   "rect": {
+    "x": 882,
+    "y": 316,
+    "w": 246,
+    "h": 42
+   },
+   "backgroundColor": "rgb(255, 255, 255)",
+   "borderTop": "1px solid rgb(235, 235, 235)",
+   "borderRadius": "6px",
+   "padding": "10px 48px 10px 12px",
+   "boxShadow": "none",
+   "display": "block",
+   "justifyContent": "normal",
+   "alignItems": "normal",
+   "gap": "normal",
+   "gridTemplateColumns": "none"
+  },
+  "demoEls": [
+   {
+    "tag": "BUTTON",
+    "rect": {
+     "x": 1091,
+     "y": 321,
+     "w": 32,
+     "h": 32
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "color": "rgb(143, 143, 143)",
+    "borderRadius": "6px",
+    "fontSize": "14px",
+    "fontWeight": "500",
+    "padding": "0px",
+    "height": "32px",
+    "border": "0px solid rgb(235, 235, 235)"
+   },
+   {
+    "tag": "BUTTON",
+    "rect": {
+     "x": 1144,
+     "y": 317,
+     "w": 131,
+     "h": 36
+    },
+    "backgroundColor": "rgb(255, 255, 255)",
+    "color": "rgb(143, 143, 143)",
+    "borderRadius": "6px",
+    "fontSize": "14px",
+    "fontWeight": "500",
+    "padding": "0px 10px",
+    "height": "36px",
+    "border": "0px solid rgb(235, 235, 235)"
+   }
+  ],
+  "iframes": 0,
+  "finalUrl": "https://vercel.com/geist/introduction"
+ },
+ "geist-button": {
+  "url": "https://vercel.com/geist/button",
+  "title": "Button",
+  "docH": 4318,
+  "h1": {
+   "text": "Button",
+   "rect": {
+    "x": 418,
+    "y": 112,
+    "w": 862,
+    "h": 48
+   },
+   "fontFamily": "GeistSans, \"GeistSans Fallback\"",
+   "fontSize": "40px",
+   "fontWeight": "600",
+   "lineHeight": "48px",
+   "letterSpacing": "-2.4px",
+   "color": "rgb(23, 23, 23)",
+   "marginTop": "0px",
+   "marginBottom": "12px"
+  },
+  "h2": [
+   {
+    "text": "Sizes",
+    "rect": {
+     "x": 418,
+     "y": 299,
+     "w": 58,
+     "h": 32
+    },
+    "fontFamily": "GeistSans, \"GeistSans Fallback\"",
+    "fontSize": "24px",
+    "fontWeight": "600",
+    "lineHeight": "32px",
+    "letterSpacing": "-0.96px",
+    "color": "rgb(23, 23, 23)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "All Types and Sizes in comparison",
+    "rect": {
+     "x": 418,
+     "y": 636,
+     "w": 356,
+     "h": 32
+    },
+    "fontFamily": "GeistSans, \"GeistSans Fallback\"",
+    "fontSize": "24px",
+    "fontWeight": "600",
+    "lineHeight": "32px",
+    "letterSpacing": "-0.96px",
+    "color": "rgb(23, 23, 23)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Shapes",
+    "rect": {
+     "x": 418,
+     "y": 1049,
+     "w": 80,
+     "h": 32
+    },
+    "fontFamily": "GeistSans, \"GeistSans Fallback\"",
+    "fontSize": "24px",
+    "fontWeight": "600",
+    "lineHeight": "32px",
+    "letterSpacing": "-0.96px",
+    "color": "rgb(23, 23, 23)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   }
+  ],
+  "h3": [],
+  "p": [
+   {
+    "text": "Geist Design System",
+    "rect": {
+     "x": 177,
+     "y": 20,
+     "w": 153,
+     "h": 24
+    },
+    "fontFamily": "GeistSans, \"GeistSans Fallback\"",
+    "fontSize": "16px",
+    "fontWeight": "600",
+    "lineHeight": "24px",
+    "letterSpacing": "-0.32px",
+    "color": "rgb(23, 23, 23)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Trigger an action or event, such as submitting a f",
+    "rect": {
+     "x": 418,
+     "y": 172,
+     "w": 862,
+     "h": 30
+    },
+    "fontFamily": "GeistSans, \"GeistSans Fallback\"",
+    "fontSize": "20px",
+    "fontWeight": "400",
+    "lineHeight": "30px",
+    "letterSpacing": "normal",
+    "color": "rgb(77, 77, 77)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "The default size is medium.",
+    "rect": {
+     "x": 418,
+     "y": 347,
+     "w": 862,
+     "h": 24
+    },
+    "fontFamily": "GeistSans, \"GeistSans Fallback\", Inter, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "lineHeight": "24px",
+    "letterSpacing": "normal",
+    "color": "rgb(77, 77, 77)",
+    "marginTop": "16px",
+    "marginBottom": "0px"
+   }
+  ],
+  "body": {
+   "backgroundColor": "rgb(255, 255, 255)",
+   "fontFamily": "GeistSans, \"GeistSans Fallback\", Inter, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif",
+   "fontSize": "16px",
+   "color": "rgb(23, 23, 23)"
+  },
+  "frame": [
+   {
+    "tag": "HEADER",
+    "cls": "z-100 fixed top-0 mx-auto w-full max-w-[",
+    "pos": "sticky",
+    "rect": {
+     "x": 110,
+     "y": 0,
+     "w": 1220,
+     "h": 65
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgb(235, 235, 235)"
+   },
+   {
+    "tag": "MAIN",
+    "cls": "sidebar -mx-px flex max-w-[1220px] flex-",
+    "pos": "static",
+    "rect": {
+     "x": 110,
+     "y": 65,
+     "w": 1220,
+     "h": 4253
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgb(235, 235, 235)"
+   },
+   {
+    "tag": "NAV",
+    "cls": "relative flex justify-between flex-wrap ",
+    "pos": "relative",
+    "rect": {
+     "x": 418,
+     "y": 4230,
+     "w": 862,
+     "h": 56
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgb(235, 235, 235)"
+   },
+   {
+    "tag": "ASIDE",
+    "cls": "z-100 border-gray-400 sticky bottom-0 to",
+    "pos": "sticky",
+    "rect": {
+     "x": 110,
+     "y": 65,
+     "w": 260,
+     "h": 835
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgb(235, 235, 235)"
+   }
+  ],
+  "boxes": [
+   {
+    "tag": "DIV",
+    "cls": "border-gray-alpha-400 bg-background-100 group rela",
+    "rect": {
+     "x": 418,
+     "y": 399,
+     "w": 862,
+     "h": 139
+    },
+    "backgroundColor": "rgb(255, 255, 255)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.08)",
+    "borderRadius": "8px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "DIV",
+    "cls": "border-gray-alpha-400 bg-background-100 group rela",
+    "rect": {
+     "x": 418,
+     "y": 696,
+     "w": 862,
+     "h": 255
+    },
+    "backgroundColor": "rgb(255, 255, 255)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.08)",
+    "borderRadius": "8px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "DIV",
+    "cls": "border-gray-alpha-400 bg-background-100 group rela",
+    "rect": {
+     "x": 418,
+     "y": 1149,
+     "w": 862,
+     "h": 139
+    },
+    "backgroundColor": "rgb(255, 255, 255)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.08)",
+    "borderRadius": "8px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "DIV",
+    "cls": "border-gray-alpha-400 bg-background-100 group rela",
+    "rect": {
+     "x": 418,
+     "y": 1446,
+     "w": 862,
+     "h": 135
+    },
+    "backgroundColor": "rgb(255, 255, 255)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.08)",
+    "borderRadius": "8px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "DIV",
+    "cls": "border-gray-alpha-400 bg-background-100 group rela",
+    "rect": {
+     "x": 418,
+     "y": 1779,
+     "w": 862,
+     "h": 139
+    },
+    "backgroundColor": "rgb(255, 255, 255)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.08)",
+    "borderRadius": "8px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "DIV",
+    "cls": "border-gray-alpha-400 bg-background-100 group rela",
+    "rect": {
+     "x": 418,
+     "y": 2076,
+     "w": 862,
+     "h": 139
+    },
+    "backgroundColor": "rgb(255, 255, 255)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.08)",
+    "borderRadius": "8px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "DIV",
+    "cls": "border-gray-alpha-400 bg-background-100 group rela",
+    "rect": {
+     "x": 418,
+     "y": 2373,
+     "w": 862,
+     "h": 139
+    },
+    "backgroundColor": "rgb(255, 255, 255)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.08)",
+    "borderRadius": "8px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "DIV",
+    "cls": "border-gray-alpha-400 bg-background-100 group rela",
+    "rect": {
+     "x": 418,
+     "y": 2670,
+     "w": 862,
+     "h": 135
+    },
+    "backgroundColor": "rgb(255, 255, 255)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.08)",
+    "borderRadius": "8px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   }
+  ],
+  "demoEls": [
+   {
+    "tag": "BUTTON",
+    "rect": {
+     "x": 443,
+     "y": 424,
+     "w": 71,
+     "h": 32
+    },
+    "backgroundColor": "rgb(23, 23, 23)",
+    "color": "rgb(255, 255, 255)",
+    "borderRadius": "6px",
+    "fontSize": "14px",
+    "fontWeight": "500",
+    "padding": "0px 6px",
+    "height": "32px",
+    "border": "0px solid rgb(235, 235, 235)"
+   },
+   {
+    "tag": "BUTTON",
+    "rect": {
+     "x": 530,
+     "y": 424,
+     "w": 79,
+     "h": 36
+    },
+    "backgroundColor": "rgb(23, 23, 23)",
+    "color": "rgb(255, 255, 255)",
+    "borderRadius": "6px",
+    "fontSize": "14px",
+    "fontWeight": "500",
+    "padding": "0px 10px",
+    "height": "36px",
+    "border": "0px solid rgb(235, 235, 235)"
+   }
+  ],
+  "iframes": 0,
+  "finalUrl": "https://vercel.com/geist/button"
+ },
+ "geist-input": {
+  "url": "https://vercel.com/geist/input",
+  "title": "Input",
+  "docH": 4965,
+  "h1": {
+   "text": "Input",
+   "rect": {
+    "x": 418,
+    "y": 112,
+    "w": 862,
+    "h": 48
+   },
+   "fontFamily": "GeistSans, \"GeistSans Fallback\"",
+   "fontSize": "40px",
+   "fontWeight": "600",
+   "lineHeight": "48px",
+   "letterSpacing": "-2.4px",
+   "color": "rgb(23, 23, 23)",
+   "marginTop": "0px",
+   "marginBottom": "12px"
+  },
+  "h2": [
+   {
+    "text": "Default",
+    "rect": {
+     "x": 418,
+     "y": 299,
+     "w": 78,
+     "h": 32
+    },
+    "fontFamily": "GeistSans, \"GeistSans Fallback\"",
+    "fontSize": "24px",
+    "fontWeight": "600",
+    "lineHeight": "32px",
+    "letterSpacing": "-0.96px",
+    "color": "rgb(23, 23, 23)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Prefix and suffix",
+    "rect": {
+     "x": 418,
+     "y": 596,
+     "w": 172,
+     "h": 32
+    },
+    "fontFamily": "GeistSans, \"GeistSans Fallback\"",
+    "fontSize": "24px",
+    "fontWeight": "600",
+    "lineHeight": "32px",
+    "letterSpacing": "-0.96px",
+    "color": "rgb(23, 23, 23)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Disabled",
+    "rect": {
+     "x": 418,
+     "y": 1129,
+     "w": 93,
+     "h": 32
+    },
+    "fontFamily": "GeistSans, \"GeistSans Fallback\"",
+    "fontSize": "24px",
+    "fontWeight": "600",
+    "lineHeight": "32px",
+    "letterSpacing": "-0.96px",
+    "color": "rgb(23, 23, 23)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   }
+  ],
+  "h3": [
+   {
+    "text": "When to use",
+    "rect": {
+     "x": 418,
+     "y": 3900,
+     "w": 114,
+     "h": 26
+    },
+    "fontFamily": "GeistSans, \"GeistSans Fallback\"",
+    "fontSize": "20px",
+    "fontWeight": "600",
+    "lineHeight": "26px",
+    "letterSpacing": "-0.4px",
+    "color": "rgb(23, 23, 23)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Behavior",
+    "rect": {
+     "x": 418,
+     "y": 4119,
+     "w": 82,
+     "h": 26
+    },
+    "fontFamily": "GeistSans, \"GeistSans Fallback\"",
+    "fontSize": "20px",
+    "fontWeight": "600",
+    "lineHeight": "26px",
+    "letterSpacing": "-0.4px",
+    "color": "rgb(23, 23, 23)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   }
+  ],
+  "p": [
+   {
+    "text": "Geist Design System",
+    "rect": {
+     "x": 177,
+     "y": 20,
+     "w": 153,
+     "h": 24
+    },
+    "fontFamily": "GeistSans, \"GeistSans Fallback\"",
+    "fontSize": "16px",
+    "fontWeight": "600",
+    "lineHeight": "24px",
+    "letterSpacing": "-0.32px",
+    "color": "rgb(23, 23, 23)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Retrieve text input from a user.",
+    "rect": {
+     "x": 418,
+     "y": 172,
+     "w": 862,
+     "h": 30
+    },
+    "fontFamily": "GeistSans, \"GeistSans Fallback\"",
+    "fontSize": "20px",
+    "fontWeight": "400",
+    "lineHeight": "30px",
+    "letterSpacing": "normal",
+    "color": "rgb(77, 77, 77)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Automatically clears the input if escape is presse",
+    "rect": {
+     "x": 418,
+     "y": 1730,
+     "w": 862,
+     "h": 24
+    },
+    "fontFamily": "GeistSans, \"GeistSans Fallback\", Inter, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "lineHeight": "24px",
+    "letterSpacing": "normal",
+    "color": "rgb(77, 77, 77)",
+    "marginTop": "16px",
+    "marginBottom": "0px"
+   }
+  ],
+  "body": {
+   "backgroundColor": "rgb(255, 255, 255)",
+   "fontFamily": "GeistSans, \"GeistSans Fallback\", Inter, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif",
+   "fontSize": "16px",
+   "color": "rgb(23, 23, 23)"
+  },
+  "frame": [
+   {
+    "tag": "HEADER",
+    "cls": "z-100 fixed top-0 mx-auto w-full max-w-[",
+    "pos": "sticky",
+    "rect": {
+     "x": 110,
+     "y": 0,
+     "w": 1220,
+     "h": 65
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgb(235, 235, 235)"
+   },
+   {
+    "tag": "MAIN",
+    "cls": "sidebar -mx-px flex max-w-[1220px] flex-",
+    "pos": "static",
+    "rect": {
+     "x": 110,
+     "y": 65,
+     "w": 1220,
+     "h": 4900
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgb(235, 235, 235)"
+   },
+   {
+    "tag": "NAV",
+    "cls": "relative flex justify-between flex-wrap ",
+    "pos": "relative",
+    "rect": {
+     "x": 418,
+     "y": 4877,
+     "w": 862,
+     "h": 56
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgb(235, 235, 235)"
+   },
+   {
+    "tag": "ASIDE",
+    "cls": "z-100 border-gray-400 sticky bottom-0 to",
+    "pos": "sticky",
+    "rect": {
+     "x": 110,
+     "y": 65,
+     "w": 260,
+     "h": 835
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgb(235, 235, 235)"
+   }
+  ],
+  "boxes": [
+   {
+    "tag": "DIV",
+    "cls": "border-gray-alpha-400 bg-background-100 group rela",
+    "rect": {
+     "x": 418,
+     "y": 359,
+     "w": 862,
+     "h": 139
+    },
+    "backgroundColor": "rgb(255, 255, 255)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.08)",
+    "borderRadius": "8px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "DIV",
+    "cls": "border-gray-alpha-400 bg-background-100 group rela",
+    "rect": {
+     "x": 418,
+     "y": 656,
+     "w": 862,
+     "h": 375
+    },
+    "backgroundColor": "rgb(255, 255, 255)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.08)",
+    "borderRadius": "8px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "DIV",
+    "cls": "border-gray-alpha-400 bg-background-100 group rela",
+    "rect": {
+     "x": 418,
+     "y": 1189,
+     "w": 862,
+     "h": 395
+    },
+    "backgroundColor": "rgb(255, 255, 255)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.08)",
+    "borderRadius": "8px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "DIV",
+    "cls": "border-gray-alpha-400 bg-background-100 group rela",
+    "rect": {
+     "x": 418,
+     "y": 1782,
+     "w": 862,
+     "h": 135
+    },
+    "backgroundColor": "rgb(255, 255, 255)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.08)",
+    "borderRadius": "8px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "DIV",
+    "cls": "border-gray-alpha-400 bg-background-100 group rela",
+    "rect": {
+     "x": 418,
+     "y": 2155,
+     "w": 862,
+     "h": 135
+    },
+    "backgroundColor": "rgb(255, 255, 255)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.08)",
+    "borderRadius": "8px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "DIV",
+    "cls": "border-gray-alpha-400 bg-background-100 group rela",
+    "rect": {
+     "x": 418,
+     "y": 2448,
+     "w": 862,
+     "h": 359
+    },
+    "backgroundColor": "rgb(255, 255, 255)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.08)",
+    "borderRadius": "8px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "DIV",
+    "cls": "border-gray-alpha-400 bg-background-100 group rela",
+    "rect": {
+     "x": 418,
+     "y": 2965,
+     "w": 862,
+     "h": 163
+    },
+    "backgroundColor": "rgb(255, 255, 255)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.08)",
+    "borderRadius": "8px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "DIV",
+    "cls": "border-gray-alpha-400 bg-background-100 group rela",
+    "rect": {
+     "x": 418,
+     "y": 3286,
+     "w": 862,
+     "h": 147
+    },
+    "backgroundColor": "rgb(255, 255, 255)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.08)",
+    "borderRadius": "8px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   }
+  ],
+  "demoEls": [
+   {
+    "tag": "INPUT",
+    "rect": {
+     "x": 443,
+     "y": 384,
+     "w": 194,
+     "h": 32
+    },
+    "backgroundColor": "rgb(255, 255, 255)",
+    "color": "rgb(0, 0, 0)",
+    "borderRadius": "0px",
+    "fontSize": "14px",
+    "fontWeight": "400",
+    "padding": "0px 12px",
+    "height": "32px",
+    "border": "0px none rgb(235, 235, 235)"
+   },
+   {
+    "tag": "INPUT",
+    "rect": {
+     "x": 740,
+     "y": 384,
+     "w": 194,
+     "h": 36
+    },
+    "backgroundColor": "rgb(255, 255, 255)",
+    "color": "rgb(0, 0, 0)",
+    "borderRadius": "0px",
+    "fontSize": "14px",
+    "fontWeight": "400",
+    "padding": "0px 12px",
+    "height": "36px",
+    "border": "0px none rgb(235, 235, 235)"
+   }
+  ],
+  "iframes": 0,
+  "finalUrl": "https://vercel.com/geist/input"
+ },
+ "geist-table": {
+  "url": "https://vercel.com/geist/table",
+  "title": "Table",
+  "docH": 4169,
+  "h1": {
+   "text": "Table",
+   "rect": {
+    "x": 418,
+    "y": 112,
+    "w": 862,
+    "h": 48
+   },
+   "fontFamily": "GeistSans, \"GeistSans Fallback\"",
+   "fontSize": "40px",
+   "fontWeight": "600",
+   "lineHeight": "48px",
+   "letterSpacing": "-2.4px",
+   "color": "rgb(23, 23, 23)",
+   "marginTop": "0px",
+   "marginBottom": "12px"
+  },
+  "h2": [
+   {
+    "text": "Basic table",
+    "rect": {
+     "x": 418,
+     "y": 299,
+     "w": 118,
+     "h": 32
+    },
+    "fontFamily": "GeistSans, \"GeistSans Fallback\"",
+    "fontSize": "24px",
+    "fontWeight": "600",
+    "lineHeight": "32px",
+    "letterSpacing": "-0.96px",
+    "color": "rgb(23, 23, 23)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Striped table",
+    "rect": {
+     "x": 418,
+     "y": 725,
+     "w": 138,
+     "h": 32
+    },
+    "fontFamily": "GeistSans, \"GeistSans Fallback\"",
+    "fontSize": "24px",
+    "fontWeight": "600",
+    "lineHeight": "32px",
+    "letterSpacing": "-0.96px",
+    "color": "rgb(23, 23, 23)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Bordered table",
+    "rect": {
+     "x": 418,
+     "y": 1150,
+     "w": 158,
+     "h": 32
+    },
+    "fontFamily": "GeistSans, \"GeistSans Fallback\"",
+    "fontSize": "24px",
+    "fontWeight": "600",
+    "lineHeight": "32px",
+    "letterSpacing": "-0.96px",
+    "color": "rgb(23, 23, 23)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   }
+  ],
+  "h3": [
+   {
+    "text": "When to use",
+    "rect": {
+     "x": 418,
+     "y": 3335,
+     "w": 114,
+     "h": 26
+    },
+    "fontFamily": "GeistSans, \"GeistSans Fallback\"",
+    "fontSize": "20px",
+    "fontWeight": "600",
+    "lineHeight": "26px",
+    "letterSpacing": "-0.4px",
+    "color": "rgb(23, 23, 23)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Behavior",
+    "rect": {
+     "x": 418,
+     "y": 3542,
+     "w": 82,
+     "h": 26
+    },
+    "fontFamily": "GeistSans, \"GeistSans Fallback\"",
+    "fontSize": "20px",
+    "fontWeight": "600",
+    "lineHeight": "26px",
+    "letterSpacing": "-0.4px",
+    "color": "rgb(23, 23, 23)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   }
+  ],
+  "p": [
+   {
+    "text": "Geist Design System",
+    "rect": {
+     "x": 177,
+     "y": 20,
+     "w": 153,
+     "h": 24
+    },
+    "fontFamily": "GeistSans, \"GeistSans Fallback\"",
+    "fontSize": "16px",
+    "fontWeight": "600",
+    "lineHeight": "24px",
+    "letterSpacing": "-0.32px",
+    "color": "rgb(23, 23, 23)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "A semantic HTML table component",
+    "rect": {
+     "x": 418,
+     "y": 172,
+     "w": 862,
+     "h": 30
+    },
+    "fontFamily": "GeistSans, \"GeistSans Fallback\"",
+    "fontSize": "20px",
+    "fontWeight": "400",
+    "lineHeight": "30px",
+    "letterSpacing": "normal",
+    "color": "rgb(77, 77, 77)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Give feedback",
+    "rect": {
+     "x": 738,
+     "y": 4099,
+     "w": 92,
+     "h": 20
+    },
+    "fontFamily": "GeistSans, \"GeistSans Fallback\"",
+    "fontSize": "14px",
+    "fontWeight": "400",
+    "lineHeight": "20px",
+    "letterSpacing": "normal",
+    "color": "rgb(77, 77, 77)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   }
+  ],
+  "body": {
+   "backgroundColor": "rgb(255, 255, 255)",
+   "fontFamily": "GeistSans, \"GeistSans Fallback\", Inter, -apple-system, \"system-ui\", \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif",
+   "fontSize": "16px",
+   "color": "rgb(23, 23, 23)"
+  },
+  "frame": [
+   {
+    "tag": "HEADER",
+    "cls": "z-100 fixed top-0 mx-auto w-full max-w-[",
+    "pos": "sticky",
+    "rect": {
+     "x": 110,
+     "y": 0,
+     "w": 1220,
+     "h": 65
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgb(235, 235, 235)"
+   },
+   {
+    "tag": "MAIN",
+    "cls": "sidebar -mx-px flex max-w-[1220px] flex-",
+    "pos": "static",
+    "rect": {
+     "x": 110,
+     "y": 65,
+     "w": 1220,
+     "h": 4104
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgb(235, 235, 235)"
+   },
+   {
+    "tag": "NAV",
+    "cls": "relative flex justify-between flex-wrap ",
+    "pos": "relative",
+    "rect": {
+     "x": 418,
+     "y": 4081,
+     "w": 862,
+     "h": 56
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgb(235, 235, 235)"
+   },
+   {
+    "tag": "ASIDE",
+    "cls": "z-100 border-gray-400 sticky bottom-0 to",
+    "pos": "sticky",
+    "rect": {
+     "x": 110,
+     "y": 65,
+     "w": 260,
+     "h": 835
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgb(235, 235, 235)"
+   }
+  ],
+  "boxes": [
+   {
+    "tag": "DIV",
+    "cls": "border-gray-alpha-400 bg-background-100 group rela",
+    "rect": {
+     "x": 418,
+     "y": 359,
+     "w": 862,
+     "h": 268
+    },
+    "backgroundColor": "rgb(255, 255, 255)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.08)",
+    "borderRadius": "8px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "DIV",
+    "cls": "border-gray-alpha-400 bg-background-100 group rela",
+    "rect": {
+     "x": 418,
+     "y": 785,
+     "w": 862,
+     "h": 268
+    },
+    "backgroundColor": "rgb(255, 255, 255)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.08)",
+    "borderRadius": "8px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "DIV",
+    "cls": "border-gray-alpha-400 bg-background-100 group rela",
+    "rect": {
+     "x": 418,
+     "y": 1210,
+     "w": 862,
+     "h": 270
+    },
+    "backgroundColor": "rgb(255, 255, 255)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.08)",
+    "borderRadius": "8px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "DIV",
+    "cls": "border-gray-alpha-400 bg-background-100 group rela",
+    "rect": {
+     "x": 418,
+     "y": 1638,
+     "w": 862,
+     "h": 268
+    },
+    "backgroundColor": "rgb(255, 255, 255)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.08)",
+    "borderRadius": "8px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "DIV",
+    "cls": "border-gray-alpha-400 bg-background-100 group rela",
+    "rect": {
+     "x": 418,
+     "y": 2063,
+     "w": 862,
+     "h": 429
+    },
+    "backgroundColor": "rgb(255, 255, 255)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.08)",
+    "borderRadius": "8px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "DIV",
+    "cls": "border-gray-alpha-400 bg-background-100 group rela",
+    "rect": {
+     "x": 418,
+     "y": 2650,
+     "w": 862,
+     "h": 524
+    },
+    "backgroundColor": "rgb(255, 255, 255)",
+    "borderTop": "1px solid rgba(0, 0, 0, 0.08)",
+    "borderRadius": "8px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   }
+  ],
+  "table": {
+   "rect": {
+    "x": 443,
+    "y": 384,
+    "w": 812,
+    "h": 169
+   },
+   "heads": [
+    "Col 1",
+    "Col 2",
+    "Col 3"
+   ],
+   "th": {
+    "rect": {
+     "x": 443,
+     "y": 384,
+     "w": 260,
+     "h": 36
+    },
+    "fontSize": "14px",
+    "fontWeight": "500",
+    "color": "rgb(77, 77, 77)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "padding": "0px 8px",
+    "borderBottom": "0px solid rgb(235, 235, 235)",
+    "textTransform": "none"
+   },
+   "td": {
+    "rect": {
+     "x": 443,
+     "y": 433,
+     "w": 260,
+     "h": 40
+    },
+    "fontSize": "14px",
+    "fontWeight": "400",
+    "color": "rgb(77, 77, 77)",
+    "padding": "10px 8px",
+    "borderBottom": "0px solid rgb(235, 235, 235)",
+    "lineHeight": "20px"
+   },
+   "tr": {
+    "h": 40
+   },
+   "wrapBd": {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "0px solid rgb(235, 235, 235)",
+    "borderRadius": "0px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none"
+   }
+  },
+  "demoEls": [
+   {
+    "tag": "BUTTON",
+    "rect": {
+     "x": 419,
+     "y": 578,
+     "w": 860,
+     "h": 48
+    },
+    "backgroundColor": "rgb(250, 250, 250)",
+    "color": "rgb(77, 77, 77)",
+    "borderRadius": "0px 0px 8px 8px",
+    "fontSize": "14px",
+    "fontWeight": "400",
+    "padding": "0px 16px",
+    "height": "48px",
+    "border": "0px solid rgb(235, 235, 235)"
+   },
+   {
+    "tag": "BUTTON",
+    "rect": {
+     "x": 419,
+     "y": 1003,
+     "w": 860,
+     "h": 48
+    },
+    "backgroundColor": "rgb(250, 250, 250)",
+    "color": "rgb(77, 77, 77)",
+    "borderRadius": "0px 0px 8px 8px",
+    "fontSize": "14px",
+    "fontWeight": "400",
+    "padding": "0px 16px",
+    "height": "48px",
+    "border": "0px solid rgb(235, 235, 235)"
+   }
+  ],
+  "iframes": 0,
+  "finalUrl": "https://vercel.com/geist/table"
+ },
+ "shadcn-overview": {
+  "url": "https://ui.shadcn.com/docs/components",
+  "title": "Components - shadcn/ui",
+  "docH": 1676,
+  "h1": {
+   "text": "Components",
+   "rect": {
+    "x": 400,
+    "y": 112,
+    "w": 175,
+    "h": 36
+   },
+   "fontFamily": "Geist, \"Geist Fallback\"",
+   "fontSize": "30px",
+   "fontWeight": "600",
+   "lineHeight": "36px",
+   "letterSpacing": "-0.75px",
+   "color": "lab(0 0 0)",
+   "marginTop": "0px",
+   "marginBottom": "0px"
+  },
+  "h2": [
+   {
+    "text": "New Components#",
+    "rect": {
+     "x": 400,
+     "y": 228,
+     "w": 640,
+     "h": 26
+    },
+    "fontFamily": "Geist, \"Geist Fallback\"",
+    "fontSize": "18.75px",
+    "fontWeight": "600",
+    "lineHeight": "26.25px",
+    "letterSpacing": "normal",
+    "color": "lab(0 0 0)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "All Components#",
+    "rect": {
+     "x": 400,
+     "y": 343,
+     "w": 640,
+     "h": 26
+    },
+    "fontFamily": "Geist, \"Geist Fallback\"",
+    "fontSize": "18.75px",
+    "fontWeight": "600",
+    "lineHeight": "26.25px",
+    "letterSpacing": "normal",
+    "color": "lab(0 0 0)",
+    "marginTop": "32.8125px",
+    "marginBottom": "0px"
+   }
+  ],
+  "h3": [],
+  "p": [
+   {
+    "text": "Here you can find all the components available in ",
+    "rect": {
+     "x": 400,
+     "y": 156,
+     "w": 512,
+     "h": 48
+    },
+    "fontFamily": "Geist, \"Geist Fallback\"",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "lineHeight": "24px",
+    "letterSpacing": "normal",
+    "color": "lab(48.496 0 0)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Can't find what you need? Try the registry directo",
+    "rect": {
+     "x": 400,
+     "y": 1498,
+     "w": 640,
+     "h": 26
+    },
+    "fontFamily": "Geist, \"Geist Fallback\"",
+    "fontSize": "15px",
+    "fontWeight": "400",
+    "lineHeight": "26.25px",
+    "letterSpacing": "normal",
+    "color": "lab(0 0 0)",
+    "marginTop": "18.75px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "On This Page",
+    "rect": {
+     "x": 1192,
+     "y": 97,
+     "w": 192,
+     "h": 24
+    },
+    "fontFamily": "Geist, \"Geist Fallback\"",
+    "fontSize": "12px",
+    "fontWeight": "500",
+    "lineHeight": "16px",
+    "letterSpacing": "normal",
+    "color": "lab(48.496 0 0)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   }
+  ],
+  "body": {
+   "backgroundColor": "rgba(0, 0, 0, 0)",
+   "fontFamily": "Geist, \"Geist Fallback\"",
+   "fontSize": "16px",
+   "color": "rgb(0, 0, 0)"
+  },
+  "frame": [
+   {
+    "tag": "HEADER",
+    "cls": "sticky top-0 z-50 w-full bg-background",
+    "pos": "sticky",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 1440,
+     "h": 64
+    },
+    "bg": "lab(100 0 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "NAV",
+    "cls": "items-center gap-0 hidden lg:flex",
+    "pos": "static",
+    "rect": {
+     "x": 24,
+     "y": 16,
+     "w": 559,
+     "h": 32
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "MAIN",
+    "cls": "flex min-h-0 flex-1 flex-col",
+    "pos": "static",
+    "rect": {
+     "x": 0,
+     "y": 64,
+     "w": 1440,
+     "h": 1612
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "DIV",
+    "cls": "group/sidebar-wrapper flex w-full has-da",
+    "pos": "static",
+    "rect": {
+     "x": 8,
+     "y": 64,
+     "w": 1424,
+     "h": 1612
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "DIV",
+    "cls": "w-(--sidebar-width) flex-col text-sideba",
+    "pos": "sticky",
+    "rect": {
+     "x": 8,
+     "y": 74,
+     "w": 288,
+     "h": 740
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "DIV",
+    "cls": "flex min-h-0 flex-1 flex-col gap-2 overf",
+    "pos": "static",
+    "rect": {
+     "x": 8,
+     "y": 74,
+     "w": 224,
+     "h": 740
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "DIV",
+    "cls": "flex h-8 shrink-0 items-center rounded-m",
+    "pos": "static",
+    "rect": {
+     "x": 26,
+     "y": 122,
+     "w": 198,
+     "h": 32
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "A",
+    "cls": "peer/menu-button flex items-center gap-2",
+    "pos": "relative",
+    "rect": {
+     "x": 26,
+     "y": 154,
+     "w": 91,
+     "h": 30
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "1px solid rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "SPAN",
+    "cls": "absolute inset-0 flex w-(--sidebar-menu-",
+    "pos": "absolute",
+    "rect": {
+     "x": 27,
+     "y": 155,
+     "w": 224,
+     "h": 28
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "A",
+    "cls": "peer/menu-button flex items-center gap-2",
+    "pos": "relative",
+    "rect": {
+     "x": 26,
+     "y": 188,
+     "w": 94,
+     "h": 30
+    },
+    "bg": "lab(96.52 -0.0000298023 0.0000119209)",
+    "bd": "1px solid lab(96.52 -0.0000298023 0.0000119209)"
+   },
+   {
+    "tag": "SPAN",
+    "cls": "absolute inset-0 flex w-(--sidebar-menu-",
+    "pos": "absolute",
+    "rect": {
+     "x": 27,
+     "y": 189,
+     "w": 224,
+     "h": 28
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "A",
+    "cls": "peer/menu-button flex items-center gap-2",
+    "pos": "relative",
+    "rect": {
+     "x": 26,
+     "y": 222,
+     "w": 89,
+     "h": 30
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "1px solid rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "SPAN",
+    "cls": "absolute inset-0 flex w-(--sidebar-menu-",
+    "pos": "absolute",
+    "rect": {
+     "x": 27,
+     "y": 223,
+     "w": 224,
+     "h": 28
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "A",
+    "cls": "peer/menu-button flex items-center gap-2",
+    "pos": "relative",
+    "rect": {
+     "x": 26,
+     "y": 256,
+     "w": 85,
+     "h": 30
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "1px solid rgba(0, 0, 0, 0)"
+   }
+  ],
+  "boxes": [],
+  "demoEls": [
+   {
+    "tag": "BUTTON",
+    "rect": {
+     "x": 872,
+     "y": 112,
+     "w": 106,
+     "h": 28
+    },
+    "backgroundColor": "lab(96.52 -0.0000298023 0.0000119209)",
+    "color": "lab(7.78201 -0.0000149012 0)",
+    "borderRadius": "8px",
+    "fontSize": "12.8px",
+    "fontWeight": "500",
+    "padding": "0px 10px",
+    "height": "28px",
+    "border": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "BUTTON",
+    "rect": {
+     "x": 976,
+     "y": 112,
+     "w": 28,
+     "h": 28
+    },
+    "backgroundColor": "lab(96.52 -0.0000298023 0.0000119209)",
+    "color": "lab(7.78201 -0.0000149012 0)",
+    "borderRadius": "8px",
+    "fontSize": "12.8px",
+    "fontWeight": "500",
+    "padding": "0px 10px",
+    "height": "28px",
+    "border": "0px solid lab(90.952 0 -0.0000119209)"
+   }
+  ],
+  "iframes": 0,
+  "finalUrl": "https://ui.shadcn.com/docs/components"
+ },
+ "shadcn-button": {
+  "url": "https://ui.shadcn.com/docs/components/base/button",
+  "title": "Button - shadcn/ui",
+  "docH": 9461,
+  "h1": {
+   "text": "Button",
+   "rect": {
+    "x": 400,
+    "y": 112,
+    "w": 93,
+    "h": 36
+   },
+   "fontFamily": "Geist, \"Geist Fallback\"",
+   "fontSize": "30px",
+   "fontWeight": "600",
+   "lineHeight": "36px",
+   "letterSpacing": "-0.75px",
+   "color": "lab(0 0 0)",
+   "marginTop": "0px",
+   "marginBottom": "0px"
+  },
+  "h2": [
+   {
+    "text": "Installation#",
+    "rect": {
+     "x": 400,
+     "y": 713,
+     "w": 640,
+     "h": 26
+    },
+    "fontFamily": "Geist, \"Geist Fallback\"",
+    "fontSize": "18.75px",
+    "fontWeight": "600",
+    "lineHeight": "26.25px",
+    "letterSpacing": "normal",
+    "color": "lab(0 0 0)",
+    "marginTop": "32.8125px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Usage#",
+    "rect": {
+     "x": 400,
+     "y": 937,
+     "w": 640,
+     "h": 26
+    },
+    "fontFamily": "Geist, \"Geist Fallback\"",
+    "fontSize": "18.75px",
+    "fontWeight": "600",
+    "lineHeight": "26.25px",
+    "letterSpacing": "normal",
+    "color": "lab(0 0 0)",
+    "marginTop": "32.8125px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Cursor#",
+    "rect": {
+     "x": 400,
+     "y": 1140,
+     "w": 640,
+     "h": 26
+    },
+    "fontFamily": "Geist, \"Geist Fallback\"",
+    "fontSize": "18.75px",
+    "fontWeight": "600",
+    "lineHeight": "26.25px",
+    "letterSpacing": "normal",
+    "color": "lab(0 0 0)",
+    "marginTop": "32.8125px",
+    "marginBottom": "0px"
+   }
+  ],
+  "h3": [
+   {
+    "text": "Button#",
+    "rect": {
+     "x": 400,
+     "y": 9018,
+     "w": 640,
+     "h": 24
+    },
+    "fontFamily": "Geist, \"Geist Fallback\"",
+    "fontSize": "16.875px",
+    "fontWeight": "600",
+    "lineHeight": "24.4688px",
+    "letterSpacing": "normal",
+    "color": "lab(0 0 0)",
+    "marginTop": "16.875px",
+    "marginBottom": "0px"
+   }
+  ],
+  "p": [
+   {
+    "text": "Displays a button or a component that looks like a",
+    "rect": {
+     "x": 400,
+     "y": 156,
+     "w": 512,
+     "h": 24
+    },
+    "fontFamily": "Geist, \"Geist Fallback\"",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "lineHeight": "24px",
+    "letterSpacing": "normal",
+    "color": "lab(48.496 0 0)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Tailwind v4 switched from cursor: pointer to curso",
+    "rect": {
+     "x": 400,
+     "y": 1181,
+     "w": 640,
+     "h": 26
+    },
+    "fontFamily": "Geist, \"Geist Fallback\"",
+    "fontSize": "15px",
+    "fontWeight": "400",
+    "lineHeight": "26.25px",
+    "letterSpacing": "normal",
+    "color": "lab(0 0 0)",
+    "marginTop": "15px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "If you want to keep the cursor: pointer behavior, ",
+    "rect": {
+     "x": 400,
+     "y": 1226,
+     "w": 640,
+     "h": 26
+    },
+    "fontFamily": "Geist, \"Geist Fallback\"",
+    "fontSize": "15px",
+    "fontWeight": "400",
+    "lineHeight": "26.25px",
+    "letterSpacing": "normal",
+    "color": "lab(0 0 0)",
+    "marginTop": "18.75px",
+    "marginBottom": "0px"
+   }
+  ],
+  "body": {
+   "backgroundColor": "rgba(0, 0, 0, 0)",
+   "fontFamily": "Geist, \"Geist Fallback\"",
+   "fontSize": "16px",
+   "color": "rgb(0, 0, 0)"
+  },
+  "frame": [
+   {
+    "tag": "HEADER",
+    "cls": "sticky top-0 z-50 w-full bg-background",
+    "pos": "sticky",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 1440,
+     "h": 64
+    },
+    "bg": "lab(100 0 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "NAV",
+    "cls": "items-center gap-0 hidden lg:flex",
+    "pos": "static",
+    "rect": {
+     "x": 24,
+     "y": 16,
+     "w": 559,
+     "h": 32
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "MAIN",
+    "cls": "flex min-h-0 flex-1 flex-col",
+    "pos": "static",
+    "rect": {
+     "x": 0,
+     "y": 64,
+     "w": 1440,
+     "h": 9397
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "DIV",
+    "cls": "group/sidebar-wrapper flex w-full has-da",
+    "pos": "static",
+    "rect": {
+     "x": 8,
+     "y": 64,
+     "w": 1424,
+     "h": 9397
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "DIV",
+    "cls": "w-(--sidebar-width) flex-col text-sideba",
+    "pos": "sticky",
+    "rect": {
+     "x": 8,
+     "y": 74,
+     "w": 288,
+     "h": 740
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "DIV",
+    "cls": "flex min-h-0 flex-1 flex-col gap-2 overf",
+    "pos": "static",
+    "rect": {
+     "x": 8,
+     "y": 74,
+     "w": 224,
+     "h": 740
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "DIV",
+    "cls": "flex h-8 shrink-0 items-center rounded-m",
+    "pos": "static",
+    "rect": {
+     "x": 26,
+     "y": -283,
+     "w": 198,
+     "h": 32
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "A",
+    "cls": "peer/menu-button flex items-center gap-2",
+    "pos": "relative",
+    "rect": {
+     "x": 26,
+     "y": -251,
+     "w": 91,
+     "h": 30
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "1px solid rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "SPAN",
+    "cls": "absolute inset-0 flex w-(--sidebar-menu-",
+    "pos": "absolute",
+    "rect": {
+     "x": 27,
+     "y": -250,
+     "w": 224,
+     "h": 28
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "A",
+    "cls": "peer/menu-button flex items-center gap-2",
+    "pos": "relative",
+    "rect": {
+     "x": 26,
+     "y": -217,
+     "w": 94,
+     "h": 30
+    },
+    "bg": "lab(96.52 -0.0000298023 0.0000119209)",
+    "bd": "1px solid lab(96.52 -0.0000298023 0.0000119209)"
+   },
+   {
+    "tag": "SPAN",
+    "cls": "absolute inset-0 flex w-(--sidebar-menu-",
+    "pos": "absolute",
+    "rect": {
+     "x": 27,
+     "y": -216,
+     "w": 224,
+     "h": 28
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "A",
+    "cls": "peer/menu-button flex items-center gap-2",
+    "pos": "relative",
+    "rect": {
+     "x": 26,
+     "y": -183,
+     "w": 89,
+     "h": 30
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "1px solid rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "SPAN",
+    "cls": "absolute inset-0 flex w-(--sidebar-menu-",
+    "pos": "absolute",
+    "rect": {
+     "x": 27,
+     "y": -182,
+     "w": 224,
+     "h": 28
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "A",
+    "cls": "peer/menu-button flex items-center gap-2",
+    "pos": "relative",
+    "rect": {
+     "x": 26,
+     "y": -149,
+     "w": 85,
+     "h": 30
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "1px solid rgba(0, 0, 0, 0)"
+   }
+  ],
+  "boxes": [
+   {
+    "tag": "DIV",
+    "cls": "group relative mt-4 mb-12 flex flex-col overflow-h",
+    "rect": {
+     "x": 400,
+     "y": 266,
+     "w": 640,
+     "h": 399
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "1px solid lab(90.952 0 -0.0000119209)",
+    "borderRadius": "18px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "flex",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "FIGURE",
+    "cls": "[&>pre]:max-h-96",
+    "rect": {
+     "x": 401,
+     "y": 555,
+     "w": 638,
+     "h": 109
+    },
+    "backgroundColor": "lab(97.68 -0.0000298023 0.0000119209)",
+    "borderTop": "1px solid lab(90.952 0 -0.0000119209)",
+    "borderRadius": "0px 0px 18px 18px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "FIGURE",
+    "cls": "",
+    "rect": {
+     "x": 400,
+     "y": 1315,
+     "w": 640,
+     "h": 229
+    },
+    "backgroundColor": "lab(97.68 -0.0000298023 0.0000119209)",
+    "borderTop": "0px solid lab(90.952 0 -0.0000119209)",
+    "borderRadius": "18px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "DIV",
+    "cls": "group relative mt-4 mb-12 flex flex-col overflow-h",
+    "rect": {
+     "x": 400,
+     "y": 1661,
+     "w": 640,
+     "h": 399
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "1px solid lab(90.952 0 -0.0000119209)",
+    "borderRadius": "18px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "flex",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "FIGURE",
+    "cls": "[&>pre]:max-h-96",
+    "rect": {
+     "x": 401,
+     "y": 1950,
+     "w": 638,
+     "h": 109
+    },
+    "backgroundColor": "lab(97.68 -0.0000298023 0.0000119209)",
+    "borderTop": "1px solid lab(90.952 0 -0.0000119209)",
+    "borderRadius": "0px 0px 18px 18px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "DIV",
+    "cls": "group relative mt-4 mb-12 flex flex-col overflow-h",
+    "rect": {
+     "x": 400,
+     "y": 2150,
+     "w": 640,
+     "h": 399
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "1px solid lab(90.952 0 -0.0000119209)",
+    "borderRadius": "18px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "flex",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "FIGURE",
+    "cls": "[&>pre]:max-h-96",
+    "rect": {
+     "x": 401,
+     "y": 2439,
+     "w": 638,
+     "h": 109
+    },
+    "backgroundColor": "lab(97.68 -0.0000298023 0.0000119209)",
+    "borderTop": "1px solid lab(90.952 0 -0.0000119209)",
+    "borderRadius": "0px 0px 18px 18px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "DIV",
+    "cls": "group relative mt-4 mb-12 flex flex-col overflow-h",
+    "rect": {
+     "x": 400,
+     "y": 2638,
+     "w": 640,
+     "h": 399
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "1px solid lab(90.952 0 -0.0000119209)",
+    "borderRadius": "18px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "flex",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   }
+  ],
+  "pre": {
+   "rect": {
+    "x": 401,
+    "y": 556,
+    "w": 638,
+    "h": 108
+   },
+   "backgroundColor": "rgba(0, 0, 0, 0)",
+   "borderTop": "0px solid lab(90.952 0 -0.0000119209)",
+   "borderRadius": "0px",
+   "padding": "14px 0px",
+   "boxShadow": "none",
+   "display": "block",
+   "justifyContent": "normal",
+   "alignItems": "normal",
+   "gap": "normal",
+   "gridTemplateColumns": "none",
+   "code": {
+    "fontFamily": "\"Geist Mono\", \"Geist Mono Fallback\"",
+    "fontSize": "14px",
+    "lineHeight": "24.5px",
+    "color": "rgb(36, 41, 46)"
+   }
+  },
+  "preParent": {
+   "rect": {
+    "x": 401,
+    "y": 556,
+    "w": 638,
+    "h": 108
+   },
+   "backgroundColor": "rgba(0, 0, 0, 0)",
+   "borderTop": "0px solid lab(90.952 0 -0.0000119209)",
+   "borderRadius": "0px",
+   "padding": "0px",
+   "boxShadow": "none",
+   "display": "block",
+   "justifyContent": "normal",
+   "alignItems": "normal",
+   "gap": "normal",
+   "gridTemplateColumns": "none"
+  },
+  "table": {
+   "rect": {
+    "x": 400,
+    "y": 9129,
+    "w": 640,
+    "h": 180
+   },
+   "heads": [
+    "Prop",
+    "Type",
+    "Default"
+   ],
+   "th": {
+    "rect": {
+     "x": 400,
+     "y": 9129,
+     "w": 76,
+     "h": 42
+    },
+    "fontSize": "15px",
+    "fontWeight": "500",
+    "color": "lab(0 0 0)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "padding": "9.75px 15px 9.75px 0px",
+    "borderBottom": "0px solid lab(90.952 0 -0.0000119209)",
+    "textTransform": "none"
+   },
+   "td": {
+    "rect": {
+     "x": 400,
+     "y": 9171,
+     "w": 76,
+     "h": 69
+    },
+    "fontSize": "15px",
+    "fontWeight": "400",
+    "color": "lab(0 0 0)",
+    "padding": "11.25px 15px 11.25px 0px",
+    "borderBottom": "0px solid lab(90.952 0 -0.0000119209)",
+    "lineHeight": "22.5px"
+   },
+   "tr": {
+    "h": 69
+   },
+   "wrapBd": {
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "0px solid lab(90.952 0 -0.0000119209)",
+    "borderRadius": "0px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none"
+   }
+  },
+  "demoEls": [
+   {
+    "tag": "BUTTON",
+    "rect": {
+     "x": 836,
+     "y": 112,
+     "w": 106,
+     "h": 28
+    },
+    "backgroundColor": "lab(96.52 -0.0000298023 0.0000119209)",
+    "color": "lab(7.78201 -0.0000149012 0)",
+    "borderRadius": "8px",
+    "fontSize": "12.8px",
+    "fontWeight": "500",
+    "padding": "0px 10px",
+    "height": "28px",
+    "border": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "BUTTON",
+    "rect": {
+     "x": 940,
+     "y": 112,
+     "w": 28,
+     "h": 28
+    },
+    "backgroundColor": "lab(96.52 -0.0000298023 0.0000119209)",
+    "color": "lab(7.78201 -0.0000149012 0)",
+    "borderRadius": "8px",
+    "fontSize": "12.8px",
+    "fontWeight": "500",
+    "padding": "0px 10px",
+    "height": "28px",
+    "border": "0px solid lab(90.952 0 -0.0000119209)"
+   }
+  ],
+  "iframes": 0,
+  "finalUrl": "https://ui.shadcn.com/docs/components/base/button"
+ },
+ "shadcn-input": {
+  "url": "https://ui.shadcn.com/docs/components/base/input",
+  "title": "Input - shadcn/ui",
+  "docH": 9140,
+  "h1": {
+   "text": "Input",
+   "rect": {
+    "x": 400,
+    "y": 112,
+    "w": 71,
+    "h": 36
+   },
+   "fontFamily": "Geist, \"Geist Fallback\"",
+   "fontSize": "30px",
+   "fontWeight": "600",
+   "lineHeight": "36px",
+   "letterSpacing": "-0.75px",
+   "color": "lab(0 0 0)",
+   "marginTop": "0px",
+   "marginBottom": "0px"
+  },
+  "h2": [
+   {
+    "text": "Installation#",
+    "rect": {
+     "x": 400,
+     "y": 737,
+     "w": 640,
+     "h": 26
+    },
+    "fontFamily": "Geist, \"Geist Fallback\"",
+    "fontSize": "18.75px",
+    "fontWeight": "600",
+    "lineHeight": "26.25px",
+    "letterSpacing": "normal",
+    "color": "lab(0 0 0)",
+    "marginTop": "32.8125px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Usage#",
+    "rect": {
+     "x": 400,
+     "y": 961,
+     "w": 640,
+     "h": 26
+    },
+    "fontFamily": "Geist, \"Geist Fallback\"",
+    "fontSize": "18.75px",
+    "fontWeight": "600",
+    "lineHeight": "26.25px",
+    "letterSpacing": "normal",
+    "color": "lab(0 0 0)",
+    "marginTop": "32.8125px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Basic#",
+    "rect": {
+     "x": 400,
+     "y": 1164,
+     "w": 640,
+     "h": 26
+    },
+    "fontFamily": "Geist, \"Geist Fallback\"",
+    "fontSize": "18.75px",
+    "fontWeight": "600",
+    "lineHeight": "26.25px",
+    "letterSpacing": "normal",
+    "color": "lab(0 0 0)",
+    "marginTop": "32.8125px",
+    "marginBottom": "0px"
+   }
+  ],
+  "h3": [],
+  "p": [
+   {
+    "text": "A text input component for forms and user data ent",
+    "rect": {
+     "x": 400,
+     "y": 156,
+     "w": 512,
+     "h": 48
+    },
+    "fontFamily": "Geist, \"Geist Fallback\"",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "lineHeight": "24px",
+    "letterSpacing": "normal",
+    "color": "lab(48.496 0 0)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Your API key is encrypted and stored securely.",
+    "rect": {
+     "x": 560,
+     "y": 458,
+     "w": 320,
+     "h": 21
+    },
+    "fontFamily": "Geist, \"Geist Fallback\"",
+    "fontSize": "14px",
+    "fontWeight": "400",
+    "lineHeight": "21px",
+    "letterSpacing": "normal",
+    "color": "lab(48.496 0 0)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Use Field, FieldLabel, and FieldDescription to cre",
+    "rect": {
+     "x": 400,
+     "y": 1694,
+     "w": 640,
+     "h": 53
+    },
+    "fontFamily": "Geist, \"Geist Fallback\"",
+    "fontSize": "15px",
+    "fontWeight": "400",
+    "lineHeight": "26.25px",
+    "letterSpacing": "normal",
+    "color": "lab(0 0 0)",
+    "marginTop": "15px",
+    "marginBottom": "0px"
+   }
+  ],
+  "body": {
+   "backgroundColor": "rgba(0, 0, 0, 0)",
+   "fontFamily": "Geist, \"Geist Fallback\"",
+   "fontSize": "16px",
+   "color": "rgb(0, 0, 0)"
+  },
+  "frame": [
+   {
+    "tag": "HEADER",
+    "cls": "sticky top-0 z-50 w-full bg-background",
+    "pos": "sticky",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 1440,
+     "h": 64
+    },
+    "bg": "lab(100 0 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "NAV",
+    "cls": "items-center gap-0 hidden lg:flex",
+    "pos": "static",
+    "rect": {
+     "x": 24,
+     "y": 16,
+     "w": 559,
+     "h": 32
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "MAIN",
+    "cls": "flex min-h-0 flex-1 flex-col",
+    "pos": "static",
+    "rect": {
+     "x": 0,
+     "y": 64,
+     "w": 1440,
+     "h": 9076
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "DIV",
+    "cls": "group/sidebar-wrapper flex w-full has-da",
+    "pos": "static",
+    "rect": {
+     "x": 8,
+     "y": 64,
+     "w": 1424,
+     "h": 9076
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "DIV",
+    "cls": "w-(--sidebar-width) flex-col text-sideba",
+    "pos": "sticky",
+    "rect": {
+     "x": 8,
+     "y": 74,
+     "w": 288,
+     "h": 740
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "DIV",
+    "cls": "flex min-h-0 flex-1 flex-col gap-2 overf",
+    "pos": "static",
+    "rect": {
+     "x": 8,
+     "y": 74,
+     "w": 224,
+     "h": 740
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "DIV",
+    "cls": "flex h-8 shrink-0 items-center rounded-m",
+    "pos": "static",
+    "rect": {
+     "x": 26,
+     "y": -955,
+     "w": 198,
+     "h": 32
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "A",
+    "cls": "peer/menu-button flex items-center gap-2",
+    "pos": "relative",
+    "rect": {
+     "x": 26,
+     "y": -923,
+     "w": 91,
+     "h": 30
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "1px solid rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "SPAN",
+    "cls": "absolute inset-0 flex w-(--sidebar-menu-",
+    "pos": "absolute",
+    "rect": {
+     "x": 27,
+     "y": -922,
+     "w": 224,
+     "h": 28
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "A",
+    "cls": "peer/menu-button flex items-center gap-2",
+    "pos": "relative",
+    "rect": {
+     "x": 26,
+     "y": -889,
+     "w": 94,
+     "h": 30
+    },
+    "bg": "lab(96.52 -0.0000298023 0.0000119209)",
+    "bd": "1px solid lab(96.52 -0.0000298023 0.0000119209)"
+   },
+   {
+    "tag": "SPAN",
+    "cls": "absolute inset-0 flex w-(--sidebar-menu-",
+    "pos": "absolute",
+    "rect": {
+     "x": 27,
+     "y": -888,
+     "w": 224,
+     "h": 28
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "A",
+    "cls": "peer/menu-button flex items-center gap-2",
+    "pos": "relative",
+    "rect": {
+     "x": 26,
+     "y": -855,
+     "w": 89,
+     "h": 30
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "1px solid rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "SPAN",
+    "cls": "absolute inset-0 flex w-(--sidebar-menu-",
+    "pos": "absolute",
+    "rect": {
+     "x": 27,
+     "y": -854,
+     "w": 224,
+     "h": 28
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "A",
+    "cls": "peer/menu-button flex items-center gap-2",
+    "pos": "relative",
+    "rect": {
+     "x": 26,
+     "y": -821,
+     "w": 85,
+     "h": 30
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "1px solid rgba(0, 0, 0, 0)"
+   }
+  ],
+  "boxes": [
+   {
+    "tag": "DIV",
+    "cls": "group relative mt-4 mb-12 flex flex-col overflow-h",
+    "rect": {
+     "x": 400,
+     "y": 290,
+     "w": 640,
+     "h": 399
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "1px solid lab(90.952 0 -0.0000119209)",
+    "borderRadius": "18px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "flex",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "FIGURE",
+    "cls": "[&>pre]:max-h-96",
+    "rect": {
+     "x": 401,
+     "y": 579,
+     "w": 638,
+     "h": 109
+    },
+    "backgroundColor": "lab(97.68 -0.0000298023 0.0000119209)",
+    "borderTop": "1px solid lab(90.952 0 -0.0000119209)",
+    "borderRadius": "0px 0px 18px 18px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "DIV",
+    "cls": "group relative mt-4 mb-12 flex flex-col overflow-h",
+    "rect": {
+     "x": 400,
+     "y": 1206,
+     "w": 640,
+     "h": 399
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "1px solid lab(90.952 0 -0.0000119209)",
+    "borderRadius": "18px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "flex",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "FIGURE",
+    "cls": "[&>pre]:max-h-96",
+    "rect": {
+     "x": 401,
+     "y": 1495,
+     "w": 638,
+     "h": 109
+    },
+    "backgroundColor": "lab(97.68 -0.0000298023 0.0000119209)",
+    "borderTop": "1px solid lab(90.952 0 -0.0000119209)",
+    "borderRadius": "0px 0px 18px 18px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "DIV",
+    "cls": "group relative mt-4 mb-12 flex flex-col overflow-h",
+    "rect": {
+     "x": 400,
+     "y": 1763,
+     "w": 640,
+     "h": 399
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "1px solid lab(90.952 0 -0.0000119209)",
+    "borderRadius": "18px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "flex",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "FIGURE",
+    "cls": "[&>pre]:max-h-96",
+    "rect": {
+     "x": 401,
+     "y": 2052,
+     "w": 638,
+     "h": 109
+    },
+    "backgroundColor": "lab(97.68 -0.0000298023 0.0000119209)",
+    "borderTop": "1px solid lab(90.952 0 -0.0000119209)",
+    "borderRadius": "0px 0px 18px 18px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "DIV",
+    "cls": "group relative mt-4 mb-12 flex flex-col overflow-h",
+    "rect": {
+     "x": 400,
+     "y": 2293,
+     "w": 640,
+     "h": 399
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "1px solid lab(90.952 0 -0.0000119209)",
+    "borderRadius": "18px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "flex",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "FIGURE",
+    "cls": "[&>pre]:max-h-96",
+    "rect": {
+     "x": 401,
+     "y": 2582,
+     "w": 638,
+     "h": 109
+    },
+    "backgroundColor": "lab(97.68 -0.0000298023 0.0000119209)",
+    "borderTop": "1px solid lab(90.952 0 -0.0000119209)",
+    "borderRadius": "0px 0px 18px 18px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   }
+  ],
+  "pre": {
+   "rect": {
+    "x": 401,
+    "y": 580,
+    "w": 638,
+    "h": 108
+   },
+   "backgroundColor": "rgba(0, 0, 0, 0)",
+   "borderTop": "0px solid lab(90.952 0 -0.0000119209)",
+   "borderRadius": "0px",
+   "padding": "14px 0px",
+   "boxShadow": "none",
+   "display": "block",
+   "justifyContent": "normal",
+   "alignItems": "normal",
+   "gap": "normal",
+   "gridTemplateColumns": "none",
+   "code": {
+    "fontFamily": "\"Geist Mono\", \"Geist Mono Fallback\"",
+    "fontSize": "14px",
+    "lineHeight": "24.5px",
+    "color": "rgb(36, 41, 46)"
+   }
+  },
+  "preParent": {
+   "rect": {
+    "x": 401,
+    "y": 580,
+    "w": 638,
+    "h": 108
+   },
+   "backgroundColor": "rgba(0, 0, 0, 0)",
+   "borderTop": "0px solid lab(90.952 0 -0.0000119209)",
+   "borderRadius": "0px",
+   "padding": "0px",
+   "boxShadow": "none",
+   "display": "block",
+   "justifyContent": "normal",
+   "alignItems": "normal",
+   "gap": "normal",
+   "gridTemplateColumns": "none"
+  },
+  "demoEls": [
+   {
+    "tag": "BUTTON",
+    "rect": {
+     "x": 836,
+     "y": 112,
+     "w": 106,
+     "h": 28
+    },
+    "backgroundColor": "lab(96.52 -0.0000298023 0.0000119209)",
+    "color": "lab(7.78201 -0.0000149012 0)",
+    "borderRadius": "8px",
+    "fontSize": "12.8px",
+    "fontWeight": "500",
+    "padding": "0px 10px",
+    "height": "28px",
+    "border": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "BUTTON",
+    "rect": {
+     "x": 940,
+     "y": 112,
+     "w": 28,
+     "h": 28
+    },
+    "backgroundColor": "lab(96.52 -0.0000298023 0.0000119209)",
+    "color": "lab(7.78201 -0.0000149012 0)",
+    "borderRadius": "8px",
+    "fontSize": "12.8px",
+    "fontWeight": "500",
+    "padding": "0px 10px",
+    "height": "28px",
+    "border": "0px solid lab(90.952 0 -0.0000119209)"
+   }
+  ],
+  "iframes": 0,
+  "finalUrl": "https://ui.shadcn.com/docs/components/base/input"
+ },
+ "shadcn-tabs": {
+  "url": "https://ui.shadcn.com/docs/components/base/tabs",
+  "title": "Tabs - shadcn/ui",
+  "docH": 4589,
+  "h1": {
+   "text": "Tabs",
+   "rect": {
+    "x": 400,
+    "y": 112,
+    "w": 65,
+    "h": 36
+   },
+   "fontFamily": "Geist, \"Geist Fallback\"",
+   "fontSize": "30px",
+   "fontWeight": "600",
+   "lineHeight": "36px",
+   "letterSpacing": "-0.75px",
+   "color": "lab(0 0 0)",
+   "marginTop": "0px",
+   "marginBottom": "0px"
+  },
+  "h2": [
+   {
+    "text": "Installation#",
+    "rect": {
+     "x": 400,
+     "y": 833,
+     "w": 640,
+     "h": 26
+    },
+    "fontFamily": "Geist, \"Geist Fallback\"",
+    "fontSize": "18.75px",
+    "fontWeight": "600",
+    "lineHeight": "26.25px",
+    "letterSpacing": "normal",
+    "color": "lab(0 0 0)",
+    "marginTop": "32.8125px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Usage#",
+    "rect": {
+     "x": 400,
+     "y": 1057,
+     "w": 640,
+     "h": 26
+    },
+    "fontFamily": "Geist, \"Geist Fallback\"",
+    "fontSize": "18.75px",
+    "fontWeight": "600",
+    "lineHeight": "26.25px",
+    "letterSpacing": "normal",
+    "color": "lab(0 0 0)",
+    "marginTop": "32.8125px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Composition#",
+    "rect": {
+     "x": 400,
+     "y": 1446,
+     "w": 640,
+     "h": 26
+    },
+    "fontFamily": "Geist, \"Geist Fallback\"",
+    "fontSize": "18.75px",
+    "fontWeight": "600",
+    "lineHeight": "26.25px",
+    "letterSpacing": "normal",
+    "color": "lab(0 0 0)",
+    "marginTop": "32.8125px",
+    "marginBottom": "0px"
+   }
+  ],
+  "h3": [],
+  "p": [
+   {
+    "text": "A set of layered sections of content—known as tab ",
+    "rect": {
+     "x": 400,
+     "y": 156,
+     "w": 512,
+     "h": 48
+    },
+    "fontFamily": "Geist, \"Geist Fallback\"",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "lineHeight": "24px",
+    "letterSpacing": "normal",
+    "color": "lab(48.496 0 0)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Use the following composition to build Tabs:",
+    "rect": {
+     "x": 400,
+     "y": 1487,
+     "w": 640,
+     "h": 26
+    },
+    "fontFamily": "Geist, \"Geist Fallback\"",
+    "fontSize": "15px",
+    "fontWeight": "400",
+    "lineHeight": "26.25px",
+    "letterSpacing": "normal",
+    "color": "lab(0 0 0)",
+    "marginTop": "15px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Use the variant=\"line\" prop on TabsList for a line",
+    "rect": {
+     "x": 400,
+     "y": 1779,
+     "w": 640,
+     "h": 26
+    },
+    "fontFamily": "Geist, \"Geist Fallback\"",
+    "fontSize": "15px",
+    "fontWeight": "400",
+    "lineHeight": "26.25px",
+    "letterSpacing": "normal",
+    "color": "lab(0 0 0)",
+    "marginTop": "15px",
+    "marginBottom": "0px"
+   }
+  ],
+  "body": {
+   "backgroundColor": "rgba(0, 0, 0, 0)",
+   "fontFamily": "Geist, \"Geist Fallback\"",
+   "fontSize": "16px",
+   "color": "rgb(0, 0, 0)"
+  },
+  "frame": [
+   {
+    "tag": "HEADER",
+    "cls": "sticky top-0 z-50 w-full bg-background",
+    "pos": "sticky",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 1440,
+     "h": 64
+    },
+    "bg": "lab(100 0 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "NAV",
+    "cls": "items-center gap-0 hidden lg:flex",
+    "pos": "static",
+    "rect": {
+     "x": 24,
+     "y": 16,
+     "w": 559,
+     "h": 32
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "MAIN",
+    "cls": "flex min-h-0 flex-1 flex-col",
+    "pos": "static",
+    "rect": {
+     "x": 0,
+     "y": 64,
+     "w": 1440,
+     "h": 4525
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "DIV",
+    "cls": "group/sidebar-wrapper flex w-full has-da",
+    "pos": "static",
+    "rect": {
+     "x": 8,
+     "y": 64,
+     "w": 1424,
+     "h": 4525
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "DIV",
+    "cls": "w-(--sidebar-width) flex-col text-sideba",
+    "pos": "sticky",
+    "rect": {
+     "x": 8,
+     "y": 74,
+     "w": 288,
+     "h": 740
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "DIV",
+    "cls": "flex min-h-0 flex-1 flex-col gap-2 overf",
+    "pos": "static",
+    "rect": {
+     "x": 8,
+     "y": 74,
+     "w": 224,
+     "h": 740
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "DIV",
+    "cls": "flex h-8 shrink-0 items-center rounded-m",
+    "pos": "static",
+    "rect": {
+     "x": 26,
+     "y": -1851,
+     "w": 198,
+     "h": 32
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "A",
+    "cls": "peer/menu-button flex items-center gap-2",
+    "pos": "relative",
+    "rect": {
+     "x": 26,
+     "y": -1819,
+     "w": 91,
+     "h": 30
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "1px solid rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "SPAN",
+    "cls": "absolute inset-0 flex w-(--sidebar-menu-",
+    "pos": "absolute",
+    "rect": {
+     "x": 27,
+     "y": -1818,
+     "w": 224,
+     "h": 28
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "A",
+    "cls": "peer/menu-button flex items-center gap-2",
+    "pos": "relative",
+    "rect": {
+     "x": 26,
+     "y": -1785,
+     "w": 94,
+     "h": 30
+    },
+    "bg": "lab(96.52 -0.0000298023 0.0000119209)",
+    "bd": "1px solid lab(96.52 -0.0000298023 0.0000119209)"
+   },
+   {
+    "tag": "SPAN",
+    "cls": "absolute inset-0 flex w-(--sidebar-menu-",
+    "pos": "absolute",
+    "rect": {
+     "x": 27,
+     "y": -1784,
+     "w": 224,
+     "h": 28
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "A",
+    "cls": "peer/menu-button flex items-center gap-2",
+    "pos": "relative",
+    "rect": {
+     "x": 26,
+     "y": -1751,
+     "w": 89,
+     "h": 30
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "1px solid rgba(0, 0, 0, 0)"
+   },
+   {
+    "tag": "SPAN",
+    "cls": "absolute inset-0 flex w-(--sidebar-menu-",
+    "pos": "absolute",
+    "rect": {
+     "x": 27,
+     "y": -1750,
+     "w": 224,
+     "h": 28
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "A",
+    "cls": "peer/menu-button flex items-center gap-2",
+    "pos": "relative",
+    "rect": {
+     "x": 26,
+     "y": -1717,
+     "w": 85,
+     "h": 30
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "1px solid rgba(0, 0, 0, 0)"
+   }
+  ],
+  "boxes": [
+   {
+    "tag": "DIV",
+    "cls": "group relative mt-4 mb-12 flex flex-col overflow-h",
+    "rect": {
+     "x": 400,
+     "y": 290,
+     "w": 640,
+     "h": 495
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "1px solid lab(90.952 0 -0.0000119209)",
+    "borderRadius": "18px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "flex",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "DIV",
+    "cls": "group/card flex flex-col gap-(--card-spacing) over",
+    "rect": {
+     "x": 520,
+     "y": 436,
+     "w": 400,
+     "h": 134
+    },
+    "backgroundColor": "lab(100 0 0)",
+    "borderTop": "0px solid lab(90.952 0 -0.0000119209)",
+    "borderRadius": "14px",
+    "padding": "16px 0px",
+    "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0 0 0 / 0.1) 0px 0px 0px 1px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+    "display": "flex",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "16px",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "FIGURE",
+    "cls": "[&>pre]:max-h-96",
+    "rect": {
+     "x": 401,
+     "y": 675,
+     "w": 638,
+     "h": 109
+    },
+    "backgroundColor": "lab(97.68 -0.0000298023 0.0000119209)",
+    "borderTop": "1px solid lab(90.952 0 -0.0000119209)",
+    "borderRadius": "0px 0px 18px 18px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "FIGURE",
+    "cls": "",
+    "rect": {
+     "x": 400,
+     "y": 1173,
+     "w": 640,
+     "h": 240
+    },
+    "backgroundColor": "lab(97.68 -0.0000298023 0.0000119209)",
+    "borderTop": "0px solid lab(90.952 0 -0.0000119209)",
+    "borderRadius": "18px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 1
+   },
+   {
+    "tag": "FIGURE",
+    "cls": "",
+    "rect": {
+     "x": 400,
+     "y": 1531,
+     "w": 640,
+     "h": 174
+    },
+    "backgroundColor": "lab(97.68 -0.0000298023 0.0000119209)",
+    "borderTop": "0px solid lab(90.952 0 -0.0000119209)",
+    "borderRadius": "18px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 1
+   },
+   {
+    "tag": "DIV",
+    "cls": "group relative mt-4 mb-12 flex flex-col overflow-h",
+    "rect": {
+     "x": 400,
+     "y": 1821,
+     "w": 640,
+     "h": 399
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "1px solid lab(90.952 0 -0.0000119209)",
+    "borderRadius": "18px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "flex",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "FIGURE",
+    "cls": "[&>pre]:max-h-96",
+    "rect": {
+     "x": 401,
+     "y": 2110,
+     "w": 638,
+     "h": 109
+    },
+    "backgroundColor": "lab(97.68 -0.0000298023 0.0000119209)",
+    "borderTop": "1px solid lab(90.952 0 -0.0000119209)",
+    "borderRadius": "0px 0px 18px 18px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "DIV",
+    "cls": "group relative mt-4 mb-12 flex flex-col overflow-h",
+    "rect": {
+     "x": 400,
+     "y": 2351,
+     "w": 640,
+     "h": 399
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "1px solid lab(90.952 0 -0.0000119209)",
+    "borderRadius": "18px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "flex",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   }
+  ],
+  "pre": {
+   "rect": {
+    "x": 401,
+    "y": 676,
+    "w": 638,
+    "h": 108
+   },
+   "backgroundColor": "rgba(0, 0, 0, 0)",
+   "borderTop": "0px solid lab(90.952 0 -0.0000119209)",
+   "borderRadius": "0px",
+   "padding": "14px 0px",
+   "boxShadow": "none",
+   "display": "block",
+   "justifyContent": "normal",
+   "alignItems": "normal",
+   "gap": "normal",
+   "gridTemplateColumns": "none",
+   "code": {
+    "fontFamily": "\"Geist Mono\", \"Geist Mono Fallback\"",
+    "fontSize": "14px",
+    "lineHeight": "24.5px",
+    "color": "rgb(36, 41, 46)"
+   }
+  },
+  "preParent": {
+   "rect": {
+    "x": 401,
+    "y": 676,
+    "w": 638,
+    "h": 108
+   },
+   "backgroundColor": "rgba(0, 0, 0, 0)",
+   "borderTop": "0px solid lab(90.952 0 -0.0000119209)",
+   "borderRadius": "0px",
+   "padding": "0px",
+   "boxShadow": "none",
+   "display": "block",
+   "justifyContent": "normal",
+   "alignItems": "normal",
+   "gap": "normal",
+   "gridTemplateColumns": "none"
+  },
+  "demoEls": [
+   {
+    "tag": "BUTTON",
+    "rect": {
+     "x": 836,
+     "y": 112,
+     "w": 106,
+     "h": 28
+    },
+    "backgroundColor": "lab(96.52 -0.0000298023 0.0000119209)",
+    "color": "lab(7.78201 -0.0000149012 0)",
+    "borderRadius": "8px",
+    "fontSize": "12.8px",
+    "fontWeight": "500",
+    "padding": "0px 10px",
+    "height": "28px",
+    "border": "0px solid lab(90.952 0 -0.0000119209)"
+   },
+   {
+    "tag": "BUTTON",
+    "rect": {
+     "x": 940,
+     "y": 112,
+     "w": 28,
+     "h": 28
+    },
+    "backgroundColor": "lab(96.52 -0.0000298023 0.0000119209)",
+    "color": "lab(7.78201 -0.0000149012 0)",
+    "borderRadius": "8px",
+    "fontSize": "12.8px",
+    "fontWeight": "500",
+    "padding": "0px 10px",
+    "height": "28px",
+    "border": "0px solid lab(90.952 0 -0.0000119209)"
+   }
+  ],
+  "iframes": 0,
+  "finalUrl": "https://ui.shadcn.com/docs/components/base/tabs"
+ },
+ "ours-components": {
+  "url": "http://localhost:3400/case/dowhat/ds#/components",
+  "title": "woojungyang",
+  "docH": 8325,
+  "h1": {
+   "text": "Components",
+   "rect": {
+    "x": 296,
+    "y": 171,
+    "w": 868,
+    "h": 66
+   },
+   "fontFamily": "Inter, sans-serif",
+   "fontSize": "60px",
+   "fontWeight": "500",
+   "lineHeight": "66px",
+   "letterSpacing": "-1.8px",
+   "color": "rgb(26, 28, 32)",
+   "marginTop": "0px",
+   "marginBottom": "0px"
+  },
+  "h2": [
+   {
+    "text": "Primitives",
+    "rect": {
+     "x": 296,
+     "y": 341,
+     "w": 868,
+     "h": 32
+    },
+    "fontFamily": "Inter, sans-serif",
+    "fontSize": "24px",
+    "fontWeight": "500",
+    "lineHeight": "32px",
+    "letterSpacing": "-0.48px",
+    "color": "rgb(26, 28, 32)",
+    "marginTop": "0px",
+    "marginBottom": "16px"
+   },
+   {
+    "text": "Atoms",
+    "rect": {
+     "x": 296,
+     "y": 644,
+     "w": 868,
+     "h": 32
+    },
+    "fontFamily": "Inter, sans-serif",
+    "fontSize": "24px",
+    "fontWeight": "500",
+    "lineHeight": "32px",
+    "letterSpacing": "-0.48px",
+    "color": "rgb(26, 28, 32)",
+    "marginTop": "0px",
+    "marginBottom": "16px"
+   },
+   {
+    "text": "Semantic",
+    "rect": {
+     "x": 296,
+     "y": 2921,
+     "w": 868,
+     "h": 32
+    },
+    "fontFamily": "Inter, sans-serif",
+    "fontSize": "24px",
+    "fontWeight": "500",
+    "lineHeight": "32px",
+    "letterSpacing": "-0.48px",
+    "color": "rgb(26, 28, 32)",
+    "marginTop": "0px",
+    "marginBottom": "16px"
+   }
+  ],
+  "h3": [],
+  "p": [
+   {
+    "text": "Primitives",
+    "rect": {
+     "x": 16,
+     "y": 156,
+     "w": 240,
+     "h": 32
+    },
+    "fontFamily": "Inter, sans-serif",
+    "fontSize": "12px",
+    "fontWeight": "400",
+    "lineHeight": "18px",
+    "letterSpacing": "normal",
+    "color": "rgb(134, 139, 148)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Atoms",
+    "rect": {
+     "x": 16,
+     "y": 328,
+     "w": 240,
+     "h": 32
+    },
+    "fontFamily": "Inter, sans-serif",
+    "fontSize": "12px",
+    "fontWeight": "400",
+    "lineHeight": "18px",
+    "letterSpacing": "normal",
+    "color": "rgb(134, 139, 148)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Semantic",
+    "rect": {
+     "x": 16,
+     "y": 1500,
+     "w": 240,
+     "h": 32
+    },
+    "fontFamily": "Inter, sans-serif",
+    "fontSize": "12px",
+    "fontWeight": "400",
+    "lineHeight": "18px",
+    "letterSpacing": "normal",
+    "color": "rgb(134, 139, 148)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   }
+  ],
+  "body": {
+   "backgroundColor": "rgb(255, 255, 255)",
+   "fontFamily": "Inter, sans-serif",
+   "fontSize": "16px",
+   "color": "rgb(0, 0, 0)"
+  },
+  "frame": [
+   {
+    "tag": "HEADER",
+    "cls": "case_top__5K2K0",
+    "pos": "sticky",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 1440,
+     "h": 72
+    },
+    "bg": "rgba(255, 255, 255, 0.92)",
+    "bd": "0px solid rgb(201, 104, 110)"
+   },
+   {
+    "tag": "NAV",
+    "cls": "case_topNav__d0WqH",
+    "pos": "static",
+    "rect": {
+     "x": 256,
+     "y": 18,
+     "w": 928,
+     "h": 36
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgb(201, 104, 110)"
+   },
+   {
+    "tag": "NAV",
+    "cls": "case_side__a6tTF",
+    "pos": "sticky",
+    "rect": {
+     "x": 16,
+     "y": 72,
+     "w": 240,
+     "h": 828
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgb(201, 104, 110)"
+   },
+   {
+    "tag": "MAIN",
+    "cls": "case_main__--AXG",
+    "pos": "static",
+    "rect": {
+     "x": 296,
+     "y": 72,
+     "w": 868,
+     "h": 8253
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgb(201, 104, 110)"
+   },
+   {
+    "tag": "HEADER",
+    "cls": "case_pageHead__50Hkl",
+    "pos": "static",
+    "rect": {
+     "x": 296,
+     "y": 171,
+     "w": 868,
+     "h": 106
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgb(201, 104, 110)"
+   },
+   {
+    "tag": "ASIDE",
+    "cls": "case_toc__r4Pnu",
+    "pos": "sticky",
+    "rect": {
+     "x": 1204,
+     "y": 72,
+     "w": 220,
+     "h": 306
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgb(201, 104, 110)"
+   }
+  ],
+  "sidebarActive": {
+   "text": "Components",
+   "rect": {
+    "x": 710,
+    "y": 18,
+    "w": 120,
+    "h": 36
+   },
+   "fontSize": "16px",
+   "fontWeight": "400",
+   "color": "rgb(26, 28, 32)",
+   "backgroundColor": "rgb(242, 243, 246)",
+   "borderRadius": "8px",
+   "padding": "0px 12px",
+   "lineHeight": "24px"
+  },
+  "boxes": [
+   {
+    "tag": "FOOTER",
+    "cls": "case_pager__C5uzz",
+    "rect": {
+     "x": 296,
+     "y": 8112,
+     "w": 868,
+     "h": 115
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "1px solid rgb(234, 235, 238)",
+    "borderRadius": "0px",
+    "padding": "32px 0px 0px",
+    "boxShadow": "none",
+    "display": "grid",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "16px",
+    "gridTemplateColumns": "426px 426px",
+    "kids": 2
+   }
+  ],
+  "demoEls": [],
+  "iframes": 0,
+  "finalUrl": "http://localhost:3400/case/dowhat/ds#/components"
+ },
+ "ours-button": {
+  "url": "http://localhost:3400/case/dowhat/ds#/atoms-button",
+  "title": "woojungyang",
+  "docH": 3721,
+  "h1": {
+   "text": "Button",
+   "rect": {
+    "x": 296,
+    "y": 171,
+    "w": 868,
+    "h": 66
+   },
+   "fontFamily": "Inter, sans-serif",
+   "fontSize": "60px",
+   "fontWeight": "500",
+   "lineHeight": "66px",
+   "letterSpacing": "-1.8px",
+   "color": "rgb(26, 28, 32)",
+   "marginTop": "0px",
+   "marginBottom": "0px"
+  },
+  "h2": [
+   {
+    "text": "Guidelines",
+    "rect": {
+     "x": 296,
+     "y": 741,
+     "w": 868,
+     "h": 32
+    },
+    "fontFamily": "Inter, sans-serif",
+    "fontSize": "24px",
+    "fontWeight": "500",
+    "lineHeight": "32px",
+    "letterSpacing": "-0.48px",
+    "color": "rgb(26, 28, 32)",
+    "marginTop": "0px",
+    "marginBottom": "16px"
+   },
+   {
+    "text": "Examples",
+    "rect": {
+     "x": 296,
+     "y": 2085,
+     "w": 868,
+     "h": 32
+    },
+    "fontFamily": "Inter, sans-serif",
+    "fontSize": "24px",
+    "fontWeight": "500",
+    "lineHeight": "32px",
+    "letterSpacing": "-0.48px",
+    "color": "rgb(26, 28, 32)",
+    "marginTop": "0px",
+    "marginBottom": "16px"
+   },
+   {
+    "text": "Props",
+    "rect": {
+     "x": 296,
+     "y": 2793,
+     "w": 868,
+     "h": 32
+    },
+    "fontFamily": "Inter, sans-serif",
+    "fontSize": "24px",
+    "fontWeight": "500",
+    "lineHeight": "32px",
+    "letterSpacing": "-0.48px",
+    "color": "rgb(26, 28, 32)",
+    "marginTop": "0px",
+    "marginBottom": "16px"
+   }
+  ],
+  "h3": [
+   {
+    "text": "크기",
+    "rect": {
+     "x": 296,
+     "y": 789,
+     "w": 868,
+     "h": 32
+    },
+    "fontFamily": "Inter, sans-serif",
+    "fontSize": "20px",
+    "fontWeight": "500",
+    "lineHeight": "32px",
+    "letterSpacing": "normal",
+    "color": "rgb(26, 28, 32)",
+    "marginTop": "0px",
+    "marginBottom": "14px"
+   },
+   {
+    "text": "모양 × 색",
+    "rect": {
+     "x": 296,
+     "y": 1125,
+     "w": 868,
+     "h": 32
+    },
+    "fontFamily": "Inter, sans-serif",
+    "fontSize": "20px",
+    "fontWeight": "500",
+    "lineHeight": "32px",
+    "letterSpacing": "normal",
+    "color": "rgb(26, 28, 32)",
+    "marginTop": "0px",
+    "marginBottom": "14px"
+   }
+  ],
+  "p": [
+   {
+    "text": "Primitives",
+    "rect": {
+     "x": 16,
+     "y": 156,
+     "w": 240,
+     "h": 32
+    },
+    "fontFamily": "Inter, sans-serif",
+    "fontSize": "12px",
+    "fontWeight": "400",
+    "lineHeight": "18px",
+    "letterSpacing": "normal",
+    "color": "rgb(134, 139, 148)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Atoms",
+    "rect": {
+     "x": 16,
+     "y": 328,
+     "w": 240,
+     "h": 32
+    },
+    "fontFamily": "Inter, sans-serif",
+    "fontSize": "12px",
+    "fontWeight": "400",
+    "lineHeight": "18px",
+    "letterSpacing": "normal",
+    "color": "rgb(134, 139, 148)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Semantic",
+    "rect": {
+     "x": 16,
+     "y": 1500,
+     "w": 240,
+     "h": 32
+    },
+    "fontFamily": "Inter, sans-serif",
+    "fontSize": "12px",
+    "fontWeight": "400",
+    "lineHeight": "18px",
+    "letterSpacing": "normal",
+    "color": "rgb(134, 139, 148)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   }
+  ],
+  "body": {
+   "backgroundColor": "rgb(255, 255, 255)",
+   "fontFamily": "Inter, sans-serif",
+   "fontSize": "16px",
+   "color": "rgb(0, 0, 0)"
+  },
+  "frame": [
+   {
+    "tag": "HEADER",
+    "cls": "case_top__5K2K0",
+    "pos": "sticky",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 1440,
+     "h": 72
+    },
+    "bg": "rgba(255, 255, 255, 0.92)",
+    "bd": "0px solid rgb(201, 104, 110)"
+   },
+   {
+    "tag": "NAV",
+    "cls": "case_topNav__d0WqH",
+    "pos": "static",
+    "rect": {
+     "x": 256,
+     "y": 18,
+     "w": 928,
+     "h": 36
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgb(201, 104, 110)"
+   },
+   {
+    "tag": "NAV",
+    "cls": "case_side__a6tTF",
+    "pos": "sticky",
+    "rect": {
+     "x": 16,
+     "y": 72,
+     "w": 240,
+     "h": 828
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgb(201, 104, 110)"
+   },
+   {
+    "tag": "MAIN",
+    "cls": "case_main__--AXG",
+    "pos": "static",
+    "rect": {
+     "x": 296,
+     "y": 72,
+     "w": 868,
+     "h": 3649
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgb(201, 104, 110)"
+   },
+   {
+    "tag": "HEADER",
+    "cls": "case_pageHead__50Hkl",
+    "pos": "static",
+    "rect": {
+     "x": 296,
+     "y": 171,
+     "w": 868,
+     "h": 146
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgb(201, 104, 110)"
+   },
+   {
+    "tag": "ASIDE",
+    "cls": "case_toc__r4Pnu",
+    "pos": "sticky",
+    "rect": {
+     "x": 1204,
+     "y": 72,
+     "w": 220,
+     "h": 426
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgb(201, 104, 110)"
+   }
+  ],
+  "sidebarActive": {
+   "text": "Components",
+   "rect": {
+    "x": 710,
+    "y": 18,
+    "w": 120,
+    "h": 36
+   },
+   "fontSize": "16px",
+   "fontWeight": "400",
+   "color": "rgb(26, 28, 32)",
+   "backgroundColor": "rgb(242, 243, 246)",
+   "borderRadius": "8px",
+   "padding": "0px 12px",
+   "lineHeight": "24px"
+  },
+  "boxes": [
+   {
+    "tag": "DIV",
+    "cls": "case_box__JNyD2",
+    "rect": {
+     "x": 296,
+     "y": 357,
+     "w": 868,
+     "h": 320
+    },
+    "backgroundColor": "rgb(242, 243, 246)",
+    "borderTop": "0px solid rgb(201, 104, 110)",
+    "borderRadius": "20px",
+    "padding": "40px 0px",
+    "boxShadow": "none",
+    "display": "grid",
+    "justifyContent": "normal",
+    "alignItems": "center",
+    "gap": "normal",
+    "gridTemplateColumns": "868px",
+    "kids": 1
+   },
+   {
+    "tag": "DIV",
+    "cls": "case_preview__SPz+Z",
+    "rect": {
+     "x": 296,
+     "y": 881,
+     "w": 868,
+     "h": 208
+    },
+    "backgroundColor": "rgb(242, 243, 246)",
+    "borderTop": "0px solid rgb(201, 104, 110)",
+    "borderRadius": "20px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "DIV",
+    "cls": "case_box__JNyD2",
+    "rect": {
+     "x": 296,
+     "y": 881,
+     "w": 868,
+     "h": 160
+    },
+    "backgroundColor": "rgb(242, 243, 246)",
+    "borderTop": "0px solid rgb(201, 104, 110)",
+    "borderRadius": "0px",
+    "padding": "32px",
+    "boxShadow": "none",
+    "display": "grid",
+    "justifyContent": "normal",
+    "alignItems": "center",
+    "gap": "normal",
+    "gridTemplateColumns": "804px",
+    "kids": 1
+   },
+   {
+    "tag": "DIV",
+    "cls": "case_preview__SPz+Z",
+    "rect": {
+     "x": 296,
+     "y": 1243,
+     "w": 868,
+     "h": 308
+    },
+    "backgroundColor": "rgb(242, 243, 246)",
+    "borderTop": "0px solid rgb(201, 104, 110)",
+    "borderRadius": "20px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "DIV",
+    "cls": "case_box__JNyD2",
+    "rect": {
+     "x": 296,
+     "y": 1243,
+     "w": 868,
+     "h": 260
+    },
+    "backgroundColor": "rgb(242, 243, 246)",
+    "borderTop": "0px solid rgb(201, 104, 110)",
+    "borderRadius": "0px",
+    "padding": "32px",
+    "boxShadow": "none",
+    "display": "grid",
+    "justifyContent": "normal",
+    "alignItems": "center",
+    "gap": "normal",
+    "gridTemplateColumns": "804px",
+    "kids": 1
+   },
+   {
+    "tag": "DIV",
+    "cls": "case_preview__SPz+Z",
+    "rect": {
+     "x": 296,
+     "y": 1679,
+     "w": 868,
+     "h": 208
+    },
+    "backgroundColor": "rgb(242, 243, 246)",
+    "borderTop": "0px solid rgb(201, 104, 110)",
+    "borderRadius": "20px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 2
+   },
+   {
+    "tag": "DIV",
+    "cls": "case_box__JNyD2",
+    "rect": {
+     "x": 296,
+     "y": 1679,
+     "w": 868,
+     "h": 160
+    },
+    "backgroundColor": "rgb(242, 243, 246)",
+    "borderTop": "0px solid rgb(201, 104, 110)",
+    "borderRadius": "0px",
+    "padding": "32px",
+    "boxShadow": "none",
+    "display": "grid",
+    "justifyContent": "normal",
+    "alignItems": "center",
+    "gap": "normal",
+    "gridTemplateColumns": "804px",
+    "kids": 1
+   },
+   {
+    "tag": "DIV",
+    "cls": "case_box__JNyD2",
+    "rect": {
+     "x": 296,
+     "y": 2597,
+     "w": 868,
+     "h": 132
+    },
+    "backgroundColor": "rgb(242, 243, 246)",
+    "borderTop": "0px solid rgb(201, 104, 110)",
+    "borderRadius": "20px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "center",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 1
+   }
+  ],
+  "demoEls": [
+   {
+    "tag": "BUTTON",
+    "rect": {
+     "x": 296,
+     "y": 1041,
+     "w": 868,
+     "h": 48
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "color": "rgb(85, 93, 109)",
+    "borderRadius": "0px",
+    "fontSize": "14px",
+    "fontWeight": "400",
+    "padding": "0px 24px",
+    "height": "48px",
+    "border": ""
+   },
+   {
+    "tag": "BUTTON",
+    "rect": {
+     "x": 296,
+     "y": 1503,
+     "w": 868,
+     "h": 48
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "color": "rgb(85, 93, 109)",
+    "borderRadius": "0px",
+    "fontSize": "14px",
+    "fontWeight": "400",
+    "padding": "0px 24px",
+    "height": "48px",
+    "border": ""
+   }
+  ],
+  "iframes": 4,
+  "finalUrl": "http://localhost:3400/case/dowhat/ds#/atoms-button"
+ },
+ "ours-datatable": {
+  "url": "http://localhost:3400/case/dowhat/ds#/organisms-datatable",
+  "title": "woojungyang",
+  "docH": 2872,
+  "h1": {
+   "text": "DataTable",
+   "rect": {
+    "x": 296,
+    "y": 171,
+    "w": 868,
+    "h": 66
+   },
+   "fontFamily": "Inter, sans-serif",
+   "fontSize": "60px",
+   "fontWeight": "500",
+   "lineHeight": "66px",
+   "letterSpacing": "-1.8px",
+   "color": "rgb(26, 28, 32)",
+   "marginTop": "0px",
+   "marginBottom": "0px"
+  },
+  "h2": [
+   {
+    "text": "Examples",
+    "rect": {
+     "x": 296,
+     "y": 1085,
+     "w": 868,
+     "h": 32
+    },
+    "fontFamily": "Inter, sans-serif",
+    "fontSize": "24px",
+    "fontWeight": "500",
+    "lineHeight": "32px",
+    "letterSpacing": "-0.48px",
+    "color": "rgb(26, 28, 32)",
+    "marginTop": "0px",
+    "marginBottom": "16px"
+   },
+   {
+    "text": "Props",
+    "rect": {
+     "x": 296,
+     "y": 1689,
+     "w": 868,
+     "h": 32
+    },
+    "fontFamily": "Inter, sans-serif",
+    "fontSize": "24px",
+    "fontWeight": "500",
+    "lineHeight": "32px",
+    "letterSpacing": "-0.48px",
+    "color": "rgb(26, 28, 32)",
+    "marginTop": "0px",
+    "marginBottom": "16px"
+   }
+  ],
+  "h3": [
+   {
+    "text": "Resizable",
+    "rect": {
+     "x": 296,
+     "y": 1195,
+     "w": 868,
+     "h": 32
+    },
+    "fontFamily": "Inter, sans-serif",
+    "fontSize": "20px",
+    "fontWeight": "500",
+    "lineHeight": "32px",
+    "letterSpacing": "normal",
+    "color": "rgb(26, 28, 32)",
+    "marginTop": "0px",
+    "marginBottom": "14px"
+   }
+  ],
+  "p": [
+   {
+    "text": "Primitives",
+    "rect": {
+     "x": 16,
+     "y": 156,
+     "w": 240,
+     "h": 32
+    },
+    "fontFamily": "Inter, sans-serif",
+    "fontSize": "12px",
+    "fontWeight": "400",
+    "lineHeight": "18px",
+    "letterSpacing": "normal",
+    "color": "rgb(134, 139, 148)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Atoms",
+    "rect": {
+     "x": 16,
+     "y": 328,
+     "w": 240,
+     "h": 32
+    },
+    "fontFamily": "Inter, sans-serif",
+    "fontSize": "12px",
+    "fontWeight": "400",
+    "lineHeight": "18px",
+    "letterSpacing": "normal",
+    "color": "rgb(134, 139, 148)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "Semantic",
+    "rect": {
+     "x": 16,
+     "y": 1500,
+     "w": 240,
+     "h": 32
+    },
+    "fontFamily": "Inter, sans-serif",
+    "fontSize": "12px",
+    "fontWeight": "400",
+    "lineHeight": "18px",
+    "letterSpacing": "normal",
+    "color": "rgb(134, 139, 148)",
+    "marginTop": "0px",
+    "marginBottom": "0px"
+   }
+  ],
+  "body": {
+   "backgroundColor": "rgb(255, 255, 255)",
+   "fontFamily": "Inter, sans-serif",
+   "fontSize": "16px",
+   "color": "rgb(0, 0, 0)"
+  },
+  "frame": [
+   {
+    "tag": "HEADER",
+    "cls": "case_top__5K2K0",
+    "pos": "sticky",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 1440,
+     "h": 72
+    },
+    "bg": "rgba(255, 255, 255, 0.92)",
+    "bd": "0px solid rgb(201, 104, 110)"
+   },
+   {
+    "tag": "NAV",
+    "cls": "case_topNav__d0WqH",
+    "pos": "static",
+    "rect": {
+     "x": 256,
+     "y": 18,
+     "w": 928,
+     "h": 36
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgb(201, 104, 110)"
+   },
+   {
+    "tag": "NAV",
+    "cls": "case_side__a6tTF",
+    "pos": "sticky",
+    "rect": {
+     "x": 16,
+     "y": 72,
+     "w": 240,
+     "h": 828
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgb(201, 104, 110)"
+   },
+   {
+    "tag": "MAIN",
+    "cls": "case_main__--AXG",
+    "pos": "static",
+    "rect": {
+     "x": 296,
+     "y": 72,
+     "w": 868,
+     "h": 2800
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgb(201, 104, 110)"
+   },
+   {
+    "tag": "HEADER",
+    "cls": "case_pageHead__50Hkl",
+    "pos": "static",
+    "rect": {
+     "x": 296,
+     "y": 171,
+     "w": 868,
+     "h": 146
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgb(201, 104, 110)"
+   },
+   {
+    "tag": "ASIDE",
+    "cls": "case_toc__r4Pnu",
+    "pos": "sticky",
+    "rect": {
+     "x": 1204,
+     "y": 72,
+     "w": 220,
+     "h": 216
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgb(201, 104, 110)"
+   }
+  ],
+  "sidebarActive": {
+   "text": "Components",
+   "rect": {
+    "x": 710,
+    "y": 18,
+    "w": 120,
+    "h": 36
+   },
+   "fontSize": "16px",
+   "fontWeight": "400",
+   "color": "rgb(26, 28, 32)",
+   "backgroundColor": "rgb(242, 243, 246)",
+   "borderRadius": "8px",
+   "padding": "0px 12px",
+   "lineHeight": "24px"
+  },
+  "boxes": [
+   {
+    "tag": "DIV",
+    "cls": "case_box__JNyD2",
+    "rect": {
+     "x": 296,
+     "y": 357,
+     "w": 868,
+     "h": 664
+    },
+    "backgroundColor": "rgb(242, 243, 246)",
+    "borderTop": "0px solid rgb(201, 104, 110)",
+    "borderRadius": "20px",
+    "padding": "40px 0px",
+    "boxShadow": "none",
+    "display": "grid",
+    "justifyContent": "normal",
+    "alignItems": "center",
+    "gap": "normal",
+    "gridTemplateColumns": "868px",
+    "kids": 1
+   },
+   {
+    "tag": "DIV",
+    "cls": "case_box__JNyD2",
+    "rect": {
+     "x": 296,
+     "y": 1241,
+     "w": 868,
+     "h": 384
+    },
+    "backgroundColor": "rgb(242, 243, 246)",
+    "borderTop": "0px solid rgb(201, 104, 110)",
+    "borderRadius": "20px",
+    "padding": "0px",
+    "boxShadow": "none",
+    "display": "block",
+    "justifyContent": "normal",
+    "alignItems": "center",
+    "gap": "normal",
+    "gridTemplateColumns": "none",
+    "kids": 1
+   },
+   {
+    "tag": "FOOTER",
+    "cls": "case_pager__C5uzz",
+    "rect": {
+     "x": 296,
+     "y": 2659,
+     "w": 868,
+     "h": 115
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "1px solid rgb(234, 235, 238)",
+    "borderRadius": "0px",
+    "padding": "32px 0px 0px",
+    "boxShadow": "none",
+    "display": "grid",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "16px",
+    "gridTemplateColumns": "426px 426px",
+    "kids": 2
+   }
+  ],
+  "demoEls": [
+   {
+    "tag": "BUTTON",
+    "rect": {
+     "x": 296,
+     "y": 2523,
+     "w": 137,
+     "h": 40
+    },
+    "backgroundColor": "rgb(242, 243, 246)",
+    "color": "rgb(26, 28, 32)",
+    "borderRadius": "10px",
+    "fontSize": "14px",
+    "fontWeight": "400",
+    "padding": "0px 16px",
+    "height": "40px",
+    "border": "0px none rgb(26, 28, 32)"
+   }
+  ],
+  "iframes": 2,
+  "finalUrl": "http://localhost:3400/case/dowhat/ds#/organisms-datatable"
+ },
+ "ours-colors": {
+  "url": "http://localhost:3400/case/dowhat/ds#/colors",
+  "title": "woojungyang",
+  "docH": 1103,
+  "h1": {
+   "text": "Color",
+   "rect": {
+    "x": 296,
+    "y": 171,
+    "w": 868,
+    "h": 66
+   },
+   "fontFamily": "Inter, sans-serif",
+   "fontSize": "60px",
+   "fontWeight": "500",
+   "lineHeight": "66px",
+   "letterSpacing": "-1.8px",
+   "color": "rgb(26, 28, 32)",
+   "marginTop": "0px",
+   "marginBottom": "0px"
+  },
+  "h2": [
+   {
+    "text": "Palette",
+    "rect": {
+     "x": 296,
+     "y": 341,
+     "w": 868,
+     "h": 32
+    },
+    "fontFamily": "Inter, sans-serif",
+    "fontSize": "24px",
+    "fontWeight": "500",
+    "lineHeight": "32px",
+    "letterSpacing": "-0.48px",
+    "color": "rgb(26, 28, 32)",
+    "marginTop": "0px",
+    "marginBottom": "16px"
+   }
+  ],
+  "h3": [],
+  "p": [
+   {
+    "text": "Foundations",
+    "rect": {
+     "x": 296,
+     "y": 132,
+     "w": 868,
+     "h": 21
+    },
+    "fontFamily": "Inter, sans-serif",
+    "fontSize": "14px",
+    "fontWeight": "400",
+    "lineHeight": "21px",
+    "letterSpacing": "normal",
+    "color": "rgb(85, 93, 109)",
+    "marginTop": "0px",
+    "marginBottom": "18px"
+   },
+   {
+    "text": "원시 스케일 6개를 시멘틱 토큰이 가리키는 2계층 구조입니다. 컴포넌트는 시멘틱 토큰만 씁",
+    "rect": {
+     "x": 296,
+     "y": 253,
+     "w": 760,
+     "h": 24
+    },
+    "fontFamily": "Inter, sans-serif",
+    "fontSize": "16px",
+    "fontWeight": "300",
+    "lineHeight": "24px",
+    "letterSpacing": "normal",
+    "color": "rgb(85, 93, 109)",
+    "marginTop": "16px",
+    "marginBottom": "0px"
+   },
+   {
+    "text": "gray 는 면 · 글자 · 경계에 두루 쓰여 14단계, 나머지는 50–900 10단계입니",
+    "rect": {
+     "x": 296,
+     "y": 389,
+     "w": 820,
+     "h": 26
+    },
+    "fontFamily": "Inter, sans-serif",
+    "fontSize": "16px",
+    "fontWeight": "300",
+    "lineHeight": "26px",
+    "letterSpacing": "normal",
+    "color": "rgb(85, 93, 109)",
+    "marginTop": "0px",
+    "marginBottom": "20px"
+   }
+  ],
+  "body": {
+   "backgroundColor": "rgb(255, 255, 255)",
+   "fontFamily": "Inter, sans-serif",
+   "fontSize": "16px",
+   "color": "rgb(0, 0, 0)"
+  },
+  "frame": [
+   {
+    "tag": "HEADER",
+    "cls": "case_top__5K2K0",
+    "pos": "sticky",
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 1440,
+     "h": 72
+    },
+    "bg": "rgba(255, 255, 255, 0.92)",
+    "bd": "0px solid rgb(201, 104, 110)"
+   },
+   {
+    "tag": "NAV",
+    "cls": "case_topNav__d0WqH",
+    "pos": "static",
+    "rect": {
+     "x": 256,
+     "y": 18,
+     "w": 928,
+     "h": 36
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgb(201, 104, 110)"
+   },
+   {
+    "tag": "NAV",
+    "cls": "case_side__a6tTF",
+    "pos": "sticky",
+    "rect": {
+     "x": 16,
+     "y": 72,
+     "w": 240,
+     "h": 828
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgb(201, 104, 110)"
+   },
+   {
+    "tag": "MAIN",
+    "cls": "case_main__--AXG",
+    "pos": "static",
+    "rect": {
+     "x": 296,
+     "y": 72,
+     "w": 868,
+     "h": 1031
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgb(201, 104, 110)"
+   },
+   {
+    "tag": "HEADER",
+    "cls": "case_pageHead__50Hkl",
+    "pos": "static",
+    "rect": {
+     "x": 296,
+     "y": 171,
+     "w": 868,
+     "h": 106
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgb(201, 104, 110)"
+   },
+   {
+    "tag": "ASIDE",
+    "cls": "case_toc__r4Pnu",
+    "pos": "sticky",
+    "rect": {
+     "x": 1204,
+     "y": 72,
+     "w": 220,
+     "h": 96
+    },
+    "bg": "rgba(0, 0, 0, 0)",
+    "bd": "0px solid rgb(201, 104, 110)"
+   }
+  ],
+  "sidebarActive": {
+   "text": "Foundations",
+   "rect": {
+    "x": 590,
+    "y": 18,
+    "w": 117,
+    "h": 36
+   },
+   "fontSize": "16px",
+   "fontWeight": "400",
+   "color": "rgb(26, 28, 32)",
+   "backgroundColor": "rgb(242, 243, 246)",
+   "borderRadius": "8px",
+   "padding": "0px 12px",
+   "lineHeight": "24px"
+  },
+  "boxes": [
+   {
+    "tag": "FOOTER",
+    "cls": "case_pager__C5uzz",
+    "rect": {
+     "x": 296,
+     "y": 890,
+     "w": 868,
+     "h": 115
+    },
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "borderTop": "1px solid rgb(234, 235, 238)",
+    "borderRadius": "0px",
+    "padding": "32px 0px 0px",
+    "boxShadow": "none",
+    "display": "grid",
+    "justifyContent": "normal",
+    "alignItems": "normal",
+    "gap": "16px",
+    "gridTemplateColumns": "426px 426px",
+    "kids": 2
+   }
+  ],
+  "demoEls": [
+   {
+    "tag": "BUTTON",
+    "rect": {
+     "x": 432,
+     "y": 436,
+     "w": 47,
+     "h": 44
+    },
+    "backgroundColor": "rgb(250, 251, 252)",
+    "color": "rgb(26, 28, 32)",
+    "borderRadius": "8px",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "padding": "0px",
+    "height": "44px",
+    "border": "1px solid rgba(0, 0, 0, 0.06)"
+   },
+   {
+    "tag": "BUTTON",
+    "rect": {
+     "x": 485,
+     "y": 436,
+     "w": 47,
+     "h": 44
+    },
+    "backgroundColor": "rgb(247, 248, 250)",
+    "color": "rgb(26, 28, 32)",
+    "borderRadius": "8px",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "padding": "0px",
+    "height": "44px",
+    "border": "1px solid rgba(0, 0, 0, 0.06)"
+   }
+  ],
+  "iframes": 0,
+  "finalUrl": "http://localhost:3400/case/dowhat/ds#/colors"
+ }
+}

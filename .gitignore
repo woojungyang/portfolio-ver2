@@ -31,3 +31,9 @@ yarn-error.log*
 .firebase/
 .claude/settings.local.json
 .claude/qa/
+
+# private client/repo name list used by scripts/private-names.cjs
+scripts/private-names.local.txt
+*.bak_*
+# local QA screenshots (may show pre-scrub screens)
+docs/evidence/2026-12-20/
