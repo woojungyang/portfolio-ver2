@@ -55,8 +55,11 @@ export function ViolationQuiz() {
             <i>1</i> 원시 <code>div</code> 에 인라인 스타일과 하드코딩 색 · px. 테스트하려고 제가 일부러 심은 위반입니다.
           </p>
           <p>
-            <i>2</i> 표 안의 <code>EmptyState size="md"</code>. 이건 심지 않았어요. 바로 전에 <b>/ds-make 가 스스로 만든 실수</b>였고, /ds-fix 가 JSDoc
-            한 문장(“sm = DataTable empty 같은 내장 맥락”)을 근거로 찾아냈습니다.
+            <i>2</i> 표 안의 <code>EmptyState size="md"</code>. 이건 심지 않았어요. 이 화면을 만든 <b>AI 에이전트가 스스로 넣은 실수</b>였습니다. 컴포넌트
+            이름도, prop 이름도 맞아서 눈으로는 지나치기 쉬워요. 틀린 건 “어떤 맥락에서 어떤 크기를 쓰는가”라는 쓰임새였죠.
+          </p>
+          <p>
+            이 글은 이런 실수를 사람 눈이 아니라, 컴포넌트에 적힌 한 문장과 명령 출력으로 잡게 만든 과정에 대한 이야기입니다.
           </p>
         </div>
       )}

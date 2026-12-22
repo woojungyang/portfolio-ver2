@@ -141,6 +141,18 @@
 .article .prompt { margin-top: 24px; padding: 20px 24px; border-radius: 12px; background: #f2f4f6; color: var(--ink); font-size: 16px; line-height: 1.7; word-break: keep-all; }
 .article .prompt::before { content: "요구"; display: block; margin-bottom: 6px; color: var(--sub); font-size: 13px; font-weight: 600; }
 
+/* three principles + gates */
+.article .principles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 32px; padding: 0; list-style: none; }
+.article .principles li { display: grid; align-content: start; gap: 10px; padding: 24px 22px; border-radius: 16px; background: #000; color: #fff; list-style: none; }
+.article .principles span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #ffee00; color: #000; font-size: 15px; font-weight: 800; }
+.article .principles b { margin-top: 6px; font-size: 19px; line-height: 1.35; word-break: keep-all; }
+.article .principles p { color: #9ea6b1; font-size: 14px; line-height: 1.6; word-break: keep-all; }
+.article .gates { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 28px; }
+.article .gates div { display: grid; gap: 10px; padding: 22px 18px; border-radius: 14px; background: #000; }
+.article .gates span { color: #9ea6b1; font-size: 13px; }
+.article .gates b { color: #00e08a; font: 700 22px/1.2 var(--mono); word-break: keep-all; }
+.article .gates b::before { content: "✓ "; }
+
 /* quiz (toss "느껴지시나요?" pattern) */
 .article .quiz { border-radius: 16px; background: #f9fafb; border: 1px solid var(--rule); overflow: hidden; }
 .article .quizCode { margin: 0; padding: 24px 0; overflow-x: auto; background: #0d0f12; }
@@ -232,6 +244,9 @@
 }
 
 @media (max-width: 760px) {
+  .article .principles { grid-template-columns: 1fr; }
+  .article .gates { grid-template-columns: 1fr 1fr; }
+  .article .gates b { font-size: 17px; }
   .article .chat { padding: 20px 14px; }
   .article .bubble { max-width: 94%; }
   .article .who { width: 32px; height: 32px; font-size: 10px; }
