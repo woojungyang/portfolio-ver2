@@ -186,8 +186,17 @@
 .page .browser iframe { display: block; width: 100%; border: 0; background: #fff; }
 
 /* ---- JSDoc chain ---- */
-.page .chain { margin-top: 32px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; counter-reset: none; }
-.page .chain li { display: grid; grid-template-rows: auto auto 1fr; gap: 12px; padding: 22px; border: 1px solid var(--rule); border-radius: 6px; background: #fff; }
+.page .chain { margin-top: 32px; display: grid; grid-template-columns: 1fr; gap: 16px; counter-reset: none; }
+.page .chain li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 24px; row-gap: 12px; padding: 24px; border: 1px solid var(--rule); border-radius: 6px; background: #fff; }
+.page .chain li > .chainHead, .page .chain li > p, .page .chain li > .chainMeta { grid-column: 1; }
+.page .chain li > pre { grid-column: 2; grid-row: 1 / span 3; align-self: start; }
+.page .chainMeta { display: grid; grid-template-columns: 48px 1fr; gap: 10px 12px; margin: 4px 0 0; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 13.5px; line-height: 1.65; }
+.page .chainMeta dt { font: 600 12px/1.9 var(--mono); color: var(--ink-3); }
+.page .chainMeta dd { margin: 0; color: var(--ink-2); word-break: keep-all; }
+@media (max-width: 860px) {
+  .page .chain li { grid-template-columns: 1fr; }
+  .page .chain li > pre { grid-column: 1; grid-row: auto; }
+}
 .page .chainHead { display: flex; align-items: baseline; gap: 10px; }
 .page .chainHead span { font: 600 12px/1 var(--mono); color: var(--ink-3); }
 .page .chainHead b { font-size: 18px; font-weight: 700; }

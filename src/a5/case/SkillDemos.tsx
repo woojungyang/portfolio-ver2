@@ -83,21 +83,43 @@ const FIX = `// FILE_AUDIT · LostFoundTable.tsx
 +  empty={{ content: <EmptyState size="sm" … /> }}`;
 
 export function JsdocChain() {
-  const steps: [string, string, string, string][] = [
-    ["01", "JSDoc", "컴포넌트 코드 옆에 언제 · 어떻게 쓰는지 적습니다. 규칙의 원본은 여기 한 곳입니다.", JSDOC],
-    ["02", "ds.api.json", "빌드 때(pnpm build:contract) ts-morph 가 모든 JSDoc 을 심볼 단위로 원문 그대로 모읍니다. 지금 752개 심볼.", API],
-    ["03", "계약 packet", "화면이 실제로 쓰는 컴포넌트의 계약만 잘라 에이전트에게 줍니다. 에이전트는 문서를 다시 찾지 않고, 여기 없는 prop 은 쓰지 못합니다.", PACKET],
-    ["04", "판정 · 수정", "에이전트는 조항 원문을 인용해야만 수정할 수 있습니다. 실제 /ds-fix 실행에서 위 문장을 근거로 고친 한 줄입니다.", FIX],
+  // [no, name, lead, rule, role, without, code]
+  const steps: [string, string, string, string, string, string, string][] = [
+    ["01", "JSDoc", "컴포넌트 코드 옆에 언제 · 어떻게 쓰는지 적습니다. 규칙의 원본은 여기 한 곳입니다.",
+      "prop 하나마다 값별로 ‘어디에 쓰는지’를 한 줄씩 씁니다. 예시처럼 sm 은 표 안, md 는 목록 · 카드, lg 는 전체 페이지. 문법은 계약 14번(jsdoc-grammar)으로 정해 두었습니다.",
+      "사람이 IDE 에서 보는 설명과 에이전트가 판정할 때 인용하는 조항이 같은 문장입니다. 규칙을 바꾸려면 이 주석만 고치면 됩니다.",
+      "1차 구조에선 기준이 3천 줄 규약 문서와 기준 코드에 흩어져 있어, 에이전트가 화면마다 그걸 전부 다시 탐색했습니다.",
+      JSDOC],
+    ["02", "ds.api.json", "빌드 때 ts-morph 가 모든 JSDoc 을 심볼 단위로 원문 그대로 모읍니다. 지금 752개 심볼.",
+      "요약하거나 다시 쓰지 않습니다. 주석 문장을 한 글자도 바꾸지 않고 심볼 → prop → 문장 구조로만 옮깁니다(scripts/ds-rules/extract-contract.mjs).",
+      "에이전트가 읽는 유일한 기준 파일입니다. 패키지와 함께 배포돼 소비 앱에서도 같은 버전의 규칙을 읽습니다.",
+      "에이전트가 직접 찾아 읽게 두면 읽은 범위가 실행마다 달라지고, 같은 화면을 두고도 판정이 매번 달랐습니다.",
+      API],
+    ["03", "계약 packet", "화면이 실제로 쓰는 컴포넌트의 계약만 잘라 에이전트에게 줍니다.",
+      "/ds-fix 는 잠근 파일들이 import 한 컴포넌트만, /ds-make 는 시안에 적은 컴포넌트 이름만 packet 으로 만듭니다. ds.api.json 에 없는 이름이면 스크립트가 exit 3 으로 멈춥니다.",
+      "에이전트는 문서를 찾으러 다니지 않고 이 packet 안에서만 판단합니다. packet 에 없는 prop 은 ‘존재하지 않는다’고 적혀 있어서 쓸 수 없습니다.",
+      "1차에선 타입 정의를 일부만 인용한 채 판정했습니다. 인용하지 않은 부분은 판정 근거에서 빠졌어요.",
+      PACKET],
+    ["04", "판정 · 수정", "에이전트는 조항 원문을 인용해야만 수정할 수 있습니다.",
+      "수정 하나마다 FILE_AUDIT 에 clause(조항 원문) · evidence(파일:줄) · action 을 함께 적어야 합니다. 근거 조항이 없는 수정은 하지 않습니다.",
+      "아래는 실제 /ds-fix 실행에서 01 의 문장(‘sm — compact, embedded contexts’)을 근거로 표 안 EmptyState 를 md → sm 으로 고친 한 줄입니다.",
+      "1차에선 에이전트의 보고만 보고 끝냈고, 빈 자료로 “위반 0건”이라 보고한 사고가 거기서 나왔습니다. 조항 · 줄 번호가 있으면 사람이 바로 대조할 수 있습니다.",
+      FIX],
   ];
   return (
     <ol className={s.chain}>
-      {steps.map(([n, name, desc, code]) => (
+      {steps.map(([n, name, desc, rule, role, without, code]) => (
         <li key={n}>
           <div className={s.chainHead}>
             <span>{n}</span>
             <b>{name}</b>
           </div>
           <p>{desc}</p>
+          <dl className={s.chainMeta}>
+            <dt>규칙</dt><dd>{rule}</dd>
+            <dt>역할</dt><dd>{role}</dd>
+            <dt>없으면</dt><dd>{without}</dd>
+          </dl>
           <pre>
             <code>{code}</code>
           </pre>
