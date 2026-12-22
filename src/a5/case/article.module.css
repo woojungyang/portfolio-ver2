@@ -107,6 +107,78 @@
 
 .article .foot { padding: 40px 24px 56px; border-top: 1px solid #f2f4f6; color: #8b95a1; font-size: 13px; text-align: center; }
 
+/* fact grid under the hero */
+.article .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin-top: 8px; border-radius: 16px; overflow: hidden; background: var(--rule); border: 1px solid var(--rule); }
+.article .facts div { padding: 22px 24px; background: #fff; }
+.article .facts dt { color: var(--ink); font-size: 30px; font-weight: 800; letter-spacing: -0.8px; }
+.article .facts dd { margin-top: 4px; color: var(--sub); font-size: 14px; }
+
+/* timeline */
+.article .timeline { position: relative; display: grid; gap: 0; }
+.article .timeline::before { content: ""; position: absolute; left: 109px; top: 8px; bottom: 8px; width: 2px; background: #2a2d33; }
+.article .timeline li { position: relative; display: grid; grid-template-columns: 96px 1fr; column-gap: 32px; padding: 12px 0; }
+.article .timeline li::before { content: ""; position: absolute; left: 104px; top: 19px; width: 12px; height: 12px; border-radius: 50%; background: #000; border: 2px solid #6b7684; }
+.article .timeline li:nth-child(5)::before { border-color: #ff5b5b; background: #ff5b5b; }
+.article .timeline li:nth-child(6)::before, .article .timeline li:nth-child(7)::before { border-color: #ffee00; background: #ffee00; }
+.article .timeline time { color: #8b95a1; font: 500 13px/1.9 var(--mono); text-align: right; }
+.article .timeline b { color: #fff; font-size: 16px; line-height: 1.7; }
+.article .timeline p { grid-column: 2; color: #9ea6b1; font-size: 14px; line-height: 1.6; word-break: keep-all; }
+
+/* removed in v5.0.0 */
+.article .removed { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.article .removed div { display: grid; gap: 8px; padding: 22px 20px; border-radius: 12px; background: #15171a; }
+.article .removed strong { color: #ff5b5b; font-size: 40px; font-weight: 800; line-height: 1; text-decoration: line-through; text-decoration-thickness: 3px; }
+.article .removed div > span { color: #c9cdd2; font-size: 14px; }
+.article .darkNote { margin-top: 20px; color: #9ea6b1; font-size: 14px; line-height: 1.6; text-align: center; word-break: keep-all; }
+
+/* bulleted points, prompt quote */
+.article .list { margin-top: 24px; display: grid; gap: 14px; }
+.article .list li { position: relative; padding-left: 20px; font-size: 17px; line-height: 1.6; word-break: keep-all; }
+.article .list li::before { content: ""; position: absolute; left: 4px; top: 12px; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
+.article .list b { color: var(--ink); }
+.article .list code { padding: 1px 5px; border-radius: 4px; background: #f2f4f6; color: var(--ink); font: 500 15px/1 var(--mono); }
+.article .prompt { margin-top: 24px; padding: 20px 24px; border-radius: 12px; background: #f2f4f6; color: var(--ink); font-size: 16px; line-height: 1.7; word-break: keep-all; }
+.article .prompt::before { content: "요구"; display: block; margin-bottom: 6px; color: var(--sub); font-size: 13px; font-weight: 600; }
+
+/* quiz (toss "느껴지시나요?" pattern) */
+.article .quiz { border-radius: 16px; background: #f9fafb; border: 1px solid var(--rule); overflow: hidden; }
+.article .quizCode { margin: 0; padding: 24px 0; overflow-x: auto; background: #0d0f12; }
+.article .quizCode code { position: relative; display: block; padding: 0 24px; color: #c9cdd2; font: 500 13px/1.85 var(--mono); white-space: pre; transition: background 0.4s, color 0.4s; }
+.article .quizCode code[data-bad] { background: rgba(255, 91, 91, 0.16); color: #ffd1d1; box-shadow: inset 3px 0 0 #ff5b5b; }
+.article .quizCode code i, .article .quizA i { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-left: 10px; border-radius: 50%; background: #ff5b5b; color: #fff; font: 700 11px/1 var(--sans); font-style: normal; vertical-align: 1px; }
+.article .quizQ { padding: 24px 24px 0; color: var(--ink); font-size: 19px; font-weight: 700; word-break: keep-all; }
+.article .quizOpts { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px 24px 24px; }
+.article .quizOpts button { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px 0 12px; border: 1px solid var(--rule); border-radius: 12px; background: #fff; color: var(--ink); font-size: 16px; font-weight: 600; cursor: pointer; transition: transform 0.15s, border-color 0.2s, background 0.2s; }
+.article .quizOpts button span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: #e8f3ff; color: #3182f6; font-size: 12px; font-weight: 700; }
+@media (hover: hover) { .article .quizOpts button:hover { border-color: #b0b8c1; } }
+.article .quizOpts button:active { transform: scale(0.97); }
+.article .quizOpts button[aria-pressed="true"] { border-color: var(--ink); }
+.article .quizOpts button[data-right] { border-color: #00c471; background: #e9fbf3; }
+.article .quizOpts button[data-right] span { background: #00c471; color: #fff; }
+.article .quizA { padding: 0 24px 24px; display: grid; gap: 10px; animation: quizIn 0.5s var(--ease, ease) both; }
+.article .quizA p { font-size: 16px; line-height: 1.65; word-break: keep-all; }
+.article .quizA i { margin: 0 8px 0 0; }
+.article .quizA b { color: var(--ink); }
+.article .quizA code { padding: 1px 5px; border-radius: 4px; background: #eceef1; color: var(--ink); font: 500 14px/1 var(--mono); }
+@keyframes quizIn { from { opacity: 0; transform: translateY(10px); } }
+
+/* chat bubbles */
+.article .chat { display: grid; gap: 14px; padding: 32px; border-radius: 16px; background: #e5e8eb; }
+.article .chatTitle { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 6px; color: #4e5968; font-size: 14px; font-weight: 600; }
+.article .chatTitle em { padding: 3px 8px; border-radius: 999px; background: #fff; color: var(--sub); font-size: 12px; font-style: normal; font-weight: 500; }
+.article .bubble { display: flex; align-items: flex-end; gap: 10px; max-width: 86%; }
+.article .bubble[data-who="me"] { flex-direction: row-reverse; margin-left: auto; }
+.article .who { flex-shrink: 0; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #191f28; color: #fff; font-size: 11px; font-weight: 700; }
+.article .bubble[data-who="me"] .who { background: #3182f6; }
+.article .bubble > div { padding: 14px 18px; border-radius: 20px 20px 20px 6px; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }
+.article .bubble[data-who="me"] > div { border-radius: 20px 20px 6px 20px; background: #3182f6; color: #fff; }
+.article .bubble p { color: inherit; font-size: 15.5px; font-weight: 600; line-height: 1.55; word-break: keep-all; }
+.article .bubble[data-who="agent"] p { color: var(--ink); }
+.article .bubble code { font: 500 13px/1.5 var(--mono); word-break: break-all; }
+.article .bubble small { display: block; margin-top: 6px; color: #f04452; font-size: 13px; font-weight: 600; }
+.article .bubble { transition: opacity 0.5s var(--ease, ease), transform 0.5s var(--ease, ease); transition-delay: calc(0.25s + var(--i) * 0.45s); }
+.article[data-anim] .fig:not([data-in]) .bubble { opacity: 0; transform: translateY(14px) scale(0.96); }
+
 /* ---------- motion (armed by useReveal: data-anim on root, data-r/data-in on items) ---------- */
 .article { --ease: cubic-bezier(0.2, 0.8, 0.2, 1); }
 .article .progress { position: absolute; left: 0; bottom: -1px; width: 100%; height: 2px; background: var(--ink); transform-origin: 0 50%; transform: scaleX(var(--read, 0)); }
@@ -159,6 +231,17 @@
 }
 
 @media (max-width: 760px) {
+  .article .chat { padding: 20px 14px; }
+  .article .bubble { max-width: 94%; }
+  .article .who { width: 32px; height: 32px; font-size: 10px; }
+  .article .facts { grid-template-columns: 1fr 1fr; }
+  .article .facts dt { font-size: 24px; }
+  .article .timeline::before { left: 7px; }
+  .article .timeline li { grid-template-columns: 1fr; padding-left: 28px; }
+  .article .timeline li::before { left: 2px; }
+  .article .timeline time { text-align: left; }
+  .article .timeline p { grid-column: 1; }
+  .article .removed { grid-template-columns: 1fr 1fr; }
   .article .blocks { gap: 4px; }
   .article .blocks i { height: 28px; border-radius: 5px; }
   .article .top nav a:not(.cta) { display: none; }

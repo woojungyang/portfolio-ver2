@@ -1,0 +1,88 @@
+// Reader-engaging blocks copied from Toss tech articles: a "can you see the problem?" quiz and
+// chat bubbles. All text is quoted from the recorded runs (docs/evidence/2026-12-15/ds-fix-1.log,
+// ds-fix.diff) except bubbles marked `recon`, which are labelled as reconstructions on screen.
+import { useState } from "react";
+import a from "./article.module.css";
+
+/* ---------------- quiz: how many violations? ---------------- */
+
+const CODE: { t: string; bad?: 1 | 2 }[] = [
+  { t: "// pages/LostFoundPage.tsx" },
+  { t: "<PagePanel>" },
+  { t: "  <div style={{ marginTop: 12, padding: '8px 16px', color: '#16835d', background: '#e5f5ee' }}>", bad: 1 },
+  { t: "    <LostFoundTable rows={items} loading={isLoading} pagination={pagination} />" },
+  { t: "  </div>", bad: 1 },
+  { t: "</PagePanel>" },
+  { t: "" },
+  { t: "// ui/LostFoundTable.tsx" },
+  { t: "<DataTable" },
+  { t: "  rowClick={(r) => openItem(r.id)}" },
+  { t: "  empty={{ content: <EmptyState size=\"md\" title={t('message.empty')} /> }}", bad: 2 },
+  { t: "/>" },
+];
+
+const OPTIONS = ["1곳", "2곳", "없음"];
+
+export function ViolationQuiz() {
+  const [pick, setPick] = useState<number | null>(null);
+  const shown = pick !== null;
+  return (
+    <div className={a.quiz} data-shown={shown || undefined}>
+      <pre className={a.quizCode}>
+        {CODE.map((l, i) => (
+          <code key={i} data-bad={shown && l.bad ? l.bad : undefined}>
+            {l.t || " "}
+            {shown && l.bad && (l.t.includes("<div") || l.t.includes("EmptyState")) && <i>{l.bad}</i>}
+          </code>
+        ))}
+      </pre>
+      <p className={a.quizQ}>이 코드에서 디자인 시스템 규약 위반은 몇 군데일까요?</p>
+      <div className={a.quizOpts} role="group" aria-label="보기">
+        {OPTIONS.map((o, i) => (
+          <button key={o} type="button" aria-pressed={pick === i} data-right={shown && i === 1 ? "" : undefined} onClick={() => setPick(i)}>
+            <span>{i + 1}</span>
+            {o}
+          </button>
+        ))}
+      </div>
+      {shown && (
+        <div className={a.quizA}>
+          <p>
+            <b>{pick === 1 ? "맞아요. " : ""}정답은 2곳이에요.</b>
+          </p>
+          <p>
+            <i>1</i> 원시 <code>div</code> 에 인라인 스타일과 하드코딩 색 · px. 테스트하려고 제가 일부러 심은 위반입니다.
+          </p>
+          <p>
+            <i>2</i> 표 안의 <code>EmptyState size="md"</code>. 이건 심지 않았어요. 바로 전에 <b>/ds-make 가 스스로 만든 실수</b>였고, /ds-fix 가 JSDoc
+            한 문장(“sm = DataTable empty 같은 내장 맥락”)을 근거로 찾아냈습니다.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- chat bubbles ---------------- */
+
+export type Bubble = { who: "me" | "agent"; text: React.ReactNode; note?: string };
+
+export function Chat({ title, bubbles, recon }: { title: string; bubbles: Bubble[]; recon?: boolean }) {
+  return (
+    <div className={a.chat}>
+      <p className={a.chatTitle}>
+        {title}
+        {recon && <em>당시 상황을 재구성</em>}
+      </p>
+      {bubbles.map((b, i) => (
+        <div key={i} className={a.bubble} data-who={b.who} style={{ ["--i" as string]: i }}>
+          <span className={a.who}>{b.who === "me" ? "나" : "에이전트"}</span>
+          <div>
+            <p>{b.text}</p>
+            {b.note && <small>{b.note}</small>}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
