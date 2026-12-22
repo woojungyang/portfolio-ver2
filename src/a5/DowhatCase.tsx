@@ -10,6 +10,7 @@ import c from "./case/case.module.css";
 import { useHead } from "./case/DocShell";
 import { DS_COMPONENTS } from "./case/dsComponents";
 import { Anatomy, FixDemo, FixEvidence, JsdocChain, LOST_FOUND, MakeDemo, MakeEvidence, liveSrc } from "./case/SkillDemos";
+import { Count, FillText, useReveal } from "./case/motion";
 import s from "./case/story.module.css";
 import Terminal from "./case/Terminal";
 import { TRACES } from "./case/traces";
@@ -29,6 +30,8 @@ const SHOWCASE: [string, string][] = [
   ["atoms-input--states", "Input"],
 ];
 
+const REVEAL = `main > *, .${a.steps} > li, .${a.stats} > div, .${a.show} > a, .${a.layers} > div, .${a.verdicts} > span`;
+
 function Fig({ children, wide, cap }: { children: React.ReactNode; wide?: boolean; cap?: React.ReactNode }) {
   return (
     <figure className={a.fig} data-wide={wide || undefined}>
@@ -40,10 +43,12 @@ function Fig({ children, wide, cap }: { children: React.ReactNode; wide?: boolea
 
 export default function DowhatCase() {
   useHead();
+  const ref = useReveal(REVEAL);
   const semanticCount = SEMANTIC.reduce((n, g) => n + g.rows.length, 0);
   return (
-    <div className={`${c.root} ${s.page} ${a.article}`}>
+    <div ref={ref} className={`${c.root} ${s.page} ${a.article}`}>
       <header className={a.top}>
+        <i className={a.progress} aria-hidden="true" />
         <a className={a.logo} href="/">
           <i />
           Design System
@@ -56,7 +61,9 @@ export default function DowhatCase() {
       </header>
 
       <main className={a.col}>
-        <h1 className={a.title}>새로 만들지 않고, 찾아 쓰게 하는 디자인 시스템</h1>
+        <h1 className={a.title}>
+          <span>새로 만들지 않고,</span> <span>찾아 쓰게 하는 디자인 시스템</span>
+        </h1>
         <p className={a.byline}>양우정 · 프론트엔드</p>
         <p className={a.date}>2025년 10월 – 진행 중 · v5.0.3</p>
 
@@ -127,10 +134,10 @@ export default function DowhatCase() {
         <Fig cap="원시 스케일(위)과 시멘틱 토큰 일부(아래). 실제 theme.scss 값입니다.">
           <div className={a.dark}>
             <div className={a.palette}>
-              {SCALES.map((sc) => (
+              {SCALES.map((sc, si) => (
                 <div key={sc.name}>
-                  {sc.swatches.map((w) => (
-                    <i key={w.stop} style={{ background: w.hex }} title={`${sc.name}-${w.stop} ${w.hex}`} />
+                  {sc.swatches.map((w, wi) => (
+                    <i key={w.stop} style={{ background: w.hex, ["--i" as string]: si * 2 + (sc.swatches.length - wi) }} title={`${sc.name}-${w.stop} ${w.hex}`} />
                   ))}
                   <span>{sc.name}</span>
                 </div>
@@ -157,7 +164,7 @@ export default function DowhatCase() {
               {[...LAYERS].reverse().map((l) => (
                 <div key={l.name}>
                   <b>{l.name}</b>
-                  <span>{l.items.length}</span>
+                  <span><Count to={l.items.length} /></span>
                   <p>{l.items.slice(0, 6).join(" · ")}{l.items.length > 6 ? " …" : ""}</p>
                 </div>
               ))}
@@ -178,9 +185,7 @@ export default function DowhatCase() {
           <JsdocChain />
         </Fig>
         <blockquote className={a.quote}>
-          공통 패키지는 컴포넌트가 아니라,
-          <br />
-          “쓰는 기준”을 배포하는 일입니다.
+          <FillText lines={["공통 패키지는 컴포넌트가 아니라,", "“쓰는 기준”을 배포하는 일입니다."]} />
         </blockquote>
 
         <h2 className={a.h2}>판단만 에이전트가, 나머지는 스크립트가 해요</h2>
@@ -234,7 +239,14 @@ export default function DowhatCase() {
 
         <h2 className={a.h2}>작업 단계는 12개에서 4개로 줄었어요</h2>
         <div className={a.big}>
-          <strong>12 → 4</strong>
+          <strong>
+            <Count to={12} from={0} ms={700} /> <em>→</em> <Count to={4} from={12} ms={1600} />
+          </strong>
+          <div className={a.blocks} aria-hidden="true">
+            {Array.from({ length: 12 }, (_, i) => (
+              <i key={i} data-keep={[0, 4, 8, 11].includes(i) || undefined} style={{ ["--i" as string]: i }} />
+            ))}
+          </div>
           <p>
             검증 단계를 쌓던 1차 구조(/dd)는 12단계였고, 지금 구조(/ds-make · /ds-fix)는 4단계입니다. 완료 판정은 에이전트의 자기 보고에서
             명령 출력으로 바뀌었어요.
@@ -246,11 +258,11 @@ export default function DowhatCase() {
             <dd>/ds-fix 범위 밖 변경</dd>
           </div>
           <div>
-            <dt>26</dt>
+            <dt><Count to={26} /></dt>
             <dd>/ds-make 게이트 통과</dd>
           </div>
           <div>
-            <dt>14회</dt>
+            <dt><Count to={14} />회</dt>
             <dd>릴리스 (v5.0.3)</dd>
           </div>
         </dl>

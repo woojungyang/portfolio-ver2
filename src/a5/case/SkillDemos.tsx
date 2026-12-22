@@ -110,7 +110,7 @@ export function JsdocChain() {
 /* ---------------- skill anatomy ---------------- */
 
 const FILES: [string, string, string, string][] = [
-  [".claude/commands/ds-make.md", "65줄", "명령", "서기 → 시안 → 생성 → 게이트. 사람에게 묻는 건 생성 위치 한 번"],
+  [".claude/commands/ds-make.md", "65줄", "명령", "요구 기록 → 시안 → 생성 → 게이트. 사람에게 묻는 건 생성 위치 한 번"],
   [".claude/commands/ds-fix.md", "103줄", "명령", "대상 잠금 → packet → 파일당 owner 동시 실행 → 게이트"],
   [".claude/agents/ds-fix-owner.md", "42줄", "에이전트", "파일 하나만 맡아 조항별 감사 후 최소 수정. 결과는 FILE_AUDIT JSON"],
   ["scripts/ds-closure.mjs", "160줄", "스크립트", "페이지 진입점의 정적 import 만 따라가 수정 대상을 manifest 로 잠금"],
@@ -122,6 +122,7 @@ const FILES: [string, string, string, string][] = [
 ];
 
 export function Anatomy() {
+  const [flow, setFlow] = useState<"make" | "fix">("make");
   return (
     <div className={s.anatomy}>
       <div className={s.tree}>
@@ -138,17 +139,39 @@ export function Anatomy() {
         </ul>
       </div>
       <div className={s.flowBox}>
-        <p className={s.flowTitle}>/ds-fix 한 번이 도는 순서</p>
-        <ol>
-          <li><b>coordinator</b><span>ds-closure 로 대상 파일 잠금 → contract-scope · scan 으로 packet 생성. 소스는 직접 읽지도 고치지도 않음</span></li>
-          <li className={s.fan}>
-            <b>owner × 파일 수 (동시, 최대 8)</b>
-            <span>파일 하나 = 에이전트 하나. packet 의 조항 원문을 인용해야 수정 가능</span>
-            <div className={s.owners}>{["Page.tsx", "Toolbar.tsx", "Table.tsx", "Drawer.tsx"].map((f) => <i key={f}>{f}</i>)}</div>
-          </li>
-          <li><b>명령 게이트</b><span>재스캔 0 · 인라인 style 0 · 변경 ⊆ 잠근 파일 · tsc 신규 에러 0. 실패한 파일만 수리 라운드</span></li>
-        </ol>
-        <p className={s.flowNote}>세 파일 모두 패키지 <code>files</code> 에 포함 — 앱이 디자인 시스템을 설치하면 명령도 함께 깔립니다.</p>
+        <div className={s.flowTabs} role="tablist" aria-label="명령별 순서">
+          {(["make", "fix"] as const).map((k) => (
+            <button key={k} type="button" role="tab" aria-selected={flow === k} onClick={() => setFlow(k)}>
+              /ds-{k}
+            </button>
+          ))}
+        </div>
+        {flow === "make" ? (
+          <>
+            <p className={s.flowTitle}>/ds-make 한 번이 도는 순서 · 서브에이전트 없이 한 세션</p>
+            <ol key="make">
+              <li><b>1. 요구 기록</b><span>요구 한 줄 · 화면 이미지 · 링크에서 보이는 것만 그대로 받아 적음. 해석이나 디자인 제안은 쓰지 않음</span></li>
+              <li><b>2. 시안</b><span>화면 유형 4개 중 1개와 정본 패턴 1개를 고르고, 쓸 컴포넌트를 ds-contract-packet 으로 검증. 없는 이름이면 exit 3</span></li>
+              <li className={s.fan}><b>3. 마지막 질문 1회</b><span>“여기다 만들까?” 생성 위치 · 라우트만 확인. 그 전엔 되묻지 않음</span></li>
+              <li><b>4. 생성</b><span>정본 패턴을 복제하고 데이터 · 문구 · 배선만 바꿈. packet 에 없는 컴포넌트 · prop 은 쓸 수 없음</span></li>
+              <li><b>5. 명령 게이트</b><span>/ds-fix 와 같은 게이트. 스캔 0 · 인라인 style 0 · 범위 밖 변경 0 · tsc 신규 에러 0</span></li>
+            </ol>
+          </>
+        ) : (
+          <>
+            <p className={s.flowTitle}>/ds-fix 한 번이 도는 순서 · 파일마다 에이전트 하나</p>
+            <ol key="fix">
+              <li><b>coordinator</b><span>ds-closure 로 대상 파일 잠금 → contract-scope · scan 으로 packet 생성. 소스는 직접 읽지도 고치지도 않음</span></li>
+              <li className={s.fan}>
+                <b>owner × 파일 수 (동시, 최대 8)</b>
+                <span>파일 하나 = 에이전트 하나. packet 의 조항 원문을 인용해야 수정 가능</span>
+                <div className={s.owners}>{["Page.tsx", "Toolbar.tsx", "Table.tsx", "Drawer.tsx"].map((f) => <i key={f}>{f}</i>)}</div>
+              </li>
+              <li><b>명령 게이트</b><span>재스캔 0 · 인라인 style 0 · 변경 ⊆ 잠근 파일 · tsc 신규 에러 0. 실패한 파일만 수리 라운드</span></li>
+            </ol>
+          </>
+        )}
+        <p className={s.flowNote}>명령 파일은 패키지 <code>files</code> 에 포함 — 앱이 디자인 시스템을 설치하면 명령도 함께 깔립니다.</p>
       </div>
     </div>
   );

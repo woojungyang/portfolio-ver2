@@ -210,6 +210,14 @@
 .page .kind[data-kind="에이전트"] { background: var(--y); color: #111; }
 .page .kind[data-kind="계약"] { background: #e7f0ff; color: #1d4ed8; }
 .page .flowBox { border: 1px solid #14161c; border-radius: 6px; padding: 20px; background: #14161c; color: #fff; position: sticky; top: 100px; }
+.page .flowTabs { display: flex; gap: 4px; margin-bottom: 16px; padding: 4px; border-radius: 10px; background: #0b0c10; }
+.page .flowTabs button { flex: 1; height: 34px; border: 0; border-radius: 7px; background: transparent; color: #8b93a1; font: 600 13px/1 var(--mono); cursor: pointer; transition: background .2s, color .2s; }
+.page .flowTabs button[aria-selected="true"] { background: #2a2e37; color: var(--y); }
+@media (hover: hover) { .page .flowTabs button:hover { color: #fff; } }
+.page .flowBox ol li { animation: flowIn .45s cubic-bezier(.2,.8,.2,1) both; }
+.page .flowBox ol li:nth-child(2) { animation-delay: .08s; } .page .flowBox ol li:nth-child(3) { animation-delay: .16s; } .page .flowBox ol li:nth-child(4) { animation-delay: .24s; } .page .flowBox ol li:nth-child(5) { animation-delay: .32s; }
+@keyframes flowIn { from { opacity: 0; transform: translateX(-10px); } }
+@media (prefers-reduced-motion: reduce) { .page .flowBox ol li { animation: none; } }
 .page .flowTitle { font-size: 13px; font-weight: 600; color: #a9b0bd; margin-bottom: 16px; }
 .page .flowBox ol { display: grid; gap: 22px; }
 .page .flowBox li { position: relative; padding-left: 18px; border-left: 2px solid #3a3f4a; }
