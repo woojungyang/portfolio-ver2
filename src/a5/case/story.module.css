@@ -223,7 +223,7 @@
 
 /* ---- /ds-make: agent log (left) + live result page (right), after impeccable "in action" ---- */
 .page .make { display: grid; gap: 12px; }
-.page .win { width: min(1240px, calc(100vw - 48px)); margin-left: calc(50% - min(620px, 50vw - 24px)); border-radius: 12px; overflow: hidden; border: 1px solid rgba(0, 0, 0, 0.08); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.1); background: #fff; }
+.page .win { width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid rgba(0, 0, 0, 0.08); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.1); background: #fff; }
 .page .winBar { position: relative; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; background: #eeeeee; border-bottom: 1px solid #e2e2e2; }
 .page .winBar i { width: 11px; height: 11px; border-radius: 50%; background: #d0d0d0; }
 .page .winBar span { position: absolute; left: 50%; transform: translateX(-50%); font: 500 11px/1 var(--mono); color: #8a8a8a; }

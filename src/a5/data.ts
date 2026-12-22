@@ -34,7 +34,7 @@ export const projects: Project[] = [
   // The two latest, from ~/Desktop/경력/포폴추가_두왓_키오름/README_포폴반영.md (facts as in the 경력기술서).
   {
     id: "10",
-    name: "Dowhat DS",
+    name: "Design System",
     area: "디자인 시스템 · AI",
     desc: "사내 어드민용 React 디자인 시스템을 만들고, Claude Code 스킬(/ds-make · /ds-fix)을 화면 제작과 규약 점검에 연결했습니다. 컴포넌트 사용 기준을 작업 흐름 안에서 적용하고 확인할 수 있게 했습니다.",
     url: null,
@@ -242,7 +242,7 @@ export const profile = {
   nameKo: "양우정",
   role: "Front-end Developer",
   intro:
-    "여러 분야의 어드민과 클라이언트 서비스를 만들어온 프론트엔드 개발자입니다. Dowhat DS에서는 Claude Code 스킬(/ds-make, /ds-fix)을 디자인 시스템 규약과 연결하고, 결과를 사람이 확인하는 흐름을 만들었습니다.",
+    "여러 분야의 어드민과 클라이언트 서비스를 만들어온 프론트엔드 개발자입니다. 디자인 시스템 작업에서는 Claude Code 스킬(/ds-make, /ds-fix)을 디자인 시스템 규약과 연결하고, 결과를 사람이 확인하는 흐름을 만들었습니다.",
   email: "woojungyang1113@gmail.com",
   github: "https://github.com/woojungyang",
   resume: "/resume.pdf",

@@ -127,7 +127,7 @@ export function DocShell({ pages, render }: { pages: DocPage[]; render: (page: s
       <header className={s.top}>
         <a href="/case/dowhat#/intro" className={s.brand}>
           <span className={s.brandMark} aria-hidden="true" />
-          Dowhat DS
+          Design System
         </a>
         <nav className={s.topNav} aria-label="섹션">
           {NAV.map((n) => (
