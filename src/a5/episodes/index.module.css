@@ -1,0 +1,13 @@
+.list { display: grid; gap: 0; margin-top: 56px; padding: 0; list-style: none; border-top: 1px solid #e5e8eb; }
+.list li { border-bottom: 1px solid #e5e8eb; }
+.list a { display: grid; grid-template-columns: 44px minmax(0, 1fr) 24px; align-items: center; gap: 16px; padding: 24px 4px; transition: background 0.2s ease, transform 0.16s cubic-bezier(0.23, 1, 0.32, 1); }
+.list a:active { transform: scale(0.99); }
+.no { font: 700 14px/1 var(--mono); color: #b0b8c1; }
+.list small { color: #8b95a1; font-size: 13px; }
+.list b { display: block; margin-top: 4px; color: #191f28; font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+.list p { margin-top: 6px; color: #4e5968; font-size: 15px; line-height: 1.5; word-break: keep-all; }
+.list i { color: #b0b8c1; font-style: normal; font-size: 20px; transition: transform 0.25s cubic-bezier(0.23, 1, 0.32, 1), color 0.2s ease; }
+@media (hover: hover) and (pointer: fine) {
+  .list a:hover { background: #f9fafb; }
+  .list a:hover i { transform: translateX(4px); color: #191f28; }
+}

@@ -4,6 +4,7 @@ import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import Portfolio from "./a5/Portfolio";
 import DowhatCase from "./a5/DowhatCase";
 import DowhatDS from "./a5/DowhatDS";
+import { CaseIndex, EpisodeRoute } from "./a5/episodes/EpisodeRoute";
 import reportWebVitals from "./reportWebVitals";
 import "./style/global.css";
 
@@ -18,6 +19,8 @@ const router = createBrowserRouter([
   // same screen; Tv reads the address itself) never remounts it. /legacy and /contact rank higher.
   { path: "/case/dowhat", element: <DowhatCase /> },
   { path: "/case/dowhat/ds", element: <DowhatDS /> },
+  { path: "/case", element: <CaseIndex /> },
+  { path: "/case/:slug", element: <EpisodeRoute /> },
   { path: "/*", element: <Portfolio /> },
   // Previous design, kept reachable for comparison.
   {
