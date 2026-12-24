@@ -125,3 +125,13 @@
   .hairZoom, .file, .side b, .keys div, .checks li { transition: none; }
   .roleNav li, .roleMain h4, .roleCards div, .side b[data-bump] { animation: none; }
 }
+
+/* fitdoc extras */
+.island { position: absolute; left: 50%; top: 8px; width: 84px; height: 22px; border-radius: 12px; background: #0b0c0f; transform: translateX(-50%); pointer-events: none; }
+.diffList { display: grid; gap: 8px; align-content: start; padding: 0; list-style: none; }
+.diffList li { display: grid; gap: 4px; padding: 12px 14px; border-radius: 12px; background: #3a1d22; color: #ffd1d1; font-size: 13.5px; line-height: 1.55; transition: background 0.3s ease, color 0.3s ease; }
+.diffList li b { color: #fff; font-size: 14px; }
+.diffList li[data-on] { background: rgba(0, 196, 113, 0.14); color: #b7f0d2; }
+@media (min-width: 861px) { .phones { grid-template-columns: 300px minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .diffList li { transition: none; } }
+.checks code, .keys, .hairLabel code, .crawl pre { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }

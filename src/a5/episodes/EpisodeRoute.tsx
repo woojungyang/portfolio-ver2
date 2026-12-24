@@ -9,10 +9,12 @@ import EpisodeCase, { type Episode } from "./EpisodeCase";
 import e from "./episode.module.css";
 import x from "./index.module.css";
 import { EPISODES } from "./registry";
+import { biza } from "./biza";
 import { eventplus } from "./eventplus";
+import { fitdoc } from "./fitdoc";
 import { onemove } from "./onemove";
 
-const BY_SLUG: Record<string, Episode> = { eventplus, onemove };
+const BY_SLUG: Record<string, Episode> = { eventplus, onemove, biza, fitdoc };
 
 export function EpisodeRoute() {
   const { slug = "" } = useParams();

@@ -13,7 +13,7 @@
 .code { border-radius: 16px; overflow: hidden; background: #17191e; color: #c9cdd2; }
 .codeBar { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 44px; padding: 0 20px; border-bottom: 1px solid #262a31; font: 500 12px/1 var(--mono); color: #8b95a1; }
 .codeBar em { font-style: normal; color: #5f6773; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.code pre { margin: 0; padding: 18px 0; overflow-x: auto; font: 500 13px/1.8 var(--mono); }
+.code pre { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; margin: 0; padding: 18px 0; overflow-x: auto; font: 500 13px/1.8 var(--mono); }
 .code code { display: block; padding: 0 20px; white-space: pre; }
 .code code[data-m="del"] { background: rgba(255, 91, 91, 0.12); color: #ffb3b3; box-shadow: inset 3px 0 0 #ff5b5b; }
 .code code[data-m="add"] { background: rgba(0, 196, 113, 0.12); color: #a6f0cb; box-shadow: inset 3px 0 0 #00c471; }
