@@ -24,6 +24,18 @@ import type { Tile } from "./tvTiles";
 // Barrel distortion: a point at u, v (shares of the half screen) is pulled toward the middle
 // by (1 - K·r²). Each tile is drawn with the local stretch of that mapping at its centre
 // (its Jacobian), so tiles near the edge shrink and squash the way the glass bends them.
+/** project id (data.ts) → its case page under /case; projects with a case link there instead of the company site */
+const CASE_BY_ID: Record<string, string> = {
+  "10": "dowhat",
+  "09": "clinic",
+  "02": "onemove",
+  "03": "together",
+  "04": "sasurea",
+  "05": "eventplus",
+  "06": "fitdoc",
+  "08": "biza",
+};
+
 const K = 0.25; // the reference's CRT curvature: 25
 const clampZoom = (z: number) => Math.min(4, Math.max(0.1, z));
 /** How far a mouse wheel may push out past the browsing zoom before springing back to it. */
@@ -1228,10 +1240,10 @@ export default function Tv() {
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.65 }}
                 >
-                  {cap.tile.project?.id === "10" && (
-                    <a href="/case/dowhat">사례 자세히 보기 ↗</a>
+                  {cap.tile.project && CASE_BY_ID[cap.tile.project.id] && (
+                    <a href={`/case/${CASE_BY_ID[cap.tile.project.id]}`}>사례 자세히 보기 ↗</a>
                   )}
-                  {cap.tile.project?.url && (
+                  {cap.tile.project?.url && !CASE_BY_ID[cap.tile.project.id] && (
                     <a href={cap.tile.project.url} target="_blank" rel="noopener noreferrer">
                       사이트 열기 ↗
                     </a>
