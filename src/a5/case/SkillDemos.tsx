@@ -241,41 +241,88 @@ const MAKE_LOG: [string, string, string, "step" | "warn" | "ok"][] = [
 ];
 
 export function MakeDemo() {
+  const prompt = TRACES.make.prompt;
+  const root = useRef<HTMLDivElement>(null);
+  const [run, setRun] = useState(0); // 0 = not started; each replay bumps it
+  const [typed, setTyped] = useState(prompt.length);
+  useEffect(() => {
+    const el = root.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+    setTyped(0);
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      setRun(1);
+    }, { threshold: 0.4 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!run) return;
+    setTyped(0);
+    const t0 = performance.now();
+    let raf = 0;
+    const tick = (t: number) => {
+      const n = Math.min(prompt.length, Math.round(((t - t0) / 1600) * prompt.length));
+      setTyped(n);
+      if (n < prompt.length) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [run, prompt]);
+  const playing = run > 0;
+  const done = typed >= prompt.length;
   return (
-    <div className={s.make}>
+    <div ref={root} className={s.make} data-play={playing || undefined}>
       <div className={s.win}>
         <div className={s.winBar}>
           <i /><i /><i />
           <span>admin-app — /ds-make</span>
+          {playing && (
+            <button type="button" className={s.replay} onClick={() => setRun((r) => r + 1)} aria-label="처음부터 다시 재생">
+              ↻ 다시 재생
+            </button>
+          )}
         </div>
-        <div className={s.winBody}>
+        <div className={s.winBody} key={run}>
           <div className={s.agent}>
             <p className={s.agentLabel}>요구</p>
-            <div className={s.ask}>{TRACES.make.prompt}</div>
-            <p className={s.agentLabel}>Agent</p>
-            <p className={s.agentSay}>기존 패턴을 복제해 데이터와 문구만 바꾸고, 명령 게이트를 통과한 뒤 넘기겠습니다.</p>
-            <ol className={s.log}>
-              {MAKE_LOG.map(([icon, title, sub, kind], i) => (
-                <li key={title} data-kind={kind} style={{ animationDelay: `${0.25 + i * 0.35}s` }}>
-                  <i>{icon}</i>
-                  <div>
-                    <b>{title}</b>
-                    <span>{sub}</span>
-                  </div>
-                </li>
-              ))}
-            </ol>
+            <div className={s.ask}>
+              {prompt.slice(0, typed)}
+              {!done && <em className={s.caret} />}
+            </div>
+            {done && (
+              <>
+                <p className={s.agentLabel}>Agent</p>
+                <p className={s.agentSay}>기존 패턴을 복제해 데이터와 문구만 바꾸고, 명령 게이트를 통과한 뒤 넘기겠습니다.</p>
+                <ol className={s.log}>
+                  {MAKE_LOG.map(([icon, title, sub, kind], i) => (
+                    <li key={title} data-kind={kind} style={{ animationDelay: `${0.2 + i * 0.35}s` }}>
+                      <i>{icon}</i>
+                      <div>
+                        <b>{title}</b>
+                        <span>{sub}</span>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            )}
             <div className={s.input}>
               <span className={s.chipCmd}>/ds-make</span>
               <span className={s.chipArg}>분실물 관리 목록 화면…</span>
-              <em className={s.caret} />
+              {done && <em className={s.caret} />}
             </div>
           </div>
           <div className={s.result}>
             <div className={s.addr}><span>admin / 하우스키핑 / 분실물 관리</span></div>
-            <div className={s.resultPage}>
-              <iframe src={liveSrc(LOST_FOUND)} title="/ds-make 결과 화면 (실제 컴포넌트로 동작)" />
-            </div>
+            {done ? (
+              <div className={s.resultPage} style={{ animationDelay: `${0.4 + MAKE_LOG.length * 0.35}s` }}>
+                <iframe src={liveSrc(LOST_FOUND)} title="/ds-make 결과 화면 (실제 컴포넌트로 동작)" />
+              </div>
+            ) : (
+              <div className={s.resultWait}><span>생성 대기 중…</span></div>
+            )}
           </div>
         </div>
       </div>
