@@ -13,9 +13,10 @@ import { biza } from "./biza";
 import { eventplus } from "./eventplus";
 import { fitdoc } from "./fitdoc";
 import { onemove } from "./onemove";
+import { sasurea } from "./sasurea";
 import { together } from "./together";
 
-const BY_SLUG: Record<string, Episode> = { together, eventplus, onemove, biza, fitdoc };
+const BY_SLUG: Record<string, Episode> = { together, eventplus, onemove, biza, fitdoc, sasurea };
 
 export function EpisodeRoute() {
   const { slug = "" } = useParams();
