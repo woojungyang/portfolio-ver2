@@ -10,6 +10,11 @@ export const EPISODES: EpisodeMeta[] = [
     theme: { bg: "#191f28", ink: "#ffffff", sub: "#b0b8c1", accent: "#ffee00", onAccent: "#191f28" },
   },
   {
+    slug: "admin", name: "호텔 운영 어드민", company: "두왓", period: "2026.05 – 2026.12",
+    line: "저장 요청은 0건인데 ‘저장되었습니다’가 떴다",
+    theme: { bg: "#16141f", ink: "#ffffff", sub: "#a9a4bd", accent: "#c8f031", onAccent: "#16141f" },
+  },
+  {
     slug: "booking", name: "호텔 부킹엔진", company: "두왓", period: "2026.10 – 2026.12",
     line: "결제창이 닫히고 1.5초, 예약은 됐는데 화면은 취소였다",
     theme: { bg: "#0d2b2a", ink: "#ffffff", sub: "#9fbfbb", accent: "#ffb703", onAccent: "#0d2b2a" },

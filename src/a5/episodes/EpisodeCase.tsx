@@ -62,6 +62,7 @@ const HERO: Record<string, { kind: "stamp" | "code" | "split"; stamp?: StampSpec
   refclone: { kind: "code" },
   booking: { kind: "stamp", stamp: { from: 1, to: 30, suffix: "s" } },
   waiting: { kind: "split" },
+  admin: { kind: "stamp", stamp: { from: 8, to: 0, suffix: "건" } },
 };
 
 function codeLines(blocks: Block[]): { t: string; hit: boolean }[] {

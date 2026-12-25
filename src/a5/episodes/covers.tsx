@@ -253,7 +253,24 @@ function Waiting() {
   );
 }
 
+/* admin: a network panel with no requests while the toast says "saved" */
+function Admin() {
+  const step = useTick(1100, 4);
+  return (
+    <div className={k.net}>
+      <p className={k.netHead}><span>Network</span><b>{step >= 1 ? "0 requests" : "recording…"}</b></p>
+      <ul className={k.netList}>
+        <li>GET /contracts?page=1 <i>200</i></li>
+        <li>GET /owners/27 <i>200</i></li>
+        <li data-ghost="">PATCH /rooms/limit <i>—</i></li>
+      </ul>
+      <p className={k.netToast} data-on={step === 1 || step === 2 ? "" : undefined}>✓ 저장되었습니다</p>
+    </div>
+  );
+}
+
 export const COVERS: Record<string, () => JSX.Element> = {
+  admin: Admin,
   waiting: Waiting,
   booking: Booking,
   refclone: RefClone,

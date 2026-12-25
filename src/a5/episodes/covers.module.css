@@ -161,3 +161,15 @@
 .tixTag { position: absolute; top: 22px; right: 22px; padding: 4px 10px; border-radius: 999px; background: #14171a; color: #fff; font-size: 12px; }
 @keyframes tixIn { from { opacity: 0; transform: translateY(14px) scale(0.96); filter: blur(3px); } }
 @media (prefers-reduced-motion: reduce) { .tixNum b { animation: none; } }
+
+/* admin cover */
+.net { --e: cubic-bezier(0.23, 1, 0.32, 1); position: relative; width: min(420px, 100%); margin-left: auto; padding: 18px; border-radius: 18px; background: #221f2e; color: #e9e6f5; font-family: var(--mono, ui-monospace, monospace); font-size: 13px; }
+.netHead { display: flex; justify-content: space-between; margin: 0 0 12px; color: #a9a4bd; }
+.netHead b { color: #c8f031; font-weight: 600; }
+.netList { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.netList li { display: flex; justify-content: space-between; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,.05); }
+.netList li i { font-style: normal; color: #a9a4bd; }
+.netList li[data-ghost] { opacity: .35; text-decoration: line-through; }
+.netToast { position: absolute; left: 50%; bottom: -18px; margin: 0; padding: 10px 16px; border-radius: 999px; background: #c8f031; color: #16141f; font-family: inherit; font-weight: 700; white-space: nowrap; opacity: 0; transform: translate(-50%, 8px) scale(.96); transition: opacity .25s ease, transform .35s var(--e); }
+.netToast[data-on] { opacity: 1; transform: translate(-50%, 0) scale(1); }
+@media (prefers-reduced-motion: reduce) { .netToast { transition: none; } }
