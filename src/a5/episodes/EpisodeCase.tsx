@@ -12,6 +12,7 @@ import s from "../case/story.module.css";
 import e from "./episode.module.css";
 import { EPISODES } from "./registry";
 import { COVERS } from "./covers";
+import { StampNumber, useHeroParallax, type StampSpec } from "./heroMotion";
 
 export type Line = { t: string; m?: "del" | "add" | "hit" | "bad" };
 export type Block =
@@ -49,15 +50,15 @@ export type Episode = {
    stamp: the number the story turns on, set huge and cut by the hero's edge
    code: the episode's own code lines fill the field behind the title
    split: the title on one field, the moving cover on a full-bleed accent field */
-const HERO: Record<string, { kind: "stamp" | "code" | "split"; stamp?: string }> = {
+const HERO: Record<string, { kind: "stamp" | "code" | "split"; stamp?: StampSpec }> = {
   clinic: { kind: "split" },
   together: { kind: "code" },
-  onemove: { kind: "stamp", stamp: "0.5px" },
+  onemove: { kind: "stamp", stamp: { from: 1, to: 0.5, decimals: 1, suffix: "px" } },
   eventplus: { kind: "code" },
   sasurea: { kind: "code" },
   fitdoc: { kind: "split" },
-  biza: { kind: "stamp", stamp: "10¹⁸" },
-  wooteek: { kind: "stamp", stamp: "10px" },
+  biza: { kind: "stamp", stamp: { from: 0, to: 18, prefix: "10", sup: true } },
+  wooteek: { kind: "stamp", stamp: { from: 0, to: 10, suffix: "px" } },
 };
 
 function codeLines(blocks: Block[]): { t: string; hit: boolean }[] {
@@ -70,6 +71,8 @@ function codeLines(blocks: Block[]): { t: string; hit: boolean }[] {
   }
   return out;
 }
+
+export const PARALLAX = { stamp: "." + e.heroStamp, code: "." + e.heroCode, text: "." + e.heroText };
 
 const REVEAL = `main > *, .${a.steps} > li, .${a.facts} > div, .${e.causes} > li, .${e.lessons} > li, .${e.evidence} > li`;
 
@@ -230,6 +233,7 @@ function render(b: Block, i: number) {
 export default function EpisodeCase({ ep }: { ep: Episode }) {
   useHead();
   const ref = useReveal(REVEAL);
+  useHeroParallax(ref as any, PARALLAX);
   const idx = EPISODES.findIndex((x) => x.slug === ep.slug);
   const prev = idx > 0 ? EPISODES[idx - 1] : null;
   const next = idx < EPISODES.length - 1 ? EPISODES[idx + 1] : null;
@@ -259,7 +263,7 @@ export default function EpisodeCase({ ep }: { ep: Episode }) {
             ))}
           </pre>
         )}
-        {HERO[ep.slug]?.stamp && <p className={e.heroStamp} aria-hidden="true">{HERO[ep.slug]!.stamp}</p>}
+        {HERO[ep.slug]?.stamp && <StampNumber className={e.heroStamp} spec={HERO[ep.slug]!.stamp!} />}
         <div className={e.heroIn}>
           <div className={e.heroText}>
             <p className={e.heroCo}>{ep.company} · {ep.name} · {ep.period}</p>

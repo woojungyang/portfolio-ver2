@@ -13,6 +13,8 @@ import { Count, FillText, useReveal } from "./case/motion";
 import { Anatomy, FixDemo, FixEvidence, JsdocChain, MakeDemo, MakeEvidence } from "./case/SkillDemos";
 import s from "./case/story.module.css";
 import e from "./episodes/episode.module.css";
+import { StampNumber, useHeroParallax } from "./episodes/heroMotion";
+import { PARALLAX } from "./episodes/EpisodeCase";
 import { useEffect, useState as useHeroState } from "react";
 import Terminal from "./case/Terminal";
 import { TRACES } from "./case/traces";
@@ -94,7 +96,7 @@ function FindHero() {
       </div>
       <ul>
         {view.map((v) => (
-          <li key={v} data-hit={found && v === hit ? "" : undefined}>
+          <li key={v + i} data-hit={found && v === hit ? "" : undefined}>
             <code>{`<${v} />`}</code>
             {found && v === hit && <em>이미 있어요</em>}
           </li>
@@ -107,6 +109,7 @@ function FindHero() {
 export default function DowhatCase() {
   useHead();
   const ref = useReveal(REVEAL);
+  useHeroParallax(ref as any, PARALLAX);
   const semanticCount = SEMANTIC.reduce((n, g) => n + g.rows.length, 0);
   return (
     <div ref={ref} className={`${c.root} ${s.page} ${a.article}`} data-ep="dowhat"
@@ -125,7 +128,7 @@ export default function DowhatCase() {
       </header>
 
       <div className={e.hero} data-hero="stamp">
-        <p className={e.heroStamp} aria-hidden="true">234</p>
+        <StampNumber className={e.heroStamp} spec={{ from: 0, to: 234 }} />
         <div className={e.heroIn}>
           <div className={e.heroText}>
             <p className={e.heroCo}>두왓 · Design System · 2025.10 – 진행 중 · v5.0.3</p>
