@@ -6,11 +6,11 @@
 .msg { padding: 12px 16px; border-radius: 18px 18px 18px 4px; background: #fff; color: #191f28; font-size: 15px; }
 .card { width: 100%; padding: 0 0 14px; border-radius: 16px; background: #fff; color: #191f28; overflow: hidden; }
 .cardImg { display: grid; place-items: center; aspect-ratio: 1200 / 630; background: color-mix(in srgb, var(--t-accent) 14%, #fff); color: transparent; transition: background 0.6s var(--e), color 0.6s; }
-.chat[data-on] .cardImg { background: var(--t-accent); color: rgba(255, 255, 255, 0.7); font: 600 12px/1 var(--mono); }
+.chat[data-on] .cardImg { background: var(--t-accent); color: rgba(255, 255, 255, 0.7); font: 600 12px/1 var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace); }
 .card b, .card p, .card small { display: block; padding: 0 16px; }
 .card b { margin-top: 12px; min-height: 22px; font-size: 16px; }
 .card p { margin-top: 4px; min-height: 20px; font-size: 13.5px; color: #4e5968; }
-.card small { margin-top: 8px; font: 500 11.5px/1.4 var(--mono); color: #8b95a1; }
+.card small { margin-top: 8px; font: 500 11.5px/1.4 var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace); color: #8b95a1; }
 .chat:not([data-on]) .card b, .chat:not([data-on]) .card p { background: linear-gradient(#f2f4f6, #f2f4f6) 16px 50% / 60% 10px no-repeat; }
 .chat[data-on] .card b, .chat[data-on] .card p { animation: rise 0.5s var(--e) both; }
 .chat[data-on] .card p { animation-delay: 0.08s; }
@@ -20,7 +20,7 @@
 .graph svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .graph line { stroke: rgba(255, 255, 255, 0.18); stroke-width: 0.4; vector-effect: non-scaling-stroke; transition: stroke 0.4s; }
 .graph line[data-hot] { stroke: #ff5b5b; stroke-width: 1.5; }
-.graph span { position: absolute; transform: translate(-50%, -50%); padding: 6px 10px; border-radius: 8px; background: #1c2b42; color: #c9d4e3; font: 500 12px/1 var(--mono); white-space: nowrap; transition: background 0.4s var(--e), color 0.4s, transform 0.4s var(--e); }
+.graph span { position: absolute; transform: translate(-50%, -50%); padding: 6px 10px; border-radius: 8px; background: #1c2b42; color: #c9d4e3; font: 500 12px/1 var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace); white-space: nowrap; transition: background 0.4s var(--e), color 0.4s, transform 0.4s var(--e); }
 .graph span[data-src] { background: var(--t-accent); color: var(--t-on); }
 .graph span[data-hot] { background: #ff5b5b; color: #fff; transform: translate(-50%, -50%) scale(1.06); }
 .graphNote { position: absolute; left: 0; bottom: -34px; font-style: normal; font-size: 14px; color: var(--t-sub); }
@@ -44,7 +44,7 @@
 .side b[data-stale] { background: #ff5b5b; animation: nudge 0.5s var(--e); }
 .side em { font-style: normal; font-size: 12.5px; color: var(--t-sub); opacity: 0.6; transition: opacity 0.3s, color 0.3s; }
 .side em[data-on] { opacity: 1; color: var(--t-accent); }
-.side p { margin-top: 4px; min-height: 20px; font: 500 12.5px/1.5 var(--mono); color: var(--t-sub); }
+.side p { margin-top: 4px; min-height: 20px; font: 500 12.5px/1.5 var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace); color: var(--t-sub); }
 @keyframes nudge { 30% { transform: translateX(-3px); } 60% { transform: translateX(3px); } }
 
 /* sasurea */
@@ -52,7 +52,7 @@
 .paths div { display: grid; gap: 4px; padding: 14px 16px; border-radius: 14px; background: rgba(255, 255, 255, 0.6); transition: background 0.4s var(--e), transform 0.4s var(--e); }
 .paths div[data-on] { background: #fff; transform: translateX(-6px); }
 .paths span { font-size: 12.5px; color: var(--t-sub); }
-.paths code { font: 500 13.5px/1.4 var(--mono); color: var(--t-ink); overflow-wrap: anywhere; }
+.paths code { font: 500 13.5px/1.4 var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace); color: var(--t-ink); overflow-wrap: anywhere; }
 .paths mark { padding: 0 2px; border-radius: 3px; background: #ffd9dc; color: #d22030; }
 
 /* fitdoc */
@@ -67,15 +67,15 @@
 .screen[data-fixed] .table { width: 100%; }
 .table span { padding: 6px 8px; border-top: 1px solid #e0e0e0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .table span:first-child { border-top: 0; background: #f8f9fb; }
-.screen small { position: absolute; left: 14px; right: 14px; bottom: 14px; font: 500 10.5px/1.4 var(--mono); color: #8b95a1; }
+.screen small { position: absolute; left: 14px; right: 14px; bottom: 14px; font: 500 10.5px/1.4 var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace); color: #8b95a1; }
 
 /* biza */
 .num { max-width: 480px; margin-left: auto; }
 .num p { font-size: 13px; color: var(--t-sub); }
-.num b { display: block; margin: 4px 0 14px; font: 600 clamp(20px, 2.6vw, 32px)/1.2 var(--mono); letter-spacing: -0.02em; color: var(--t-ink); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.num b { display: block; margin: 4px 0 14px; font: 600 clamp(20px, 2.6vw, 32px)/1.2 var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace); letter-spacing: -0.02em; color: var(--t-ink); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .num b i { display: inline-block; width: 2px; height: 0.9em; margin-left: 2px; vertical-align: -0.1em; background: var(--t-accent); animation: blink 1s steps(1) infinite; }
 .numDim { color: var(--t-sub) !important; }
-.numRow { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; padding: 12px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); font: 500 12.5px/1.4 var(--mono); color: var(--t-sub); opacity: 0.35; transform: translateY(6px); transition: opacity 0.4s var(--e), transform 0.4s var(--e); }
+.numRow { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; padding: 12px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); font: 500 12.5px/1.4 var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace); color: var(--t-sub); opacity: 0.35; transform: translateY(6px); transition: opacity 0.4s var(--e), transform 0.4s var(--e); }
 .numRow[data-on] { opacity: 1; transform: none; }
 .numRow strong { color: var(--t-accent); }
 .numRow:first-of-type strong { color: #ff6b6b; }
@@ -93,3 +93,23 @@
   .graph { aspect-ratio: 1 / 1; margin: 0 8% 34px; }
   .graph span { padding: 4px 7px; font-size: 10px; }
 }
+
+/* together: editor + problems */
+.ide { --e: cubic-bezier(0.23, 1, 0.32, 1); max-width: 480px; margin-left: auto; border-radius: 16px; background: #0a1322; overflow: hidden; font-size: 13px; }
+.ideTab { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #13213a; color: #c9d4e3; font: 500 12px/1 var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace); }
+.ideTab i { width: 8px; height: 8px; border-radius: 50%; background: var(--t-accent); }
+.ideCode { margin: 0; padding: 14px 16px; font: 500 12.5px/1.7 var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace); color: #9fb0c6; white-space: pre; overflow: hidden; font-variant-ligatures: none; }
+.ideCode span { display: block; }
+.ideCode b { font-weight: 500; color: var(--t-on); background: var(--t-accent); border-radius: 3px; animation: rise 0.4s var(--e) both; }
+.ideProb { padding: 12px 16px 16px; background: #0d182b; }
+.ideProb p { display: flex; align-items: baseline; gap: 10px; color: #c9d4e3; font-size: 13px; }
+.ideProb p b { min-width: 26px; padding: 2px 8px; border-radius: 999px; background: #ff5b5b; color: #fff; text-align: center; font-variant-numeric: tabular-nums; transition: background 0.3s; }
+.ide[data-fixed] .ideProb p b { background: #2fbf71; }
+.ideProb em { font-style: normal; color: #7f93ad; font-size: 12.5px; }
+.ideProb ul { display: grid; gap: 4px; margin: 10px 0 0; padding: 0; list-style: none; }
+.ideProb li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 10px; border-radius: 8px; background: rgba(255, 91, 91, 0.12); opacity: 0; transform: translateX(-8px); transition: opacity 0.3s var(--e), transform 0.4s var(--e); }
+.ideProb li[data-on] { opacity: 1; transform: none; }
+.ideProb li span { color: #ff8a8a; font: 500 12px/1.4 var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace); }
+.ideProb li small { color: #c9d4e3; font-size: 12px; text-align: right; }
+@media (max-width: 860px) { .ide { margin: 0; max-width: none; } }
+@media (prefers-reduced-motion: reduce) { .ide * { transition: none !important; animation: none !important; } }

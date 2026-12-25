@@ -260,10 +260,21 @@ export const biza: Episode = {
         ["‘왜 이 기술인가’를 먼저 묻는다", "프레임워크 전환을 겪으며, 선택의 근거는 렌더링 요구사항이라는 걸 배웠어요."],
       ],
     },
+    { t: "h2", c: "커밋 158개 중 35개는 ‘검수문서’였어요" },
+    { t: "p", c: "BIZA 는 석 달짜리였고, 저장소 커밋 177개 중 158개가 제 것이에요. 커밋 메시지에서 가장 많이 나오는 말이 의외로 ‘검수문서’예요." },
+    { t: "facts", items: [["2022-04 · 구조 · 화면", "69"], ["2022-05 · 기능 · 검수", "64"], ["2022-06 · 마무리", "24"]] },
+    { t: "steps", items: [
+      ["기능별 브랜치", "master_token · master_swap · master_message 처럼 기능마다 브랜치를 나눠 작업하고 master 로 합쳤어요."],
+      ["검수 문서 반영 (35개)", "메시지에 ‘검수문서’가 붙은 커밋이에요. 받은 검수 항목을 하나씩 반영한 기록입니다."],
+      ["지갑 · 토큰 · 스왑", "지갑, 토큰 목록, 스왑 비율, 오류 · 에러 처리."],
+      ["회원가입 · 비밀번호", "가입과 비밀번호 화면."],
+    ] },
+    { t: "p", c: "돈이 오가는 화면이라 ‘검수’가 커밋의 5분의 1을 넘었어요. 이 글에서 다룬 입력값 검증(정규식 → 자릿수 → 잔액)도 그렇게 하나씩 확인받아야 하는 종류의 코드였습니다." },
     { t: "h3", c: "이 글의 근거" },
     {
       t: "evidence",
       items: [
+        ["git log · biza-swap-front","본인 커밋 158/177 · 2022-04 69 · 05 64 · 06 24 · 메시지로 영역 분류"],
         ["경력기술서 v3.1 · BIZA SWAP", "개요 · 주요업무 · 기술적 난관 (Next.js 전환)"],
         ["biza-swap-front · components/swap.js", "onlyNumber · tokenLength · 검사 순서 · Decimal 비교 · formValues.amount = ''"],
         ["biza-swap-front · languages/ko.json · en.json", "swaperroramout1–3 · zeroswap* · lackswap* · amounterror"],

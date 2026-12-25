@@ -16,7 +16,7 @@ export const EPISODES: EpisodeMeta[] = [
   },
   {
     slug: "together", name: "같이운동", company: "아멕스지 코리아", period: "2024.10 – 2025.02",
-    line: "member.ts 를 고쳤는데 강사 화면이 빨개졌다",
+    line: "회원 파일 한 줄 고쳤는데 강사 화면이 빨개졌다",
     theme: { bg: "#0f1b2d", ink: "#ffffff", sub: "#9fb0c6", accent: "#ff7a1a", onAccent: "#0f1b2d" },
   },
   {

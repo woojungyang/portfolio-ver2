@@ -33,27 +33,44 @@ function Clinic() {
   );
 }
 
-/* together: one model edited, red spreads through imports; then the same edit, contained */
-const NODES: [string, number, number][] = [
-  ["member", 50, 46], ["memberPass", 18, 20], ["programSchedule", 82, 18], ["memberReservation", 86, 66],
-  ["reservationHistory", 58, 86], ["pass", 12, 72], ["trainer", 30, 92], ["program", 92, 42],
+/* together: change one field in member.ts, and the Problems panel fills with files that have nothing to do with members */
+const PROBLEMS: [string, string][] = [
+  ["memberPass.ts", "회원권이니까… 그럴 수 있죠"],
+  ["memberReservation.ts", "예약도 회원이 하니까, 네"],
+  ["programSchedule.ts", "수업 일정이 왜요?"],
+  ["reservationHistory.ts", "이력은 또 왜요?"],
+  ["trainer.ts", "강사는 회원이 아닌데요"],
+  ["pass.ts", "…"],
+  ["program.ts", "저 그냥 퇴근해도 될까요"],
 ];
 function Together() {
-  const step = useTick(700, 8);
-  const contained = step >= 5;
+  const step = useTick(650, PROBLEMS.length + 5);
+  const typed = step >= 1;
+  const shown = Math.max(0, Math.min(PROBLEMS.length, step - 1));
+  const fixed = step >= PROBLEMS.length + 3;
   return (
-    <div className={k.graph}>
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        {NODES.slice(1).map(([n, x, y], i) => (
-          <line key={n} x1="50" y1="46" x2={x} y2={y} data-hot={(!contained && step > i % 4) || undefined} />
-        ))}
-      </svg>
-      {NODES.map(([n, x, y], i) => (
-        <span key={n} style={{ left: `${x}%`, top: `${y}%` }} data-src={i === 0 || undefined} data-hot={(!contained && i > 0 && step > (i - 1) % 4) || undefined}>
-          {n}.ts
-        </span>
-      ))}
-      <em className={k.graphNote}>{contained ? "분리 후 · 0개 파일" : `member.ts 수정 · ${Math.min(7, step * 2)}개 파일`}</em>
+    <div className={k.ide} data-fixed={fixed || undefined}>
+      <div className={k.ideTab}><i />member.ts</div>
+      <pre className={k.ideCode}>
+        <span>export const franchiseSummarySchema = z.object({"{"}</span>
+        <span>  id: z.number(),</span>
+        <span data-edit={typed || undefined}>  name: z.string(),{typed && <b>  region: z.string(), </b>}</span>
+        <span>{"});"}</span>
+      </pre>
+      <div className={k.ideProb}>
+        <p>
+          문제 <b>{fixed ? 0 : shown}</b>
+          <em>{fixed ? "지점 요약을 지점 파일로 옮긴 뒤 · 같은 수정, 빨간 줄 0" : typed ? "필드 하나 추가했을 뿐인데" : "회원 파일에 있던 지점 요약, 필드 하나만 추가해 볼게요"}</em>
+        </p>
+        <ul>
+          {PROBLEMS.map(([f, c], i) => (
+            <li key={f} data-on={(!fixed && i < shown) || undefined}>
+              <span>{f}</span>
+              <small>{c}</small>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }
