@@ -230,7 +230,7 @@ export const clinic: Episode = {
     {
       t: "code",
       title: "src/components/HomeClient.tsx",
-      src: "kioreumclinic",
+      src: "첫 번째 병원 저장소",
       lines: [
         { t: "<Image" },
         { t: "  fill" },

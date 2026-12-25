@@ -79,7 +79,7 @@ function WebViewDemo() {
           </li>
           <li data-on={styled || undefined}>
             <b>영상 임베드</b>
-            <span>{styled ? "16:9 비율 박스로 고정돼요." : ".iframely-responsive 가 높이 0이라 영상이 보이지 않아요."}</span>
+            <span>{styled ? "16:9 비율 박스로 고정돼요." : "비율 박스 스타일(.iframely-responsive)이 없어 영상 크기가 제멋대로예요."}</span>
           </li>
           <li data-on={safe || undefined}>
             <b>노치</b>
@@ -102,7 +102,7 @@ export const fitdoc: Episode = {
   share: "80%",
   stack: ["React", "React Native", "react-native-webview", "인앱 결제", "CKEditor 5", "react-query", "FullCalendar"],
   intro: [
-    "운동관리사(핏닥터)가 방문 진단을 하고 개인 맞춤 운동 처방전(운동 리포트)을 쓰면, 회원은 앱에서 그 리포트를 받아 보는 서비스예요. 웹 어드민 3종과 React Native 앱 2종을 프론트엔드 한 명, 제가 맡았습니다.",
+    "운동관리사(핏닥터)가 방문 진단을 하고 개인 맞춤 운동 처방전(운동 리포트)을 쓰면, 회원은 앱에서 그 리포트를 받아 보는 서비스예요. 회원용 React Native 앱과 웹 어드민 3종(슈퍼 · 기업 · 의사)을 프론트엔드 한 명, 제가 맡았습니다.",
     "리포트는 웹 어드민의 CKEditor 5 로 썼어요. 그런데 같은 HTML 을 앱 WebView 에 그대로 띄우면 이렇게 보였습니다. 오른쪽 목록을 보며 스타일을 켜 보세요.",
   ],
   blocks: [
@@ -179,6 +179,64 @@ export const fitdoc: Episode = {
         ["Safe Area 를 따로 맞췄어요.", "iOS 노치 같은 플랫폼 UI 를 고려해 레이아웃을 별도로 조정했습니다."],
       ],
     },
+    { t: "h3", c: "왜 CSS 는 따라오지 않았을까" },
+    {
+      t: "p",
+      c: (
+        <>
+          CKEditor 5 는 ‘편집 화면 스타일’과 ‘콘텐츠 스타일’을 나눠서 다뤄요. 표 테두리 · 형광펜 색 · 영상 비율 같은 콘텐츠 스타일은 에디터가 화면에 붙여 줄 뿐,
+          저장되는 HTML 안에는 들어가지 않아요. 그래서 공식 문서도 에디터 밖에서 콘텐츠를 보여 줄 땐 콘텐츠 스타일시트를 따로 가져다 쓰라고 안내합니다. 반대로 사용자가
+          표 열을 끌어 늘리면 그 너비는 <code>style="width:…"</code> 인라인으로 <b>저장돼요.</b> 꾸밈은 빠지고, 화면을 넘게 만드는 값만 남은 셈이에요.
+        </>
+      ),
+    },
+    { t: "h2", c: "WebView 는 작은 브라우저가 아니었어요" },
+    {
+      t: "p",
+      c: "리포트 안에는 링크도 있었어요. 브라우저라면 누르면 그냥 이동하지만, 앱 안의 WebView 에서 그대로 이동하면 회원은 뒤로 갈 방법이 없는 웹 페이지에 갇혀요. 그래서 이동 요청을 앱이 먼저 받아서 직접 판단하게 했습니다.",
+    },
+    {
+      t: "code",
+      title: "screens/ReportDetailScreen.jsx · onShouldStartLoadWithRequest",
+      src: "fit-doc-client",
+      lines: [
+        { t: "onShouldStartLoadWithRequest={event => {" },
+        { t: "  const wrongUrl = event.url.startsWith('about:blank#blocked');", m: "hit" },
+        { t: "  const isExternalLink = Platform.OS === 'ios' ? event.navigationType === 'click' : true;", m: "hit" },
+        { t: "  if ((Platform.OS == 'android' && wrongUrl) ||" },
+        { t: "      (isExternalLink && event.url.slice(0, 4) !== 'http')) {" },
+        { t: "    setToastContent('잘못된 링크입니다 관리자에게 문의해주세요.');" },
+        { t: "    return false;" },
+        { t: "  }" },
+        { t: "  if (event.url.slice(0, 4) === 'http' && isExternalLink) {" },
+        { t: "    Linking.openURL(event.url);   // 시스템 브라우저로", m: "add" },
+        { t: "    return false;                 // WebView 는 그대로", m: "add" },
+        { t: "  }" },
+        { t: "  …" },
+      ],
+      cap: "iOS 는 사용자가 누른 이동만 navigationType 'click' 으로 알려 주고, 안드로이드는 그 구분이 없어서 플랫폼마다 조건이 달라요. 안드로이드는 막힌 링크를 about:blank#blocked 로 바꿔 보내서 따로 잡았어요.",
+    },
+    { t: "h2", c: "일주일 사이의 커밋 두 개" },
+    {
+      t: "steps",
+      items: [
+        ["1/31 · ‘리포트 동영상 추가’ (80cb447)", <>리포트에 영상 임베드가 들어오면서 <code>commonEditorStyle</code> 이 처음 생겼어요. LayoutTheme.js 에 40줄.</>],
+        ["2/3 · ‘웹뷰 수정’ (824edd6)", "ReportDetailScreen 219줄이 바뀐 커밋이에요. 표 · 형광펜 · figure 규칙이 더해지고, 운동 상세 화면도 같은 스타일을 쓰게 했어요."],
+      ],
+    },
+    {
+      t: "p",
+      c: "에디터에 기능 하나(영상)가 늘 때마다 앱 쪽 스타일도 하나씩 따라 늘었어요. 이게 이 방식의 한계이기도 합니다.",
+    },
+    { t: "h2", c: "지금 다시 한다면" },
+    {
+      t: "causes",
+      items: [
+        <><b>손으로 고른 클래스 대신 공식 콘텐츠 스타일시트.</b> 지금은 눈에 띈 클래스(표 · 형광펜 · 영상 · figure)만 다시 정의했어요. 에디터에 기능이 늘면 앱이 또 깨져요. CKEditor 가 제공하는 콘텐츠 스타일 전체를 가져오고, 앱에 맞게 덮어쓸 것만 따로 두겠어요.</>,
+        <><b>viewport 한 줄.</b> 다시 읽어 보니 <code>{'<meta name="viewport" content=width=device-width, initial-scale=0.5, …>'}</code> 에 따옴표가 빠져 있어요. 따옴표 없는 속성값은 공백에서 끝나서, 실제로 적용되는 건 <code>width=device-width,</code> 까지예요. 의도했던 0.5 배율은 처음부터 적용되지 않았을 가능성이 커요. 화면이 맞아 보였던 건 그 덕분이었을지도 모르고요.</>,
+        <><b>Safe Area 는 기기 값으로.</b> 헤더는 SafeAreaView 로 감쌌지만, 하단 여백은 iOS 고정값(IOSPADDINGBOTTOM)이었어요. <code>useSafeAreaInsets</code> 를 쓰려던 흔적이 주석으로 남아 있어요. 기기마다 다른 값을 받아 쓰는 쪽으로 마무리하겠어요.</>,
+      ],
+    },
     { t: "quote", c: "같은 HTML 이라도, 그것을 꾸미던 CSS 가 함께 가지 않으면 다른 화면이 된다." },
     { t: "h2", c: "배운 것" },
     {
@@ -209,6 +267,8 @@ export const fitdoc: Episode = {
         ["fit-doc-client · themes/LayoutTheme.js", "commonEditorStyle (ck-table-resized · marker-* · iframely · figure)"],
         ["fit-doc-client · screens/ReportDetailScreen.jsx", "HTML_FORMAT 에 스타일 주입 → WebView"],
         ["fit-doc-client · SubscribePayment.jsx", "react-native-iap 회원권 결제"],
+        ["커밋 80cb447 (2023-01-31) · 824edd6 (2023-02-03)", "commonEditorStyle 신설 · 웹뷰 수정"],
+        ["ReportDetailScreen.jsx · useGetDeviceInfomation.js", "onShouldStartLoadWithRequest · viewport meta · IOSPADDINGBOTTOM"],
       ],
     },
   ],
