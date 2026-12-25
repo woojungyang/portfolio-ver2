@@ -144,3 +144,60 @@
 @media (prefers-reduced-motion: reduce) {
   [data-ep][data-anim] [data-r]:not([data-in]) { opacity: 1; transform: none; filter: none; clip-path: none; }
 }
+
+/* ---------- each case gets its own body, not one template ----------
+   clinic: a document page, left-set column on a mint ground, like a search result read top-down
+   together: wide column, headings hang in the left margin like file tabs
+   onemove: black and white, a true 0.5px rule above each heading (the subject itself)
+   eventplus: each chapter opens on a full-width band, like a sidebar section
+   sasurea: wide and calm, large headings, four-way grid feel
+   fitdoc: a narrow phone-width column on a warm ground
+   biza: dark ground, big tabular figures, yellow only on numbers */
+[data-ep][data-ep="clinic"] { background: #f3faf6; }
+[data-ep="clinic"] main[class] { width: min(720px, calc(100% - 48px)); margin-left: max(24px, calc(50% - 516px)); }
+[data-ep="clinic"] main h2[class] { font-size: 30px; letter-spacing: -0.6px; }
+[data-ep="clinic"] main h2::before { width: 100%; height: 2px; margin-bottom: 22px; background: color-mix(in srgb, var(--t-accent) 30%, transparent); }
+
+[data-ep][data-ep="together"] { background: #f5f7fb; }
+[data-ep="together"] main[class] { width: min(820px, calc(100% - 48px)); }
+@media (min-width: 1280px) {
+  [data-ep="together"] main h2[class] { display: grid; grid-template-columns: 1fr; margin-left: -96px; padding-left: 96px; position: relative; }
+  [data-ep="together"] main h2::before { position: absolute; left: 0; top: 0.25em; width: 72px; height: 26px; margin: 0; border-radius: 6px 6px 0 0; background: #1c2b42; }
+}
+
+[data-ep][data-ep="onemove"] { background: #fafafa; }
+[data-ep="onemove"] main h2[class] { padding-top: 28px; border-top: 0.5px solid #0b0b0c; font-size: 24px; letter-spacing: -0.2px; }
+[data-ep="onemove"] main h2::before { display: none; }
+
+[data-ep="eventplus"] main h2[class] { margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); padding: 40px max(24px, calc(50vw - 350px)); background: var(--t-bg); color: var(--t-ink); }
+[data-ep="eventplus"] main h2::before { background: var(--t-accent); }
+
+[data-ep][data-ep="sasurea"] { background: #f7faff; }
+[data-ep="sasurea"] main[class] { width: min(780px, calc(100% - 48px)); }
+[data-ep="sasurea"] main h2[class] { font-size: 34px; line-height: 1.3; letter-spacing: -0.8px; }
+[data-ep="sasurea"] main p { font-size: 18px; }
+
+[data-ep][data-ep="fitdoc"] { background: #fff6f2; }
+[data-ep="fitdoc"] main[class] { width: min(600px, calc(100% - 40px)); }
+[data-ep="fitdoc"] main h2[class] { display: inline-block; padding: 10px 18px; border-radius: 999px; background: var(--t-ink); color: #fff; font-size: 20px; }
+[data-ep="fitdoc"] main h2::before { display: none; }
+
+[data-ep][data-ep="biza"] { background: #0b0d12; }
+[data-ep="biza"] main h2[class], [data-ep="biza"] main h3[class] { color: #fff; }
+[data-ep="biza"] main h2::before { background: var(--t-accent); }
+[data-ep="biza"] main p code { background: #1b1f27 !important; color: #f5c400 !important; }
+[data-ep="biza"] main b { color: #fff; }
+/* biza dark body: text only; figures (quiz, demos, code) keep their own surfaces */
+[data-ep="biza"] main > :not(figure), [data-ep="biza"] main > :not(figure) :is(p, span, li, dd, dt, code) { color: #c9d0da; }
+[data-ep="biza"] main > :not(figure) :is(b, strong), [data-ep="biza"] main > :is(h2, h3) { color: #fff !important; }
+[data-ep="biza"] main > blockquote { color: #fff; border-left-color: var(--t-accent); }
+[data-ep="biza"] main > :is(dl, ol, ul) > :is(div, li) { background: #141821; border-color: #262a33 !important; }
+[data-ep="biza"] main > dl dt, [data-ep="biza"] main > dl b { color: var(--t-accent) !important; }
+[data-ep="biza"] main > ul[class] { border-color: #262a33; }
+[data-ep="biza"] main > ol > li::before { background: var(--t-accent) !important; color: #0b0d12 !important; }
+[data-ep="biza"] .topThemed nav a[class] { color: var(--t-on) !important; }
+.topThemed nav a[class] { background: var(--t-accent, #191f28) !important; color: var(--t-on, #fff) !important; }
+[data-ep="fitdoc"] .topThemed nav a[class] { background: #1a0b06 !important; color: #fff !important; }
+[data-ep="biza"] main > ol > li { background: none !important; }
+[data-ep="biza"] main > dl { background: #141821 !important; border-color: #262a33 !important; }
+[data-ep="biza"] main > dl > div { background: none !important; }

@@ -299,32 +299,103 @@ export const together: Episode = {
     { t: "h2", c: "모델 정리는 넉 달 중 사흘이었어요" },
     {
       t: "p",
-      c: "위 이야기는 커밋 네 개짜리예요. 나머지 시간엔 화면을 만들었습니다. 이 저장소 커밋 406개 중 359개가 제 것이고, 커밋 메시지로 나눠 보면 이렇게 흘러갔어요.",
+      c: "위 이야기는 커밋 네 개짜리예요. 나머지 시간엔 화면을 만들고 고쳤습니다. 이 저장소 커밋 406개 중 359개가 제 것이고, 그중 몇 개를 diff 로 열어 보면 무슨 일을 했는지가 더 정확히 보여요.",
     },
     {
       t: "facts",
       items: [
         ["2024-10 · 설정 화면부터", "19"],
         ["2024-11 · 일정 · 캘린더 · 회원 모달", "42"],
-        ["2024-12 · 모델 정리 · 결제 · 대시보드", "45"],
+        ["2024-12 · 모델 정리 · 회원권 · 대시보드", "45"],
         ["2025-01 · 오픈 준비, QA 수정", "157"],
-        ["2025-02 · QA · 회원권 · 예약 마무리", "96"],
+        ["2025-02 · QA · 마무리", "96"],
       ],
+    },
+    { t: "h3", c: "홀딩 하나에 이틀, 커밋 열네 개" },
+    {
+      t: "p",
+      c: "회원권을 잠시 멈추는 기능이 두 가지 있었어요. 홀딩은 멈춘 만큼 만료일이 뒤로 밀리고, 정지는 밀리지 않아요. 화면은 모달 하나였지만, 1월 21 – 22일 이틀 동안 이 파일에만 커밋이 14개 쌓였습니다.",
+    },
+    {
+      t: "code",
+      title: "MemberPassHoldingModal.tsx · 기간이 겹치는지",
+      src: "982144c · 2025-01-21 ‘회원권 홀딩 겹치는 유효성검사 추가’",
+      lines: [
+        { t: "const histories = pauseInformation?.id" },
+        { t: "  ? memberPassPauseHistories.filter((e) => e.id !== pauseInformation?.id)", m: "add" },
+        { t: "  : memberPassPauseHistories;" },
+        { t: "const overlapPauseHistories = histories.some((item) => {" },
+        { t: "  const range1Start = toDateTime(startedAt);" },
+        { t: "  const range1End = toDateTime(endedAt);" },
+        { t: "  const range2Start = toDateTime(item.detail.startedAt);" },
+        { t: "  const range2End = toDateTime(item.detail.endedAt);" },
+        { t: "  return range1Start <= range2End && range1End >= range2Start;", m: "hit" },
+        { t: "});" },
+      ],
+      cap: "두 기간이 겹치는 조건은 ‘내 시작 ≤ 상대 끝’ 이면서 ‘내 끝 ≥ 상대 시작’ 하나면 돼요. 초록 줄은 같은 날 오후(643678e)에 더한 것: 수정할 때는 지금 고치는 기록 자신과 겹친다고 막지 않도록 빼고 비교해요.",
     },
     {
       t: "steps",
       items: [
-        ["회원 · 회원권 (79개 커밋)", "회원 목록 · 등록 · 상세, 회원권 관리와 조정 모달(MemberPassAdjustmentModal). 가장 오래, 가장 많이 만진 영역이에요."],
-        ["일정관리 · 캘린더 (59개)", <>react-big-calendar 위에 수업 일정, 주간 일정 복사 모달, 예약 회원 추가 · 삭제, 무한 스크롤을 붙였어요.</>],
-        ["설정 (13개)", "지점 정보 · 수업 일정 · 운영 설정 화면. 처음 맡은 화면이고, 여기서 모델 분리가 시작됐어요(4f1f057)."],
-        ["결제 · 매출 · 대시보드 · 쿠폰 · 공지 (30개)", "ApexCharts 대시보드, 거래 내역, 쿠폰 · 공지 · 알림 화면."],
-        ["공통 컴포넌트 (10개)", "MultiSelect, Toast, TimePicker 를 shadcn/ui 위에 추가했어요."],
-        ["QA 수정 (90개)", "1 – 2월, 오픈을 앞두고 받은 수정 요청을 처리한 커밋이에요. 전체의 4분의 1이에요."],
+        ["하루짜리 홀딩이 안 됐어요 (7e4b1f9)", <>종료일이 시작일보다 ‘뒤’여야 한다는 검사(<code>isBeforeDateTime(startedAt, endedAt)</code>)는 시작과 끝이 같은 날이면 거짓이에요. 하루만 멈추려는 회원은 ‘종료날짜를 확인해주세요’를 봤어요.</>],
+        ["홀딩이 끝나면 다시 수강 신청 (6129e68)", "홀딩 뒤 ‘사용중’으로 돌아가는 기간의 회원권으로는 예약할 수 있게, 만료 예정 회원권은 막게 바꿨어요."],
+        ["토스트 문구만 다섯 번", "기간이 과거 · 오늘 · 미래 중 어디냐에 따라 ‘사용중 상태로 변경’ ‘홀딩이 등록’ ‘홀딩 상태로 등록’을 나눴어요. 사용자가 방금 무슨 일이 일어났는지 정확히 알게 하려는 분기예요."],
+        ["목록 새로고침 (39842f2 · 2/4)", "홀딩을 걸어도 회원권 목록 배지가 그대로인 문제. 저장 후 관련 쿼리를 다시 가져오게 했어요. EventPlus 에서 배운 그 문제였죠."],
       ],
     },
+    { t: "h3", c: "사이드바가 새로고침하면 접혀 있었어요" },
+    {
+      t: "diff",
+      title: "",
+      labels: ["SidebarNavList.tsx · 전", "후 (28475ab · 12/26)"],
+      before: [
+        { t: "<Collapsible defaultOpen={active}>", m: "del" },
+        { t: "  <CollapsibleTrigger …>", m: "del" },
+      ],
+      after: [
+        { t: "const [open, setOpen] = useState(false);", m: "add" },
+        { t: "useLayoutEffect(() => { setOpen(active); }, [active]);", m: "add" },
+        { t: "<Collapsible open={open}>", m: "add" },
+        { t: "  <CollapsibleTrigger onClick={() => setOpen(!open)} …>", m: "add" },
+      ],
+      cap: "defaultOpen 은 처음 마운트될 때 한 번만 읽혀요. 새로고침 직후엔 현재 경로를 아직 몰라 active 가 false 였고, 나중에 true 가 돼도 메뉴는 접힌 채였어요. 열림 상태를 직접 들고 active 가 바뀔 때마다 맞추게 했습니다.",
+    },
+    { t: "h3", c: "select 를 바꾸자 화면이 덜 흔들렸어요" },
+    {
+      t: "diff",
+      title: "",
+      labels: ["useFranchiseTrainerQuery.ts · 전", "후 (ffbd3a3 · 12/19, 훅 12개)"],
+      before: [
+        { t: "return useAPIQuery(`/api/v1/trainers//${trainerId}`,", m: "del" },
+        { t: "  {}, options);", m: "del" },
+      ],
+      after: [
+        { t: "const select = useCallback(", m: "add" },
+        { t: "  memoize((response) => [Trainer.from(response.data), response] as const),", m: "add" },
+        { t: "  []);", m: "add" },
+        { t: "return useAPIQuery(`/api/v1/trainers/${trainerId}`, {}, { ...options, select });", m: "add" },
+      ],
+      cap: "react-query 의 select 는 렌더마다 새 함수면 다시 실행되고, 매번 새 객체를 돌려주면 데이터가 바뀐 것처럼 보여요. 함수를 고정하고 결과를 memoize 해서, 서버 응답이 같으면 같은 모델 객체가 나오게 했어요. 같이 보니 주소에 슬래시가 두 개(trainers//)였던 것도 이때 고쳤어요.",
+    },
+    { t: "h3", c: "import 순서를 규칙으로 (71aa024 · 1/2)" },
     {
       t: "p",
-      c: "숫자로 보면 모델 정리는 작은 일이었어요. 그래도 1월에 수정 요청이 몰려 커밋이 157개가 됐을 때, 그 수정들이 올라선 바닥은 12월의 그 사흘이었다고 생각해요.",
+      c: (
+        <>
+          오픈 직전 QA 를 앞두고 <code>.eslintrc.json</code> 에 <code>import/order</code> 를 넣었어요. react · next → 외부 라이브러리 → <code>@hug/**</code> ·{" "}
+          <code>@/lib</code> → <code>@/hooks</code> → <code>@/models</code> → <code>@/assets</code> 순서, 그룹 사이엔 빈 줄, 그룹 안은 알파벳 순. 자동 수정으로 파일 수십 개가
+          한꺼번에 바뀌었어요(2,791줄). 그다음부터는 순서가 틀리면 저장하는 순간 린트가 에러로 알려 줘요. 모델 정리 때 사람이 지킨 규칙을, 이번엔 도구가 지키게 한 거예요.
+        </>
+      ),
+    },
+    {
+      t: "steps",
+      items: [
+        ["회원 · 회원권 (79개 커밋)", "회원 목록 · 상세, 회원권 부여 · 할인 · 홀딩/정지 · 환불 · 거래 내역 모달. 12/22 ‘회원관리 전체 수정’ 한 커밋이 3,047줄이었어요."],
+        ["일정관리 · 캘린더 (59개)", "react-big-calendar 위에 그룹 · 커뮤니티 수업 등록 모달, 주간 일정 복사, 예약 회원 추가 · 삭제, 무한 스크롤."],
+        ["매출 대시보드 · 회원 세그먼트", "월별 재등록 차트(ApexCharts), 활성 회원 · 만료 임박 회원 · 재등록 회원 목록과 필터."],
+        ["QA 수정 (90개)", "1 – 2월. 위의 홀딩 이틀이 그 한가운데였어요."],
+      ],
     },
     { t: "h3", c: "이 글의 근거" },
     {
