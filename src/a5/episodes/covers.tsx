@@ -3,6 +3,7 @@
 // path, the table that left the phone, the 18-digit number. Reduced motion shows the final frame.
 import { useEffect, useState } from "react";
 import k from "./covers.module.css";
+import { LIES } from "./hubData";
 
 function useTick(ms: number, steps: number) {
   const [i, setI] = useState(0);
@@ -269,7 +270,27 @@ function Admin() {
   );
 }
 
+/* dowhat hub: what the screen said, then what was true. Four of them, one after another. */
+function Hub() {
+  const step = useTick(1700, LIES.length * 2);
+  const at = Math.floor(step / 2);
+  const it = LIES[at];
+  return (
+    <div className={k.hub} data-shown={step % 2 === 1 || undefined}>
+      <small>{it.where}</small>
+      <b><span>{it.say}</span></b>
+      <p><i>실제</i>{it.real}</p>
+      <ol>
+        {LIES.map((x, i) => (
+          <li key={x.chapter} data-on={i === at || undefined} />
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 export const COVERS: Record<string, () => JSX.Element> = {
+  dowhat: Hub,
   admin: Admin,
   waiting: Waiting,
   booking: Booking,

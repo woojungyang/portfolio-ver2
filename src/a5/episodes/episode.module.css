@@ -297,3 +297,15 @@
 .skillTable td code { color: #ffee00; background: none; font-size: 13px; }
 @media (max-width: 640px) { .skillTable th:nth-child(2), .skillTable td:nth-child(2) { display: none; } .skillTable { font-size: 13px; } }
 [data-ep="refclone"] .heroCode { opacity: 0.055; }
+
+/* hero "sky" (the Dowhat hub): fifteen months of commits rise from the lower edge of the field.
+   The lighter foot of a bar is what was written by hand, the solid part carries a co-author line. */
+.hero[data-hero="sky"] { padding-bottom: clamp(190px, 27vw, 390px); }
+.hero[data-hero="sky"] .heroIn { align-items: start; }
+.heroSky { position: absolute; z-index: 0; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: clamp(3px, 0.9vw, 12px); align-items: end; height: clamp(110px, 19vw, 290px); padding: 0 max(24px, calc((100% - 1032px) / 2)); pointer-events: none; }
+.heroSky i { position: relative; display: block; height: calc(var(--h) * 100%); min-height: 3px; background: color-mix(in srgb, var(--t-ink) 28%, transparent); transform-origin: 50% 100%; animation: skyUp 1s cubic-bezier(0.23, 1, 0.32, 1) both; animation-delay: calc(var(--i) * 45ms + 300ms); }
+.heroSky i b { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--a) * 100%); background: var(--t-ink); }
+.heroSkyCap { position: absolute; z-index: 0; left: max(24px, calc((100% - 1032px) / 2)); bottom: calc(clamp(110px, 19vw, 290px) * 0.18 + 14px); margin: 0; color: var(--t-sub); font-size: 13px; font-weight: 600; animation: heroIn 0.8s 0.9s cubic-bezier(0.23, 1, 0.32, 1) both; }
+@keyframes skyUp { from { transform: scaleY(0.02); } }
+@media (max-width: 720px) { .heroSkyCap span { display: none; } }
+@media (prefers-reduced-motion: reduce) { .heroSky i, .heroSkyCap { animation: none; } }

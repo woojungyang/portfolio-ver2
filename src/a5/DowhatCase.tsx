@@ -1,4 +1,4 @@
-// /case/dowhat — tech-blog case study, narrative copied from the Toss component article
+// /case/dowhat/design-system (chapter 1 of the Dowhat hub) — tech-blog case study, narrative copied from the Toss component article
 // (docs/refs/case-dowhat/research/casestudy/toss-component-*.png): the reader meets the problem first
 // (quiz) → first attempt and why it failed → the change of view → three principles, each with a figure →
 // the real runs (the opening quiz is paid off here) → result → the design system underneath → try it.
@@ -15,6 +15,7 @@ import s from "./case/story.module.css";
 import e from "./episodes/episode.module.css";
 import { StampNumber, useHeroParallax } from "./episodes/heroMotion";
 import { PARALLAX } from "./episodes/EpisodeCase";
+import { CasePager, ChapterFoot, Crumb } from "./episodes/dowhatNav";
 import { useEffect, useState as useHeroState } from "react";
 import Terminal from "./case/Terminal";
 import { TRACES } from "./case/traces";
@@ -112,7 +113,7 @@ export default function DowhatCase() {
   useHeroParallax(ref as any, PARALLAX);
   const semanticCount = SEMANTIC.reduce((n, g) => n + g.rows.length, 0);
   return (
-    <div ref={ref} className={`${c.root} ${s.page} ${a.article}`} data-ep="dowhat"
+    <div ref={ref} className={`${c.root} ${s.page} ${a.article}`} data-ep="design-system"
       style={{ "--t-bg": "#191f28", "--t-ink": "#ffffff", "--t-sub": "#b0b8c1", "--t-accent": "#ffee00", "--t-on": "#191f28" } as React.CSSProperties}>
       <header className={`${a.top} ${e.topThemed}`}>
         <i className={a.progress} aria-hidden="true" />
@@ -121,6 +122,7 @@ export default function DowhatCase() {
           Design System
         </a>
         <nav>
+          <a href="/case/dowhat">두왓 전체</a>
           <a href={`${DS}#/colors`}>Foundations</a>
           <a href={`${DS}#/components`}>Components</a>
           <a className={a.cta} href="/">포트폴리오</a>
@@ -131,7 +133,7 @@ export default function DowhatCase() {
         <StampNumber className={e.heroStamp} spec={{ from: 0, to: 234 }} />
         <div className={e.heroIn}>
           <div className={e.heroText}>
-            <p className={e.heroCo}>두왓 · Design System · 2025.10 – 진행 중 · v5.0.3</p>
+            <p className={e.heroCo}><Crumb name="디자인 시스템" period="2025.10 – 진행 중 · v5.0.3" /></p>
             <h1 className={e.heroTitle}>
               <span>새로 만들지 않고,</span> <span>찾아 쓰게 하는 디자인 시스템</span>
             </h1>
@@ -564,6 +566,8 @@ export default function DowhatCase() {
           <li><b>남은 한계.</b> 기준 패턴은 Storybook 예시에 의존하고, 기능 배치가 적절한지는 아직 사람이 검토합니다. 스캐너에 인라인 스타일과 하드코딩 색 규칙을 더하고, 두 명령의 게이트를 하나의 스크립트로 합치는 일도 남아 있어요.</li>
         </ol>
       </main>
+      <ChapterFoot current="design-system" />
+      <CasePager slug="design-system" />
       <footer className={a.foot}>© 2026 양우정 · 코드와 문서의 무단 복제 · 수집 · AI 학습 이용을 금합니다.</footer>
     </div>
   );
