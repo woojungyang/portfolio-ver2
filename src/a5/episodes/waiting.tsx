@@ -1,7 +1,8 @@
 // Hotel guest web at Dowhat: remote waiting (online queue) for hotel guests.
-// Source: commits exported from the company machine (2026-12-25). Only the 48 commits carrying the
-// user's Claude co-author line in the guest web repo are used; numbered-message commits and the dining
-// repo are someone else's work (user: "다이닝은 내가 한 게 없어, 퍼블리셔도 따로") and are left out.
+// Source: the user's own commits exported from the company machine (2026-12-25, filtered by author email):
+// 81 in the guest web repo, 48 of them with a Claude co-author line. Every commit quoted below is one of the 48.
+// The dining reservation flow (table manager repo) is left out at the user's request
+// (user: "다이닝은 내가 한 게 없어, 퍼블리셔도 따로").
 // Quoted: 11cfcbeb (checkOutletClosed + KOR string), 6c2feb25 · bb627059 (value bugs, +1), 4f8dd1dc (ordinal),
 // 101e7d77 → 608775fe → 5e658123 (special code sync), 8f559373 (GA params), 984c7d03…b0d78eb9.
 // Hotel names, outlet codes, domains, keys and people are left out.
@@ -62,11 +63,11 @@ export const waiting: Episode = {
   name: "호텔 고객 웹 · 온라인 줄서기",
   period: "2026.02 – 2026.09",
   title: ["‘운영하지 않습니다’ 자리에", "‘가능합니다’\u2060가 들어 있었다"],
-  crew: "같은 기간 커밋한 사람 4명 (본인 포함)",
-  share: "이 글에 쓴 본인 커밋 48건",
+  crew: "같은 기간 커밋한 사람 7명 (본인 포함)",
+  share: "본인 커밋 81건 (같은 기간 저장소의 10%)",
   stack: ["React", "Vite", "zustand", "i18next", "Swiper", "Firebase Analytics (GA4)"],
   intro: [
-    "호텔 투숙객이 휴대폰으로 쓰는 웹이에요. 2026년 2월부터 객실에서 레스토랑 대기를 거는 온라인 줄서기를 만들었어요. 호텔 고객사 한 곳을 위한 별도 저장소라, 디자인 시스템이나 운영 어드민과는 코드도 일하는 방식도 다른 프로젝트예요. 이 저장소에는 다른 분의 커밋도 섞여 있어서, 이 글은 제 커밋 48건만 다뤄요.",
+    "호텔 투숙객이 휴대폰으로 쓰는 웹이에요. 2026년 2월부터 객실에서 레스토랑 대기를 거는 온라인 줄서기를 만들었어요. 호텔 고객사 한 곳을 위한 별도 저장소라, 디자인 시스템이나 운영 어드민과는 코드도 일하는 방식도 다른 프로젝트예요. 일곱 명이 함께 커밋하는 저장소이고, 같은 기간 제 커밋은 81건이에요. 이 글은 그 커밋에 남아 있는 것만 다뤄요.",
     "줄서기는 기능이 단순해 보여요. 업장 목록을 보고, 열려 있으면 대기를 걸고, 내 순서를 봐요. 그런데 ‘열려 있다’를 판단하는 규칙 하나가 순서를 잘못 타고 있었어요. 아래 스위치를 바꿔 보세요.",
   ],
   blocks: [
@@ -207,7 +208,7 @@ export const waiting: Episode = {
     { t: "h2", c: "AI 와 같이 했고, 숫자로 맞춘 날도 있었어요" },
     {
       t: "p",
-      c: "이 글의 커밋 48건은 모두 Claude 공동 작성 표기가 있어요. 잘된 것만 있진 않아요. 2월 25일에는 바텀시트 하나를 같은 날 네 번 고쳤어요. z-index 를 99 에서 201 로, max-height 를 80vh → 70vh → 65vh 로. 화면을 보며 숫자를 맞춘 기록이에요. 원인을 찾기보다 맞을 때까지 값을 바꾼 거라, 지금이라면 쌓임 순서를 토큰 몇 단계로 정해 두고 거기서 고르겠어요.",
+      c: "이 저장소의 제 커밋 81건 중 48건에 Claude 공동 작성 표기가 있어요. 이 글에 인용한 커밋은 모두 그 48건 안에 있어요. 잘된 것만 있진 않아요. 2월 25일에는 바텀시트 하나를 같은 날 네 번 고쳤어요. z-index 를 99 에서 201 로, max-height 를 80vh → 70vh → 65vh 로. 화면을 보며 숫자를 맞춘 기록이에요. 원인을 찾기보다 맞을 때까지 값을 바꾼 거라, 지금이라면 쌓임 순서를 토큰 몇 단계로 정해 두고 거기서 고르겠어요.",
     },
     {
       t: "p",
@@ -240,7 +241,7 @@ export const waiting: Episode = {
     {
       t: "evidence",
       items: [
-        ["회사 컴퓨터에서 추출한 커밋 (2026-12-25)", "Claude 공동 작성 표기가 있는 본인 커밋 48건 (같은 저장소의 다른 커밋은 제외)"],
+        ["회사 컴퓨터에서 추출한 본인 커밋 diff (2026-12-25)", "본인 커밋 81건(같은 기간 저장소 전체의 10%) · 그중 Claude 공동 작성 표기 48건"],
         ["커밋 11cfcbeb (2026-03-23)", "checkOutletClosed 규칙 순서 · 한국어 문구 값 오류"],
         ["커밋 6c2feb25 · bb627059 (2026-02-19, 03-04)", "INFANT_CHAIR · 부정 연산자 · 상태 라벨 맵 · 대기번호 +1"],
         ["커밋 101e7d77 → 608775fe → 5e658123", "스페셜 코드 동기화 · 비투숙객 진입 · 투숙객 가드와 반환값 전달"],

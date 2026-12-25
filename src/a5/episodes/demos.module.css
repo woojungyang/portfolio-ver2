@@ -226,11 +226,6 @@
 .qOut b { display: block; margin-top: 6px; font-size: 20px; color: #0f8a4f; transition: color 0.2s ease; }
 .qOut b[data-closed] { color: #c2382b; }
 .qNote { margin: 14px 0 0; font-size: 14px; color: #5b6168; }
-.qCal { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 18px 0 0; padding: 0; }
-.qCal li { display: grid; justify-items: center; gap: 6px; font-size: 13px; color: #5b6168; }
-.qCal li span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; font-size: 16px; font-weight: 600; color: #14171a; transition: background-color 0.25s ease, color 0.25s ease; }
-.qCal li[data-off] span { opacity: 0.5; text-decoration: line-through; }
-.qCal li[data-sel] span { background: #14171a; color: #fff; }
 @media (max-width: 480px) { .qOut { grid-template-columns: 1fr; } }
 @media (hover: hover) { .qSw:hover { filter: brightness(0.97); } }
 
