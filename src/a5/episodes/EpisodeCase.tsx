@@ -45,6 +45,32 @@ export type Episode = {
   omitted?: string[];
 };
 
+/* Three hero compositions, so the cases do not open the same way.
+   stamp: the number the story turns on, set huge and cut by the hero's edge
+   code: the episode's own code lines fill the field behind the title
+   split: the title on one field, the moving cover on a full-bleed accent field */
+const HERO: Record<string, { kind: "stamp" | "code" | "split"; stamp?: string }> = {
+  clinic: { kind: "split" },
+  together: { kind: "code" },
+  onemove: { kind: "stamp", stamp: "0.5px" },
+  eventplus: { kind: "code" },
+  sasurea: { kind: "code" },
+  fitdoc: { kind: "split" },
+  biza: { kind: "stamp", stamp: "10¹⁸" },
+  wooteek: { kind: "stamp", stamp: "10px" },
+};
+
+function codeLines(blocks: Block[]): { t: string; hit: boolean }[] {
+  const out: { t: string; hit: boolean }[] = [];
+  for (const b of blocks as any[]) {
+    const ls = b.t === "code" ? b.lines : b.t === "diff" ? [...b.before, ...b.after] : null;
+    if (!ls) continue;
+    for (const l of ls) if (l.t && l.t.trim().length > 3) out.push({ t: l.t, hit: l.m === "hit" });
+    if (out.length > 60) break;
+  }
+  return out;
+}
+
 const REVEAL = `main > *, .${a.steps} > li, .${a.facts} > div, .${e.causes} > li, .${e.lessons} > li, .${e.evidence} > li`;
 
 function Fig({ children, wide, cap }: { children: ReactNode; wide?: boolean; cap?: ReactNode }) {
@@ -225,7 +251,15 @@ export default function EpisodeCase({ ep }: { ep: Episode }) {
         </nav>
       </header>
 
-      <div className={e.hero}>
+      <div className={e.hero} data-hero={HERO[ep.slug]?.kind}>
+        {HERO[ep.slug]?.kind === "code" && (
+          <pre className={e.heroCode} aria-hidden="true">
+            {codeLines(ep.blocks).map((l, i) => (
+              <span key={i} data-hit={l.hit || undefined}>{l.t}{"\n"}</span>
+            ))}
+          </pre>
+        )}
+        {HERO[ep.slug]?.stamp && <p className={e.heroStamp} aria-hidden="true">{HERO[ep.slug]!.stamp}</p>}
         <div className={e.heroIn}>
           <div className={e.heroText}>
             <p className={e.heroCo}>{ep.company} · {ep.name} · {ep.period}</p>

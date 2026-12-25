@@ -44,10 +44,10 @@ export function CaseIndex() {
       </header>
       <main className={x.main}>
         <h1 className={x.h1}>
-          <span>막힌 곳과 푼 방법,</span> <span>아홉 편</span>
+          <span>‘간헐적으로 발생하는</span> <span>이슈 수정’을 열어 봤어요</span>
         </h1>
         <p className={x.lead}>
-          경력기술서에 한 줄로 적은 ‘기술적 난관’을, 그때의 코드와 커밋으로 다시 썼어요. 표지마다 그 문제가 직접 움직입니다.
+          같은 메시지로 네 번 커밋한 선택박스, 값이 0 이라 나흘 숨어 있던 조건식, 2초 기다렸다가 스크롤하던 코드. 아홉 프로젝트의 diff 를 다시 열어 왜 그랬는지, 지금이라면 어떻게 할지 적었어요.
         </p>
         <div className={x.grid}>
           {EPISODES.map((m, i) => {
