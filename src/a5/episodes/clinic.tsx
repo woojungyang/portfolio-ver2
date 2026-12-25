@@ -72,7 +72,7 @@ function CrawlerDemo() {
             <p>{server ? "성장 검사부터 상담까지, 우리 아이 성장 단계에 맞춘 진료를 안내합니다." : "페이지 내용을 읽지 못했어요."}</p>
           </div>
           <div className={d.serp} style={{ opacity: server ? 1 : 0.45 }}>
-            <small>마케터가 관리 화면에서 제목 수정</small>
+            <small>관리 화면에서 제목 수정</small>
             <input
               value={draft}
               onChange={(ev) => setDraft(ev.target.value)}
@@ -85,7 +85,7 @@ function CrawlerDemo() {
                 저장
               </button>
               <span style={{ fontSize: 12.5, color: "#6b7684" }}>
-                {left > 0 ? `revalidate: 60 · ${left}초 뒤 반영 (데모는 빨리 감기)` : draft === live ? "배포 없이 반영됨" : "저장하면 최대 60초 안에 반영"}
+                {!server ? "서버에서 메타데이터를 만들 때만 의미가 있어요" : left > 0 ? `revalidate: 60 · 캐시가 낡을 때까지 ${left}초 (빨리 감기)` : draft === live ? "배포 없이 반영됨" : "저장 → 60초가 지난 뒤 첫 요청이 갱신을 시작"}
               </span>
             </div>
           </div>
@@ -104,7 +104,7 @@ export const clinic: Episode = {
   title: ["마케팅 회사에서", "개발자의 KPI는 검색 순위였다"],
   crew: "프론트엔드 1명 (본인), 디자이너 · 마케터 협업",
   share: "100%",
-  stack: ["Next.js App Router", "TypeScript", "Tailwind CSS", "zod", "react-query", "next/image", "next/font"],
+  stack: ["Next.js 15 App Router", "TypeScript", "Tailwind CSS 4", "zod 4", "react-query 5", "next/image", "next/font"],
   intro: [
     "병원 마케팅 회사에서, 병원마다 검색 유입과 예약을 목표로 하는 반응형 웹사이트를 혼자 설계하고 만들었어요. 성장클리닉과 탈모 클리닉, 두 곳입니다.",
     "여기서 결과물은 ‘예쁜 화면’이 아니라 ‘검색 결과’로 평가받았어요. 그럼 검색 크롤러는 페이지를 어떻게 볼까요? 렌더링 방식을 바꿔 보세요.",
@@ -115,9 +115,19 @@ export const clinic: Episode = {
       t: "p",
       c: (
         <>
-          그동안 해 온 어드민은 로그인한 사람만 보는 화면이라 검색 노출을 신경 쓸 일이 없었어요. 클라이언트 렌더링에 익숙한 방식 그대로 짜면, 크롤러가
-          받는 첫 HTML 에는 제목도 내용도 비어 있습니다. 마케팅팀은 네이버 · 구글 지역 검색 상위 노출을 원했고, 주 고객층인 학부모와 40~60대는 대부분
-          휴대폰으로 들어왔어요.
+          그동안 해 온 어드민은 로그인한 사람만 보는 화면이라 검색 노출을 신경 쓸 일이 없었어요. 클라이언트 렌더링에 익숙한 방식 그대로 짜면, 서버가 처음 보내는
+          HTML 에는 제목도 내용도 비어 있습니다. 주 고객층인 학부모와 40~60대는 대부분 휴대폰으로, 그것도 검색이나 메신저로 공유된 링크로 들어왔어요.
+        </>
+      ),
+    },
+    { t: "h2", c: "‘구글은 자바스크립트도 실행한다던데?’" },
+    {
+      t: "p",
+      c: (
+        <>
+          맞아요. 구글은 페이지를 받은 뒤 나중에 자바스크립트를 실행해 다시 읽어요. 하지만 그건 ‘언젠가’이고, 첫 HTML 에 있는 정보가 가장 빨리 · 확실하게
+          읽혀요. 더 큰 문제는 링크 미리보기였어요. 카카오톡이나 슬랙에 링크를 붙이면 보이는 제목 · 설명 · 이미지 카드는, 그 서비스가 <b>첫 HTML 의 OG 태그만</b>
+          읽어서 만들어요. 자바스크립트를 실행하지 않습니다. 링크로 들어오는 고객이 많은 병원 사이트에서, 빈 미리보기는 곧 클릭 손실이었어요.
         </>
       ),
     },
@@ -126,8 +136,8 @@ export const clinic: Episode = {
       t: "p",
       c: (
         <>
-          검색에 걸려야 하는 건 <b>메타데이터와 콘텐츠</b>, 사용자가 만지는 건 <b>셀프진단 같은 인터랙션</b>이었어요. 그래서 라우트마다 서버 레이아웃이
-          메타데이터를 만들고, 상호작용이 많은 화면 본문만 클라이언트 컴포넌트로 뒀습니다.
+          검색과 미리보기에 걸려야 하는 건 <b>메타데이터</b>, 사용자가 만지는 건 <b>셀프진단 같은 인터랙션</b>이었어요. App Router 에서는 레이아웃과 페이지를
+          따로 둘 수 있어서, 라우트마다 서버 레이아웃이 메타데이터를 만들고 상호작용이 많은 본문은 클라이언트 컴포넌트로 뒀습니다.
         </>
       ),
     },
@@ -146,10 +156,19 @@ export const clinic: Episode = {
         { t: "// 체크리스트 단계 · 선택 상태는 브라우저에서 (152줄)" },
       ],
     },
-    { t: "h2", c: "메타태그를 개발자 손에서 떼어 냈어요" },
+    { t: "h2", c: "오픈 직전 사흘, 커밋으로 보면" },
     {
       t: "p",
-      c: "문제는 그다음이었어요. 마케팅팀은 키워드를 바꿔 가며 순위를 시험하는데, 제목 한 줄 바꿀 때마다 개발자가 배포할 수는 없었습니다. 그래서 페이지별 메타데이터를 백엔드의 관리 데이터에서 가져오게 했어요.",
+      c: "SEO 작업은 오픈 직전에 몰렸어요. 커밋 기록을 따라가면 무엇을 처음에 잘못 생각했고 어떻게 바꿨는지가 그대로 남아 있습니다.",
+    },
+    {
+      t: "steps",
+      items: [
+        ["9/16 · 정적 sitemap 을 넣었어요.", <>무료 온라인 생성기로 만든 <code>public/sitemap.xml</code> 이었어요. 페이지 6개의 주소와 <code>lastmod 2025-09-15</code> 가 박혀 있었죠.</>],
+        ["9/17 · 하루 만에 지웠어요.", <>이벤트가 추가될 때마다 이 파일을 손으로 다시 만들어야 했어요. 정적 파일 두 개를 지우고 <code>app/sitemap.xml/route.ts</code> · <code>robots.txt/route.ts</code> 라우트 핸들러로 바꿔, 백엔드가 데이터로 생성한 목록을 그대로 내보내게 했습니다.</>],
+        ["9/17 · 페이지별 메타태그.", <>제목 · 설명 · OG 를 백엔드 관리 데이터(<code>/meta-tags/{"{page}"}</code>)에서 가져오는 헬퍼를 만들고, 라우트 레이아웃 4곳에 붙였어요. 메타태그를 바꾸려고 배포할 필요가 없어졌어요.</>],
+        ["9/17 · ‘null대표 이미지’ 버그.", <>OG 제목을 비워 두면 <code>ogTitle + '대표 이미지'</code> 가 <code>'null대표 이미지'</code> 가 되고, OG 제목은 빈 문자열이 됐어요. 비어 있으면 페이지 제목으로 대신하도록 고쳤어요.</>],
+      ],
     },
     {
       t: "code",
@@ -166,10 +185,11 @@ export const clinic: Episode = {
         { t: "    return {" },
         { t: "      title: parsingData.title," },
         { t: "      description: parsingData.description," },
-        { t: "      keywords: parsingData.keywords," },
         { t: "      openGraph: {" },
-        { t: "        title: parsingData.ogTitle ?? parsingData.title," },
-        { t: "        images: [{ url: parsingData.ogImage, width: 1200, height: 630 }]," },
+        { t: "        title: parsingData.ogTitle ?? parsingData.title,", m: "add" },
+        { t: "        description: parsingData?.ogDescription ?? parsingData.description,", m: "add" },
+        { t: "        images: [{ url: parsingData.ogImage, width: 1200, height: 630," },
+        { t: "                   alt: parsingData.ogTitle ?? parsingData.title + '대표 이미지' }],", m: "add" },
         { t: "        type: 'website', locale: 'ko_KR'," },
         { t: "      }," },
         { t: "    };" },
@@ -178,35 +198,34 @@ export const clinic: Episode = {
         { t: "  }" },
         { t: "}" },
       ],
-      cap: "API 응답은 zod 로 검증하고 snake_case 를 camelCase 로 바꿔요. 실패하면 빈 객체를 돌려줘, 루트 레이아웃의 고정 메타데이터가 대신 쓰입니다.",
+      cap: "초록 줄이 9/17 ‘메타태그 분기처리 수정’(73fd0cc)에서 바뀐 부분이에요. API 응답은 zod 로 검증하고 snake_case 를 camelCase 로 바꿉니다.",
     },
+    { t: "h3", c: "revalidate: 60 은 ‘60초마다’가 아니에요" },
     {
-      t: "causes",
-      items: [
-        <>메타데이터는 60초마다 다시 가져와요. 마케터가 관리 화면에서 고치면 배포 없이 1분 안에 반영됩니다.</>,
-        <>API 가 죽어도 페이지는 떠야 해요. 루트 레이아웃에는 병원 이름과 대표 이미지로 된 고정 메타데이터를 따로 뒀어요.</>,
-        <>콘텐츠가 계속 추가돼서 sitemap 을 손으로 관리할 수 없었어요. <code>sitemap.xml</code> · <code>robots.txt</code> 는 라우트 핸들러로 만들어, 백엔드가 생성한 최신 목록을 그대로 내보내게 했습니다.</>,
-      ],
+      t: "p",
+      c: (
+        <>
+          처음엔 60초마다 다시 가져오는 줄 알았어요. 실제로는 받은 응답을 60초 동안 캐시에서 쓰고, 60초가 지난 뒤 <b>첫 요청이 들어오면</b> 그 요청에는 일단 예전 값을
+          주면서 뒤에서 새로 가져와요. 새 값은 그다음 요청부터 보입니다. 그래서 관리 화면에서 제목을 고치면 ‘최대 60초’가 아니라, 60초 + 다음 방문 한 번이
+          지나야 반영돼요. 트래픽이 적은 페이지일수록 더 늦어질 수 있습니다.
+        </>
+      ),
     },
+    { t: "h3", c: "API 가 죽으면" },
     {
-      t: "code",
-      title: "src/app/sitemap.xml/route.ts",
-      src: "2025-09-17 “동적으로 접근가능하도록 수정”",
-      lines: [
-        { t: "export async function GET() {" },
-        { t: "  const upstream = `${API_URL}/seo/sitemap.xml`;", m: "hit" },
-        { t: "  const res = await fetch(upstream);" },
-        { t: "  const body = await res.text();" },
-        { t: "  return new Response(body, {" },
-        { t: "    headers: { 'Content-Type': 'application/xml; charset=utf-8' }," },
-        { t: "  });" },
-        { t: "}" },
-      ],
+      t: "p",
+      c: (
+        <>
+          헬퍼는 실패하면 빈 객체를 돌려줘요. Next.js 는 페이지 메타데이터가 비어 있으면 상위 레이아웃의 값을 물려줘서, 루트 레이아웃이 따로 갖고 있는 병원 이름 ·
+          대표 이미지의 고정 메타데이터가 쓰여요. 페이지는 절대 깨지지 않지만, 대신 <b>모든 페이지 제목이 똑같아집니다.</b> 장애 중에 검색엔진이 들르면 페이지별
+          제목을 잃는 셈이에요. 이 트레이드오프를 알고 고른 선택이었어요.
+        </>
+      ),
     },
     { t: "h2", c: "휴대폰에서 첫 화면을 빨리" },
     {
       t: "p",
-      c: "시안은 사진이 큰 이미지 위주였어요. 고해상도 이미지를 그대로 쓰면 휴대폰에서 첫 화면이 늦게 뜹니다. 첫 화면의 큰 이미지는 우선 로드하고, PC 와 모바일 이미지를 따로 뒀어요.",
+      c: "시안은 사진이 큰 이미지 위주였어요. 첫 화면에서 가장 큰 요소(LCP)가 메인 이미지라, 이걸 늦게 받으면 체감 속도가 무너져요. 메인 이미지는 우선 로드하고, PC 와 모바일 이미지를 따로 뒀어요.",
     },
     {
       t: "code",
@@ -221,16 +240,25 @@ export const clinic: Episode = {
         { t: "  className=\"object-cover\"" },
         { t: "/>" },
       ],
-      cap: "폰트는 next/font/local 로 Pretendard 를 셀프호스팅하고 display: swap 을 걸어, 글꼴을 기다리느라 글자가 안 보이는 시간을 없앴어요.",
+      cap: "priority 는 이 이미지를 지연 로딩에서 빼고 미리 받게 해요. 폰트는 next/font/local 로 Pretendard 를 셀프호스팅하고 display: swap 을 걸었어요.",
     },
-    { t: "quote", c: "결과물이 화면이 아니라 검색 결과로 평가되는 곳에서는, 렌더링 방식과 메타데이터가 곧 성과다." },
+    { t: "quote", c: "결과물이 화면이 아니라 검색 결과로 평가되는 곳에서는, 첫 HTML 에 무엇이 들어 있는지가 곧 성과다." },
+    { t: "h2", c: "지금 다시 한다면" },
+    {
+      t: "causes",
+      items: [
+        <><b>메인 이미지 분기를 서버로.</b> 지금은 <code>useViewportSize</code> 로 화면 폭을 잰 뒤 PC/모바일 이미지를 고르는데, 이 값은 브라우저에서만 알 수 있어요. 서버가 보낸 첫 HTML 과 실제로 쓰일 이미지가 다를 수 있죠. <code>&lt;picture&gt;</code> 의 media 조건이나 CSS 로 고르면, 브라우저가 처음부터 맞는 이미지 하나만 받아요.</>,
+        <><b>이벤트 상세도 서버에서.</b> 이벤트 상세는 아직 클라이언트에서 데이터를 가져오고, 메타데이터도 목록과 같은 ‘event’ 값을 써요. 상세마다 <code>generateMetadata({"{ params }"})</code> 로 그 이벤트의 제목 · 이미지를 넣고 본문도 서버에서 그리면, 이벤트 하나하나가 검색과 공유 카드에 제대로 걸려요.</>,
+        <><b>연산자 우선순위.</b> <code>ogTitle ?? title + '대표 이미지'</code> 는 <code>+</code> 가 먼저 계산돼서, OG 제목이 있으면 접미사 없이 그 제목만 들어가요. 괄호 하나면 되는 일인데, 다시 보니 보이네요.</>,
+      ],
+    },
     { t: "h2", c: "배운 것" },
     {
       t: "lessons",
       items: [
-        ["렌더링 방식은 비즈니스 요구에서 고른다", "검색에 걸려야 하는 부분과 만지는 부분을 나누고, 각각에 맞는 렌더링을 골랐어요."],
-        ["운영할 사람을 위한 구조", "메타데이터를 관리 데이터로 빼니, 마케팅팀이 개발자 없이 키워드를 시험할 수 있게 됐습니다."],
-        ["반응형은 전송량 설계까지", "레이아웃만 나누는 게 아니라, 기기마다 받는 이미지 크기까지 설계해야 했어요."],
+        ["렌더링 방식은 비즈니스 요구에서 고른다", "검색과 공유에 걸려야 하는 부분과 만지는 부분을 나누고, 각각에 맞는 렌더링을 골랐어요."],
+        ["운영할 사람을 위한 구조", "sitemap 과 메타태그를 데이터로 빼서, 콘텐츠가 바뀌어도 배포 없이 따라가게 했어요."],
+        ["캐시와 실패의 동작을 정확히 안다", "revalidate 가 언제 갱신하는지, API 가 죽으면 무엇이 보이는지 알아야 운영팀에 정확히 설명할 수 있어요."],
       ],
     },
     { t: "h3", c: "이 글의 근거" },
@@ -238,10 +266,10 @@ export const clinic: Episode = {
       t: "evidence",
       items: [
         ["경력기술서 v3.1 · 병원 브랜드 반응형 웹사이트", "배경 · 기술적 난관 · 배운 점"],
-        ["src/lib/getGenerateMetaTag.ts · src/model/metadata.ts", "메타태그 API + zod 변환 + revalidate 60"],
-        ["src/app/layout.tsx", "고정 메타데이터 fallback · next/font/local"],
-        ["src/app/sitemap.xml · robots.txt (route.ts)", "백엔드 생성 sitemap · robots 프록시 (2025-09-16 · 17)"],
-        ["src/components/HomeClient.tsx", "히어로 Image priority · PC/모바일 이미지 분리"],
+        ["커밋 6f9d7bc (9/16) · 661183c (9/17)", "정적 sitemap.xml · robots.txt → 백엔드 프록시 라우트 핸들러"],
+        ["커밋 f4954c5 (9/17)", "getGenerateMetaTag · metadata.ts · 라우트 레이아웃 4곳"],
+        ["커밋 73fd0cc (9/17)", "ogTitle 비었을 때 title 로 대체"],
+        ["src/app/layout.tsx · HomeClient.tsx · event/[id]/page.tsx", "고정 메타데이터 fallback · 히어로 priority · 이벤트 상세 'use client'"],
       ],
     },
   ],
@@ -249,6 +277,7 @@ export const clinic: Episode = {
     "JSON-LD · GTM · GA4 · 네이버 애널리틱스 · canonical: 두 저장소에서 찾지 못함",
     "styled-components: 병원 저장소는 Tailwind CSS (styled-components 는 다른 서비스 저장소)",
     "한글 슬러그 + 해시 칼럼 URL, Before/After 갤러리: 해당 라우트 없음",
+    "이벤트 상세 서버 렌더링: 현재 'use client' (경력기술서는 상세 페이지 서버 렌더링이라고 적음)",
     "두 번째 병원 저장소 커밋은 2025-11 – 12 (경력기술서 기간 2025.05 – 09 와 다름)",
   ],
 };

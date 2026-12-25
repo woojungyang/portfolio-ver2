@@ -207,6 +207,76 @@ export const together: Episode = {
       ],
       cap: "예약 이력 하나가 세 모델에 기대던 것이, 공통 파일 하나로 줄었어요. 위 데모의 ‘분리 후’가 이 상태입니다.",
     },
+    { t: "h2", c: "3차: 공통 파일은 이틀 만에 다시 문제가 됐어요" },
+    {
+      t: "p",
+      c: "여기서 끝났으면 좋았겠지만, 커밋 기록을 보면 그렇지 않았어요. ‘어디에 둘지 애매한 것’이 전부 common.ts 로 모이기 시작했습니다.",
+    },
+    {
+      t: "facts",
+      items: [
+        ["12/11 · 19bc0c0 · 요약 스키마 4개", "21줄"],
+        ["12/12 · 97ebb99 · API 수정하며 추가", "31줄"],
+        ["12/13 · 251a963 · Weekday · 결제수단 · 시간 설정 …", "85줄"],
+      ],
+    },
+    {
+      t: "code",
+      title: "src/models/common.ts · 삭제 직전 (일부)",
+      src: "커밋 22c3223 에서 삭제 · 2024-12-13",
+      lines: [
+        { t: "import { z } from 'zod';" },
+        { t: "import { PaymentMethodType } from './memberTransaction';", m: "bad" },
+        { t: "import { Enum } from '@hug/enum';" },
+        { t: "import { ReservationState } from './memberReservation';", m: "bad" },
+        { t: "" },
+        { t: "export const Weekday = Enum.enumerate({ Sunday: 0, Monday: 1, … });" },
+        { t: "export const franchiseSummarySchema = z.object({ id: z.number(), name: z.string() });" },
+        { t: "export const transactionMethodTypeSchema = z.object({ type: z.nativeEnum(PaymentMethodType), … });" },
+        { t: "export const programImageSchema = z.array(z.object({ id: z.string(), source: z.string() }));" },
+        { t: "export const timeSettingSchema = z.object({ day: z.number(), hour: z.number(), minute: z.number() });" },
+        { t: "…" },
+      ],
+      cap: "누구의 것도 아닌 파일이 결국 결제 · 예약 모델을 import 하기 시작했어요. 모두가 common 을 import 하고, common 이 다시 그들을 import 하는 구조예요.",
+    },
+    {
+      t: "p",
+      c: (
+        <>
+          ‘공통’이라는 이름은 기준이 없어서, 들어오는 것을 막을 수 없었어요. zod 스키마는 타입이 아니라 <b>실행되는 값</b>이라, 이렇게 순환하는 import 는 타입 에러로
+          끝나지 않고 모듈 초기화 순서에 따라 아직 만들어지지 않은 스키마를 참조할 위험까지 생겨요. 그래서 12월 13일, common.ts 와 모든 모델을 다시 내보내던{" "}
+          <code>models/index.ts</code> 를 함께 지웠습니다.
+        </>
+      ),
+    },
+    {
+      t: "diff",
+      title: "",
+      labels: ["common.ts (삭제)", "주인 도메인으로 이동"],
+      before: [
+        { t: "// common.ts", m: "del" },
+        { t: "export const franchiseSummarySchema = …", m: "del" },
+        { t: "export const categoriesSummarySchema = …", m: "del" },
+        { t: "export const trainerSummarySchema = …", m: "del" },
+        { t: "export const memberPassSummarySchema = …", m: "del" },
+      ],
+      after: [
+        { t: "// franchise.ts       franchiseSummarySchema", m: "add" },
+        { t: "// programCategory.ts categoriesSummarySchema", m: "add" },
+        { t: "// trainer.ts         trainerSummarySchema", m: "add" },
+        { t: "// memberPass.ts      memberPassSummarySchema", m: "add" },
+      ],
+      cap: "커밋 22c3223 (22개 파일, +240 −275). 지점 요약은 지점 파일이, 강사 요약은 강사 파일이 갖게 했어요.",
+    },
+    {
+      t: "p",
+      c: (
+        <>
+          처음 문제는 ‘지점 요약이 <b>엉뚱한</b> 도메인(회원)에 있다’였어요. 2차에서는 그걸 ‘<b>아무</b> 도메인에도 없게’ 풀었고, 3차에서야 ‘<b>자기</b> 도메인에 있게’
+          풀었습니다. 강사 모델이 지점 요약을 쓰려면 지점 파일을 import 하는 게 자연스럽고, 그 의존은 읽는 사람에게도 설명이 돼요.
+        </>
+      ),
+    },
     {
       t: "steps",
       items: [
@@ -214,7 +284,9 @@ export const together: Episode = {
         ["어려운 에러는 같이 봤어요.", "해석이 어려운 타입 에러는 기존 작업자와 함께 원인을 추적하고, 결론을 컨벤션에 다시 반영했습니다."],
       ],
     },
-    { t: "quote", c: "타입은 화면이 아니라 도메인이 소유해야 한다. 모두가 쓰는 타입은 어느 한 도메인의 것이어선 안 된다." },
+    { t: "quote", c: "타입은 화면이 아니라 도메인이 소유해야 한다. ‘공통’은 주인이 없다는 뜻이지, 모두의 것이라는 뜻이 아니다." },
+    { t: "h2", c: "지금 다시 한다면" },
+    { t: "p", c: "이번엔 의존 방향을 사람이 지켰어요. 다시 한다면 규칙을 도구에 맡기겠어요. ESLint 의 import/no-cycle 로 모델 사이 순환을 빌드에서 막고, Weekday · ReservationState 처럼 여러 모델이 쓰는 enum 은 다른 모델을 import 하지 않는 맨 아래 파일로 내려서 의존이 한 방향으로만 흐르게 하겠습니다. 그리고 ‘공통’이라는 이름의 파일은 만들지 않을 거예요. 무언가가 거기 들어가려 할 때가, 그 주인을 정해야 할 때니까요." },
     { t: "h2", c: "배운 것" },
     {
       t: "lessons",
@@ -232,6 +304,7 @@ export const together: Episode = {
         ["커밋 4f1f057 (2024-10-29)", "운영 설정 화면의 선택지 생성 → models/program.ts"],
         ["커밋 578a497 (2024-12-11)", "모델 1차 분리 · 21개 파일 +669 −706"],
         ["커밋 19bc0c0 (2024-12-11)", "models/common.ts 신설, 요약 스키마 4개 이동 · import 관계 (데모)"],
+        ["커밋 97ebb99 · 251a963 · 22c3223 (12-12 ~ 13)", "common.ts 21 → 31 → 85줄, 이후 삭제 · 주인 도메인으로 이동 · models/index.ts 삭제"],
       ],
     },
   ],
