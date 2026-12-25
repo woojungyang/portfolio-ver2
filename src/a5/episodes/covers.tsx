@@ -216,7 +216,27 @@ function RefClone() {
   );
 }
 
+/* booking: the payment window closes; the screen gives up before the server confirms */
+function Booking() {
+  const step = useTick(1000, 6);
+  const fixed = step >= 3;
+  const t = step % 3;
+  return (
+    <div className={k.pay}>
+      <p className={k.payHead}>{fixed ? "기다림 30초" : "기다림 1.5초"}</p>
+      <div className={k.payTrack}>
+        <i className={k.payWin} style={{ width: fixed ? "92%" : "12%" }} />
+        <b className={k.paySrv} data-in={t >= 1 || undefined}>서버 확정 · 4초</b>
+      </div>
+      <p className={k.payOut} data-bad={!fixed && t >= 1 ? "" : undefined}>
+        {t === 0 ? "결제창 닫힘…" : fixed ? "예약 완료" : "사용자 취소 (서버는 확정)"}
+      </p>
+    </div>
+  );
+}
+
 export const COVERS: Record<string, () => JSX.Element> = {
+  booking: Booking,
   refclone: RefClone,
   clinic: Clinic,
   together: Together,

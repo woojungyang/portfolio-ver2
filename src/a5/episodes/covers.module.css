@@ -139,3 +139,14 @@
 .boardKit[data-me] b { color: #fff; } .boardKit[data-me] i { background: rgba(255, 255, 255, 0.5); }
 .boardCap { margin: 16px 0 0; font: 500 13px/1.4 var(--mono, Menlo, monospace); color: #526070; }
 @media (prefers-reduced-motion: reduce) { .boardKit { transition: none; } }
+
+/* booking cover */
+.pay { --e: cubic-bezier(0.23, 1, 0.32, 1); max-width: 460px; margin-left: auto; padding: 22px; border-radius: 20px; background: #12403e; color: #fff; }
+.payHead { margin: 0 0 14px; font-size: 14px; color: #9fbfbb; }
+.payTrack { position: relative; height: 56px; border-radius: 12px; background: #0a2221; overflow: hidden; }
+.payWin { position: absolute; inset: 0 auto 0 0; background: rgba(255, 183, 3, 0.22); transition: width 0.8s var(--e); }
+.paySrv { position: absolute; top: 50%; left: 34%; transform: translate(-50%, -50%) scale(0.9); padding: 6px 10px; border-radius: 8px; background: #fff; color: #0d2b2a; font-size: 12px; opacity: 0; transition: opacity 0.3s ease, transform 0.4s var(--e); white-space: nowrap; }
+.paySrv[data-in] { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.payOut { margin: 14px 0 0; font-size: 16px; font-weight: 700; color: #ffb703; transition: color 0.2s ease; }
+.payOut[data-bad] { color: #ff8a8a; }
+@media (prefers-reduced-motion: reduce) { .payWin, .paySrv { transition: none; } }

@@ -10,6 +10,11 @@ export const EPISODES: EpisodeMeta[] = [
     theme: { bg: "#191f28", ink: "#ffffff", sub: "#b0b8c1", accent: "#ffee00", onAccent: "#191f28" },
   },
   {
+    slug: "booking", name: "호텔 부킹엔진", company: "두왓", period: "2026.10 – 2026.12",
+    line: "결제창이 닫히고 1.5초, 예약은 됐는데 화면은 취소였다",
+    theme: { bg: "#0d2b2a", ink: "#ffffff", sub: "#9fbfbb", accent: "#ffb703", onAccent: "#0d2b2a" },
+  },
+  {
     slug: "refclone", name: "ref-clone", company: "개인 작업 도구 · Claude Code 스킬", period: "2026.11",
     line: "에이전트에게 시안을 맡기면 늘 같은 두 개가 나왔다",
     theme: { bg: "#eef1f5", ink: "#0f172a", sub: "#526070", accent: "#2563eb", onAccent: "#ffffff" },

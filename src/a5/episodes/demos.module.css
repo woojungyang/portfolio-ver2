@@ -176,3 +176,32 @@
 .pickFoot p { margin: 0; font-size: 15px; color: #0f172a; }
 .pickGo { padding: 10px 18px; border: 0; border-radius: 999px; background: #0f172a; color: #fff; font: 600 14px/1 inherit; cursor: pointer; transition: transform 0.16s var(--e); }
 @media (max-width: 560px) { .pickBoard { grid-template-columns: repeat(3, 1fr); } .pickKit span { display: none; } }
+
+/* booking: grace + sparse demos */
+.grace, .sparse { --e: cubic-bezier(0.23, 1, 0.32, 1); padding: 24px; border-radius: 20px; background: #0d2b2a; color: #fff; }
+.graceTabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); }
+.graceTabs button { padding: 8px 14px; border: 0; border-radius: 999px; background: none; color: #9fbfbb; font: 600 14px/1 inherit; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, transform 0.16s var(--e); }
+.graceTabs button[aria-pressed="true"] { background: #ffb703; color: #0d2b2a; }
+.graceTabs button:active { transform: scale(0.97); }
+.graceTrack { position: relative; height: 72px; margin-top: 22px; border-radius: 12px; background: #0a2221; overflow: hidden; }
+.graceClose { position: absolute; left: 10px; top: 8px; font-size: 12px; color: #9fbfbb; z-index: 1; }
+.graceWin { position: absolute; inset: 0 auto 0 0; background: rgba(255, 183, 3, 0.24); transition: width 0.6s var(--e); }
+.graceSrv { position: absolute; bottom: 10px; transform: translateX(-50%); padding: 5px 9px; border-radius: 8px; background: #fff; color: #0d2b2a; font-size: 12px; white-space: nowrap; transition: left 0.25s var(--e), background-color 0.2s ease; }
+.graceSrv[data-late] { background: #ff8a8a; }
+.graceRange { display: grid; gap: 8px; margin-top: 18px; font-size: 14px; color: #cfe3e0; }
+.graceRange input { width: 100%; accent-color: #ffb703; }
+.graceOut { margin: 16px 0 0; font-size: 16px; font-weight: 700; color: #ffb703; }
+.graceOut[data-bad] { color: #ff8a8a; }
+.sparseArr { margin: 18px 0 0; font-size: 14px; color: #cfe3e0; }
+.sparseArr code { color: #ffb703; background: none; }
+.sparseList { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.sparseList li { display: flex; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); font-size: 15px; transition: background-color 0.25s ease, transform 0.3s var(--e); }
+.sparseList li b { font-weight: 600; color: #9fbfbb; }
+.sparseList li[data-on] b { color: #fff; }
+.sparseList li[data-wrong] { background: rgba(255, 138, 138, 0.18); transform: translateX(6px); }
+.sparseList li[data-wrong] b { color: #ffb3b3; }
+.sparseFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 18px; }
+.sparseFoot p { margin: 0; font-size: 15px; }
+.sparse .pickGo { background: #ffb703; color: #0d2b2a; }
+.sparse .pickGo:disabled { opacity: 0.5; cursor: default; }
+@media (max-width: 560px) { .sparseList li { flex-direction: column; gap: 4px; } }
