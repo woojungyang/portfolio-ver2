@@ -177,6 +177,47 @@ export default function DowhatCase() {
           그런데 생성된 화면은 헤더, 목록, 버튼 같은 <b>구성은 맞아도 기능 배치가 틀린</b> 경우가 많았어요. 단계가 늘수록 에이전트는 컨텍스트
           압축을 반복하다 중간에 멈췄고, 한 페이지에 수십 분이 걸렸습니다. 멈춘 지점마다 사람이 다시 이어 줘야 했죠.
         </p>
+        <h3 className={a.h3}>외부 스킬 7종은 한꺼번에 부르면 잡음이었어요</h3>
+        <p className={a.p}>
+          규약 말고도 공개된 디자인 스킬 7종을 붙였어요. Emil Kowalski 의 디자인 엔지니어링, Anthropic 의 frontend-design, Vercel 의 웹
+          디자인 가이드라인, 접근성 점검 같은 것들이에요. 처음(v5.4)에는 화면을 캡처해서 7종에 한꺼번에 보냈어요. 팀 문서에는 이 방식을
+          ‘원기옥’이라고 적어 두었는데, 결과는 저희 계약서를 모르는 일반론 진단이 쏟아지는 거였어요. 그래서 그 단계를 지웠습니다.
+        </p>
+        <p className={a.p}>
+          다음 버전(v5.5)에서는 스킬마다 부를 수 있는 전문가와 시점을 정했어요. 폼 전문가는 접근성 스킬만, 레이아웃 전문가는 간격과 위계 스킬만
+          불러요.
+        </p>
+        <Fig cap="v5.5 의 호출 표. 스킬 이름과 출처는 저장소의 skills-lock.json 그대로예요.">
+          <div className={a.dark}>
+            <table className={e.skillTable}>
+              <thead><tr><th>스킬</th><th>출처</th><th>부를 수 있는 전문가</th><th>언제</th></tr></thead>
+              <tbody>
+                {[
+  ["accessibility", "addyosmani/web-quality-skills", "폼 · 드로어 · 다이얼로그", "키보드 트랩, aria, 대비가 의심될 때"],
+  ["make-interfaces-feel-better", "jakubkrehel", "드로어 · 다이얼로그 · 팝오버 · 컴포넌트", "hover, 전환, 모서리 같은 마감을 정할 때"],
+  ["emil-design-eng", "emilkowalski/skill", "레이아웃 · 컴포넌트", "‘뭔가 어색한’ 디테일을 검토할 때"],
+  ["web-design-guidelines", "vercel-labs/agent-skills", "레이아웃 · 컴포넌트", "간격, 정렬, 타이포 일관성을 볼 때"],
+  ["frontend-design", "anthropics/skills", "레이아웃 · 총괄", "새 페이지의 위계를 잡을 때"],
+  ["ui-ux-pro-max", "nextlevelbuilder", "총괄 · 레이아웃", "조합안을 넓혀야 할 때"],
+  ["supanova-design-engine", "uxjoseph", "총괄", "랜딩, 홍보 페이지일 때만"],
+].map(([n, src, who, when]) => (
+                  <tr key={n}><td><code>{n}</code></td><td>{src}</td><td>{who}</td><td>{when}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Fig>
+        <p className={a.p}>
+          규칙도 같이 적었어요. 스킬의 답은 <b>참고(advisory)일 뿐이라 계약서와 부딪히면 버려요.</b> 한 번에 세 종까지만 부를 수 있고, 네 종 이상은{" "}
+          <code>skill_blast_dispatch</code>, 자기 영역 밖의 스킬을 부르면 <code>skill_scope_violation</code> 으로 실패 처리해요. 쓴 답에는{" "}
+          <code>source: skill:emil-design-eng</code> 처럼 출처를 달게 했어요. 6월 5일에는 skills-lock.json 을 커밋해 스킬마다 출처 저장소와
+          해시를 고정했어요. package-lock.json 과 같은 역할이에요. 남이 만든 지시문을 에이전트에 넣는 일이라, 원본이 몰래 바뀌어도 알 수 있어야
+          했어요.
+        </p>
+        <p className={a.p}>
+          이렇게 하니 잡음은 줄었어요. 하지만 결국 남은 질문은 같았어요. 스킬은 ‘좋은 UI’를 알지만 ‘저희 시스템에서 맞는 UI’는 몰라요. 좋은 조언을
+          하나 더 붙일수록 에이전트가 읽어야 할 양만 늘었습니다. 이게 아래에서 말할 결론으로 이어져요.
+        </p>
         <Fig cap="2026년의 흐름. 넉 달을 쌓은 1차 도구를 9월 15일에 전부 버렸습니다.">
           <div className={a.dark}>
             <ol className={a.timeline}>

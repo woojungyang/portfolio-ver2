@@ -289,3 +289,10 @@
   .hero[data-hero="split"] .heroArt, .hero[data-hero="split"] .heroArt > * { animation: none; }
   .code code[data-m] { transition: none; }
 }
+
+/* dowhat: external skill call table */
+.skillTable { width: 100%; border-collapse: collapse; font-size: 14px; color: #e5e8eb; }
+.skillTable th { text-align: left; font-weight: 600; color: #8b95a1; font-size: 13px; padding: 0 12px 10px 0; }
+.skillTable td { padding: 10px 12px 10px 0; border-top: 1px solid rgba(255, 255, 255, 0.08); vertical-align: top; word-break: keep-all; }
+.skillTable td code { color: #ffee00; background: none; font-size: 13px; }
+@media (max-width: 640px) { .skillTable th:nth-child(2), .skillTable td:nth-child(2) { display: none; } .skillTable { font-size: 13px; } }
