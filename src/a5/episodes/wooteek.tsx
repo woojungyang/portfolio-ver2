@@ -77,7 +77,7 @@ export const wooteek: Episode = {
   company: "개인 프로젝트",
   name: "WOOTEEK",
   period: "2024.05.16 – 2024.09.16",
-  title: ["넘기려고 끌었는데", "상품 페이지가 열렸다"],
+  title: ["클릭과 드래그를", "10px 로 나눈 이유"],
   crew: "1명 (기획 · 디자인 · 퍼블리싱 · 프론트엔드)",
   share: "100%",
   stack: ["React", "Redux Toolkit", "React Query", "Sass", "axios-mock-adapter", "faker", "Toss Payments", "react-slick"],

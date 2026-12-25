@@ -97,7 +97,7 @@ export const fitdoc: Episode = {
   company: "허그소프트",
   name: "FitDoc",
   period: "2022.10.17 – 2023.03.02 · 2023.10.11 – 2023.12.12",
-  title: ["웹에선 멀쩡한 표가", "앱에선 화면 밖으로 나갔다"],
+  title: ["에디터는 표를 저장했고,", "CSS 는 저장하지 않았다"],
   crew: "프론트엔드 1명, 백엔드 1명",
   share: "80%",
   stack: ["React", "React Native", "react-native-webview", "인앱 결제", "CKEditor 5", "react-query", "FullCalendar"],

@@ -80,7 +80,7 @@ export const onemove: Episode = {
   company: "아멕스지 코리아",
   name: "Onemove",
   period: "2025.01.24 – 2025.02.28",
-  title: ["0.5px 선을 그었는데", "모니터는 1px을 그렸다"],
+  title: ["레티나에선 0.5px,", "윈도우 모니터에선 1px"],
   crew: "프론트엔드 2명, 백엔드 1명",
   share: "40%",
   stack: ["Next.js", "TypeScript", "Tailwind CSS", "react-query", "shadcn/ui", "react-big-calendar"],

@@ -107,7 +107,7 @@ export const together: Episode = {
   company: "아멕스지 코리아",
   name: "같이운동",
   period: "2024.10.15 – 2025.02.28",
-  title: ["회원 파일 한 줄 고쳤는데", "강사 화면이 빨개졌다"],
+  title: ["지점 스키마가", "왜 회원 파일에 있어요?"],
   crew: "프론트엔드 2명, 백엔드 1명",
   share: "40%",
   stack: ["Next.js", "TypeScript", "zod", "Tailwind CSS", "react-query", "shadcn/ui", "ApexCharts", "react-big-calendar"],
