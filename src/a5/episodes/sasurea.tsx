@@ -102,7 +102,7 @@ export const sasurea: Episode = {
   company: "허그소프트",
   name: "사수래",
   period: "2023.02.21 – 2024.04.18",
-  title: ["말로만 정한 컨벤션은", "사람이 바뀌면 사라진다"],
+  title: ["같은 메뉴, 저장소 네 개,", "그리고 빠진 철자 하나"],
   crew: "퍼블리셔 1명, 프론트엔드 3명, 백엔드 1명",
   share: "35%",
   stack: ["React", "Redux", "react-query", "axios", "SCSS", "i18n", "CometChat", "ApexCharts"],

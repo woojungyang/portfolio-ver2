@@ -144,7 +144,7 @@ export const eventplus: Episode = {
   company: "허그소프트",
   name: "EventPlus",
   period: "2023.12.13 – 2024.02.22",
-  title: ["staleTime 을 0으로 해도", "숫자가 그대로였던 이유"],
+  title: ["staleTime: 0 인데", "숫자는 왜 그대로지?"],
   crew: "프론트엔드 2명, 백엔드 1명",
   share: "40%",
   stack: ["Next.js 13", "react-query 3", "axios", "SCSS", "CKEditor 5"],

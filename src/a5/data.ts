@@ -52,7 +52,7 @@ export const projects: Project[] = [
     name: "키오름성장의원",
     area: "고객용 웹",
     desc: "소아 성장클리닉의 반응형 병원 사이트입니다. 검색 노출과 예약 전환을 위해 SEO·구조화 데이터·모바일 로딩까지 혼자 설계하고 구현했습니다.",
-    url: "https://keyoreum.com/",
+    url: "",
     logo: "",
     stacks: ["Next.js", "TypeScript", "JSON-LD", "GTM·GA4", "네이버 애널리틱스"],
     year: "2025",

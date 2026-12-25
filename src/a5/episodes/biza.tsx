@@ -147,7 +147,7 @@ export const biza: Episode = {
   company: "허그소프트",
   name: "BIZA SWAP",
   period: "2022.04.07 – 2022.06.29",
-  title: ["돈이 오가는 버튼은", "언제 눌려도 되는가"],
+  title: ["Number() 눈에는", "두 숫자가 똑같았다"],
   crew: "프론트엔드 1명, 백엔드 1명",
   share: "80%",
   stack: ["Next.js 12", "axios", "SCSS", "react-i18next", "decimal.js"],

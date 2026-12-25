@@ -68,7 +68,7 @@ const DEVICE: Record<string, Device> = {
 };
 /** Addresses for the opened projects: /work/<slug>. */
 const SLUG: Record<string, string> = {
-  "09": "keyoreum",
+  "09": "clinic",
   "10": "dowhat",
   "01": "wooteek",
   "02": "onemove",

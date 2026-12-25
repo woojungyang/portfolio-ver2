@@ -11,6 +11,7 @@ import { useReveal } from "../case/motion";
 import s from "../case/story.module.css";
 import e from "./episode.module.css";
 import { EPISODES } from "./registry";
+import { COVERS } from "./covers";
 
 export type Line = { t: string; m?: "del" | "add" | "hit" | "bad" };
 export type Block =
@@ -206,13 +207,17 @@ export default function EpisodeCase({ ep }: { ep: Episode }) {
   const idx = EPISODES.findIndex((x) => x.slug === ep.slug);
   const prev = idx > 0 ? EPISODES[idx - 1] : null;
   const next = idx < EPISODES.length - 1 ? EPISODES[idx + 1] : null;
+  const t = EPISODES[idx]?.theme;
+  const themeVars = (t
+    ? { "--t-bg": t.bg, "--t-ink": t.ink, "--t-sub": t.sub, "--t-accent": t.accent, "--t-on": t.onAccent }
+    : {}) as React.CSSProperties;
+  const Cover = COVERS[ep.slug];
   return (
-    <div ref={ref} className={`${c.root} ${s.page} ${a.article}`}>
-      <header className={a.top}>
+    <div ref={ref} className={`${c.root} ${s.page} ${a.article}`} style={themeVars} data-ep={ep.slug}>
+      <header className={`${a.top} ${e.topThemed}`}>
         <i className={a.progress} aria-hidden="true" />
-        <a className={a.logo} href="/">
-          <i />
-          양우정 · 사례
+        <a className={e.word} href="/">
+          양우정<span>프론트엔드 개발자</span>
         </a>
         <nav>
           <a href="/case">전체 사례</a>
@@ -220,13 +225,19 @@ export default function EpisodeCase({ ep }: { ep: Episode }) {
         </nav>
       </header>
 
+      <div className={e.hero}>
+        <div className={e.heroIn}>
+          <div className={e.heroText}>
+            <p className={e.heroCo}>{ep.company} · {ep.name} · {ep.period}</p>
+            <h1 className={e.heroTitle}>
+              <span>{ep.title[0]}</span> <span>{ep.title[1]}</span>
+            </h1>
+          </div>
+          {Cover && <div className={e.heroArt}><Cover /></div>}
+        </div>
+      </div>
+
       <main className={a.col}>
-        <p className={e.kicker}>{ep.company} · {ep.name}</p>
-        <h1 className={a.title}>
-          <span>{ep.title[0]}</span> <span>{ep.title[1]}</span>
-        </h1>
-        <p className={a.byline}>양우정 · 프론트엔드</p>
-        <p className={a.date}>{ep.period}</p>
         <div className={e.meta}>
           <div><span>투입</span><b>{ep.crew}</b></div>
           <div><span>기여도</span><b>{ep.share}</b></div>

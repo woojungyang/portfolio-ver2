@@ -101,7 +101,7 @@ export const clinic: Episode = {
   company: "스타닥",
   name: "병원 브랜드 웹사이트",
   period: "2025.05 – 2025.09",
-  title: ["마케팅 회사에서", "개발자의 KPI는 검색 순위였다"],
+  title: ["크롤러 눈에는", "빈 페이지였던 병원 사이트"],
   crew: "프론트엔드 1명 (본인), 디자이너 · 마케터 협업",
   share: "100%",
   stack: ["Next.js 15 App Router", "TypeScript", "Tailwind CSS 4", "zod 4", "react-query 5", "next/image", "next/font"],
