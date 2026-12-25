@@ -15,7 +15,7 @@ export const EPISODES: EpisodeMeta[] = [
     theme: { bg: "#0d2b2a", ink: "#ffffff", sub: "#9fbfbb", accent: "#ffb703", onAccent: "#0d2b2a" },
   },
   {
-    slug: "waiting", name: "온라인 줄서기 · 다이닝 예약", company: "두왓", period: "2026.02 – 2026.12",
+    slug: "waiting", name: "호텔 온라인 줄서기", company: "두왓", period: "2026.02 – 2026.09",
     line: "‘운영하지 않습니다’ 자리에 ‘가능합니다’가 들어 있었다",
     theme: { bg: "#f2f3ef", ink: "#14171a", sub: "#5b6168", accent: "#0f8a4f", onAccent: "#ffffff" },
   },

@@ -1,11 +1,10 @@
-// Hotel guest web at Dowhat: remote waiting (online queue) + new dining reservation flow.
-// Source: commits exported from the company machine (2026-12-25). Only the commits that carry the
-// user's Claude co-author line are used (48 in the guest web repo, 45 in the dining/table repo);
-// numbered-message commits in the same repos are treated as someone else's and left out.
-// Quoted: 11cfcbeb (checkOutletClosed + KOR string), 6c2feb25 · bb627059 (value bugs, +1),
-// 101e7d77 → 608775fe → 5e658123 (special code sync), ec3208f2 → 5215eeda (reservation number),
-// 34528914 (default date), 441f9527 (payment return), 984c7d03…b0d78eb9 (z-index/max-height).
-// Hotel, outlet, PG domains, keys and people are left out.
+// Hotel guest web at Dowhat: remote waiting (online queue) for hotel guests.
+// Source: commits exported from the company machine (2026-12-25). Only the 48 commits carrying the
+// user's Claude co-author line in the guest web repo are used; numbered-message commits and the dining
+// repo are someone else's work (user: "다이닝은 내가 한 게 없어, 퍼블리셔도 따로") and are left out.
+// Quoted: 11cfcbeb (checkOutletClosed + KOR string), 6c2feb25 · bb627059 (value bugs, +1), 4f8dd1dc (ordinal),
+// 101e7d77 → 608775fe → 5e658123 (special code sync), 8f559373 (GA params), 984c7d03…b0d78eb9.
+// Hotel names, outlet codes, domains, keys and people are left out.
 import { useState } from "react";
 import type { Episode } from "./EpisodeCase";
 import d from "./demos.module.css";
@@ -57,51 +56,17 @@ function OutletDemo() {
   );
 }
 
-/* Demo 2: default date is today, but today is not bookable */
-const DAYS = [
-  { d: 24, w: "목", ok: false },
-  { d: 25, w: "금", ok: true },
-  { d: 26, w: "토", ok: true },
-  { d: 27, w: "일", ok: false },
-  { d: 28, w: "월", ok: true },
-];
-function DateDemo() {
-  const [fixed, setFixed] = useState(false);
-  const sel = fixed ? 25 : 24;
-  return (
-    <div className={d.queue}>
-      <div className={d.graceTabs} role="group" aria-label="버전">
-        <button type="button" aria-pressed={!fixed} onClick={() => setFixed(false)}>수정 전 · 오늘</button>
-        <button type="button" aria-pressed={fixed} onClick={() => setFixed(true)}>수정 후 · 첫 예약 가능일</button>
-      </div>
-      <ul className={d.qCal}>
-        {DAYS.map((x) => (
-          <li key={x.d} data-off={!x.ok || undefined} data-sel={x.d === sel || undefined}>
-            <small>{x.w}</small>
-            <span>{x.d}</span>
-          </li>
-        ))}
-      </ul>
-      <p className={d.qNote}>
-        {fixed
-          ? "기본 선택은 예약 가능한 날 중에서만 골라요. 원이 검정으로 보여요."
-          : "오늘(24일)은 당일 예약이 안 되는 날이에요. selected 와 disabled 가 같이 붙어 검정 원이 반투명 회색이 됐어요."}
-      </p>
-    </div>
-  );
-}
-
 export const waiting: Episode = {
   slug: "waiting",
   company: "두왓",
-  name: "호텔 고객 웹 (온라인 줄서기 · 다이닝 예약)",
-  period: "2026.02 – 2026.12",
+  name: "호텔 고객 웹 · 온라인 줄서기",
+  period: "2026.02 – 2026.09",
   title: ["‘운영하지 않습니다’ 자리에", "‘가능합니다’\u2060가 들어 있었다"],
   crew: "같은 기간 커밋한 사람 4명 (본인 포함)",
-  share: "이 글에 쓴 본인 커밋 93건",
-  stack: ["React", "Vite", "zustand", "i18next", "react-datepicker", "Swiper", "GA4"],
+  share: "이 글에 쓴 본인 커밋 48건",
+  stack: ["React", "Vite", "zustand", "i18next", "Swiper", "Firebase Analytics (GA4)"],
   intro: [
-    "호텔 투숙객이 휴대폰으로 쓰는 웹이에요. 2월부터는 객실에서 레스토랑 대기를 거는 온라인 줄서기를, 3월부터는 레스토랑 예약 흐름을 새로 만들었어요. 두 저장소에는 다른 분의 커밋도 섞여 있어서, 이 글은 제 커밋 93건(줄서기 48 · 다이닝 45)만 다뤄요.",
+    "호텔 투숙객이 휴대폰으로 쓰는 웹이에요. 2026년 2월부터 객실에서 레스토랑 대기를 거는 온라인 줄서기를 만들었어요. 이 저장소에는 다른 분의 커밋도 섞여 있어서, 이 글은 제 커밋 48건만 다뤄요.",
     "줄서기는 기능이 단순해 보여요. 업장 목록을 보고, 열려 있으면 대기를 걸고, 내 순서를 봐요. 그런데 ‘열려 있다’를 판단하는 규칙 하나가 순서를 잘못 타고 있었어요. 아래 스위치를 바꿔 보세요.",
   ],
   blocks: [
@@ -211,59 +176,50 @@ export const waiting: Episode = {
       t: "p",
       c: "두 커밋의 diff 는 같은 원본 파일(index 6acf5b7e)에서 출발해요. 4월 수정이 8월에 작업한 브랜치에는 들어가 있지 않았던 걸로 보여요. 그 사이 7월에 비투숙객 진입이 생겨서, 같은 동기화를 다시 붙일 때는 ‘투숙객이 아니면 건너뛴다’는 조건이 새로 필요했어요. 한 번 고친 버그가 브랜치 사이에서 사라진 거라, 지금이라면 4월에 이 동기화를 테스트로 남겼을 거예요. 그랬다면 8월 브랜치에서 테스트가 먼저 실패했을 거예요.",
     },
-    { t: "h2", c: "완료 화면의 예약번호는 고객이 모르는 번호였어요" },
+    { t: "h3", c: "‘+1’ 이 맞는 자리도 있었어요" },
     {
       t: "p",
-      c: "다이닝 쪽 이야기예요. 4월에 레스토랑 예약 흐름을 새로 만들었어요(8e6e4083, 80개 파일). QA 대응 커밋에서 완료 화면의 예약번호를 하루 사이에 두 번 고쳤어요.",
+      c: "대기번호의 +1 은 지웠지만, 같은 카드에 남아야 하는 +1 도 있어요. ‘내 앞에 두 팀’이면 나는 세 번째예요. 앞 팀 수에 1을 더하고 ‘번째’를 붙이던 코드는 한국어에서는 맞았지만, 숫자 뒤에 번역어를 이어 붙이는 방식은 영어에 맞지 않았어요. 영어는 1st, 2nd, 3rd, 11th 처럼 숫자마다 접미사가 달라요.",
     },
     {
       t: "diff",
-      title: "Step4ReservationInfo.jsx · 예약 생성 응답",
-      labels: ["ec3208f2 · 4월 16일", "5215eeda · 4월 17일"],
+      title: "src/pages/main_page/components/remote_waiting/RemoteWaitingCard.jsx",
+      labels: ["수정 전", "4f8dd1dc · 2026-03-06"],
       before: [
-        { t: "reservationNum: res.result_data.reservation_num || '',", m: "del" },
-        { t: "reservationNum: res.result_data.reservation_id || '',", m: "add" },
-        { t: "// 값이 오는 필드로 바꿨다 — 하지만 이건" },
+        { t: "(item.waiting_team_ahead ?? 0) + 1 + i18n.t('번째')", m: "del" },
+        { t: "{item.waiting_number}{i18n.t('번')}", m: "del" },
       ],
       after: [
-        { t: "// sendReservation 의 reservation_id 는 내부 ID", m: "hit" },
-        { t: "// → info API 에서 실제 예약번호를 가져온다" },
-        { t: "const resvInfo = res.result_data.direct_booking_reservation_info;", m: "add" },
-        { t: "resvInfo?.reservation_num || resvInfo?.reservation_id || …", m: "add" },
+        { t: "formatWaitingOrder((item?.waiting_team_ahead ?? 0) + 1)", m: "add" },
+        { t: "i18n.t('{{n}}번', { n: item?.waiting_number ?? 0 })", m: "add" },
       ],
-      cap: "예약 생성 응답에는 reservation_num 이 없었던 걸로 보여요. 값이 있는 reservation_id 로 바꿨더니 화면은 채워졌지만, 그건 고객이 조회에 쓰는 번호가 아니었어요.",
+      cap: "숫자와 단어를 문자열로 이어 붙이지 않고, 숫자를 받는 번역 문구와 서수 헬퍼로 바꿨어요. 같은 ‘몇 번’이라도 대기번호는 서버 값 그대로, 순서는 앞 팀 수 + 1 이에요.",
+    },
+    { t: "h3", c: "로그인하지 않은 손님은 분석에 잡히지 않았어요" },
+    {
+      t: "p",
+      c: "9월에는 GA 이벤트를 고쳤어요(8f559373). 언어와 로그인 상태를 모든 이벤트에 공통으로 붙여야 했는데 두 군데가 빠져 있었어요. 하나는 호출 위치예요. 사용자 속성을 투숙객 인증이 끝난 팝업에서만 세팅해서, 인증 전 세션에는 로그인 상태도 언어도 붙지 않았어요. 인증하지 않은 손님이 어디서 이탈하는지는 아예 볼 수 없었던 거예요. 앱 진입 시 한 번, 첫 이벤트보다 먼저 세팅하게 옮겼어요.",
     },
     {
       t: "p",
-      c: "첫 수정은 ‘빈 칸을 채운다’에서 멈췄어요. 이름이 비슷하고 값이 들어 있으니 맞는 줄 알았어요. 그런데 내부 ID 라면 고객이 예약 조회 창에 넣을 번호가 아니에요. 받아 적은 번호로 예약을 못 찾는 상황이 될 수 있었어요. 다음 날 예약 조회 API 를 따로 불러 진짜 예약번호를 받아 오게 바꿨어요. 화면에 값이 보이는지가 아니라, 그 값으로 다음 행동(예약 조회)이 되는지를 확인했어야 했어요.",
-    },
-    { t: "h3", c: "오늘을 기본으로 골랐는데, 오늘은 예약이 안 되는 날이었어요" },
-    { t: "demo", el: <DateDemo /> },
-    {
-      t: "p",
-      c: "날짜 단계의 기본값은 ‘운영 시작일과 오늘 중 늦은 날’이었어요(aa824245). 그런데 당일 예약을 막아 둔 상품이면 그날은 비활성이에요. react-datepicker 는 selected 와 disabled 를 둘 다 적용해서, 검정 선택 원에 opacity 0.5 가 겹쳐 회색으로 보였어요(34528914). 기본값을 정할 때도 ‘예약 가능일 목록 안에서만’ 고르게 getDefaultBookingDate 로 묶었어요. 선택된 값은 항상 선택 가능한 값이어야 한다는 걸, 기본값을 정하는 코드도 지켜야 했어요.",
-    },
-    { t: "h3", c: "결제하고 돌아오니 첫 화면이었어요" },
-    {
-      t: "p",
-      c: "12월에는 다이닝 결제 복귀를 고쳤어요(441f9527). 결제창에서 돌아오는 주소가 예약 흐름의 첫 화면이라, 결제 승인과 예약 생성 단계를 거치지 않고 저장해 둔 결제 정보가 지워졌어요. 복귀 주소에 ?step=4 까지 남기고, 공용 레이아웃이 쿼리를 지우지 않게 했어요. 성공이면 승인 → 예약 생성 → 완료로, 실패면 토스트를 띄우고 4단계에 머물러요. 그 사이에는 전체 로딩을 보여 줘요. 부킹엔진 결제창 이야기와 같은 결론이에요. 결제는 ‘돌아온 뒤 무엇을 하는가’까지가 한 흐름이에요.",
+      c: "다른 하나는 이름이에요. 설계서에는 파라미터 이름이 language 였는데, 이건 gtag 가 예약해 둔 필드라 커스텀 파라미터로 보내면 GA 가 자체 언어 값으로 흡수해 버려요. 그래서 ui_language 로 이름을 바꿔 보냈어요. 설계서대로 보냈는데 데이터가 안 보이는 경우였어요.",
     },
     { t: "h2", c: "AI 와 같이 했고, 숫자로 맞춘 날도 있었어요" },
     {
       t: "p",
-      c: "이 글의 커밋 93건은 모두 Claude 공동 작성 표기가 있어요. 잘된 것만 있진 않아요. 2월 25일에는 바텀시트 하나를 같은 날 네 번 고쳤어요. z-index 를 99 에서 201 로, max-height 를 80vh → 70vh → 65vh 로. 화면을 보며 숫자를 맞춘 기록이에요. 예약 조회 창에는 CSS 스코프 문제를 피하려고 인라인 스타일을 통째로 넣었고(5215eeda), 모바일 갤러리는 display:none 을 인라인으로 걸었어요(ecb61dd4). 그때는 QA 마감이 먼저였어요.",
+      c: "이 글의 커밋 48건은 모두 Claude 공동 작성 표기가 있어요. 잘된 것만 있진 않아요. 2월 25일에는 바텀시트 하나를 같은 날 네 번 고쳤어요. z-index 를 99 에서 201 로, max-height 를 80vh → 70vh → 65vh 로. 화면을 보며 숫자를 맞춘 기록이에요. 원인을 찾기보다 맞을 때까지 값을 바꾼 거라, 지금이라면 쌓임 순서를 토큰 몇 단계로 정해 두고 거기서 고르겠어요.",
     },
     {
       t: "p",
-      c: "이 저장소들에서 배운 게 부킹엔진으로 이어졌어요. 7월 이후 커밋은 본문에 원인과 재현 조건이 적혀 있어요. 캘린더 회색 원(34528914), 스페셜 코드 가드(5e658123)처럼요. 10월에 시작한 부킹엔진에서는 거기에 수치와 테스트를 붙였어요.",
+      c: "이 저장소에서 배운 게 부킹엔진으로 이어졌어요. 7월 이후 커밋은 본문에 원인과 재현 조건이 적혀 있어요. 스페셜 코드 가드(5e658123), GA 예약 필드(8f559373)처럼요. 10월에 시작한 부킹엔진에서는 거기에 수치와 테스트를 붙였어요.",
     },
     { t: "h2", c: "공통점" },
     {
       t: "causes",
       items: [
-        <><b>서버와 화면이 같은 것을 다르게 불렀어요.</b> INFANT 와 BABY, 0부터와 1부터, reservation_id 와 reservation_num, 응답의 result_data 한 겹.</>,
-        <><b>조건을 덧붙이기만 하고 순서를 정하지 않았어요.</b> 운영 스위치와 자동 오픈, 기본 날짜와 예약 가능일. ‘무엇이 이기는가’가 코드 순서에 묻혀 있었어요.</>,
-        <><b>‘보인다’를 ‘된다’로 착각했어요.</b> 예약번호 칸은 채워졌고, 닫힘 판정은 맞았지만 문구는 ‘가능합니다’였어요.</>,
+        <><b>서버와 화면이 같은 것을 다르게 불렀어요.</b> INFANT 와 BABY, 서버 번호와 화면의 +1, 응답의 result_data 한 겹, 설계서의 language 와 gtag 의 language.</>,
+        <><b>조건을 덧붙이기만 하고 순서를 정하지 않았어요.</b> 운영 스위치와 자동 오픈 중 ‘무엇이 이기는가’가 코드 순서에 묻혀 있었어요.</>,
+        <><b>‘보인다’를 ‘된다’로 착각했어요.</b> 닫힘 판정은 맞았지만 문구는 ‘가능합니다’였고, 이벤트는 나갔지만 인증 전 손님에게는 속성이 붙지 않았어요.</>,
       ],
     },
     { t: "h2", c: "지금 다시 한다면" },
@@ -271,12 +227,12 @@ export const waiting: Episode = {
       t: "p",
       c: "서버 응답부터 타입으로 받겠어요. JavaScript 저장소라도 JSDoc 이나 zod 스키마 하나면 BABY_CHAIR, special_code_list 경로 같은 오타는 첫 실행에서 드러나요. 업장 열림 판정은 입력 조합 표를 기획과 먼저 맞추고 그 표를 테스트로 두겠어요. 번역 파일은 키와 값의 뜻이 반대인지까지는 못 잡더라도, ‘운영하지 않습니다’ 키에 ‘가능’이 들어가면 걸리는 간단한 검사 정도는 붙일 수 있어요.",
     },
-    { t: "quote", c: "판정은 맞았는데 문구가 틀렸고, 칸은 채웠는데 번호가 틀렸다. 화면에 뭔가 보이는 것과 고객이 그걸로 다음 일을 할 수 있는 건 다른 문제였다." },
+    { t: "quote", c: "판정은 맞았는데 문구가 틀렸고, 번호는 나왔는데 하나가 밀려 있었다. 화면에 뭔가 보이는 것과 손님이 그걸 믿을 수 있는 건 다른 문제였다." },
     {
       t: "lessons",
       items: [
         ["‘무조건’은 닫힘 쪽에", "관리자가 끈 스위치를 이기는 조건이 있으면 안 돼요. 우선순위는 표로 먼저 정해요."],
-        ["값이 아니라 쓰임을 확인", "예약번호는 화면에 보이는 게 아니라 조회가 돼야 맞는 거예요."],
+        ["같은 숫자도 출처를 확인", "서버가 준 번호는 그대로, 화면이 계산한 순서는 계산식으로. 둘을 섞으면 +1 이 엉뚱한 곳에 붙어요."],
         ["고친 버그는 테스트로 남기기", "브랜치 사이에서 수정이 사라져도 테스트가 먼저 알려 줘요."],
       ],
     },
@@ -284,13 +240,12 @@ export const waiting: Episode = {
     {
       t: "evidence",
       items: [
-        ["회사 컴퓨터에서 추출한 커밋 (2026-12-25)", "Claude 공동 작성 표기가 있는 본인 커밋만: 고객 웹 48건 · 다이닝 45건"],
+        ["회사 컴퓨터에서 추출한 커밋 (2026-12-25)", "Claude 공동 작성 표기가 있는 본인 커밋 48건 (같은 저장소의 다른 커밋은 제외)"],
         ["커밋 11cfcbeb (2026-03-23)", "checkOutletClosed 규칙 순서 · 한국어 문구 값 오류"],
         ["커밋 6c2feb25 · bb627059 (2026-02-19, 03-04)", "INFANT_CHAIR · 부정 연산자 · 상태 라벨 맵 · 대기번호 +1"],
         ["커밋 101e7d77 → 608775fe → 5e658123", "스페셜 코드 동기화 · 비투숙객 진입 · 투숙객 가드와 반환값 전달"],
-        ["커밋 ec3208f2 → 5215eeda (2026-04-16 – 17)", "reservation_id 는 내부 ID · 예약 조회 API 로 예약번호"],
-        ["커밋 aa824245 · 34528914 · 441f9527", "기본 날짜 · selected+disabled 회색 원 · 결제 복귀 ?step=4"],
-        ["커밋 984c7d03 · 33e0d2b3 · 528aaa89 · b0d78eb9 · ecb61dd4", "같은 날 숫자 조정 네 번 · 인라인 우회"],
+        ["커밋 4f8dd1dc · 8f559373", "영어 서수 · GA 공통 파라미터 호출 위치와 예약 필드"],
+        ["커밋 984c7d03 · 33e0d2b3 · 528aaa89 · b0d78eb9", "같은 날 z-index · max-height 조정 네 번"],
       ],
     },
   ],
