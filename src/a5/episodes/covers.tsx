@@ -235,7 +235,26 @@ function Booking() {
   );
 }
 
+/* waiting: a queue ticket whose number and notice disagree, then get fixed */
+function Waiting() {
+  const step = useTick(1200, 4);
+  const fixed = step >= 2;
+  return (
+    <div className={k.tix}>
+      <p className={k.tixHead}>온라인 줄서기 · 내 순서</p>
+      <p className={k.tixNum}>
+        <b key={fixed ? "a" : "b"}>{fixed ? 1 : 2}</b>번
+      </p>
+      <p className={k.tixMsg} data-bad={!fixed || undefined}>
+        {fixed ? "현재는 온라인 대기를 운영하지 않습니다" : "온라인 줄서기가 가능합니다\""}
+      </p>
+      <span className={k.tixTag}>{fixed ? "수정 후" : "수정 전"}</span>
+    </div>
+  );
+}
+
 export const COVERS: Record<string, () => JSX.Element> = {
+  waiting: Waiting,
   booking: Booking,
   refclone: RefClone,
   clinic: Clinic,

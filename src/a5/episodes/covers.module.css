@@ -150,3 +150,14 @@
 .payOut { margin: 14px 0 0; font-size: 16px; font-weight: 700; color: #ffb703; transition: color 0.2s ease; }
 .payOut[data-bad] { color: #ff8a8a; }
 @media (prefers-reduced-motion: reduce) { .payWin, .paySrv { transition: none; } }
+
+/* waiting cover */
+.tix { --e: cubic-bezier(0.23, 1, 0.32, 1); position: relative; width: min(360px, 100%); padding: 26px 24px; border-radius: 22px; background: #fff; color: #14171a; box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 18px 40px -24px rgba(0,0,0,.35); }
+.tixHead { margin: 0; font-size: 14px; color: #5b6168; }
+.tixNum { margin: 10px 0 0; font-size: 22px; font-weight: 700; }
+.tixNum b { display: inline-block; font-size: 88px; line-height: 1; letter-spacing: -0.04em; animation: tixIn 0.5s var(--e) both; }
+.tixMsg { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; background: #e9f6ef; color: #0f8a4f; font-size: 14px; font-weight: 600; transition: background-color 0.25s ease, color 0.25s ease; }
+.tixMsg[data-bad] { background: #fdecea; color: #c2382b; }
+.tixTag { position: absolute; top: 22px; right: 22px; padding: 4px 10px; border-radius: 999px; background: #14171a; color: #fff; font-size: 12px; }
+@keyframes tixIn { from { opacity: 0; transform: translateY(14px) scale(0.96); filter: blur(3px); } }
+@media (prefers-reduced-motion: reduce) { .tixNum b { animation: none; } }

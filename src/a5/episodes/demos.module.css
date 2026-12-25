@@ -205,3 +205,31 @@
 .sparse .pickGo { background: #ffb703; color: #0d2b2a; }
 .sparse .pickGo:disabled { opacity: 0.5; cursor: default; }
 @media (max-width: 560px) { .sparseList li { flex-direction: column; gap: 4px; } }
+
+/* waiting: outlet rule demo + date demo */
+.queue { --e: cubic-bezier(0.23, 1, 0.32, 1); padding: 24px; border-radius: 20px; background: #fff; color: #14171a; border: 1px solid #e3e5e0; }
+.queue .graceTabs { background: #eef0ec; }
+.queue .graceTabs button { color: #5b6168; }
+.queue .graceTabs button[aria-pressed="true"] { background: #0f8a4f; color: #fff; }
+.qCtl { display: grid; gap: 10px; }
+.qRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 15px; }
+.qSw { position: relative; width: 48px; height: 28px; flex: none; border: 0; border-radius: 999px; background: #cfd3cc; cursor: pointer; transition: background-color 0.2s ease; }
+.qSw i { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform 0.25s var(--e); }
+.qSw[aria-checked="true"] { background: #0f8a4f; }
+.qSw[aria-checked="true"] i { transform: translateX(20px); }
+.qSw:active i { transform: scale(0.92); }
+.qSw[aria-checked="true"]:active i { transform: translateX(20px) scale(0.92); }
+.qOut { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+.qOut > div { padding: 14px 16px; border-radius: 14px; background: #f4f5f2; transition: background-color 0.25s ease, transform 0.3s var(--e); }
+.qOut > div[data-diff] { background: #fdecea; transform: translateY(-2px); }
+.qOut small { display: block; font-size: 12px; color: #5b6168; }
+.qOut b { display: block; margin-top: 6px; font-size: 20px; color: #0f8a4f; transition: color 0.2s ease; }
+.qOut b[data-closed] { color: #c2382b; }
+.qNote { margin: 14px 0 0; font-size: 14px; color: #5b6168; }
+.qCal { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 18px 0 0; padding: 0; }
+.qCal li { display: grid; justify-items: center; gap: 6px; font-size: 13px; color: #5b6168; }
+.qCal li span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; font-size: 16px; font-weight: 600; color: #14171a; transition: background-color 0.25s ease, color 0.25s ease; }
+.qCal li[data-off] span { opacity: 0.5; text-decoration: line-through; }
+.qCal li[data-sel] span { background: #14171a; color: #fff; }
+@media (max-width: 480px) { .qOut { grid-template-columns: 1fr; } }
+@media (hover: hover) { .qSw:hover { filter: brightness(0.97); } }
