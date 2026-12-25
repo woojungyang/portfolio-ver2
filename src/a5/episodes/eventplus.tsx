@@ -80,7 +80,7 @@ function CacheDemo() {
   return (
     <div className={e.demo}>
       <div className={e.demoHead}>
-        <span className={e.demoTitle}>행사 관리 — 단계를 넘겨 보세요</span>
+        <span className={e.demoTitle}>행사 관리: 단계를 넘겨 보세요</span>
         <div className={e.seg} role="group" aria-label="query key 방식">
           <button type="button" aria-pressed={mode === "url"} onClick={() => reset("url")}>당시: URL = key</button>
           <button type="button" aria-pressed={mode === "unit"} onClick={() => reset("unit")}>바꾼 뒤: 도메인 key</button>
@@ -159,11 +159,11 @@ export const eventplus: Episode = {
       code: [
         { t: "new QueryClient({ defaultOptions: { queries: { retry: 0, refetchOnWindowFocus: false } } })", m: "bad" },
         { t: "" },
-        { t: "// 2. Navigation.js — 레이아웃에 항상 떠 있는 사이드바" },
+        { t: "// 2. Navigation.js: 레이아웃에 항상 떠 있는 사이드바" },
         { t: "const { body: events } = useAdminEventsQuery({ state, limit: 1, offset: 1 })", m: "bad" },
         { t: "<span>{events?.stateCount?.[naviItem.count]}</span>" },
         { t: "" },
-        { t: "// 3. processing-bid/[id]/index.js — 상세 화면" },
+        { t: "// 3. processing-bid/[id]/index.js: 상세 화면" },
         { t: "const { body: event, refetch } = useAdminEventQuery(id, { queryKey: 'event' })" },
         { t: "// 단계 변경 PATCH 뒤 → eventReload={refetch}", m: "bad" },
       ],
@@ -233,7 +233,7 @@ export const eventplus: Episode = {
       c: (
         <>
           <code>invalidateQueries</code> 는 key 배열의 <b>앞부분이 같은</b> 쿼리를 한꺼번에 무효화해요. 그런데 첫 칸이 URL 문자열이면, ‘행사와 관련된 것 전부’를
-          한 번에 가리킬 수가 없습니다. 목록은 <code>'/api/v1/admin/events'</code>, 상세는 <code>'/api/v1/admin/events/12'</code> — 사람 눈엔 같은 도메인이지만
+          한 번에 가리킬 수가 없습니다. 목록은 <code>'/api/v1/admin/events'</code>, 상세는 <code>'/api/v1/admin/events/12'</code> 예요. 사람 눈엔 같은 도메인이지만
           배열 비교에선 전혀 다른 첫 칸이에요. 같은 목록 URL 도 params 가 다르면 다른 key 가 됩니다. 사이드바(<code>offset: 1</code>)와 상세 화면 안의 개수 조회(
           <code>offset: -1</code>)도 같은 엔드포인트인데 서로 다른 캐시였어요.
         </>
@@ -244,7 +244,7 @@ export const eventplus: Episode = {
       items: [
         <><b>계기가 없었어요.</b> staleTime 0 은 표시일 뿐이고, 사이드바는 다시 마운트되지도, 포커스로 다시 가져오지도 않았어요.</>,
         <><b>refetch 의 범위가 좁았어요.</b> 상세 화면의 refetch 는 상세 key 하나만 다시 가져왔어요.</>,
-        <><b>key 가 갱신 단위를 담지 못했어요.</b> URL 이 첫 칸이라, 함께 바뀌는 데이터(목록 · 개수 · 상세)를 한 번에 무효화할 수 없었어요.</>,
+        <><b>key 가 갱신 단위를 담지 못했어요.</b> URL 이 첫 칸이라, 함께 바뀌는 데이터(목록, 개수, 상세)를 한 번에 무효화할 수 없었어요.</>,
       ],
     },
     { t: "h2", c: "고를 수 있었던 방법들" },
@@ -253,13 +253,13 @@ export const eventplus: Episode = {
       items: [
         ["창 포커스 refetch 를 켠다.", "다른 탭에 갔다 오는 경우만 해결돼요. 같은 화면에서 단계를 넘기는 이 문제에는 계기가 되지 못해요."],
         ["사이드바를 주기적으로 다시 가져온다.", "refetchInterval 이면 숫자는 언젠가 맞지만, 넘긴 직후엔 여전히 틀리고 모든 관리자가 계속 요청을 보내요."],
-        ["캐시 값을 직접 고친다.", "setQueryData 로 개수를 ±1 하면 빠르지만, 서버의 단계 규칙(취소 · 정지 등)을 프론트에서 다시 구현해야 해요."],
-        ["key 를 도메인 단위로 바꾸고, 변경 뒤 무효화한다.", "‘행사’에 속한 목록 · 개수 · 상세가 같은 앞부분을 갖게 하면, 변경 한 번에 관련 캐시를 한꺼번에 무효화할 수 있어요. 이 방법을 골랐습니다."],
+        ["캐시 값을 직접 고친다.", "setQueryData 로 개수를 ±1 하면 빠르지만, 서버의 단계 규칙(취소, 정지 등)을 프론트에서 다시 구현해야 해요."],
+        ["key 를 도메인 단위로 바꾸고, 변경 뒤 무효화한다.", "‘행사’에 속한 목록과 개수, 상세가 같은 앞부분을 갖게 하면, 변경 한 번에 관련 캐시를 한꺼번에 무효화할 수 있어요. 이 방법을 골랐습니다."],
       ],
     },
     {
       t: "p",
-      c: "React Query 의 캐싱 원리와 staleTime · query key 의 역할을 기준으로 지금 구조의 문제를 정리해 공유하고, key 를 엔드포인트가 아니라 행사 단계와 페이지 특성에 맞춰 붙이도록 컨벤션을 다시 정했어요. 데이터를 바꾼 뒤에는 invalidateQueries 로 관련 캐시를 무효화하고, 단계 전환 경로마다 숫자가 맞게 바뀌는지 시나리오로 확인했습니다.",
+      c: "React Query 의 캐싱 원리와 staleTime 과 query key 의 역할을 기준으로 지금 구조의 문제를 정리해 공유하고, key 를 엔드포인트가 아니라 행사 단계와 페이지 특성에 맞춰 붙이도록 컨벤션을 다시 정했어요. 데이터를 바꾼 뒤에는 invalidateQueries 로 관련 캐시를 무효화하고, 단계 전환 경로마다 숫자가 맞게 바뀌는지 시나리오로 확인했습니다.",
     },
     { t: "quote", c: "query key 는 데이터를 찾는 주소가 아니라, 함께 버려야 할 데이터를 묶는 이름이다." },
     { t: "h2", c: "지금 다시 한다면" },
@@ -277,7 +277,7 @@ export const eventplus: Episode = {
     {
       t: "lessons",
       items: [
-        ["staleTime 은 시점이 아니라 자격", "stale 은 ‘다시 가져와도 된다’는 뜻이고, 실제로 가져오는 건 마운트 · 포커스 · 재연결 · 주기 · 무효화 같은 계기예요."],
+        ["staleTime 은 시점이 아니라 자격", "stale 은 ‘다시 가져와도 된다’는 뜻이고, 실제로 가져오는 건 마운트, 포커스, 재연결, 주기, 무효화 같은 계기예요."],
         ["key 는 갱신 단위", "같은 엔드포인트라도 함께 바뀌는 단위가 다르면 key 가 달라야 하고, 함께 바뀌는 것들은 앞부분을 공유해야 해요."],
         ["오래 사는 컴포넌트를 조심한다", "레이아웃의 사이드바처럼 다시 마운트되지 않는 곳은 마운트 계기에 기댈 수 없어요."],
       ],

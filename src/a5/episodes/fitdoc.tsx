@@ -102,7 +102,7 @@ export const fitdoc: Episode = {
   share: "80%",
   stack: ["React", "React Native", "react-native-webview", "인앱 결제", "CKEditor 5", "react-query", "FullCalendar"],
   intro: [
-    "운동관리사(핏닥터)가 방문 진단을 하고 개인 맞춤 운동 처방전(운동 리포트)을 쓰면, 회원은 앱에서 그 리포트를 받아 보는 서비스예요. 회원용 React Native 앱과 웹 어드민 3종(슈퍼 · 기업 · 의사)을 프론트엔드 한 명, 제가 맡았습니다.",
+    "운동관리사(핏닥터)가 방문 진단을 하고 개인 맞춤 운동 처방전(운동 리포트)을 쓰면, 회원은 앱에서 그 리포트를 받아 보는 서비스예요. 회원용 React Native 앱과 웹 어드민 3종(슈퍼, 기업, 의사)을 프론트엔드 한 명, 제가 맡았습니다.",
     "리포트는 웹 어드민의 CKEditor 5 로 썼어요. 그런데 같은 HTML 을 앱 WebView 에 그대로 띄우면 이렇게 보였습니다. 오른쪽 목록을 보며 스타일을 켜 보세요.",
   ],
   blocks: [
@@ -184,9 +184,9 @@ export const fitdoc: Episode = {
       t: "p",
       c: (
         <>
-          CKEditor 5 는 ‘편집 화면 스타일’과 ‘콘텐츠 스타일’을 나눠서 다뤄요. 표 테두리 · 형광펜 색 · 영상 비율 같은 콘텐츠 스타일은 에디터가 화면에 붙여 줄 뿐,
+          CKEditor 5 는 ‘편집 화면 스타일’과 ‘콘텐츠 스타일’을 나눠서 다뤄요. 표 테두리, 형광펜 색, 영상 비율 같은 콘텐츠 스타일은 에디터가 화면에 붙여 줄 뿐,
           저장되는 HTML 안에는 들어가지 않아요. 그래서 공식 문서도 에디터 밖에서 콘텐츠를 보여 줄 땐 콘텐츠 스타일시트를 따로 가져다 쓰라고 안내합니다. 반대로 사용자가
-          표 열을 끌어 늘리면 그 너비는 <code>style="width:…"</code> 인라인으로 <b>저장돼요.</b> 꾸밈은 빠지고, 화면을 넘게 만드는 값만 남은 셈이에요.
+          표 열을 끌어 늘리면 그 너비는 <code>style="width:…"</code> 인라인으로 <b>저장돼요.</b> 꾸밈은 빠지고, 화면을 넘게 만드는 값만 남아요.
         </>
       ),
     },
@@ -220,8 +220,8 @@ export const fitdoc: Episode = {
     {
       t: "steps",
       items: [
-        ["1/31 · ‘리포트 동영상 추가’ (80cb447)", <>리포트에 영상 임베드가 들어오면서 <code>commonEditorStyle</code> 이 처음 생겼어요. LayoutTheme.js 에 40줄.</>],
-        ["2/3 · ‘웹뷰 수정’ (824edd6)", "ReportDetailScreen 219줄이 바뀐 커밋이에요. 표 · 형광펜 · figure 규칙이 더해지고, 운동 상세 화면도 같은 스타일을 쓰게 했어요."],
+        ["1/31, ‘리포트 동영상 추가’ (80cb447)", <>리포트에 영상 임베드가 들어오면서 <code>commonEditorStyle</code> 이 처음 생겼어요. LayoutTheme.js 에 40줄.</>],
+        ["2/3, ‘웹뷰 수정’ (824edd6)", "ReportDetailScreen 219줄이 바뀐 커밋이에요. 표와 형광펜, figure 규칙이 더해지고, 운동 상세 화면도 같은 스타일을 쓰게 했어요."],
       ],
     },
     {
@@ -232,8 +232,8 @@ export const fitdoc: Episode = {
     {
       t: "causes",
       items: [
-        <><b>손으로 고른 클래스 대신 공식 콘텐츠 스타일시트.</b> 지금은 눈에 띈 클래스(표 · 형광펜 · 영상 · figure)만 다시 정의했어요. 에디터에 기능이 늘면 앱이 또 깨져요. CKEditor 가 제공하는 콘텐츠 스타일 전체를 가져오고, 앱에 맞게 덮어쓸 것만 따로 두겠어요.</>,
-        <><b>viewport 한 줄.</b> 다시 읽어 보니 <code>{'<meta name="viewport" content=width=device-width, initial-scale=0.5, …>'}</code> 에 따옴표가 빠져 있어요. 따옴표 없는 속성값은 공백에서 끝나서, 실제로 적용되는 건 <code>width=device-width,</code> 까지예요. 의도했던 0.5 배율은 처음부터 적용되지 않았을 가능성이 커요. 화면이 맞아 보였던 건 그 덕분이었을지도 모르고요.</>,
+        <><b>손으로 고른 클래스 대신 공식 콘텐츠 스타일시트.</b> 지금은 눈에 띈 클래스(표, 형광펜, 영상, figure)만 다시 정의했어요. 에디터에 기능이 늘면 앱이 또 깨져요. CKEditor 가 제공하는 콘텐츠 스타일 전체를 가져오고, 앱에 맞게 덮어쓸 것만 따로 두겠어요.</>,
+        <><b>viewport 한 줄.</b> 다시 읽어 보니 <code>{'<meta name="viewport" content=width=device-width, initial-scale=0.5, …>'}</code> 에 따옴표가 빠져 있어요. 따옴표 없는 속성값은 공백에서 끝나서, 실제로 적용되는 건 <code>width=device-width,</code> 까지예요. 의도했던 0.5 배율은 처음부터 적용되지 않았을 가능성이 커요. 화면이 맞아 보였던 것도 이 때문일 수 있어요.</>,
         <><b>Safe Area 는 기기 값으로.</b> 헤더는 SafeAreaView 로 감쌌지만, 하단 여백은 iOS 고정값(IOSPADDINGBOTTOM)이었어요. <code>useSafeAreaInsets</code> 를 쓰려던 흔적이 주석으로 남아 있어요. 기기마다 다른 값을 받아 쓰는 쪽으로 마무리하겠어요.</>,
       ],
     },
