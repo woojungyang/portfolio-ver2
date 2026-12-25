@@ -12,6 +12,8 @@ import { Chat, ViolationQuiz } from "./case/Immersive";
 import { Count, FillText, useReveal } from "./case/motion";
 import { Anatomy, FixDemo, FixEvidence, JsdocChain, MakeDemo, MakeEvidence } from "./case/SkillDemos";
 import s from "./case/story.module.css";
+import e from "./episodes/episode.module.css";
+import { useEffect, useState as useHeroState } from "react";
 import Terminal from "./case/Terminal";
 import { TRACES } from "./case/traces";
 import TryIt from "./case/TryIt";
@@ -59,13 +61,57 @@ function Fig({ children, wide, cap }: { children: React.ReactNode; wide?: boolea
   );
 }
 
+/* Hero: the page's idea performed. A query is typed, and the existing component is found in the real list. */
+const FINDS: [string, string][] = [
+  ["빈 목록 안내", "EmptyState"],
+  ["표 + 정렬 + 페이지", "DataTable"],
+  ["날짜 고르기", "DatePicker"],
+  ["저장했다고 알리기", "Toast"],
+  ["파일 올리는 창", "DialogUpload"],
+];
+function FindHero() {
+  const [i, setI] = useHeroState(0);
+  const [n, setN] = useHeroState(0);
+  const [q, hit] = FINDS[i];
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setN(q.length); return; }
+    const done = n >= q.length;
+    const id = window.setTimeout(() => {
+      if (!done) setN(n + 1);
+      else { setN(0); setI((i + 1) % FINDS.length); }
+    }, done ? 2200 : 90);
+    return () => window.clearTimeout(id);
+  }, [n, i, q.length]);
+  const found = n >= q.length;
+  const names = Array.from(new Set(DS_COMPONENTS.map((c) => c.name)));
+  const at = Math.max(0, names.indexOf(hit));
+  const view = names.slice(Math.max(0, at - 3), Math.max(0, at - 3) + 7);
+  return (
+    <div className={e.dsFind} aria-hidden="true">
+      <div className={e.dsFindQ}>
+        <span>찾기</span>
+        <b>{q.slice(0, n)}<i /></b>
+      </div>
+      <ul>
+        {view.map((v) => (
+          <li key={v} data-hit={found && v === hit ? "" : undefined}>
+            <code>{`<${v} />`}</code>
+            {found && v === hit && <em>이미 있어요</em>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export default function DowhatCase() {
   useHead();
   const ref = useReveal(REVEAL);
   const semanticCount = SEMANTIC.reduce((n, g) => n + g.rows.length, 0);
   return (
-    <div ref={ref} className={`${c.root} ${s.page} ${a.article}`}>
-      <header className={a.top}>
+    <div ref={ref} className={`${c.root} ${s.page} ${a.article}`} data-ep="dowhat"
+      style={{ "--t-bg": "#191f28", "--t-ink": "#ffffff", "--t-sub": "#b0b8c1", "--t-accent": "#ffee00", "--t-on": "#191f28" } as React.CSSProperties}>
+      <header className={`${a.top} ${e.topThemed}`}>
         <i className={a.progress} aria-hidden="true" />
         <a className={a.logo} href="/">
           <i />
@@ -78,12 +124,20 @@ export default function DowhatCase() {
         </nav>
       </header>
 
+      <div className={e.hero} data-hero="stamp">
+        <p className={e.heroStamp} aria-hidden="true">234</p>
+        <div className={e.heroIn}>
+          <div className={e.heroText}>
+            <p className={e.heroCo}>두왓 · Design System · 2025.10 – 진행 중 · v5.0.3</p>
+            <h1 className={e.heroTitle}>
+              <span>새로 만들지 않고,</span> <span>찾아 쓰게 하는 디자인 시스템</span>
+            </h1>
+          </div>
+          <div className={e.heroArt}><FindHero /></div>
+        </div>
+      </div>
+
       <main className={a.col}>
-        <h1 className={a.title}>
-          <span>새로 만들지 않고,</span> <span>찾아 쓰게 하는 디자인 시스템</span>
-        </h1>
-        <p className={a.byline}>양우정 · 프론트엔드</p>
-        <p className={a.date}>2025년 10월 – 진행 중 · v5.0.3</p>
 
         {/* ---------- 1. the reader meets the problem ---------- */}
         <div className={a.intro}>

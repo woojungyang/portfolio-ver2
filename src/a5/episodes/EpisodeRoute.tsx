@@ -44,10 +44,10 @@ export function CaseIndex() {
       </header>
       <main className={x.main}>
         <h1 className={x.h1}>
-          <span>‘간헐적으로 발생하는</span> <span>이슈 수정’을 열어 봤어요</span>
+          <span>fix 커밋으로 다시 읽은</span> <span>프론트엔드 4년</span>
         </h1>
         <p className={x.lead}>
-          같은 메시지로 네 번 커밋한 선택박스, 값이 0 이라 나흘 숨어 있던 조건식, 2초 기다렸다가 스크롤하던 코드. 아홉 프로젝트의 diff 를 다시 열어 왜 그랬는지, 지금이라면 어떻게 할지 적었어요.
+          병원 웹사이트부터 디자인 시스템까지, 아홉 프로젝트에서 막혔던 문제를 그때의 diff 로 다시 풀었어요. 같은 메시지로 네 번 커밋한 선택박스, 값이 0 이라 나흘 동안 숨어 있던 조건식도 여기 있어요.
         </p>
         <div className={x.grid}>
           {EPISODES.map((m, i) => {

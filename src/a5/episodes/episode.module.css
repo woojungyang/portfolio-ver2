@@ -247,3 +247,19 @@
 @media (prefers-reduced-motion: reduce) { .heroCode, .heroStamp { animation: none; } }
 [data-ep] { overflow-x: clip; }
 .hero .heroCode span { font-family: var(--mono, Menlo, monospace) !important; font-size: inherit !important; }
+
+/* dowhat hero: find an existing component */
+.dsFind { background: #232a35; border-radius: 16px; padding: 20px; color: #fff; }
+.dsFindQ { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 10px; background: #fff; color: #191f28; font-size: 17px; }
+.dsFindQ span { font-size: 13px; color: #6b7684; }
+.dsFindQ b { font-weight: 600; min-height: 1.4em; display: inline-flex; align-items: center; }
+.dsFindQ i { width: 2px; height: 1.1em; margin-left: 2px; background: #191f28; animation: dsCaret 1s steps(2) infinite; }
+.dsFind ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 4px; }
+.dsFind li { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 8px; color: #8b95a1; transition: background-color 200ms ease, color 200ms ease, transform 300ms cubic-bezier(0.23, 1, 0.32, 1); }
+.dsFind li code { font: 500 14px/1.3 var(--mono, Menlo, monospace) !important; color: inherit; background: none; }
+.dsFind li[data-hit] { background: #ffee00; color: #191f28; transform: translateX(6px); }
+.dsFind li em { font-style: normal; font-size: 13px; font-weight: 700; }
+.dsFindN { margin: 14px 0 0; font-size: 13px; color: #8b95a1; }
+@keyframes dsCaret { 50% { opacity: 0; } }
+[data-ep="dowhat"] .topThemed, [data-ep="dowhat"] header { }
+[data-ep="dowhat"] .topThemed a:first-of-type { color: var(--t-ink); }
