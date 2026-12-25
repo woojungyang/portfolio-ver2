@@ -173,6 +173,31 @@ function Biza() {
   );
 }
 
+/* wooteek: a product shelf being dragged; before the fix the drag ends on a product page */
+function Wooteek() {
+  const step = useTick(1100, 4);
+  const shift = [0, -60, -120, -120][step];
+  return (
+    <div className={k.shelf}>
+      <div className={k.shelfRow} style={{ transform: `translateX(${shift}px)` }}>
+        {["린넨 셔츠", "와이드 데님", "니트 베스트", "캔버스 토트", "레더 로퍼"].map((n, i) => (
+          <div key={n} className={k.shelfCard} data-hit={(step === 2 && i === 2) || undefined}>
+            <i style={{ background: `hsl(${(i * 47) % 360} 30% 82%)` }} />
+            <b>{n}</b>
+          </div>
+        ))}
+      </div>
+      <span className={k.cursor} data-down={(step === 1 || step === 2) || undefined} />
+      <p className={k.shelfCap} data-bad={step === 2 || undefined}>
+        {step === 0 && "끌어서 넘기는 중…"}
+        {step === 1 && "mousedown → mousemove 120px"}
+        {step === 2 && "mouseup → click → /items/3 로 이동"}
+        {step === 3 && "10px 넘게 움직였으면 클릭 무시"}
+      </p>
+    </div>
+  );
+}
+
 export const COVERS: Record<string, () => JSX.Element> = {
   clinic: Clinic,
   together: Together,
@@ -181,4 +206,5 @@ export const COVERS: Record<string, () => JSX.Element> = {
   sasurea: Sasurea,
   fitdoc: FitDoc,
   biza: Biza,
+  wooteek: Wooteek,
 };

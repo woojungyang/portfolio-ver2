@@ -1,5 +1,5 @@
 // 병원 브랜드 반응형 웹사이트 (경력기술서 v3.1). Only what the repositories confirm is told here:
-// kioreumclinic src/lib/getGenerateMetaTag.ts, src/model/metadata.ts, src/app/layout.tsx (fallback,
+// 첫 번째 병원 저장소 src/lib/getGenerateMetaTag.ts, src/model/metadata.ts, src/app/layout.tsx (fallback,
 // next/font/local), src/app/*/layout.tsx (server metadata) + page.tsx ('use client'), sitemap.xml/robots.txt
 // route handlers, HomeClient hero <Image priority>. The same helper exists in the second clinic's repo.
 // Clinic names in the demo are placeholders; no doctor, address, booking link or domain appears.

@@ -25,6 +25,11 @@ export const EPISODES: EpisodeMeta[] = [
     theme: { bg: "#0b0b0c", ink: "#ffffff", sub: "#9a9aa0", accent: "#c6f432", onAccent: "#0b0b0c" },
   },
   {
+    slug: "wooteek", name: "WOOTEEK", company: "개인 프로젝트", period: "2024.05 – 2024.09",
+    line: "넘기려고 끌었는데 상품 페이지가 열렸다",
+    theme: { bg: "#f2f2ee", ink: "#111111", sub: "#5c5c57", accent: "#ff3d7f", onAccent: "#ffffff" },
+  },
+  {
     slug: "eventplus", name: "EventPlus", company: "허그소프트", period: "2023.12 – 2024.02",
     line: "staleTime: 0 인데 숫자는 왜 그대로지?",
     theme: { bg: "#06281f", ink: "#ffffff", sub: "#9cc5b6", accent: "#3ddc97", onAccent: "#06281f" },

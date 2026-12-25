@@ -26,6 +26,7 @@ import type { Tile } from "./tvTiles";
 // (its Jacobian), so tiles near the edge shrink and squash the way the glass bends them.
 /** project id (data.ts) → its case page under /case; projects with a case link there instead of the company site */
 const CASE_BY_ID: Record<string, string> = {
+  "01": "wooteek",
   "10": "dowhat",
   "09": "clinic",
   "02": "onemove",

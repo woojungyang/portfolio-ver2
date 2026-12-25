@@ -201,3 +201,9 @@
 [data-ep="biza"] main > ol > li { background: none !important; }
 [data-ep="biza"] main > dl { background: #141821 !important; border-color: #262a33 !important; }
 [data-ep="biza"] main > dl > div { background: none !important; }
+/* wooteek: a shop page; light grey ground, big uppercase-free headings with a pink underline */
+[data-ep][data-ep="wooteek"] { background: #f7f7f4; }
+[data-ep="wooteek"] main h2[class] { font-size: 30px; letter-spacing: -0.6px; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--t-accent) 45%, transparent); text-decoration-thickness: 10px; text-underline-offset: -4px; text-decoration-skip-ink: none; }
+[data-ep="wooteek"] main h2::before { display: none; }
+[data-ep="wooteek"] .heroTitle span { animation-name: inLeft; }
+[data-ep="wooteek"][data-anim] [data-r]:not([data-in]) { transform: translateX(-28px); }
