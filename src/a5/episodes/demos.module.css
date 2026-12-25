@@ -156,3 +156,23 @@
 .shelfCard:focus-visible { outline: 2px solid #3182f6; outline-offset: 4px; border-radius: 10px; }
 .shelfLog { margin-top: 14px; min-height: 22px; padding: 10px 14px; border-radius: 10px; background: rgba(255, 255, 255, 0.08); color: #e5e8eb; font-size: 14px; transition: background 0.3s; }
 .shelfLog[data-bad] { background: rgba(255, 91, 91, 0.22); color: #fff; }
+
+/* refclone: pick demo */
+.pick { --e: cubic-bezier(0.23, 1, 0.32, 1); padding: 24px; border-radius: 20px; background: #fff; color: #0f172a; }
+.pickTabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: #eef1f5; }
+.pickTabs button { padding: 8px 16px; border: 0; border-radius: 999px; background: none; font: 600 14px/1 inherit; color: #526070; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, transform 0.16s var(--e); }
+.pickTabs button[aria-pressed="true"] { background: #fff; color: #0f172a; }
+.pickTabs button:active, .pickGo:active, .pickKit:not(:disabled):active { transform: scale(0.97); }
+.pickBoard { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 20px; }
+.pickKit { display: grid; gap: 6px; padding: 10px; border: 0; border-radius: 14px; background: #f1f4f8; text-align: left; cursor: pointer; transition: transform 0.35s var(--e), background-color 0.25s ease; }
+.pickKit:disabled { cursor: default; }
+.pickKit i { display: block; height: 44px; border-radius: 8px; }
+.pickKit i + i { height: 26px; }
+.pickKit b { font-size: 15px; } .pickKit span { font-size: 12px; color: #526070; }
+.pickKit[data-on] { background: #2563eb; color: #fff; transform: translateY(-6px); }
+.pickKit[data-on] span { color: rgba(255, 255, 255, 0.8); }
+@media (hover: hover) and (pointer: fine) { .pickKit:not(:disabled):hover { transform: translateY(-3px); } }
+.pickFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 20px; min-height: 40px; }
+.pickFoot p { margin: 0; font-size: 15px; color: #0f172a; }
+.pickGo { padding: 10px 18px; border: 0; border-radius: 999px; background: #0f172a; color: #fff; font: 600 14px/1 inherit; cursor: pointer; transition: transform 0.16s var(--e); }
+@media (max-width: 560px) { .pickBoard { grid-template-columns: repeat(3, 1fr); } .pickKit span { display: none; } }

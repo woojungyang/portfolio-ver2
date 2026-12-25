@@ -18,8 +18,9 @@ import { onemove } from "./onemove";
 import { sasurea } from "./sasurea";
 import { together } from "./together";
 import { wooteek } from "./wooteek";
+import { refclone } from "./refclone";
 
-const BY_SLUG: Record<string, Episode> = { clinic, together, eventplus, onemove, biza, fitdoc, sasurea, wooteek };
+const BY_SLUG: Record<string, Episode> = { clinic, together, eventplus, onemove, biza, fitdoc, sasurea, wooteek, refclone };
 
 export function EpisodeRoute() {
   const { slug = "" } = useParams();
@@ -47,7 +48,7 @@ export function CaseIndex() {
           <span>fix 커밋으로 다시 읽은</span> <span>프론트엔드 4년</span>
         </h1>
         <p className={x.lead}>
-          병원 웹사이트부터 디자인 시스템까지, 아홉 프로젝트에서 막혔던 문제를 그때의 diff 로 다시 풀었어요. 같은 메시지로 네 번 커밋한 선택박스, 값이 0 이라 나흘 동안 숨어 있던 조건식도 여기 있어요.
+          병원 웹사이트부터 디자인 시스템까지, 아홉 프로젝트에서 막혔던 문제를 그때의 diff 로 다시 풀었어요. 같은 메시지로 네 번 커밋한 선택박스, 값이 0 이라 나흘 동안 숨어 있던 조건식도 여기 있어요. 제 작업 과정에 직접 만들어 붙인 AI 스킬 이야기도 한 편 실었어요.
         </p>
         <div className={x.grid}>
           {EPISODES.map((m, i) => {

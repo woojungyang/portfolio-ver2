@@ -10,6 +10,11 @@ export const EPISODES: EpisodeMeta[] = [
     theme: { bg: "#191f28", ink: "#ffffff", sub: "#b0b8c1", accent: "#ffee00", onAccent: "#191f28" },
   },
   {
+    slug: "refclone", name: "ref-clone", company: "개인 작업 도구 · Claude Code 스킬", period: "2026.11",
+    line: "에이전트에게 시안을 맡기면 늘 같은 두 개가 나왔다",
+    theme: { bg: "#eef1f5", ink: "#0f172a", sub: "#526070", accent: "#2563eb", onAccent: "#ffffff" },
+  },
+  {
     slug: "clinic", name: "병원 브랜드 웹사이트", company: "스타닥", period: "2025.05 – 2025.09",
     line: "카톡으로 보낸 병원 링크, 미리보기가 비어 있었다",
     theme: { bg: "#e3f4ec", ink: "#0b3b2e", sub: "#3f6b5c", accent: "#0f9d6e", onAccent: "#ffffff" },

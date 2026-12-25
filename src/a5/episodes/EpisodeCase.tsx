@@ -59,6 +59,7 @@ const HERO: Record<string, { kind: "stamp" | "code" | "split"; stamp?: StampSpec
   fitdoc: { kind: "split" },
   biza: { kind: "stamp", stamp: { from: 0, to: 18, prefix: "10", sup: true } },
   wooteek: { kind: "stamp", stamp: { from: 0, to: 10, suffix: "px" } },
+  refclone: { kind: "code" },
 };
 
 function codeLines(blocks: Block[]): { t: string; hit: boolean }[] {

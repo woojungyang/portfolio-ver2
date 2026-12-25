@@ -198,7 +198,26 @@ function Wooteek() {
   );
 }
 
+/* refclone: five candidates on a board; the agent keeps landing on the same one, then a person picks */
+function RefClone() {
+  const step = useTick(900, 7);
+  const on = step < 4 ? (step % 2 === 0 ? 0 : 1) : 2;
+  return (
+    <div className={k.board}>
+      <div className={k.boardRow}>
+        {["A", "B", "C", "D", "E"].map((n, i) => (
+          <div key={n} className={k.boardKit} data-on={on === i || undefined} data-me={step >= 4 && on === i ? "" : undefined}>
+            <i /><i /><b>{n}</b>
+          </div>
+        ))}
+      </div>
+      <p className={k.boardCap}>{step < 4 ? "에이전트: " + ["A", "B", "A", "B"][step] + " · 또 같은 후보" : "사람: C 로 정했어요 → 그대로 따라 만들기"}</p>
+    </div>
+  );
+}
+
 export const COVERS: Record<string, () => JSX.Element> = {
+  refclone: RefClone,
   clinic: Clinic,
   together: Together,
   onemove: Onemove,
