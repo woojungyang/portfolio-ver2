@@ -1,43 +1,26 @@
-// Order of the case pages = order of the career description (newest first).
-// Dowhat is one project: /case/dowhat is its hub, and the entries with parent "dowhat" are its chapters
-// (/case/dowhat/<slug>). The array order is also the reading order of the prev/next pager.
+// Order of the case pages = order of the career description (newest first). /case/dowhat is its own page.
 // Each case has its own field colour, taken from the thing it is about (no violet/indigo, no cream+rust).
 export type Theme = { bg: string; ink: string; sub: string; accent: string; onAccent: string };
-export type EpisodeMeta = {
-  slug: string; name: string; company: string; period: string; line: string; theme: Theme;
-  /** slug of the hub this page is a chapter of */
-  parent?: string;
-  /** the number a chapter turns on, with what it counts: shown on its card */
-  stat?: [string, string];
-};
+export type EpisodeMeta = { slug: string; name: string; company: string; period: string; line: string; theme: Theme };
 
 export const EPISODES: EpisodeMeta[] = [
   {
-    slug: "dowhat", name: "호텔 운영 솔루션", company: "두왓", period: "2025.10 – 진행 중",
-    line: "호텔을 굴리는 화면들, 그리고 그 화면이 한 거짓말 네 개",
-    theme: { bg: "#ffee00", ink: "#0a0a0a", sub: "#4d4a12", accent: "#0a0a0a", onAccent: "#ffee00" },
-  },
-  {
-    slug: "design-system", name: "디자인 시스템", company: "두왓", period: "2025.10 – 진행 중", parent: "dowhat",
+    slug: "dowhat", name: "Design System", company: "두왓", period: "2025.10 – 진행 중",
     line: "새로 만들지 않고, 찾아 쓰게 하는 디자인 시스템",
-    stat: ["234개", "찾아 쓰게 만든 컴포넌트"],
     theme: { bg: "#191f28", ink: "#ffffff", sub: "#b0b8c1", accent: "#ffee00", onAccent: "#191f28" },
   },
   {
-    slug: "admin", name: "호텔 운영 어드민", company: "두왓", period: "2026.05 – 2026.12", parent: "dowhat",
-    stat: ["0건", "‘저장되었습니다’가 뜰 때 나간 요청"],
+    slug: "admin", name: "호텔 운영 어드민", company: "두왓", period: "2026.05 – 2026.12",
     line: "저장 요청은 0건인데 ‘저장되었습니다’가 떴다",
     theme: { bg: "#16141f", ink: "#ffffff", sub: "#a9a4bd", accent: "#c8f031", onAccent: "#16141f" },
   },
   {
-    slug: "booking", name: "호텔 부킹엔진", company: "두왓", period: "2026.10 – 2026.12", parent: "dowhat",
-    stat: ["1.5초", "화면이 ‘취소’라고 단정하기까지"],
+    slug: "booking", name: "호텔 부킹엔진", company: "두왓", period: "2026.10 – 2026.12",
     line: "결제창이 닫히고 1.5초, 예약은 됐는데 화면은 취소였다",
     theme: { bg: "#0d2b2a", ink: "#ffffff", sub: "#9fbfbb", accent: "#ffb703", onAccent: "#0d2b2a" },
   },
   {
-    slug: "waiting", name: "호텔 온라인 줄서기", company: "두왓", period: "2026.02 – 2026.09", parent: "dowhat",
-    stat: ["+1", "1번 손님이 본 번호는 2번"],
+    slug: "waiting", name: "호텔 온라인 줄서기", company: "두왓", period: "2026.02 – 2026.09",
     line: "‘운영하지 않습니다’ 자리에 ‘가능합니다’가 들어 있었다",
     theme: { bg: "#f2f3ef", ink: "#14171a", sub: "#5b6168", accent: "#0f8a4f", onAccent: "#ffffff" },
   },
@@ -87,13 +70,3 @@ export const EPISODES: EpisodeMeta[] = [
     theme: { bg: "#0b0d12", ink: "#ffffff", sub: "#8d96a5", accent: "#f5c400", onAccent: "#0b0d12" },
   },
 ];
-
-/** Top-level tiles of /case: the Dowhat hub, the skill story, and the earlier projects. */
-export const TOP = EPISODES.filter((m) => !m.parent);
-/** The chapters of the Dowhat hub, in reading order. */
-export const CHAPTERS = EPISODES.filter((m) => m.parent === "dowhat");
-/** Address of a case page: chapters live under their hub. */
-export function caseHref(slug: string) {
-  const m = EPISODES.find((x) => x.slug === slug);
-  return m?.parent ? `/case/${m.parent}/${slug}` : `/case/${slug}`;
-}

@@ -1,4 +1,4 @@
-// Shared docs shell for /case/dowhat/design-system (project + AI skills) and /case/dowhat/ds (foundations + components).
+// Shared docs shell for /case/dowhat (project + AI skills) and /case/dowhat/ds (foundations + components).
 // Layout copied from the SEED Design docs (docs/refs/case-dowhat/seed/L_components_action_button-*.png):
 // white page, top section nav, left list of the current section only, right "목차" from the page headings,
 // section crumb above a large title, grey rounded preview boxes.
@@ -10,10 +10,10 @@ export type SectionKey = "intro" | "foundations" | "components" | "ai";
 export type DocPage = { id: string; label: string; group: string; section: SectionKey };
 
 export const NAV: { key: SectionKey; label: string; href: string }[] = [
-  { key: "intro", label: "소개", href: "/case/dowhat/design-system" },
+  { key: "intro", label: "소개", href: "/case/dowhat#/intro" },
   { key: "foundations", label: "Foundations", href: "/case/dowhat/ds#/colors" },
   { key: "components", label: "Components", href: "/case/dowhat/ds#/components" },
-  { key: "ai", label: "AI 스킬", href: "/case/dowhat/design-system" },
+  { key: "ai", label: "AI 스킬", href: "/case/dowhat#/skills" },
 ];
 const SECTION_LABEL: Record<SectionKey, string> = { intro: "소개", foundations: "Foundations", components: "Components", ai: "AI 스킬" };
 
@@ -125,7 +125,7 @@ export function DocShell({ pages, render }: { pages: DocPage[]; render: (page: s
   return (
     <div className={s.root}>
       <header className={s.top}>
-        <a href="/case/dowhat/design-system" className={s.brand}>
+        <a href="/case/dowhat#/intro" className={s.brand}>
           <span className={s.brandMark} aria-hidden="true" />
           Design System
         </a>

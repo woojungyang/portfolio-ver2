@@ -173,17 +173,3 @@
 .netToast { position: absolute; left: 50%; bottom: -18px; margin: 0; padding: 10px 16px; border-radius: 999px; background: #c8f031; color: #16141f; font-family: inherit; font-weight: 700; white-space: nowrap; opacity: 0; transform: translate(-50%, 8px) scale(.96); transition: opacity .25s ease, transform .35s var(--e); }
 .netToast[data-on] { opacity: 1; transform: translate(-50%, 0) scale(1); }
 @media (prefers-reduced-motion: reduce) { .netToast { transition: none; } }
-
-/* dowhat hub: a dark card on the hub's own field. The sentence is struck through, the fact comes up under it. */
-.hub { --e: cubic-bezier(0.23, 1, 0.32, 1); position: relative; display: grid; align-content: center; gap: 14px; width: 100%; max-width: 440px; min-height: 250px; margin-left: auto; padding: 30px 28px 26px; border-radius: 24px; background: #0a0a0a; color: #fff; }
-.hub small { color: rgba(255, 255, 255, 0.62); font-size: 13px; font-weight: 600; line-height: 1.4; }
-.hub b { min-height: 2.5em; font-size: clamp(22px, 2.3vw, 29px); font-weight: 700; line-height: 1.25; letter-spacing: -0.03em; word-break: keep-all; }
-.hub b span { text-decoration: line-through; text-decoration-thickness: 3px; text-decoration-color: transparent; transition: text-decoration-color 0.3s ease, color 0.3s ease; }
-.hub p { margin: 0; min-height: 3em; color: #ffee00; font-size: 15px; font-weight: 600; line-height: 1.5; word-break: keep-all; opacity: 0; transform: translateY(8px); transition: opacity 0.3s ease, transform 0.45s var(--e); }
-.hub p i { display: inline-block; margin-right: 8px; padding: 1px 7px; border-radius: 6px; background: #ffee00; color: #0a0a0a; font-size: 12px; font-style: normal; font-weight: 700; vertical-align: 1px; }
-.hub[data-shown] b span { text-decoration-color: #ff5a4f; color: rgba(255, 255, 255, 0.5); }
-.hub[data-shown] p { opacity: 1; transform: none; }
-.hub ol { display: flex; gap: 6px; margin: 4px 0 0; padding: 0; list-style: none; }
-.hub li { width: 18px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.22); transition: background 0.3s ease; }
-.hub li[data-on] { background: #ffee00; }
-@media (prefers-reduced-motion: reduce) { .hub b span, .hub p, .hub li { transition: none; } }

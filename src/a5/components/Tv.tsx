@@ -27,7 +27,7 @@ import type { Tile } from "./tvTiles";
 /** project id (data.ts) → its case page under /case; projects with a case link there instead of the company site */
 const CASE_BY_ID: Record<string, string> = {
   "01": "wooteek",
-  "10": "dowhat/design-system",
+  "10": "dowhat",
   "09": "clinic",
   "02": "onemove",
   "03": "together",

@@ -12,8 +12,6 @@ import s from "../case/story.module.css";
 import e from "./episode.module.css";
 import { EPISODES } from "./registry";
 import { COVERS } from "./covers";
-import { CasePager, ChapterFoot, Crumb } from "./dowhatNav";
-import { Skyline } from "./hubParts";
 import { StampNumber, useHeroParallax, type StampSpec } from "./heroMotion";
 
 export type Line = { t: string; m?: "del" | "add" | "hit" | "bad" };
@@ -48,13 +46,11 @@ export type Episode = {
   omitted?: string[];
 };
 
-/* Four hero compositions, so the cases do not open the same way.
+/* Three hero compositions, so the cases do not open the same way.
    stamp: the number the story turns on, set huge and cut by the hero's edge
    code: the episode's own code lines fill the field behind the title
-   split: the title on one field, the moving cover on a full-bleed accent field
-   sky: fifteen months of commits as a row of bars rising from the lower edge of the hero (the Dowhat hub) */
-const HERO: Record<string, { kind: "stamp" | "code" | "split" | "sky"; stamp?: StampSpec }> = {
-  dowhat: { kind: "sky" },
+   split: the title on one field, the moving cover on a full-bleed accent field */
+const HERO: Record<string, { kind: "stamp" | "code" | "split"; stamp?: StampSpec }> = {
   clinic: { kind: "split" },
   together: { kind: "code" },
   onemove: { kind: "stamp", stamp: { from: 1, to: 0.5, decimals: 1, suffix: "px" } },
@@ -243,8 +239,9 @@ export default function EpisodeCase({ ep }: { ep: Episode }) {
   const ref = useReveal(REVEAL);
   useHeroParallax(ref as any, PARALLAX);
   const idx = EPISODES.findIndex((x) => x.slug === ep.slug);
-  const meta = EPISODES[idx];
-  const t = meta?.theme;
+  const prev = idx > 0 ? EPISODES[idx - 1] : null;
+  const next = idx < EPISODES.length - 1 ? EPISODES[idx + 1] : null;
+  const t = EPISODES[idx]?.theme;
   const themeVars = (t
     ? { "--t-bg": t.bg, "--t-ink": t.ink, "--t-sub": t.sub, "--t-accent": t.accent, "--t-on": t.onAccent }
     : {}) as React.CSSProperties;
@@ -271,17 +268,9 @@ export default function EpisodeCase({ ep }: { ep: Episode }) {
           </pre>
         )}
         {HERO[ep.slug]?.stamp && <StampNumber className={e.heroStamp} spec={HERO[ep.slug]!.stamp!} />}
-        {HERO[ep.slug]?.kind === "sky" && (
-          <>
-            <p className={e.heroSkyCap} aria-hidden="true">달마다 남긴 커밋<span> · 2025.10 → 2026.12</span></p>
-            <Skyline className={e.heroSky} />
-          </>
-        )}
         <div className={e.heroIn}>
           <div className={e.heroText}>
-            <p className={e.heroCo}>
-              {meta?.parent ? <Crumb name={ep.name} period={ep.period} /> : <>{ep.company} · {ep.name} · {ep.period}</>}
-            </p>
+            <p className={e.heroCo}>{ep.company} · {ep.name} · {ep.period}</p>
             <h1 className={e.heroTitle}>
               <span>{ep.title[0]}</span> <span>{ep.title[1]}</span>
             </h1>
@@ -302,8 +291,14 @@ export default function EpisodeCase({ ep }: { ep: Episode }) {
         {ep.blocks.map(render)}
       </main>
 
-      {meta?.parent && <ChapterFoot current={ep.slug} />}
-      <CasePager slug={ep.slug} />
+      <nav className={e.pager} aria-label="다른 사례">
+        {prev ? (
+          <a href={`/case/${prev.slug}`}><span>이전 사례</span><b>{prev.name}</b></a>
+        ) : <i />}
+        {next ? (
+          <a href={`/case/${next.slug}`} data-next=""><span>다음 사례</span><b>{next.name}</b></a>
+        ) : <i />}
+      </nav>
       <footer className={a.foot}>
         <p>© 2026 양우정. 이 페이지의 글과 화면은 허락 없이 복제 · 학습에 쓸 수 없습니다. 코드는 해당 프로젝트 저장소에서 인용했고, 고객 데이터 · 인물 · 서버 주소는 뺐습니다.</p>
       </footer>
