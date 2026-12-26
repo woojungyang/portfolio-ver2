@@ -3,6 +3,8 @@
 // (same work on two remotes, 115 identical commits) and dowhat_booking_engine_admin.
 // Quoted: 5f9f13b9 · de88ff58 · 37118497 · 6ac8e369 (payment popup), 430e7099 → 9e8fd7b5 (sparse upselling),
 // e925a604 (Promise.all 403), daafad05 (request amplification), 03551adb, 2cbdf8c6, be4efdbe, b045a96f.
+// The admin's booking-engine module (moved into the operations admin): 795315b631 · 629e90d1e5 · 6dec5f6c1b (SSE per tab),
+// a0925d14be · 794dda36da · b64b28aa7b (failed reads shown as "none"), 4f0ace8cee · 97dea3fc27 · 444b920cb8 · 237875f3f6.
 // Client hotels, chains, people, reservation ids and hosts are left out. Demo amounts are illustrative.
 import { useEffect, useState } from "react";
 import type { Episode } from "./EpisodeCase";
@@ -89,17 +91,132 @@ function SparseDemo() {
   );
 }
 
+/* Demo 2: one SSE per tab vs one leader tab per hotel. Chrome allows 6 HTTP/1.1 connections per site. */
+function TabsDemo() {
+  const [tabs, setTabs] = useState(5);
+  const [fixed, setFixed] = useState(false);
+  const sse = fixed ? 1 : tabs;
+  const used = Math.min(sse, 6);
+  const free = 6 - used;
+  return (
+    <div className={d.fs}>
+      <div className={d.graceTabs} role="group" aria-label="버전">
+        <button type="button" aria-pressed={!fixed} onClick={() => setFixed(false)}>탭마다 SSE</button>
+        <button type="button" aria-pressed={fixed} onClick={() => setFixed(true)}>리더 탭 하나만 · 6dec5f6c1b</button>
+      </div>
+      <label className={d.graceRange}>
+        <span>열어 둔 어드민 탭: <b>{tabs}개</b></span>
+        <input type="range" min={1} max={8} value={tabs} onChange={(e) => setTabs(+e.target.value)} />
+      </label>
+      <ol className={d.slots} aria-label="같은 사이트에 열 수 있는 연결 6개">
+        {Array.from({ length: 6 }, (_, i) => (
+          <li key={i} data-sse={i < used || undefined}>{i < used ? "알림 SSE" : "비어 있음"}</li>
+        ))}
+      </ol>
+      <p className={d.fsOut} data-bad={free === 0 || undefined}>
+        {free === 0
+          ? "연결 6개를 알림 스트림이 다 쥐고 있어요. 예약 목록 요청은 pending 으로 기다려요."
+          : `API 요청에 쓸 수 있는 연결 ${free}개${fixed && tabs > 1 ? ` · 나머지 ${tabs - 1}개 탭은 BroadcastChannel 로 신호를 받아요` : ""}`}
+      </p>
+    </div>
+  );
+}
+
+/* Demo 3: one empty-looking screen, three different answers from the server */
+const RESPONSES = [
+  { key: "empty", label: "200 · 빈 목록", server: "제휴사 0곳" },
+  { key: "forbidden", label: "403 · 권한 없음", server: "이 계정은 조회할 수 없음" },
+  { key: "error", label: "500 · 실패", server: "서버 오류" },
+] as const;
+
+function EmptyOrFailedDemo() {
+  const [fixed, setFixed] = useState(false);
+  const [at, setAt] = useState(1);
+  const res = RESPONSES[at];
+  const none = "요금 코드가 있는 제휴사가 없습니다";
+  const said = !fixed || res.key === "empty" ? none : res.key === "forbidden" ? "조회 권한이 없습니다" : "불러오지 못했습니다";
+  const button = fixed && res.key === "error" ? "[다시 시도]" : "없음";
+  const lie = !fixed && res.key !== "empty";
+  return (
+    <div className={d.fs}>
+      <div className={d.graceTabs} role="group" aria-label="버전">
+        <button type="button" aria-pressed={!fixed} onClick={() => setFixed(false)}>수정 전</button>
+        <button type="button" aria-pressed={fixed} onClick={() => setFixed(true)}>수정 후 · b64b28aa7b</button>
+      </div>
+      <div className={d.fsPick} role="group" aria-label="서버 응답">
+        <span>서버 응답</span>
+        {RESPONSES.map((r, i) => (
+          <button key={r.key} type="button" aria-pressed={at === i} onClick={() => setAt(i)}>{r.label}</button>
+        ))}
+      </div>
+      <dl className={d.fsState} data-text="">
+        <div><dt>서버의 실제 상태</dt><dd>{res.server}</dd></div>
+        <div><dt>화면이 한 말</dt><dd data-lie={lie || undefined}>{said}</dd></div>
+        <div><dt>화면에 있는 버튼</dt><dd>{button}</dd></div>
+      </dl>
+      <p className={d.fsOut} data-bad={lie || undefined}>
+        {lie
+          ? "제휴사가 없는 게 아니라 못 받아 온 건데, 화면은 ‘없다’고 말해요."
+          : res.key === "forbidden"
+            ? "다시 시도해도 풀리지 않는 실패라 버튼을 두지 않아요."
+            : res.key === "error"
+              ? "일시적인 실패만 다시 시도할 수 있어요."
+              : "정말 없을 때만 ‘없습니다’라고 말해요."}
+      </p>
+    </div>
+  );
+}
+
+/* Demo 4: the amount field that dropped the dot and the sign */
+const AMOUNTS = ["1000.5", "-1000", "30000"];
+
+function AmountDemo() {
+  const [fixed, setFixed] = useState(false);
+  const [typed, setTyped] = useState(AMOUNTS[0]);
+  const n = Number(typed);
+  const kept = fixed ? typed : Number(typed.replace(/[^0-9]/g, "")).toLocaleString("ko-KR");
+  const error = n < 0 ? "환불 금액은 음수일 수 없습니다" : !Number.isInteger(n) ? "원 단위 정수만 입력 가능" : null;
+  const changed = !fixed && Number(typed.replace(/[^0-9]/g, "")) !== n;
+  const enabled = fixed ? !error : true;
+  return (
+    <div className={d.fs}>
+      <div className={d.graceTabs} role="group" aria-label="버전">
+        <button type="button" aria-pressed={!fixed} onClick={() => setFixed(false)}>수정 전</button>
+        <button type="button" aria-pressed={fixed} onClick={() => setFixed(true)}>수정 후 · 97dea3fc27 · 237875f3f6</button>
+      </div>
+      <div className={d.fsPick} role="group" aria-label="부분 환불 금액에 입력한 값">
+        <span>입력한 값</span>
+        {AMOUNTS.map((x) => (
+          <button key={x} type="button" aria-pressed={typed === x} onClick={() => setTyped(x)}>{x}</button>
+        ))}
+      </div>
+      <dl className={d.fsState} data-text="">
+        <div><dt>칸에 남은 값</dt><dd data-lie={changed || undefined}>{kept}</dd></div>
+        <div><dt>칸 아래 안내</dt><dd>{fixed && error ? error : "없음"}</dd></div>
+        <div><dt>환불 실행 버튼</dt><dd data-lie={(changed && enabled) || undefined}>{enabled ? "켜짐" : "꺼짐"}</dd></div>
+      </dl>
+      <p className={d.fsOut} data-bad={changed || undefined}>
+        {changed
+          ? "넣은 값과 다른 금액이 칸에 남았고, 버튼은 눌러도 되는 상태예요."
+          : fixed && error
+            ? "입력은 그대로 두고, 검사가 이유를 말하며 막아요."
+            : "정수 금액은 전과 똑같이 동작해요."}
+      </p>
+    </div>
+  );
+}
+
 export const booking: Episode = {
   slug: "booking",
   company: "두왓",
-  name: "호텔 부킹엔진 (고객 예약 웹 · 관리자)",
-  period: "2026.10.15 – 2026.12.24",
+  name: "호텔 부킹엔진 (예약 웹 · 관리자 · 어드민 모듈)",
+  period: "2026.09 – 2026.12",
   title: ["결제창이 닫히고 1.5초,", "예약은 됐는데 화면은 취소였다"],
-  crew: "같은 기간 커밋한 사람 4–5명 (본인 포함)",
-  share: "관리자 91% · 고객 웹 56%",
-  stack: ["Next.js 14", "React 18", "TypeScript", "react-query 5", "zustand", "Vite", "i18next", "Vitest", "Playwright"],
+  crew: "예약 웹 · 관리자 저장소 4–5명 · 어드민은 23명이 커밋한 저장소",
+  share: "관리자 91% · 예약 웹 56% · 어드민 모듈 81%",
+  stack: ["Next.js 14", "React 18", "TypeScript", "react-query 5", "zustand", "Vite", "i18next", "Vitest", "Playwright", "SSE", "Web Locks"],
   intro: [
-    "호텔이 자기 홈페이지에 붙여 쓰는 예약 시스템이에요. 고객이 객실과 옵션을 고르고 결제하는 예약 웹, 호텔이 요금과 재고, 패키지, 쿠폰을 관리하는 관리자 화면 두 개를 10월 중순부터 12월 말까지 맡았어요. 관리자 쪽은 같은 기간 저장소 커밋 123건 중 112건, 예약 웹은 246건 중 137건이 제 커밋이에요.",
+    "호텔이 자기 홈페이지에 붙여 쓰는 예약 시스템이에요. 고객이 객실과 옵션을 고르고 결제하는 예약 웹, 호텔이 요금과 재고, 패키지, 쿠폰을 관리하는 관리자 화면 두 개를 10월 중순부터 12월 말까지 맡았어요. 관리자 쪽은 같은 기간 저장소 커밋 123건 중 112건, 예약 웹은 246건 중 137건이 제 커밋이에요. 그 전 9월부터는 같은 관리 화면을 운영 어드민 안의 모듈로 옮기는 일도 했고, 그 이야기도 이 글 뒷부분에 함께 썼어요.",
     "12월 11일, 실제 운영 환경에서 예약 테스트를 했어요. 후불로 예약하고 카드 등록 창을 닫았더니, 서버는 예약을 확정했는데 화면은 ‘사용자 취소’로 끝났어요. 숫자 하나가 문제였어요. 아래에서 서버 확정이 얼마나 늦게 오는지 바꿔 보세요.",
   ],
   blocks: [
@@ -258,6 +375,102 @@ export const booking: Episode = {
       t: "p",
       c: "허그소프트 시절 BIZA 에서는 429 를 받으면 페이지를 새로고침했어요. 새로고침이 요청을 처음부터 다시 보내니 429 를 더 부르는 구조였죠. 4년 뒤 같은 숫자를 다시 만났을 때는, 차단 응답을 ‘다시 하지 말라는 신호’로 다루는 쪽으로 정리할 수 있었어요.",
     },
+    { t: "h2", c: "관리자 화면을 운영 어드민 안으로 옮겼어요" },
+    {
+      t: "p",
+      c: "9월부터는 이 관리자 화면을 운영 어드민 안의 부킹엔진 모듈로 옮기는 일을 같이 했어요. 원본 관리자의 22개 화면을, 디자인 시스템을 설치해 쓰는 어드민의 모듈로 다시 만드는 일이에요. 같은 기간 그 모듈 커밋 959건 중 778건이 제 커밋이에요. 옮기고 나니 원래 저장소에서는 없던 문제가 셋 나왔어요.",
+    },
+    { t: "h2", c: "탭을 여섯 개 열면 예약 목록이 멈췄어요" },
+    {
+      t: "p",
+      c: "첫 번째는 실시간 알림이에요. 어드민 모듈에는 원본 관리자에 없던 실시간 알림이 붙었어요. 서버가 SSE(Server-Sent Events)로 새 예약이나 변경을 밀어 줘요. 호텔 직원은 어드민을 탭 여러 개로 열어 두고 일해요. 그런데 탭마다 SSE 연결을 하나씩 열고 있었고, Chrome 은 HTTP/1.1 에서 한 사이트에 연결을 6개까지만 열어요. 알림 스트림이 6개를 다 쥐면, 예약 목록 같은 일반 API 요청은 pending 으로 멈춰요.",
+    },
+    { t: "demo", wide: true, el: <TabsDemo /> },
+    {
+      t: "code",
+      title: "packages/modules/booking-engine/…/realtime/notificationStreamLeader.ts",
+      src: "커밋 6dec5f6c1b · 2026-11-17 · 테스트 244줄 함께 추가",
+      lines: [
+        { t: "// 방식: Web Locks(`navigator.locks`) 로 호텔별 락 1개 —", m: "hit" },
+        { t: "//   락을 쥔 탭(리더)만 startStream 으로 실제 SSE 를 연다." },
+        { t: "//   나머지 탭(팔로워)은 락 대기열에 서서 BroadcastChannel 로 리더의 신호를 받아 쓴다." },
+        { t: "// 폴백: Web Locks 또는 BroadcastChannel 이 없으면 리더 선출 없이 바로 startStream(기존 동작)." },
+        { t: "" },
+        { t: "export function startStreamLeadership({ … }) {", m: "add" },
+        { t: "  channel.postMessage({ type: 'signal', signal: s });   // 리더 → 팔로워", m: "add" },
+        { t: "  channel.postMessage({ type: 'hello' });               // 새 탭 합류 → 갭필", m: "add" },
+      ],
+      cap: "브라우저 탭끼리 ‘누가 연결을 쥘지’를 정해요. 리더 탭이 닫히거나 숨겨지면 대기열의 다음 탭이 락을 이어받아요.",
+    },
+    {
+      t: "p",
+      c: "같은 커밋에서 탭이 숨겨지면 스트림을 끊고, 다시 보이면 다시 연결하면서 놓친 알림을 채우게(갭필) 했어요. 리더 선출을 지원하지 않는 브라우저는 예전처럼 직접 연결해요. 이 문제는 9월에 실시간 알림을 넣고(795315b631), 10월에 실서버에 붙인 뒤(629e90d1e5), 11월에야 원인을 찾았어요. 개발할 때는 탭을 한두 개만 열어서 드러나지 않았던 걸로 보여요. 서버를 HTTP/2 로 바꾸면 이 한도 자체가 사라지지만, 그건 프런트가 정할 수 있는 일이 아니라 프런트 안에서 해결했어요.",
+    },
+    { t: "h2", c: "실패한 조회가 ‘없습니다’라고 말했어요" },
+    {
+      t: "p",
+      c: "앞의 403 은 화면을 통째로 비웠어요. 어드민 모듈의 403 은 반대로, 화면을 멀쩡하게 채운 채 틀린 말을 했어요. 11월 18일, 이 모듈을 개발 서버에서 테스트 케이스대로 눌러 보던 중이었어요. 요금형 제휴사 실적 탭에 ‘요금 코드가 있는 제휴사가 없습니다’가 떠 있었어요. 제휴사가 없는 게 아니었어요. 목록 조회가 403 으로 실패한 상태였어요.",
+    },
+    {
+      t: "diff",
+      title: "제휴사 실적 비교 화면 · 빈 상태 분기",
+      labels: ["수정 전", "수정 후 · a0925d14be"],
+      before: [
+        { t: "if (rows.length === 0)", m: "del" },
+        { t: "  return <EmptyState kind=\"empty-data\" … />;", m: "del" },
+      ],
+      after: [
+        { t: "if (listStatus.isError)", m: "add" },
+        { t: "  return <EmptyState kind=\"error\" onRetry={listStatus.onRetry} />;", m: "add" },
+        { t: "if (rows.length === 0 && !listStatus.isLoading)", m: "add" },
+        { t: "  return <EmptyState kind=\"empty-data\" … />;" },
+      ],
+      cap: "행이 0개면 무조건 ‘없음’이었어요. 실패했거나 아직 받는 중이어도 행은 0개예요.",
+    },
+    {
+      t: "p",
+      c: "빈 배열에는 뜻이 세 가지 있어요. 정말 없거나, 아직 못 받았거나, 받다가 실패했거나. 화면은 셋을 구분하지 않고 전부 ‘없음’이라고 말했어요. 한번 눈에 들어오니 같은 모양이 화면마다 보였어요.",
+    },
+    {
+      t: "causes",
+      items: [
+        <><b>제휴사 판매실적 표는 0 / 0 / 0 / 0 이었어요.</b> 서버가 준 숫자가 아니라, 빈 목록을 화면이 합산해서 만든 0 이었어요.</>,
+        <><b>프로모션 사용 내역은 ‘0건’이었어요.</b> 서버는 ‘아직 연결되지 않음’이라는 상태와 함께 건수를 비워서 줬는데, 화면이 빈 값을 0 으로 바꿨어요.</>,
+        <><b>호텔 기능 설정은 스위치 네 개가 전부 OFF 였어요 (794dda36da).</b> 조회가 실패해 값이 없었을 뿐인데, 꺼 둔 것처럼 보였어요.</>,
+        <><b>알림 정책은 끝나지 않는 로딩이었어요 (794dda36da).</b> 앞선 조회가 실패하자 뒤따르는 조회가 시작도 못 한 채 ‘불러오는 중’으로 남았어요.</>,
+      ],
+    },
+    {
+      t: "p",
+      c: "하나씩 고치다가 같은 날 공용 부품으로 묶었어요. 실패를 두 갈래로만 나눠요. 403 이면 ‘조회 권한이 없습니다’를 보여 주고 버튼은 두지 않아요. 다시 시도해도 풀리지 않는 실패니까요. 그 밖의 실패는 ‘불러오지 못했습니다’와 [다시 시도]예요. 아래에서 서버 응답을 바꿔 가며 눌러 보세요.",
+    },
+    { t: "demo", el: <EmptyOrFailedDemo />, cap: "수정 전에는 세 응답 모두 같은 문장이 떠요." },
+    {
+      t: "code",
+      title: "QueryFailedState.tsx",
+      src: "커밋 b64b28aa7b · 2026-11-18 · 목록 상태 14종, 실패 화면 20여 곳 전환",
+      lines: [
+        { t: "export function QueryFailedState({ error, onRetry, size = 'sm' }: QueryFailedStateProps) {" },
+        { t: "  const { t } = useTranslation('booking-engine');" },
+        { t: "  if (isQueryForbidden(error)) {", m: "hit" },
+        { t: "    return <EmptyState kind=\"forbidden\" size={size} title={t('title.load_forbidden')} … />;", m: "hit" },
+        { t: "  }" },
+        { t: "  return <EmptyState kind=\"error\" size={size} {...(onRetry ? { onRetry } : null)} />;" },
+        { t: "}" },
+      ],
+      cap: "권한 없음에는 onRetry 를 넘겨도 버튼을 그리지 않아요.",
+    },
+
+    { t: "h2", c: "1000.5 를 넣었더니 10,005 원이 됐어요" },
+    {
+      t: "p",
+      c: "예약 관리의 금액 칸에서도 화면이 넣은 값과 다른 말을 했어요. 부분 환불 금액에 1000.5 를 넣으면 칸이 소수점을 지워서 10,005 가 됐고, 실행 버튼이 켜졌어요. -1000 은 부호가 지워져 1,000 이 됐어요. 디자인 시스템의 숫자 입력 칸은 받지 않는 글자를 지우는 게 기본 동작이었어요. 친절하려던 동작이, 넣은 값을 말없이 다른 값으로 바꾸고 있었어요.",
+    },
+    { t: "demo", el: <AmountDemo />, cap: "안내 문구는 커밋에 적힌 그대로예요." },
+    {
+      t: "p",
+      c: "고친 방법은 칸을 덜 똑똑하게 만드는 거였어요. 소수점과 부호를 그대로 받게 하고(allowDecimal, allowNegative), 받은 값을 검사가 막아요. 음수 요청은 다른 차단 훅이 막고 있어서 서버까지 가지는 않았다고 커밋에 적혀 있어요. 그래도 화면에는 1,000 이 찍혀 있었어요. 같은 동작이 일괄 요금 입력(1.5 가 15 로)과 옵션 취소 수량에서도 나와서 세 번을 따로 고쳤어요.",
+    },
     { t: "h2", c: "그 밖에 커밋 본문에 원인을 적어 둔 것들" },
     {
       t: "causes",
@@ -297,6 +510,7 @@ export const booking: Episode = {
       items: [
         ["시간에 기대지 말고 신호에", "몇 초 기다리면 될 거라는 판단은 운영 환경에서 깨져요. 결과는 보내는 쪽이 알려 주게 해요."],
         ["인덱스는 정체성이 아니에요", "배열의 자리로 짝을 맞추면 빈칸 하나에 전부 밀려요. 짝은 id 로 찾아요."],
+        ["‘없음’과 ‘모름’을 나누기", "빈 목록, 권한 없음, 실패, 받는 중은 서로 다른 화면이에요. 지운 글자도 말을 해요."],
         ["실패도 설계 대상", "재시도 횟수, 차단 응답, 부분 실패를 성공 경로만큼 먼저 정해요."],
       ],
     },
@@ -310,6 +524,10 @@ export const booking: Episode = {
         ["관리자 커밋 e925a604 (2026-10-30)", "Promise.all 403 · 지점 알림 정책 빈 화면 · nav dataScope 정정"],
         ["커밋 daafad05 (2026-12-08)", "재시도 3회 · 403/429 즉시 실패 · prefetch 끔 · 상품 조회 흐름 요청 30 → 5"],
         ["커밋 2cbdf8c6 · 03551adb · be4efdbe · f20ff93b · b045a96f", "다국어 입력 참조 · 닫힘 깜빡임 실측 · 헬스체크 421 · 공휴일 계산"],
+        ["커밋 795315b631 · 629e90d1e5 · 6dec5f6c1b", "실시간 알림 도입 · 실서버 연결 · 탭별 SSE → 리더 선출"],
+        ["커밋 a0925d14be · 794dda36da · b64b28aa7b (2026-11-17 ~ 18)", "조회 실패를 ‘없음’·OFF·무한 로딩으로 보이던 화면 · 공용 실패 상태 부품 · 목록 상태 14종"],
+        ["커밋 4f0ace8cee · 97dea3fc27 · 444b920cb8 · 237875f3f6", "1.5 → 15 · 1000.5 → 10,005 · -1000 → 1,000 · 소수·음수는 받아서 검사로 차단"],
+        ["커밋 136523a0c3 · d3e9e32f23", "UX 과잉 수정 되돌림 · 섞여 들어간 삭제분"],
         ["커밋 본문의 Co-Authored-By 표기", "관리자 110/112 · 예약 웹 134/137"],
       ],
     },
