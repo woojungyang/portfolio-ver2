@@ -259,3 +259,17 @@
 .fsOut[data-bad] { color: #ff8a8a; }
 @media (max-width: 560px) { .fsGrid { grid-template-columns: 1fr; } .slots { grid-template-columns: repeat(3, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .fsToast { transition: none; } }
+/* admin demos 3 and 4: a row of choices, and a state list whose values are sentences */
+.fsPick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; color: #a9a4bd; font-size: 14px; }
+.fsPick span { margin-right: 4px; }
+.fsPick button { min-height: 40px; padding: 0 14px; border: 1px solid #3a3550; border-radius: 10px; background: none; color: #e9e6f5; font: 600 14px/1 inherit; font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.16s var(--e); }
+.fsPick button[aria-pressed="true"] { border-color: #c8f031; background: rgba(200, 240, 49, 0.14); color: #c8f031; }
+.fsPick button:active { transform: scale(0.97); }
+.fsState[data-text] { margin-top: 16px; }
+.fsState[data-text] div { gap: 16px; }
+.fsState[data-text] dt { flex: none; }
+.fsState[data-text] dd { font-size: 15px; text-align: right; word-break: keep-all; }
+@media (max-width: 520px) {
+  .fsState[data-text] div { flex-direction: column; gap: 4px; }
+  .fsState[data-text] dd { text-align: left; }
+}

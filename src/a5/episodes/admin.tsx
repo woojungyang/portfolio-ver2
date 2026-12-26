@@ -4,7 +4,9 @@
 // Quoted: f87e45a531 (false save, 3 layers), ec9dd4adf0 → 7802a92b89 (stay-grant assignee regression),
 // 4fc489062f (409 refetch, 24 writes), 08716baaad (E_COM_003), 20e645586b (operation_id),
 // 6dec5f6c1b (SSE leader election), 7629415e13 · ceaaa418f2 · e2294ce921 · 2ad4832283 (perf),
-// e447806059 → 8ddb6d012c (picker regression).
+// e447806059 → 8ddb6d012c (picker regression), a0925d14be · 794dda36da · b64b28aa7b (failed reads shown as
+// "none"), 45b70e553a → ea87414199 (hide vs show a button without permission), 4f0ace8cee · 97dea3fc27 ·
+// 444b920cb8 · 237875f3f6 (number input dropping the dot and the sign).
 // The product/client name, hotel names, contract ids, hosts and people are left out.
 import { useState } from "react";
 import type { Episode } from "./EpisodeCase";
@@ -81,6 +83,90 @@ function TabsDemo() {
         {free === 0
           ? "연결 6개를 알림 스트림이 다 쥐고 있어요. 예약 목록 요청은 pending 으로 기다려요."
           : `API 요청에 쓸 수 있는 연결 ${free}개${fixed && tabs > 1 ? ` · 나머지 ${tabs - 1}개 탭은 BroadcastChannel 로 신호를 받아요` : ""}`}
+      </p>
+    </div>
+  );
+}
+
+/* Demo 3: one empty-looking screen, three different answers from the server */
+const RESPONSES = [
+  { key: "empty", label: "200 · 빈 목록", server: "제휴사 0곳" },
+  { key: "forbidden", label: "403 · 권한 없음", server: "이 계정은 조회할 수 없음" },
+  { key: "error", label: "500 · 실패", server: "서버 오류" },
+] as const;
+
+function EmptyOrFailedDemo() {
+  const [fixed, setFixed] = useState(false);
+  const [at, setAt] = useState(1);
+  const res = RESPONSES[at];
+  const none = "요금 코드가 있는 제휴사가 없습니다";
+  const said = !fixed || res.key === "empty" ? none : res.key === "forbidden" ? "조회 권한이 없습니다" : "불러오지 못했습니다";
+  const button = fixed && res.key === "error" ? "[다시 시도]" : "없음";
+  const lie = !fixed && res.key !== "empty";
+  return (
+    <div className={d.fs}>
+      <div className={d.graceTabs} role="group" aria-label="버전">
+        <button type="button" aria-pressed={!fixed} onClick={() => setFixed(false)}>수정 전</button>
+        <button type="button" aria-pressed={fixed} onClick={() => setFixed(true)}>수정 후 · b64b28aa7b</button>
+      </div>
+      <div className={d.fsPick} role="group" aria-label="서버 응답">
+        <span>서버 응답</span>
+        {RESPONSES.map((r, i) => (
+          <button key={r.key} type="button" aria-pressed={at === i} onClick={() => setAt(i)}>{r.label}</button>
+        ))}
+      </div>
+      <dl className={d.fsState} data-text="">
+        <div><dt>서버의 실제 상태</dt><dd>{res.server}</dd></div>
+        <div><dt>화면이 한 말</dt><dd data-lie={lie || undefined}>{said}</dd></div>
+        <div><dt>화면에 있는 버튼</dt><dd>{button}</dd></div>
+      </dl>
+      <p className={d.fsOut} data-bad={lie || undefined}>
+        {lie
+          ? "제휴사가 없는 게 아니라 못 받아 온 건데, 화면은 ‘없다’고 말해요."
+          : res.key === "forbidden"
+            ? "다시 시도해도 풀리지 않는 실패라 버튼을 두지 않아요."
+            : res.key === "error"
+              ? "일시적인 실패만 다시 시도할 수 있어요."
+              : "정말 없을 때만 ‘없습니다’라고 말해요."}
+      </p>
+    </div>
+  );
+}
+
+/* Demo 4: the amount field that dropped the dot and the sign */
+const AMOUNTS = ["1000.5", "-1000", "30000"];
+
+function AmountDemo() {
+  const [fixed, setFixed] = useState(false);
+  const [typed, setTyped] = useState(AMOUNTS[0]);
+  const n = Number(typed);
+  const kept = fixed ? typed : Number(typed.replace(/[^0-9]/g, "")).toLocaleString("ko-KR");
+  const error = n < 0 ? "환불 금액은 음수일 수 없습니다" : !Number.isInteger(n) ? "원 단위 정수만 입력 가능" : null;
+  const changed = !fixed && Number(typed.replace(/[^0-9]/g, "")) !== n;
+  const enabled = fixed ? !error : true;
+  return (
+    <div className={d.fs}>
+      <div className={d.graceTabs} role="group" aria-label="버전">
+        <button type="button" aria-pressed={!fixed} onClick={() => setFixed(false)}>수정 전</button>
+        <button type="button" aria-pressed={fixed} onClick={() => setFixed(true)}>수정 후 · 97dea3fc27 · 237875f3f6</button>
+      </div>
+      <div className={d.fsPick} role="group" aria-label="부분 환불 금액에 입력한 값">
+        <span>입력한 값</span>
+        {AMOUNTS.map((x) => (
+          <button key={x} type="button" aria-pressed={typed === x} onClick={() => setTyped(x)}>{x}</button>
+        ))}
+      </div>
+      <dl className={d.fsState} data-text="">
+        <div><dt>칸에 남은 값</dt><dd data-lie={changed || undefined}>{kept}</dd></div>
+        <div><dt>칸 아래 안내</dt><dd>{fixed && error ? error : "없음"}</dd></div>
+        <div><dt>환불 실행 버튼</dt><dd data-lie={(changed && enabled) || undefined}>{enabled ? "켜짐" : "꺼짐"}</dd></div>
+      </dl>
+      <p className={d.fsOut} data-bad={changed || undefined}>
+        {changed
+          ? "넣은 값과 다른 금액이 칸에 남았고, 버튼은 눌러도 되는 상태예요."
+          : fixed && error
+            ? "입력은 그대로 두고, 검사가 이유를 말하며 막아요."
+            : "정수 금액은 전과 똑같이 동작해요."}
       </p>
     </div>
   );
@@ -212,6 +298,97 @@ export const admin: Episode = {
       t: "p",
       c: "그리고 이틀 뒤 회귀가 났어요. 선택창을 전량 조회에서 검색형으로 바꾼 커밋(e447806059)이 ‘계약이 1건 이상인 수분양자’만 후보로 남기게 했어요. 서버는 결과를 주는데 화면은 ‘검색 결과 없음’이었고, 계약 추가와 명의 변경에서 계약이 아직 없는 사람이 사라졌어요. 계약을 추가하려는 사람은 당연히 계약이 없는데요. 같은 날 계약 없는 사람도 후보에 남기는 옵션을 넣어 바로잡았어요(8ddb6d012c). 빨라진 것만 재고, 후보가 그대로인지는 재지 않았던 거예요.",
     },
+    { t: "h2", c: "실패한 조회가 ‘없습니다’라고 말했어요" },
+    {
+      t: "p",
+      c: "거짓 저장은 쓰는 쪽 이야기예요. 읽는 쪽에도 같은 일이 있었어요. 11월 18일, 부킹엔진 모듈을 개발 서버에서 테스트 케이스대로 눌러 보던 중이었어요. 요금형 제휴사 실적 탭에 ‘요금 코드가 있는 제휴사가 없습니다’가 떠 있었어요. 제휴사가 없는 게 아니었어요. 목록 조회가 403 으로 실패한 상태였어요.",
+    },
+    {
+      t: "diff",
+      title: "제휴사 실적 비교 화면 · 빈 상태 분기",
+      labels: ["수정 전", "수정 후 · a0925d14be"],
+      before: [
+        { t: "if (rows.length === 0)", m: "del" },
+        { t: "  return <EmptyState kind=\"empty-data\" … />;", m: "del" },
+      ],
+      after: [
+        { t: "if (listStatus.isError)", m: "add" },
+        { t: "  return <EmptyState kind=\"error\" onRetry={listStatus.onRetry} />;", m: "add" },
+        { t: "if (rows.length === 0 && !listStatus.isLoading)", m: "add" },
+        { t: "  return <EmptyState kind=\"empty-data\" … />;" },
+      ],
+      cap: "행이 0개면 무조건 ‘없음’이었어요. 실패했거나 아직 받는 중이어도 행은 0개예요.",
+    },
+    {
+      t: "p",
+      c: "빈 배열에는 뜻이 세 가지 있어요. 정말 없거나, 아직 못 받았거나, 받다가 실패했거나. 화면은 셋을 구분하지 않고 전부 ‘없음’이라고 말했어요. 한번 눈에 들어오니 같은 모양이 화면마다 보였어요.",
+    },
+    {
+      t: "causes",
+      items: [
+        <><b>제휴사 판매실적 표는 0 / 0 / 0 / 0 이었어요.</b> 서버가 준 숫자가 아니라, 빈 목록을 화면이 합산해서 만든 0 이었어요.</>,
+        <><b>프로모션 사용 내역은 ‘0건’이었어요.</b> 서버는 ‘아직 연결되지 않음’이라는 상태와 함께 건수를 비워서 줬는데, 화면이 빈 값을 0 으로 바꿨어요.</>,
+        <><b>호텔 기능 설정은 스위치 네 개가 전부 OFF 였어요 (794dda36da).</b> 조회가 실패해 값이 없었을 뿐인데, 꺼 둔 것처럼 보였어요.</>,
+        <><b>알림 정책은 끝나지 않는 로딩이었어요 (794dda36da).</b> 앞선 조회가 실패하자 뒤따르는 조회가 시작도 못 한 채 ‘불러오는 중’으로 남았어요.</>,
+      ],
+    },
+    {
+      t: "p",
+      c: "하나씩 고치다가 같은 날 공용 부품으로 묶었어요. 실패를 두 갈래로만 나눠요. 403 이면 ‘조회 권한이 없습니다’를 보여 주고 버튼은 두지 않아요. 다시 시도해도 풀리지 않는 실패니까요. 그 밖의 실패는 ‘불러오지 못했습니다’와 [다시 시도]예요. 아래에서 서버 응답을 바꿔 가며 눌러 보세요.",
+    },
+    { t: "demo", el: <EmptyOrFailedDemo />, cap: "수정 전에는 세 응답 모두 같은 문장이 떠요." },
+    {
+      t: "code",
+      title: "QueryFailedState.tsx",
+      src: "커밋 b64b28aa7b · 2026-11-18 · 목록 상태 14종, 실패 화면 20여 곳 전환",
+      lines: [
+        { t: "export function QueryFailedState({ error, onRetry, size = 'sm' }: QueryFailedStateProps) {" },
+        { t: "  const { t } = useTranslation('booking-engine');" },
+        { t: "  if (isQueryForbidden(error)) {", m: "hit" },
+        { t: "    return <EmptyState kind=\"forbidden\" size={size} title={t('title.load_forbidden')} … />;", m: "hit" },
+        { t: "  }" },
+        { t: "  return <EmptyState kind=\"error\" size={size} {...(onRetry ? { onRetry } : null)} />;" },
+        { t: "}" },
+      ],
+      cap: "권한 없음에는 onRetry 를 넘겨도 버튼을 그리지 않아요.",
+    },
+
+    { t: "h2", c: "권한 없는 버튼, 사흘 만에 뒤집은 방침" },
+    {
+      t: "p",
+      c: "실패를 사실대로 말하게 하고 나니 다음 질문이 따라왔어요. 권한이 없는 사람에게 버튼을 보여 줄까요, 숨길까요? 11월 21일에는 숨기기로 했어요(45b70e553a). 누를 수 없는 버튼은 없는 편이 깔끔하다고 봤어요. 사흘 뒤 현장에서 이런 말이 나왔어요.",
+    },
+    {
+      t: "code",
+      title: "커밋 메시지 · 권한 없으면 버튼 숨김 폐기",
+      src: "커밋 ea87414199 · 2026-11-24 · 파일 66개",
+      lines: [
+        { t: "현장: 권한 없는 계정이 계약 상품 등록 창을 다 채운 뒤 버튼이 안 보여" },
+        { t: "「등록 버튼이 어디 갔지?」.", m: "hit" },
+        { t: "2026-11-24 사용자: 숨기지 말고 누르면 토스트" },
+        { t: "(舊 2026-11-21 「권한 없음은 애초에 버튼 숨김」 폐기)." },
+      ],
+      cap: "‘사용자’는 에이전트에게 이 지시를 내린 저예요. 에이전트와 같이 쓴 커밋에는 누가 무엇을 정했는지가 이렇게 남아요.",
+    },
+    {
+      t: "p",
+      c: "숨긴 버튼도 말을 해요. ‘이 화면에는 그 기능이 없다’고요. 실제로는 ‘당신에게 권한이 없다’였는데요. 쓰는 사람은 기능이 없는 줄 알고, 관리자는 권한 문제인 줄 몰라요. 그래서 방침을 뒤집었어요. 버튼은 항상 보이고, 누르면 실행하지 않고 ‘○○ 권한 없음’ 토스트와 ‘관리자에게 ○○ 권한 요청’ 안내를 띄워요. 수분양 모듈의 권한 19종 이름을 네 개 언어로 넣었어요.",
+    },
+    {
+      t: "p",
+      c: "숨기는 쪽은 화면이 깔끔한 대신 이유를 전하지 못하고, 보여 주는 쪽은 눌러 봐야 아는 대신 이유를 전해요. 사흘 전에는 앞쪽을 골랐고, 현장에서 막힌 것도 정확히 그 지점이었어요.",
+    },
+
+    { t: "h2", c: "1000.5 를 넣었더니 10,005 원이 됐어요" },
+    {
+      t: "p",
+      c: "금액 칸도 같은 줄기예요. 부분 환불 금액에 1000.5 를 넣으면 칸이 소수점을 지워서 10,005 가 됐고, 실행 버튼이 켜졌어요. -1000 은 부호가 지워져 1,000 이 됐어요. 디자인 시스템의 숫자 입력 칸은 받지 않는 글자를 지우는 게 기본 동작이었어요. 친절하려던 동작이, 넣은 값을 말없이 다른 값으로 바꾸고 있었어요.",
+    },
+    { t: "demo", el: <AmountDemo />, cap: "안내 문구는 커밋에 적힌 그대로예요." },
+    {
+      t: "p",
+      c: "고친 방법은 칸을 덜 똑똑하게 만드는 거였어요. 소수점과 부호를 그대로 받게 하고(allowDecimal, allowNegative), 받은 값을 검사가 막아요. 음수 요청은 다른 차단 훅이 막고 있어서 서버까지 가지는 않았다고 커밋에 적혀 있어요. 그래도 화면에는 1,000 이 찍혀 있었어요. 같은 동작이 일괄 요금 입력(1.5 가 15 로)과 옵션 취소 수량에서도 나와서 세 번을 따로 고쳤어요.",
+    },
     { t: "h2", c: "디자인 시스템을 실제로 쓴 곳" },
     {
       t: "p",
@@ -228,12 +405,13 @@ export const admin: Episode = {
         <><b>서버를 확인하기 전에 화면이 먼저 결론을 냈어요.</b> 요청 없이 ‘저장됨’, 범위를 모른 채 담당자 자동 배정, 409 만 보고 ‘발급 완료’.</>,
         <><b>서버가 준 정보를 다 읽지 않았어요.</b> 14개 키 중 9개만, 409 의 코드를 문구 하나로, 차단 사유를 회색 글씨로.</>,
         <><b>한 사람의 화면에서는 안 보이는 조건이었어요.</b> 탭 여섯 개, 계약 없는 수분양자, 동시에 저장하는 두 번째 직원.</>,
+        <><b>모르는 걸 아는 것처럼 말했어요.</b> 실패한 조회는 ‘없음’, 권한 없음은 ‘기능 없음’, 받을 수 없는 입력은 다른 숫자.</>,
       ],
     },
     { t: "h2", c: "지금 다시 한다면" },
     {
       t: "p",
-      c: "목 화면은 처음부터 ‘저장할 수 없음’ 상태로 만들겠어요. 목 데이터는 읽기만 흉내 내고, 쓰기는 언제나 실패를 돌려주는 게 기본값이에요. 쓰기 요청은 409·중복·응답 유실 때의 동작을 화면보다 먼저 정하고, 성능을 고칠 때는 속도와 함께 ‘결과가 그대로인가’를 같은 테스트로 재겠어요. 실시간 연결은 탭이 여러 개라는 걸 기본 가정으로 두겠어요.",
+      c: "목 화면은 처음부터 ‘저장할 수 없음’ 상태로 만들겠어요. 목 데이터는 읽기만 흉내 내고, 쓰기는 언제나 실패를 돌려주는 게 기본값이에요. 읽기 화면은 ‘없음’, ‘권한 없음’, ‘실패’, ‘받는 중’ 네 상태를 첫 화면부터 따로 그리겠어요. 쓰기 요청은 409·중복·응답 유실 때의 동작을 화면보다 먼저 정하고, 성능을 고칠 때는 속도와 함께 ‘결과가 그대로인가’를 같은 테스트로 재겠어요. 실시간 연결은 탭이 여러 개라는 걸 기본 가정으로 두겠어요.",
     },
     { t: "quote", c: "가장 빠른 수정은 토스트 하나를 지우는 거였다. 그러면 착각은 남는다. 화면이 서버보다 먼저 ‘됐다’고 말하지 않게 하는 게 이 모듈에서 한 일의 절반이었다." },
     {
@@ -241,6 +419,7 @@ export const admin: Episode = {
       items: [
         ["‘됐다’는 서버가 말하게", "요청이 없거나 결과를 모르면 성공이라고 쓰지 않아요."],
         ["모르면 추측 말고 물어보기", "프런트가 알 수 없는 조건은 서버에 먼저 묻고, 서버가 요구할 때만 채워요."],
+        ["‘없음’과 ‘모름’을 나누기", "빈 목록, 권한 없음, 실패, 받는 중은 서로 다른 화면이에요. 숨긴 버튼과 지운 글자도 말을 해요."],
         ["빨라졌는지와 같은지는 따로", "최적화 뒤에는 결과가 그대로인지도 재요."],
       ],
     },
@@ -255,6 +434,9 @@ export const admin: Episode = {
         ["커밋 795315b631 · 629e90d1e5 · 6dec5f6c1b", "실시간 알림 도입 · 실서버 연결 · 탭별 SSE → 리더 선출"],
         ["커밋 7629415e13 · ceaaa418f2 · e2294ce921 · 2ad4832283", "25.9초 → 0.2초 · 492건 9.3초 순차 → 병렬 · 행별 조회 제거 · 숨은 탭"],
         ["커밋 e447806059 → 8ddb6d012c (2026-12-17)", "검색형 선택창 회귀 · 계약 없는 수분양자 누락"],
+        ["커밋 a0925d14be · 794dda36da · b64b28aa7b (2026-11-17 ~ 18)", "조회 실패를 ‘없음’·OFF·무한 로딩으로 보이던 화면 · 공용 실패 상태 부품 · 목록 상태 14종"],
+        ["커밋 45b70e553a → ea87414199 (2026-11-21 → 24)", "권한 없는 버튼 숨김 → 항상 표시 + 권한 없음 토스트 · 권한 19종 이름"],
+        ["커밋 4f0ace8cee · 97dea3fc27 · 444b920cb8 · 237875f3f6", "1.5 → 15 · 1000.5 → 10,005 · -1000 → 1,000 · 소수·음수는 받아서 검사로 차단"],
         ["커밋 136523a0c3 · d3e9e32f23", "UX 과잉 수정 되돌림 · 섞여 들어간 삭제분"],
       ],
     },
