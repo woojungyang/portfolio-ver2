@@ -154,7 +154,7 @@
    fitdoc: a narrow phone-width column on a warm ground
    biza: dark ground, big tabular figures, yellow only on numbers */
 [data-ep][data-ep="clinic"] { background: #f3faf6; }
-[data-ep="clinic"] main[class] { width: min(720px, calc(100% - 48px)); margin-left: max(24px, calc(50% - 516px)); }
+[data-ep="clinic"] main[class] { width: min(720px, calc(100% - 48px)); margin-inline: auto; }
 [data-ep="clinic"] main h2[class] { font-size: 30px; letter-spacing: -0.6px; }
 [data-ep="clinic"] main h2::before { width: 100%; height: 2px; margin-bottom: 22px; background: color-mix(in srgb, var(--t-accent) 30%, transparent); }
 
