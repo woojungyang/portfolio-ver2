@@ -234,18 +234,35 @@ function Waiting() {
   );
 }
 
-/* admin: a network panel with no requests while the toast says "saved" */
+/* admin: the work queue showed the same 39 contracts three times under different names; it folds into one 4-stage bar
+   (real counts from commit 4170f679fa: 15 / 1 / 5 / 18, the 5 were hidden inside "nothing pending") */
+const QUEUE: [string, number, boolean?][] = [["납부 확인", 15], ["이용 준비", 1], ["권리 부여", 5, true], ["처리 완료", 18]];
 function Admin() {
-  const step = useTick(1100, 4);
+  const step = useTick(1500, 4);
+  const after = step >= 2;
   return (
-    <div className={k.net}>
-      <p className={k.netHead}><span>Network</span><b>{step >= 1 ? "0 requests" : "recording…"}</b></p>
-      <ul className={k.netList}>
-        <li>GET /contracts?page=1 <i>200</i></li>
-        <li>GET /owners/27 <i>200</i></li>
-        <li data-ghost="">PATCH /rooms/limit <i>—</i></li>
-      </ul>
-      <p className={k.netToast} data-on={step === 1 || step === 2 ? "" : undefined}>✓ 저장되었습니다</p>
+    <div className={k.q} data-after={after || undefined}>
+      <p className={k.qHead}><span>처리 현황</span><b>{after ? "4단계 · 39건" : "통계 3줄 · 탭 1개"}</b></p>
+      <div className={k.qBody}>
+        <ul className={k.qBefore} aria-hidden={after || undefined}>
+          <li><span>계약 상태</span><i>등록 16 · 활성 23</i></li>
+          <li><span>대기 단계</span><i>납부 15 · 준비 1 · 대기 없음 23</i></li>
+          <li><span>상태 롤업</span><i>7행</i></li>
+          <li className={k.qChip} data-on={step === 1 || undefined}>같은 39건, 세 번</li>
+        </ul>
+        <div className={k.qAfter} aria-hidden={!after || undefined}>
+          <div className={k.qBar}>
+            {QUEUE.map(([n, v, hot], i) => (
+              <i key={n} style={{ flexGrow: v, transitionDelay: `${after ? i * 60 : 0}ms` }} data-hot={hot || undefined} />
+            ))}
+          </div>
+          <ul className={k.qLegend}>
+            {QUEUE.map(([n, v, hot]) => (
+              <li key={n} data-hot={hot || undefined}><span>{n}</span><b>{v}</b></li>
+            ))}
+          </ul>
+        </div>
+      </div>
     </div>
   );
 }

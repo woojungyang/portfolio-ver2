@@ -169,7 +169,7 @@ export const admin: Episode = {
   company: "두왓",
   name: "호텔 신사업 · 부킹엔진과 수분양 관리",
   period: "2026.09 – 2026.12",
-  title: ["고객이 따라올 때까지", "같은 화면을 다시 뜯었어요"],
+  title: ["숫자는 다 맞았는데,", "안 맞는다고 읽혔어요"],
   crew: "어드민 23명 · 예약 웹과 관리자 4–5명",
   share: "수분양 98% · 부킹 모듈 81% · 관리자 91% · 예약 웹 56%",
   stack: ["React", "TypeScript", "Next.js", "TanStack Query", "SSE", "Web Locks"],
