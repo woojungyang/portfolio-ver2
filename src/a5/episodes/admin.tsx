@@ -13,40 +13,73 @@
 // ff9f2de4ec … d9a82f7301 + 136523a0c3 (UX review and the partial rollback).
 // The product/client name, hotel names, contract and reservation ids, hosts, API codes and people are left out. Demo room numbers are illustrative.
 import { useState } from "react";
+import type { ReactNode } from "react";
 import type { Episode } from "./EpisodeCase";
 import d from "./demos.module.css";
 
 /* Demo 0: the work-queue counters before and after the redesign (real counts from the commit, 39 contracts) */
+type Stage = "pay" | "ready" | "grant" | "done";
+const STAGE: Record<Stage, { now: string; before: string; count: number }> = {
+  pay: { now: "납부 확인", before: "납부 확인 대기", count: 15 },
+  ready: { now: "이용 준비", before: "이용 준비 대기", count: 1 },
+  grant: { now: "권리 부여", before: "대기 없음", count: 5 },
+  done: { now: "처리 완료", before: "대기 없음", count: 18 },
+};
+const ORDER: Stage[] = ["pay", "ready", "grant", "done"];
+/* sample rows (illustrative); the counts above are the real ones from commit 4170f679fa */
+const CONTRACTS: [string, string, Stage][] = [
+  ["1203호", "별장형", "pay"], ["1207호", "별장형", "grant"], ["1305호", "일반형", "done"], ["1311호", "별장형", "grant"],
+  ["1402호", "일반형", "ready"], ["1408호", "별장형", "grant"], ["1502호", "일반형", "pay"], ["1510호", "일반형", "done"],
+];
 function QueueDemo() {
-  const [after, setAfter] = useState(false);
-  const before: [string, string, boolean?][] = [
-    ["통계 줄 · 계약 상태", "등록 16 · 활성 23"],
-    ["통계 줄 · 대기 단계", "납부 확인 대기 15 · 이용 준비 대기 1 · 대기 없음 23", true],
-    ["상태 롤업 탭", "같은 39건을 7행으로 다시 나눔"],
-  ];
-  const now: [string, string, boolean?][] = [
-    ["납부 확인", "15건"],
-    ["이용 준비", "1건"],
-    ["권리 부여", "5건", true],
-    ["처리 완료", "18건"],
-  ];
-  const rows = after ? now : before;
+  const [pick, setPick] = useState<Stage>("grant");
   return (
     <div className={d.fs}>
-      <div className={d.graceTabs} role="group" aria-label="버전">
-        <button type="button" aria-pressed={!after} onClick={() => setAfter(false)}>재설계 전</button>
-        <button type="button" aria-pressed={after} onClick={() => setAfter(true)}>재설계 후 · 4단계</button>
+      <p className={d.pbHint}>오른쪽에서 단계를 골라 보세요. 왼쪽 화면에서 같은 계약이 어디에 있었는지 함께 표시돼요.</p>
+      <div className={d.pbGrid}>
+        <section>
+          <p className={d.pbTag}>재설계 전</p>
+          <div className={d.pbDrawer} data-ui="">
+            <p className={d.pbHead}>처리 현황</p>
+            <dl className={d.qStats}>
+              <div><dt>계약 상태</dt><dd>등록 <b>16</b></dd><dd>활성 <b>23</b></dd></div>
+              <div><dt>대기 단계</dt><dd>납부 확인 대기 <b>15</b></dd><dd>이용 준비 대기 <b>1</b></dd><dd data-hit={pick === "grant" || pick === "done" || undefined}>대기 없음 <b>23</b></dd></div>
+            </dl>
+            <div className={d.qTabs}><span data-on="">계약 목록</span><span>상태 롤업 <i>7</i></span></div>
+            <ul className={d.qList}>
+              {CONTRACTS.map(([room, kind, st]) => (
+                <li key={room} data-hit={st === pick || undefined}>
+                  <span>{room} · {kind}</span><em>{STAGE[st].before}</em>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <p className={d.pbNote} data-bad="">
+            {pick === "grant" ? "숙박권을 아직 못 준 계약이 ‘대기 없음’에 섞여 있었어요. 할 일이 남았는데 끝난 것처럼 보였죠." : "같은 39건이 통계 두 줄과 롤업 탭에서 이름만 바꿔 세 번 나와요."}
+          </p>
+        </section>
+        <section>
+          <p className={d.pbTag} data-after="">재설계 후 · 4단계</p>
+          <div className={d.pbDrawer} data-ui="">
+            <p className={d.pbHead}>처리 현황 <small>계약 39건</small></p>
+            <div className={d.qSeg} role="group" aria-label="단계">
+              {ORDER.map((k) => (
+                <button key={k} type="button" aria-pressed={pick === k} onClick={() => setPick(k)} style={{ flexGrow: STAGE[k].count + 4 }}>
+                  <span>{STAGE[k].now}</span><b>{STAGE[k].count}</b>
+                </button>
+              ))}
+            </div>
+            <ul className={d.qList}>
+              {CONTRACTS.filter((c) => c[2] === pick).map(([room, kind, st]) => (
+                <li key={room} data-hit="">
+                  <span>{room} · {kind}</span><em>{STAGE[st].now}</em>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <p className={d.pbNote}>네 단계에 한 번씩만 세고, 탭은 없앴어요. 단계를 누르면 그 단계의 계약만 보여요.</p>
+        </section>
       </div>
-      <dl className={d.fsState}>
-        {rows.map(([k, v, mark]) => (
-          <div key={k}><dt>{k}</dt><dd data-lie={mark || undefined}>{v}</dd></div>
-        ))}
-      </dl>
-      <p className={d.fsWhy}>
-        {after
-          ? "합계 39건이 네 단계에 한 번씩만 나와요. 권리 부여만 남은 계약 5건이 따로 보여요."
-          : "같은 39건이 이름만 바꿔 세 번 나와요. ‘대기 없음 23’ 안에 권리 부여가 남은 계약 5건이 섞여 있었어요."}
-      </p>
     </div>
   );
 }
@@ -54,102 +87,186 @@ function QueueDemo() {
 
 /* Demo 2: the room picker in proxy booking, before and after side by side. Before, it was just locked; after, it says what to do first.
    The messages are the shipped Korean strings from be08388469. */
-const STEPS: { label: string; empty: string; value: string; why: string }[] = [
-  { label: "수분양자", empty: "수분양자 검색", value: "수분양자 A · 1203호", why: "수분양자 선택 후 객실 선택 가능" },
-  { label: "계약", empty: "계약 선택", value: "별장형 · 2026 계약", why: "계약 선택·확인 후 객실 선택 가능" },
-  { label: "예약 계정", empty: "계정 확인", value: "연결 계정 확인됨", why: "예약 계정 확인 후 객실 선택 가능" },
-  { label: "투숙 기간", empty: "날짜 선택", value: "1월 12일 – 14일 · 2박", why: "투숙 기간을 선택해야 객실 선택 가능" },
-];
 const LOCK = (
   <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
     <rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor" />
     <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" strokeWidth="1.6" />
   </svg>
 );
-function Drawer({ after, done, toggle, poke, poked }: { after: boolean; done: boolean[]; toggle: (i: number) => void; poke: () => void; poked: number }) {
-  const first = done.findIndex((x) => !x);
-  const open = first < 0;
+type Member = "none" | "linked" | "loading" | "ready" | "picked";
+/* real strings: be08388469 (room lock reasons), reservation-list create (no member link) */
+const WHY = {
+  contract: "계약 선택·확인 후 객실 선택 가능",
+  member: "예약 계정 확인 후 객실 선택 가능",
+  stay: "투숙 기간을 선택해야 객실 선택 가능",
+};
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className={d.pbRow}>
+      <span className={d.pbLabel}>{label}</span>
+      {children}
+    </div>
+  );
+}
+function BeforeDrawer() {
+  const [contract, setContract] = useState(false);
+  const [peek, setPeek] = useState(false);
   return (
     <div className={d.pbDrawer} data-ui="">
       <p className={d.pbHead}>대리예약 등록</p>
-      {STEPS.map((st, i) => (
-        <div key={st.label} className={d.pbRow}>
-          <span className={d.pbLabel}>{st.label}</span>
-          <button
-            type="button"
-            className={d.pbField}
-            data-filled={done[i] || undefined}
-            data-next={after && i === first ? "" : undefined}
-            data-pulse={after && i === first && poked ? poked % 2 : undefined}
-            onClick={() => toggle(i)}
-            aria-label={st.label + (done[i] ? " 선택 해제" : " 선택")}
-          >
-            <span>{done[i] ? st.value : st.empty}</span>
-            {done[i] ? <i aria-hidden="true">×</i> : after && i === first ? <b>다음</b> : null}
-          </button>
-        </div>
-      ))}
-      <div className={d.pbRow}>
-        <span className={d.pbLabel}>객실</span>
-        <button type="button" className={d.pbField} data-locked={!open || undefined} data-filled={open || undefined} onClick={poke}>
-          {open ? <span>1201호 · 오션뷰 ▾</span> : after ? <span className={d.pbWhy}>{LOCK}{STEPS[first].why}</span> : <span className={d.pbMute}>객실 선택</span>}
+      <Field label="수분양자"><div className={d.pbField} data-filled="">수분양자 A · 1203호</div></Field>
+      <Field label="계약">
+        <button type="button" className={d.pbField} data-filled={contract || undefined} onClick={() => setContract(!contract)}>
+          <span>{contract ? "별장형 · 2026 계약" : "계약 선택"}</span>
         </button>
+      </Field>
+      <Field label="예약 계정">
+        <button type="button" className={d.pbField} onClick={() => setPeek(!peek)}><span>계정 선택</span><i aria-hidden="true">▾</i></button>
+        {peek && <div className={d.pbMenu}>선택할 수 있는 계정이 없습니다</div>}
+      </Field>
+      <Field label="투숙 기간"><div className={d.pbField}><span>날짜 선택</span></div></Field>
+      <Field label="객실"><div className={d.pbField} data-locked=""><span className={d.pbMute}>객실 선택</span></div></Field>
+      <button type="button" className={d.pbSubmit} disabled>등록</button>
+    </div>
+  );
+}
+function AfterDrawer({ onAway }: { onAway: (v: boolean) => void }) {
+  const [contract, setContract] = useState(false);
+  const [member, setMember] = useState<Member>("none");
+  const [away, setAway] = useState(false);
+  const [stay, setStay] = useState(false);
+  const [room, setRoom] = useState(false);
+  const [done, setDone] = useState(false);
+  const memberOk = member === "picked";
+  const next = !contract ? "contract" : !memberOk ? "member" : !stay ? "stay" : !room ? "room" : "";
+  const go = (v: boolean) => { setAway(v); onAway(v); };
+  const refresh = () => { setMember("loading"); setTimeout(() => setMember("ready"), 600); };
+  const reset = () => { setContract(false); setMember("none"); setStay(false); setRoom(false); setDone(false); go(false); };
+  return (
+    <div className={d.pbStage}>
+      <div className={d.pbDrawer} data-ui="" aria-hidden={away || undefined}>
+        <p className={d.pbHead}>대리예약 등록 <button type="button" className={d.pbReset} onClick={reset}>처음부터</button></p>
+        <Field label="수분양자"><div className={d.pbField} data-filled="">수분양자 A · 1203호</div></Field>
+        <Field label="계약">
+          <button type="button" className={d.pbField} data-filled={contract || undefined} data-next={next === "contract" || undefined} onClick={() => setContract(!contract)}>
+            <span>{contract ? "별장형 · 2026 계약" : "계약 선택"}</span>{next === "contract" && <b>다음</b>}
+          </button>
+        </Field>
+        <Field label="예약 계정">
+          {member === "picked" ? (
+            <button type="button" className={d.pbField} data-filled="" onClick={() => setMember("ready")}><span>회원 A · 수분양자 A 본인</span><i aria-hidden="true">×</i></button>
+          ) : member === "ready" ? (
+            <button type="button" className={d.pbField} data-next={contract || undefined} onClick={() => setMember("picked")}><span>회원 A · 수분양자 A 본인 — 선택</span><b>다음</b></button>
+          ) : (
+            <div className={d.pbBlock} data-next={contract || undefined}>
+              {member === "none" ? (
+                <>
+                  <p>연결된 회원이 없어요 — 수분양자 화면에서 회원 연결부터 해 주세요</p>
+                  <button type="button" onClick={() => go(true)}>수분양자 화면 열기 ↗</button>
+                </>
+              ) : (
+                <>
+                  <p>{member === "loading" ? "계정을 다시 불러오는 중…" : "다른 화면에서 바꿨다면 새로고침으로 불러와요. 위에 입력한 내용은 그대로예요."}</p>
+                  <button type="button" onClick={refresh} disabled={member === "loading"}>↻ 새로고침</button>
+                </>
+              )}
+            </div>
+          )}
+        </Field>
+        <Field label="투숙 기간">
+          <button type="button" className={d.pbField} data-filled={stay || undefined} data-next={next === "stay" || undefined} onClick={() => setStay(!stay)}>
+            <span>{stay ? "1월 12일 – 14일 · 2박" : "날짜 선택"}</span>{next === "stay" && <b>다음</b>}
+          </button>
+        </Field>
+        <Field label="객실">
+          {next === "contract" || next === "member" || next === "stay" ? (
+            <div className={d.pbField} data-locked=""><span className={d.pbWhy}>{LOCK}{WHY[next]}</span></div>
+          ) : (
+            <button type="button" className={d.pbField} data-filled={room || undefined} data-next={next === "room" || undefined} onClick={() => setRoom(!room)}>
+              <span>{room ? "1201호 · 오션뷰" : "객실 선택"}</span>{next === "room" && <b>다음</b>}
+            </button>
+          )}
+        </Field>
+        <button type="button" className={d.pbSubmit} disabled={!!next} onClick={() => setDone(true)}>{done ? "예약을 등록했어요" : "등록"}</button>
       </div>
-      <button type="button" className={d.pbSubmit} disabled={!open}>등록</button>
+      <div className={d.pbAway} data-open={away || undefined} data-ui="" aria-hidden={!away || undefined}>
+        <p className={d.pbHead}>수분양자 상세 · 수분양자 A</p>
+        <p className={d.pbLabel}>회원 연결</p>
+        <div className={d.pbField} data-filled={member !== "none" || undefined}>
+          <span>{member === "none" ? "연결된 회원 없음" : "회원 A · 본인 · 연결됨"}</span>
+        </div>
+        <button type="button" className={d.pbSubmit} disabled={member !== "none"} onClick={() => setMember("linked")}>
+          {member === "none" ? "회원 연결" : "연결했어요"}
+        </button>
+        <button type="button" className={d.pbBack} onClick={() => go(false)}>← 대리예약으로 돌아가기</button>
+      </div>
     </div>
   );
 }
 function RoomLockDemo() {
-  const [done, setDone] = useState<boolean[]>([true, false, false, false]);
-  const [poked, setPoked] = useState(0);
-  const [beforePoked, setBeforePoked] = useState(false);
-  const toggle = (i: number) => setDone(done.map((x, j) => (j === i ? !x : x)));
+  const [away, setAway] = useState(false);
   return (
     <div className={d.fs}>
-      <div className={d.pbTop}>
-        <p className={d.pbHint}>칸을 눌러 채우거나 비우고, 잠긴 <b>객실</b> 칸도 눌러 보세요.</p>
-        <button type="button" className={d.fsGhost} onClick={() => { setDone([true, false, false, false]); setBeforePoked(false); }}>처음부터</button>
-      </div>
+      <p className={d.pbHint}>오른쪽 화면에서 계약을 고른 뒤 <b>예약 계정</b>에서 막혀 보세요. 다른 화면에 다녀와서 이어서 끝까지 등록할 수 있어요.</p>
       <div className={d.pbGrid}>
         <section>
           <p className={d.pbTag}>이전</p>
-          <Drawer after={false} done={done} toggle={toggle} poke={() => setBeforePoked(true)} poked={0} />
-          <p className={d.pbNote} data-bad="">{beforePoked ? "눌러도 아무 반응이 없어요. 왜 잠겼는지는 위 칸을 다 훑어봐야 알아요." : "잠긴 이유를 말해 주지 않아요."}</p>
+          <BeforeDrawer />
+          <p className={d.pbNote} data-bad="">계정 칸을 열어도 ‘없습니다’뿐이에요. 왜 없는지, 어디서 해결하는지 알려 주지 않아요.</p>
         </section>
         <section>
           <p className={d.pbTag} data-after="">페르소나 리뷰 뒤</p>
-          <Drawer after done={done} toggle={toggle} poke={() => setPoked((n) => n + 1)} poked={poked} />
-          <p className={d.pbNote}>잠긴 칸이 이유를 말하고, 먼저 할 칸에 ‘다음’이 붙어요. 객실 칸을 누르면 그 칸이 깜빡여요.</p>
+          <AfterDrawer onAway={setAway} />
+          <p className={d.pbNote}>{away ? "회원을 연결하고 돌아가 보세요. 대리예약 화면은 입력한 그대로 남아 있어요." : "막힌 칸이 이유와 갈 곳을 말하고, 돌아오면 새로고침으로 이어서 진행해요."}</p>
         </section>
       </div>
     </div>
   );
 }
 
-/* Demo 3: the words. Developer terms on the left were in the shipped screens; 9496a97e3c and be08388469 replaced them. */
-const WORDS: [string, string, string][] = [
-  ["카드 결제", "빌키", "등록 카드(자동 결제·청구)"],
-  ["결제사", "PG", "결제대행사"],
-  ["정산", "대상 스냅샷 버전", "정산 기준 자료 버전"],
-  ["숙박권 이력이 비었을 때", "원장 없음", "아직 지급되지 않았습니다"],
-  ["서버가 아직 없는 화면", "서버 연결 전 · 저장 안 됨", "예정 화면 · 아래 값은 예시이며 저장되지 않음"],
+/* Demo 3: the words, on the screens they lived on. Left strings shipped before 9496a97e3c / be08388469, right after. */
+const TERMS: [string, string][] = [
+  ["서버 연결 전 · 저장 안 됨", "예정 화면 · 아래 값은 예시이며 저장되지 않음"],
+  ["빌키", "등록 카드(자동 결제·청구)"],
+  ["PG", "결제대행사"],
+  ["대상 스냅샷 버전", "정산 기준 자료 버전"],
+  ["원장 없음", "아직 지급되지 않았습니다"],
 ];
+function WordScreen({ after, pick, setPick }: { after: boolean; pick: number; setPick: (i: number) => void }) {
+  const t = (i: number) => (
+    <button type="button" className={d.wTerm} data-on={pick === i || undefined} data-after={after || undefined} onClick={() => setPick(i)}>
+      {TERMS[i][after ? 1 : 0]}
+    </button>
+  );
+  return (
+    <div className={d.pbDrawer} data-ui="">
+      <p className={d.wBanner}>{t(0)}</p>
+      <p className={d.pbHead}>수분양자 상세</p>
+      <dl className={d.wRows}>
+        <div><dt>결제 수단</dt><dd>{t(1)} <span>•• 4821</span></dd></div>
+        <div><dt>결제사</dt><dd>{t(2)} <span>연동됨</span></dd></div>
+        <div><dt>정산</dt><dd>{t(3)} <span>v3</span></dd></div>
+      </dl>
+      <p className={d.wSub}>숙박권 이력</p>
+      <div className={d.wEmpty}>{t(4)}</div>
+    </div>
+  );
+}
 function WordsDemo() {
-  const [after, setAfter] = useState(false);
+  const [pick, setPick] = useState(1);
   return (
     <div className={d.fs}>
-      <div className={d.graceTabs} role="group" aria-label="버전">
-        <button type="button" aria-pressed={!after} onClick={() => setAfter(false)}>개발자 말</button>
-        <button type="button" aria-pressed={after} onClick={() => setAfter(true)}>운영자 말</button>
+      <p className={d.pbHint}>밑줄 친 말을 눌러 보세요. 다른 쪽 화면에서 같은 자리의 말이 함께 켜져요.</p>
+      <div className={d.pbGrid}>
+        <section>
+          <p className={d.pbTag}>개발자 말</p>
+          <WordScreen after={false} pick={pick} setPick={setPick} />
+        </section>
+        <section>
+          <p className={d.pbTag} data-after="">운영자 말</p>
+          <WordScreen after pick={pick} setPick={setPick} />
+        </section>
       </div>
-      <dl className={d.fsState} data-text="">
-        {WORDS.map(([where, a, b]) => (
-          <div key={where}>
-            <dt>{where}</dt>
-            <dd data-lie={!after ? "" : undefined}>{after ? b : a}</dd>
-          </div>
-        ))}
-      </dl>
     </div>
   );
 }
@@ -233,12 +350,12 @@ export const admin: Episode = {
     { t: "h2", c: "페르소나 리뷰: 잠긴 이유가 곧 다음 할 일" },
     {
       t: "p",
-      c: "12월에는 부킹과 수분양 화면 전체를 두 페르소나의 눈으로 처음부터 다시 따라가 봤어요. 프런트 직원은 요금을 고치고 대리예약을 잡는 길을, 수분양 담당자는 숙박권을 주고 명의 변경을 확정하는 길을 그대로 따라가며 어디서 손이 멈추는지 찾는 리뷰예요. 여러 화면에서 걸린 건 ‘눌리지 않는데 왜 안 눌리는지 모르는’ 곳이었어요. 대리예약의 객실 선택이 그랬어요. 수분양자, 계약, 예약 계정, 투숙 기간이 다 정해져야 객실을 고를 수 있는데, 화면은 그냥 잠겨 있기만 했어요. 아래는 같은 대리예약 화면을 이전과 리뷰 뒤로 나란히 놓은 거예요. 두 화면은 같은 입력을 공유해요.",
+      c: "12월에는 부킹과 수분양 화면 전체를 두 페르소나의 눈으로 처음부터 다시 따라가 봤어요. 프런트 직원은 요금을 고치고 대리예약을 잡는 길을, 수분양 담당자는 숙박권을 주고 명의 변경을 확정하는 길을 그대로 따라가며 어디서 손이 멈추는지 찾는 리뷰예요. 여러 화면에서 걸린 건 ‘눌리지 않는데 왜 안 눌리는지 모르는’ 곳이었어요. 대리예약의 객실 선택이 그랬어요. 수분양자, 계약, 예약 계정, 투숙 기간이 다 정해져야 객실을 고를 수 있는데, 화면은 그냥 잠겨 있기만 했어요. 아래는 같은 대리예약 화면을 이전과 리뷰 뒤로 나란히 놓은 거예요.",
     },
     { t: "demo", wide: true, el: <RoomLockDemo /> },
     {
       t: "p",
-      c: "잠긴 이유는 아직 안 한 일 중 가장 앞의 것 하나만 보여 줘요. 이유를 한꺼번에 늘어놓으면 운영자는 그걸 또 순서대로 읽어야 하니까요. 같은 리뷰에서 판매가 막힌 상품에는 ‘원인 · 결과’ 두 마디로 된 툴팁을, 재고 칸의 ‘A/B’ 숫자에는 줄마다 무엇을 나눈 건지 범례를, 다른 화면에서 필터를 걸고 넘어왔을 때는 ‘필터 적용 중 · ○○만 표시’와 [전체 보기]를 붙였어요. 등록 폼 위에는 ‘입력 필요 3건’처럼 남은 일의 개수를 띄웠고, 명의 변경은 접수한 뒤 계약이 바뀌었으면 ‘접수 당시와 달라진 항목’과 ‘처리 방법’을 나란히 보여 주게 했어요. 확정할 수 없을 때 어디 메뉴에서 무엇을 눌러야 하는지까지요. 매뉴얼을 따로 쥐여 주는 대신, 화면이 그 자리에서 다음 할 일을 말하게 한 거예요.",
+      c: "잠긴 이유는 아직 안 한 일 중 가장 앞의 것 하나만 보여 줘요. 이유를 한꺼번에 늘어놓으면 운영자는 그걸 또 순서대로 읽어야 하니까요. 예약 계정처럼 이 화면 안에서 풀 수 없는 막힘은, 어디서 풀면 되는지와 그 화면으로 가는 길을 함께 줬어요. 수분양자 화면에서 회원을 연결하고 돌아와 새로고침하면, 입력해 둔 내용 그대로 이어서 등록할 수 있게요. 같은 리뷰에서 판매가 막힌 상품에는 ‘원인 · 결과’ 두 마디로 된 툴팁을, 재고 칸의 ‘A/B’ 숫자에는 줄마다 무엇을 나눈 건지 범례를, 다른 화면에서 필터를 걸고 넘어왔을 때는 ‘필터 적용 중 · ○○만 표시’와 [전체 보기]를 붙였어요. 등록 폼 위에는 ‘입력 필요 3건’처럼 남은 일의 개수를 띄웠고, 명의 변경은 접수한 뒤 계약이 바뀌었으면 ‘접수 당시와 달라진 항목’과 ‘처리 방법’을 나란히 보여 주게 했어요. 확정할 수 없을 때 어디 메뉴에서 무엇을 눌러야 하는지까지요. 매뉴얼을 따로 쥐여 주는 대신, 화면이 그 자리에서 다음 할 일을 말하게 한 거예요.",
     },
     {
       t: "lessons",
