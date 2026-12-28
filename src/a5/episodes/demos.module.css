@@ -273,3 +273,17 @@
   .fsState[data-text] div { flex-direction: column; gap: 4px; }
   .fsState[data-text] dd { text-align: left; }
 }
+
+/* admin demo: room picker before / after, side by side */
+.lockGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+.fs .lockCard { display: grid; gap: 8px; align-content: start; padding: 16px 16px 18px; border: 1px solid #3a3550; border-radius: 14px; background: rgba(255,255,255,.03); }
+.lockCard[data-after] { border-color: #c8f031; }
+.lockTag { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: #a9a4bd; }
+.lockCard[data-after] .lockTag { color: #c8f031; }
+.lockLabel { margin: 0; font-size: 13px; color: #a9a4bd; }
+.lockBox { display: flex; align-items: center; height: 44px; padding: 0 12px; border: 1px solid #c8f031; border-radius: 10px; background: #221f2e; color: #fff; font-size: 15px; transition: opacity .2s ease, border-color .2s ease; }
+.lockBox[data-off] { border-color: #3a3550; color: #6f6a85; opacity: .7; }
+.lockMsg { margin: 0; min-height: 20px; font-size: 14px; font-weight: 700; color: #c8f031; word-break: keep-all; }
+.lockMsg[data-bad] { color: #ff8a8a; }
+.lockNext { margin: 0; font-size: 13px; color: #e9e6f5; }
+@media (max-width: 560px) { .lockGrid { grid-template-columns: 1fr; } }

@@ -52,7 +52,7 @@ function QueueDemo() {
 }
 
 
-/* Demo 2: the room picker in proxy booking. Before, it was just disabled; after, it says what to do first.
+/* Demo 2: the room picker in proxy booking, before and after side by side. Before, it was just locked; after, it says what to do first.
    The messages are the shipped Korean strings from be08388469. */
 const STEPS: [string, string][] = [
   ["수분양자", "수분양자 선택 후 객실 선택 가능"],
@@ -61,35 +61,35 @@ const STEPS: [string, string][] = [
   ["투숙 기간", "투숙 기간을 선택해야 객실 선택 가능"],
 ];
 function RoomLockDemo() {
-  const [after, setAfter] = useState(true);
   const [done, setDone] = useState<boolean[]>([true, false, false, false]);
   const first = done.findIndex((x) => !x);
   const open = first < 0;
+  const left = done.filter((x) => !x).length;
   return (
     <div className={d.fs}>
-      <div className={d.graceTabs} role="group" aria-label="버전">
-        <button type="button" aria-pressed={!after} onClick={() => setAfter(false)}>이전</button>
-        <button type="button" aria-pressed={after} onClick={() => setAfter(true)}>페르소나 리뷰 뒤</button>
-      </div>
       <div className={d.fsPick} role="group" aria-label="먼저 할 일">
-        <span>먼저 한 일</span>
+        <span>먼저 할 일 (눌러서 켜고 끄기)</span>
         {STEPS.map(([n], i) => (
           <button key={n} type="button" aria-pressed={done[i]} onClick={() => setDone(done.map((x, j) => (j === i ? !x : x)))}>
-            {n}
+            {done[i] ? "✓ " : ""}{n}
           </button>
         ))}
       </div>
-      <dl className={d.fsState} data-text="">
-        <div>
-          <dt>객실</dt>
-          <dd data-lie={!open && !after ? "" : undefined}>
-            {open ? "선택 가능 · 1201호, 1305호, 1502호" : after ? STEPS[first][1] : "선택 (눌러도 아무 반응 없음)"}
-          </dd>
-        </div>
-      </dl>
-      <p className={d.fsOut} data-bad={!open && !after ? "" : undefined}>
-        {open ? "이제 객실을 고를 수 있어요" : after ? "막힌 이유가 곧 다음 할 일이에요" : "왜 잠겼는지는 화면을 다 다시 훑어야 알아요"}
-      </p>
+      <div className={d.lockGrid}>
+        <section className={d.lockCard}>
+          <p className={d.lockTag}>이전</p>
+          <p className={d.lockLabel}>객실</p>
+          <div className={d.lockBox} data-off={!open || undefined}>{open ? "1201호 ▾" : "객실 선택"}</div>
+          <p className={d.lockMsg} data-bad={!open || undefined}>{open ? "선택 가능" : "잠겨 있지만 이유는 없음"}</p>
+        </section>
+        <section className={d.lockCard} data-after="">
+          <p className={d.lockTag}>페르소나 리뷰 뒤</p>
+          <p className={d.lockLabel}>객실</p>
+          <div className={d.lockBox} data-off={!open || undefined}>{open ? "1201호 ▾" : "객실 선택"}</div>
+          <p className={d.lockMsg}>{open ? "선택 가능" : STEPS[first][1]}</p>
+          {!open && <p className={d.lockNext}>남은 일 {left}개 · 다음은 「{STEPS[first][0]}」</p>}
+        </section>
+      </div>
     </div>
   );
 }
@@ -201,7 +201,7 @@ export const admin: Episode = {
     { t: "h2", c: "페르소나 리뷰: 잠긴 이유가 곧 다음 할 일" },
     {
       t: "p",
-      c: "12월에는 부킹과 수분양 화면 전체를 두 페르소나의 눈으로 처음부터 다시 따라가 봤어요. 프런트 직원은 요금을 고치고 대리예약을 잡는 길을, 수분양 담당자는 숙박권을 주고 명의 변경을 확정하는 길을 그대로 따라가며 어디서 손이 멈추는지 찾는 리뷰예요. 여러 화면에서 걸린 건 ‘눌리지 않는데 왜 안 눌리는지 모르는’ 곳이었어요. 대리예약의 객실 선택이 그랬어요. 수분양자, 계약, 예약 계정, 투숙 기간이 다 정해져야 객실을 고를 수 있는데, 화면은 그냥 잠겨 있기만 했어요. 아래에서 먼저 한 일을 켜고 꺼 보세요.",
+      c: "12월에는 부킹과 수분양 화면 전체를 두 페르소나의 눈으로 처음부터 다시 따라가 봤어요. 프런트 직원은 요금을 고치고 대리예약을 잡는 길을, 수분양 담당자는 숙박권을 주고 명의 변경을 확정하는 길을 그대로 따라가며 어디서 손이 멈추는지 찾는 리뷰예요. 여러 화면에서 걸린 건 ‘눌리지 않는데 왜 안 눌리는지 모르는’ 곳이었어요. 대리예약의 객실 선택이 그랬어요. 수분양자, 계약, 예약 계정, 투숙 기간이 다 정해져야 객실을 고를 수 있는데, 화면은 그냥 잠겨 있기만 했어요. 아래는 같은 상태를 이전 화면과 리뷰 뒤 화면에 나란히 띄운 거예요. 먼저 할 일을 켜고 꺼 보세요.",
     },
     { t: "demo", wide: true, el: <RoomLockDemo /> },
     {
