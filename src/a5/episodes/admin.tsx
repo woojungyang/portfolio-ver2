@@ -100,11 +100,12 @@ const WHY = {
   member: "예약 계정 확인 후 객실 선택 가능",
   stay: "투숙 기간을 선택해야 객실 선택 가능",
 };
-function Field({ label, children }: { label: string; children: ReactNode }) {
+function Field({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
   return (
     <div className={d.pbRow}>
       <span className={d.pbLabel}>{label}</span>
       {children}
+      {hint && <p className={d.pbHelp}>{hint}</p>}
     </div>
   );
 }
@@ -147,18 +148,18 @@ function AfterDrawer({ onAway }: { onAway: (v: boolean) => void }) {
       <div className={d.pbDrawer} data-ui="" aria-hidden={away || undefined}>
         <p className={d.pbHead}>대리예약 등록 <button type="button" className={d.pbReset} onClick={reset}>처음부터</button></p>
         <Field label="수분양자"><div className={d.pbField} data-filled="">수분양자 A · 1203호</div></Field>
-        <Field label="계약">
+        <Field label="계약" hint="회원이 연결된 수분양자의 계약만 표시 · 잔여 숙박권이 없는 계약은 선택 불가(숙박권 관리에서 지급) · 회원 미연결 계약은 수분양자 상세에서 회원 연결 후 표시">
           <button type="button" className={d.pbField} data-filled={contract || undefined} data-next={next === "contract" || undefined} onClick={() => setContract(!contract)}>
             <span>{contract ? "별장형 · 2026 계약" : "계약 선택"}</span>{next === "contract" && <b>다음</b>}
           </button>
         </Field>
-        <Field label="예약 계정">
+        <Field label="예약 계정" hint={member === "picked" ? undefined : "예약 계정은 수분양자 메뉴에서 연결한 회원 계정이에요. 이 화면에서는 연결할 수 없어서, 연결하는 곳으로 바로 보내 줘요."}>
           {member === "picked" ? (
             <button type="button" className={d.pbField} data-filled="" onClick={() => setMember("ready")}><span>회원 A · 수분양자 A 본인</span><i aria-hidden="true">×</i></button>
           ) : member === "ready" ? (
-            <button type="button" className={d.pbField} data-next={contract || undefined} onClick={() => setMember("picked")}><span>회원 A · 수분양자 A 본인 — 선택</span><b>다음</b></button>
+            <button type="button" className={d.pbField} data-next={next === "member" || undefined} onClick={() => setMember("picked")}><span>회원 A · 수분양자 A 본인 — 선택</span>{next === "member" && <b>다음</b>}</button>
           ) : (
-            <div className={d.pbBlock} data-next={contract || undefined}>
+            <div className={d.pbBlock} data-next={next === "member" || undefined}>
               {member === "none" ? (
                 <>
                   <p>연결된 회원이 없어요 — 수분양자 화면에서 회원 연결부터 해 주세요</p>
@@ -178,7 +179,7 @@ function AfterDrawer({ onAway }: { onAway: (v: boolean) => void }) {
             <span>{stay ? "1월 12일 – 14일 · 2박" : "날짜 선택"}</span>{next === "stay" && <b>다음</b>}
           </button>
         </Field>
-        <Field label="객실">
+        <Field label="객실" hint={next === "contract" || next === "member" || next === "stay" ? "객실은 계약 상품과 투숙 기간으로 남은 객실을 계산해서 보여 줘요. 그래서 앞 칸이 다 채워져야 열려요." : undefined}>
           {next === "contract" || next === "member" || next === "stay" ? (
             <div className={d.pbField} data-locked=""><span className={d.pbWhy}>{LOCK}{WHY[next]}</span></div>
           ) : (
@@ -212,12 +213,12 @@ function RoomLockDemo() {
         <section>
           <p className={d.pbTag}>이전</p>
           <BeforeDrawer />
-          <p className={d.pbNote} data-bad="">계정 칸을 열어도 ‘없습니다’뿐이에요. 왜 없는지, 어디서 해결하는지 알려 주지 않아요.</p>
+          <p className={d.pbNote} data-bad="">칸마다 무엇에 엮여 있는지 적혀 있지 않아요. 계정 칸을 열어도 ‘없습니다’뿐이라, 메뉴 구조를 모르는 직원은 왜 막혔는지 알 수 없어요.</p>
         </section>
         <section>
           <p className={d.pbTag} data-after="">페르소나 리뷰 뒤</p>
           <AfterDrawer onAway={setAway} />
-          <p className={d.pbNote}>{away ? "회원을 연결하고 돌아가 보세요. 대리예약 화면은 입력한 그대로 남아 있어요." : "막힌 칸이 이유와 갈 곳을 말하고, 돌아오면 새로고침으로 이어서 진행해요."}</p>
+          <p className={d.pbNote}>{away ? "회원을 연결하고 돌아가 보세요. 대리예약 화면은 입력한 그대로 남아 있어요." : "칸마다 어느 메뉴와 엮여 있는지 사유를 적고, 막히면 갈 곳을 알려 줘요. 돌아오면 새로고침으로 이어서 진행해요."}</p>
         </section>
       </div>
     </div>
@@ -355,7 +356,7 @@ export const admin: Episode = {
     { t: "demo", wide: true, el: <RoomLockDemo /> },
     {
       t: "p",
-      c: "잠긴 이유는 아직 안 한 일 중 가장 앞의 것 하나만 보여 줘요. 이유를 한꺼번에 늘어놓으면 운영자는 그걸 또 순서대로 읽어야 하니까요. 예약 계정처럼 이 화면 안에서 풀 수 없는 막힘은, 어디서 풀면 되는지와 그 화면으로 가는 길을 함께 줬어요. 수분양자 화면에서 회원을 연결하고 돌아와 새로고침하면, 입력해 둔 내용 그대로 이어서 등록할 수 있게요. 같은 리뷰에서 판매가 막힌 상품에는 ‘원인 · 결과’ 두 마디로 된 툴팁을, 재고 칸의 ‘A/B’ 숫자에는 줄마다 무엇을 나눈 건지 범례를, 다른 화면에서 필터를 걸고 넘어왔을 때는 ‘필터 적용 중 · ○○만 표시’와 [전체 보기]를 붙였어요. 등록 폼 위에는 ‘입력 필요 3건’처럼 남은 일의 개수를 띄웠고, 명의 변경은 접수한 뒤 계약이 바뀌었으면 ‘접수 당시와 달라진 항목’과 ‘처리 방법’을 나란히 보여 주게 했어요. 확정할 수 없을 때 어디 메뉴에서 무엇을 눌러야 하는지까지요. 매뉴얼을 따로 쥐여 주는 대신, 화면이 그 자리에서 다음 할 일을 말하게 한 거예요.",
+      c: "대리예약 한 화면은 수분양자, 계약, 숙박권 관리 같은 여러 메뉴에 엮여 있어요. 설계상 당연한 연결이지만, 호텔 직원은 그 구조를 모를 수 있어요. 막힌 칸에 사유가 없으면 누구든 ‘이게 왜 안 되지?’ 하게 되니까, 칸마다 어디서 오는 값인지와 왜 막혔는지를 적었어요. 잠긴 이유는 아직 안 한 일 중 가장 앞의 것 하나만 보여 줘요. 이유를 한꺼번에 늘어놓으면 운영자는 그걸 또 순서대로 읽어야 하니까요. 예약 계정처럼 이 화면 안에서 풀 수 없는 막힘은, 어디서 풀면 되는지와 그 화면으로 가는 길을 함께 줬어요. 수분양자 화면에서 회원을 연결하고 돌아와 새로고침하면, 입력해 둔 내용 그대로 이어서 등록할 수 있게요. 같은 리뷰에서 판매가 막힌 상품에는 ‘원인 · 결과’ 두 마디로 된 툴팁을, 재고 칸의 ‘A/B’ 숫자에는 줄마다 무엇을 나눈 건지 범례를, 다른 화면에서 필터를 걸고 넘어왔을 때는 ‘필터 적용 중 · ○○만 표시’와 [전체 보기]를 붙였어요. 등록 폼 위에는 ‘입력 필요 3건’처럼 남은 일의 개수를 띄웠고, 명의 변경은 접수한 뒤 계약이 바뀌었으면 ‘접수 당시와 달라진 항목’과 ‘처리 방법’을 나란히 보여 주게 했어요. 확정할 수 없을 때 어디 메뉴에서 무엇을 눌러야 하는지까지요. 매뉴얼을 따로 쥐여 주는 대신, 화면이 그 자리에서 다음 할 일을 말하게 한 거예요.",
     },
     {
       t: "lessons",
