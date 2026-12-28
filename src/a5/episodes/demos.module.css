@@ -404,3 +404,10 @@
 .fs .rbTabs button { white-space: nowrap; }
 @media (max-width: 520px) { .fs .rbThumb { display: none; } .fs .rbRow { grid-template-columns: 34px 1fr; } .fs .rbTabs button { padding: 0 6px; font-size: 12px; } }
 @media (prefers-reduced-motion: reduce) { .fs .rbLog li { animation: none; } }
+/* fitdoc demo: two webviews and the difference list */
+.fs .fdDiffs { display: grid; gap: 6px; margin: 18px 0 0; padding: 0; list-style: none; }
+.fs .fdDiffs li { display: grid; grid-template-columns: 96px 1fr 1fr; gap: 12px; width: 100%; padding: 10px 14px; border: 1px solid rgba(255,255,255,.12); border-radius: 10px; background: rgba(255,255,255,.04); color: #e9e6f5; font-size: 13px; line-height: 1.45; word-break: keep-all; }
+.fs .fdDiffs li b { color: #fff; }
+.fs .fdDiffs span[data-bad] { color: #ff8a8a; }
+.fs .fdDiffs span:not([data-bad]) { color: #c8f031; }
+@media (max-width: 640px) { .fs .fdDiffs li { grid-template-columns: 1fr; gap: 2px; } }

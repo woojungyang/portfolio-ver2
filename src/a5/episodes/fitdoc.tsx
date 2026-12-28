@@ -2,7 +2,6 @@
 // themes/LayoutTheme.js (commonEditorStyle, Google Fonts import dropped so the demo makes no external
 // request) and screens/ReportDetailScreen.jsx (HTML_FORMAT → <WebView source={{ html }}>). The report
 // content in the phones is fictional CKEditor 5 output.
-import { useState } from "react";
 import type { Episode } from "./EpisodeCase";
 import e from "./episode.module.css";
 import d from "./demos.module.css";
@@ -36,58 +35,47 @@ function doc(styled: boolean, safe: boolean) {
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${BASE}${styled ? EDITOR_STYLE : ""}${notch}</style></head><body>${REPORT}</body></html>`;
 }
 
-function WebViewDemo() {
-  const [styled, setStyled] = useState(false);
-  const [safe, setSafe] = useState(false);
+const DIFFS: [string, string, string][] = [
+  ["표 너비", "에디터에서 늘린 520px 그대로라 화면 밖으로 잘려요", "max-width:100% 로 화면 안에 맞춰져요"],
+  ["형광펜", ".marker-* 스타일이 없어 초록 형광펜도 브라우저 기본 노랑으로 보여요", ".marker-* 색을 앱 쪽에서 다시 정의했어요"],
+  ["figure 여백", "브라우저 기본값(좌우 40px)이 들어가 줄이 안 맞아요", "좌우 여백을 0으로 덮었어요"],
+  ["영상 임베드", "비율 박스 스타일이 없어 크기가 제멋대로예요", "16:9 비율 박스로 고정돼요"],
+  ["노치", "제목이 다이내믹 아일랜드 아래로 들어가요", "상단을 Safe Area 만큼 비워요"],
+];
+function Phone({ fixed }: { fixed: boolean }) {
   return (
-    <div className={e.demo}>
-      <div className={e.demoHead}>
-        <span className={e.demoTitle}>어드민에서 쓴 리포트를 앱 WebView 에 띄우면</span>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <div className={e.seg} role="group" aria-label="에디터 전용 스타일">
-            <button type="button" aria-pressed={!styled} onClick={() => setStyled(false)}>앱 기본 CSS만</button>
-            <button type="button" aria-pressed={styled} onClick={() => setStyled(true)}>+ 에디터 전용 스타일</button>
-          </div>
-          <div className={e.seg} role="group" aria-label="Safe Area">
-            <button type="button" aria-pressed={!safe} onClick={() => setSafe(false)}>노치 무시</button>
-            <button type="button" aria-pressed={safe} onClick={() => setSafe(true)}>Safe Area</button>
-          </div>
-        </div>
+    <div className={d.phone}>
+      <div className={d.screen} style={{ overflow: "hidden" }}>
+        <iframe title={fixed ? "고친 WebView" : "처음 WebView"} sandbox="" srcDoc={doc(fixed, fixed)} style={{ height: "100%" }} />
+        <span className={d.island} aria-hidden="true" />
       </div>
-      <div className={d.phones}>
-        <div>
-          <div className={d.phone}>
-            <div className={d.screen} style={{ overflow: "hidden" }}>
-              <iframe title="WebView 미리보기" sandbox="" srcDoc={doc(styled, safe)} style={{ height: "100%" }} />
-              <span className={d.island} aria-hidden="true" />
-            </div>
-          </div>
-          <p className={d.phoneCap}>회원 앱 · 운동 리포트 (WebView)</p>
-        </div>
-        <ul className={d.diffList}>
-          <li data-on={styled || undefined}>
-            <b>표 너비</b>
-            <span>{styled ? "max-width:100% 로 화면 안에 맞춰져요." : "에디터에서 늘린 520px 너비 그대로라, 표가 화면 밖으로 잘려요."}</span>
-          </li>
-          <li data-on={styled || undefined}>
-            <b>형광펜</b>
-            <span>{styled ? ".marker-* 색을 앱 쪽에서 다시 정의했어요." : "CKEditor 의 .marker-* 클래스 스타일이 WebView 에는 없어서 색이 사라져요."}</span>
-          </li>
-          <li data-on={styled || undefined}>
-            <b>figure 여백</b>
-            <span>{styled ? "좌우 여백을 0으로 덮었어요." : "브라우저 기본값(좌우 40px)이 들어가 본문과 줄이 안 맞아요."}</span>
-          </li>
-          <li data-on={styled || undefined}>
-            <b>영상 임베드</b>
-            <span>{styled ? "16:9 비율 박스로 고정돼요." : "비율 박스 스타일(.iframely-responsive)이 없어 영상 크기가 제멋대로예요."}</span>
-          </li>
-          <li data-on={safe || undefined}>
-            <b>노치</b>
-            <span>{safe ? "상단을 Safe Area 만큼 비워 제목이 가려지지 않아요." : "제목이 노치(다이내믹 아일랜드) 아래로 들어가요."}</span>
-          </li>
-        </ul>
+    </div>
+  );
+}
+function WebViewDemo() {
+  return (
+    <div className={d.fs}>
+      <p className={d.pbHint}>같은 리포트 HTML 을 회원 앱 WebView 두 대에 띄웠어요. 두 화면을 스크롤해 보면 아래 다섯 곳이 달라요.</p>
+      <div className={d.pbGrid}>
+        <section>
+          <p className={d.pbTag}>처음 · 앱 기본 CSS만</p>
+          <Phone fixed={false} />
+        </section>
+        <section>
+          <p className={d.pbTag} data-after="">고친 뒤 · 에디터 전용 스타일 + Safe Area</p>
+          <Phone fixed />
+        </section>
       </div>
-      <p className={e.note}>리포트 내용은 예시이고, 스타일은 실제 앱 코드(commonEditorStyle)를 그대로 넣었습니다. 노치 여백 값은 데모용이에요.</p>
+      <ul className={d.fdDiffs}>
+        {DIFFS.map(([k, bad, good]) => (
+          <li key={k}>
+            <b>{k}</b>
+            <span data-bad="">{bad}</span>
+            <span>{good}</span>
+          </li>
+        ))}
+      </ul>
+      <p className={d.rbCredit}>리포트 내용은 예시이고, 오른쪽 스타일은 실제 앱 코드(commonEditorStyle)를 그대로 넣었어요. 노치 여백 값은 데모용이에요.</p>
     </div>
   );
 }
@@ -103,7 +91,7 @@ export const fitdoc: Episode = {
   stack: ["React", "React Native", "react-native-webview", "인앱 결제", "CKEditor 5", "react-query", "FullCalendar"],
   intro: [
     "운동관리사(핏닥터)가 방문 진단을 하고 개인 맞춤 운동 처방전(운동 리포트)을 쓰면, 회원은 앱에서 그 리포트를 받아 보는 서비스예요. 회원용 React Native 앱과 웹 어드민 3종(슈퍼, 기업, 의사)을 프론트엔드 한 명, 제가 맡았습니다.",
-    "리포트는 웹 어드민의 CKEditor 5 로 썼어요. 그런데 같은 HTML 을 앱 WebView 에 그대로 띄우면 이렇게 보였습니다. 오른쪽 목록을 보며 스타일을 켜 보세요.",
+    "리포트는 웹 어드민의 CKEditor 5 로 썼어요. 그런데 같은 HTML 을 앱 WebView 에 그대로 띄우면 이렇게 보였습니다. 아래에 처음 화면과 고친 화면을 나란히 놓았어요.",
   ],
   blocks: [
     { t: "demo", wide: true, el: <WebViewDemo /> },
