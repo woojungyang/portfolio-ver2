@@ -411,3 +411,11 @@
 .fs .fdDiffs span[data-bad] { color: #ff8a8a; }
 .fs .fdDiffs span:not([data-bad]) { color: #c8f031; }
 @media (max-width: 640px) { .fs .fdDiffs li { grid-template-columns: 1fr; gap: 2px; } }
+/* sasurea demo: browser window */
+.bw { overflow: hidden; border: 1px solid #d9dee5; border-radius: 12px; background: #fff; }
+.bwBar { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-bottom: 1px solid #e5e8eb; background: #f2f4f6; }
+.bwBar > i { width: 10px; height: 10px; border-radius: 50%; background: #d1d6db; }
+.bwUrl { flex: 1; min-width: 0; margin-left: 8px; padding: 5px 10px; border-radius: 6px; background: #fff; font: 500 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: #333d4b; overflow-wrap: anywhere; }
+.bwUrl small { margin-right: 6px; font-family: inherit; color: #8b95a1; }
+.bwUrl mark { background: #ffe1e1; color: #d22030; border-radius: 3px; padding: 0 1px; }
+.bw .roles { border: 0; border-radius: 0; }

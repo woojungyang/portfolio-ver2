@@ -61,6 +61,14 @@ function RoleDemo() {
           <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")} disabled={!hasEn} style={!hasEn ? { opacity: 0.35 } : undefined}>EN</button>
         </div>
       </div>
+      <div className={d.bw}>
+        <div className={d.bwBar} aria-hidden="true">
+          <i /><i /><i />
+          <span className={d.bwUrl}>
+            <small>{r.repo} ·</small>
+            {r.drift ? <>{parts[0]}<mark>{r.drift}</mark>{parts[1]}<mark>{r.drift}</mark>{parts[2]}</> : r.path}
+          </span>
+        </div>
       <div className={d.roles} key={r.key + lang}>
         <nav className={d.roleNav}>
           <p>{r.repo}</p>
@@ -73,17 +81,13 @@ function RoleDemo() {
           </ul>
         </nav>
         <div className={d.roleMain}>
-          <h4>{r.label} 화면</h4>
-          <p>역할마다 저장소가 따로 있었어요. 공통 기능도 저장소마다 따로 있었습니다.</p>
+          <h4>{lang === "en" && hasEn ? r.menu[0][2] : r.menu[0][1]}</h4>
+          <p>{r.label} 계정으로 로그인한 화면이에요. 역할마다 저장소가 따로 있었고, 공통 기능도 저장소마다 따로 있었어요. 주소창의 경로를 역할끼리 비교해 보세요.</p>
           <div className={d.roleCards}>
             <div style={{ ["--i" as string]: 0 }}>라우트<b>{r.routes}개</b></div>
             <div style={{ ["--i" as string]: 1 }}>제 커밋<b>{r.commits[0]}</b></div>
             <div style={{ ["--i" as string]: 2 }}>전체 커밋<b>{r.commits[1]}</b></div>
           </div>
-          <p style={{ marginTop: 18, fontWeight: 600, color: "#191f28" }}>‘멘토링 관리’ 경로</p>
-          <code className={d.path}>
-            {r.drift ? <>{parts[0]}<mark>{r.drift}</mark>{parts[1]}<mark>{r.drift}</mark>{parts[2]}</> : r.path}
-          </code>
           {lang === "en" && hasEn && (
             <p className={d.driftNote}>
               같은 키 <code>mentoring_manage</code> 가 {r.key === "enterprise" ? "여기선 ‘Mentoring management’, 멘티와 멘토 저장소에선 ‘Mentoring mamt’" : "여기선 ‘Mentoring mamt’, 기업 저장소에선 ‘Mentoring management’"} 예요.
@@ -91,6 +95,7 @@ function RoleDemo() {
           )}
           {r.key === "super" && <p className={d.driftNote}>슈퍼관리자 저장소에는 번역 파일이 없어, 메뉴는 경력기술서 기준으로 적었어요.</p>}
         </div>
+      </div>
       </div>
       <p className={e.note}>메뉴 문구와 경로, 커밋 수는 네 저장소에서 그대로 옮겼어요. 표시한 철자와 번역 차이도 저장소에 있는 그대로입니다.</p>
     </div>
