@@ -60,9 +60,8 @@ const HERO: Record<string, { kind: "stamp" | "code" | "split"; stamp?: StampSpec
   biza: { kind: "stamp", stamp: { from: 0, to: 18, prefix: "10", sup: true } },
   wooteek: { kind: "stamp", stamp: { from: 0, to: 10, suffix: "px" } },
   refclone: { kind: "code" },
-  booking: { kind: "stamp", stamp: { from: 1, to: 30, suffix: "s" } },
   waiting: { kind: "split" },
-  admin: { kind: "stamp", stamp: { from: 8, to: 0, suffix: "건" } },
+  admin: { kind: "split" },
 };
 
 function codeLines(blocks: Block[]): { t: string; hit: boolean }[] {
