@@ -1,7 +1,7 @@
 // Dowhat new business, one write-up told through UX/UI: the hotel booking engine's admin and the subdivided-sales module,
 // built in the same operations admin from 2026.09 to 2026.12. The base system was hard and client hotels' operators
 // could not follow the screens, so the same screens were rebuilt several times; reviews were run against operator
-// personas (the user's account; commit be08388469 "페르소나 UX 리뷰 FE 개선").
+// personas: a front-desk staffer and a subdivided-sales officer, since office staff use the admin most (the user's account; commit be08388469 "페르소나 UX 리뷰 FE 개선").
 // Source: commits exported from the company machine (2026-12-25), the user's own commits.
 // Quoted: 66f0693d14 · d4146bd44a · 9a1b678673 (planning input), 2ff58fe31b → 5f65cbc5a0 → b5b6af639c (rate/inventory
 // screen redesigned three times), 4170f679fa (work queue), aad102a26d · 467f886a08 · 48d6f5af2f · 507352fc38 (wizards to
@@ -130,7 +130,7 @@ export const admin: Episode = {
   stack: ["React", "TypeScript", "TanStack Query", "사내 디자인 시스템", "i18n 4개 언어"],
   intro: [
     "두왓의 신사업으로 호텔에 두 가지를 함께 들였어요. 하나는 호텔이 요금, 재고, 패키지, 쿠폰을 관리하는 부킹엔진 관리자예요. 다른 하나는 분양형 호텔의 수분양 관리예요. 객실마다 주인(수분양자)이 따로 있어서, 호텔은 그 주인들의 계약, 숙박권, 대신 잡아 주는 예약, 수익 정산까지 관리해야 해요. 두 화면은 같은 운영 어드민 안에 있고, 수분양의 대리예약은 부킹엔진의 예약 위에서 돌아가요. 그래서 9월부터 12월까지 둘을 한 덩어리로 같이 만들었어요.",
-    "바탕이 되는 시스템부터 어려웠어요. 계약 하나에 소유 관계, 숙박권 지급 기준, 시즌, 정산이 엮이고, 객실 하나에도 총 재고, 상품별 배정, 회원가와 비회원가가 겹쳐요. 이걸 실제 고객사에 들이자 운영자들이 화면을 따라오지 못했어요. 그래서 기능을 더하기보다, 처음 이 화면을 여는 운영자를 페르소나로 세워 두고 그 사람이 어디서 멈추는지를 따라가며 같은 화면을 여러 번 다시 뜯었어요.",
+    "바탕이 되는 시스템부터 어려웠어요. 계약 하나에 소유 관계, 숙박권 지급 기준, 시즌, 정산이 엮이고, 객실 하나에도 총 재고, 상품별 배정, 회원가와 비회원가가 겹쳐요. 이걸 실제 고객사에 들이자 운영자들이 화면을 따라오지 못했어요. 그래서 기능을 더하기보다 페르소나를 먼저 세웠어요. 관리자 화면이니 실제로 오래 붙잡고 쓰는 사람은 사무실 직원들이에요. 그중에서도 예약과 요금을 다루는 프런트 직원, 계약과 숙박권을 다루는 수분양 담당자 두 사람을 세워 두고, 그 사람들이 어디서 멈추는지를 따라가며 같은 화면을 여러 번 다시 뜯었어요.",
   ],
   blocks: [
     { t: "h2", c: "기획 문서를 화면 구조로" },
@@ -169,7 +169,7 @@ export const admin: Episode = {
     { t: "h2", c: "페르소나 리뷰: 잠긴 이유가 곧 다음 할 일" },
     {
       t: "p",
-      c: "12월에는 부킹과 수분양 화면 전체를 운영자 페르소나의 눈으로 다시 걸었어요. 처음 이 화면을 여는 운영자가 대리예약을 잡고, 명의 변경을 확정하고, 요금을 고치는 길을 그대로 따라가며 어디서 손이 멈추는지 찾는 리뷰예요. 가장 많이 걸린 건 ‘눌리지 않는데 왜 안 눌리는지 모르는’ 곳이었어요. 대리예약의 객실 선택이 그랬어요. 수분양자, 계약, 예약 계정, 투숙 기간이 다 정해져야 객실을 고를 수 있는데, 화면은 그냥 잠겨 있기만 했어요. 아래에서 먼저 한 일을 켜고 꺼 보세요.",
+      c: "12월에는 부킹과 수분양 화면 전체를 두 페르소나의 눈으로 다시 걸었어요. 프런트 직원은 요금을 고치고 대리예약을 잡는 길을, 수분양 담당자는 숙박권을 주고 명의 변경을 확정하는 길을 그대로 따라가며 어디서 손이 멈추는지 찾는 리뷰예요. 가장 많이 걸린 건 ‘눌리지 않는데 왜 안 눌리는지 모르는’ 곳이었어요. 대리예약의 객실 선택이 그랬어요. 수분양자, 계약, 예약 계정, 투숙 기간이 다 정해져야 객실을 고를 수 있는데, 화면은 그냥 잠겨 있기만 했어요. 아래에서 먼저 한 일을 켜고 꺼 보세요.",
     },
     { t: "demo", wide: true, el: <RoomLockDemo /> },
     {
@@ -207,7 +207,7 @@ export const admin: Episode = {
     {
       t: "lessons",
       items: [
-        ["페르소나로 걸어 보기", "기능 목록이 아니라 처음 온 운영자가 멈추는 자리에서 화면을 고쳐요."],
+        ["페르소나로 걸어 보기", "기능 목록이 아니라 실제로 매일 쓰는 사람(프런트 직원, 수분양 담당자)이 멈추는 자리에서 화면을 고쳐요."],
         ["축을 먼저 정하기", "무엇을 보여 줄지보다, 운영자가 화면을 어떤 단위로 읽는지(기간, 단계)를 먼저 정해요."],
         ["잠긴 이유 = 다음 할 일", "숨기거나 막기만 하지 않고, 무엇을 먼저 하면 풀리는지 말해요."],
         ["같은 말, 같은 틀", "운영자의 말로 쓰고, 화면마다 같은 자리에 같은 것을 둬요."],
