@@ -19,10 +19,9 @@ import { sasurea } from "./sasurea";
 import { together } from "./together";
 import { wooteek } from "./wooteek";
 import { refclone } from "./refclone";
-import { waiting } from "./waiting";
 import { admin } from "./admin";
 
-const BY_SLUG: Record<string, Episode> = { clinic, together, eventplus, onemove, biza, fitdoc, sasurea, wooteek, refclone, waiting, admin };
+const BY_SLUG: Record<string, Episode> = { clinic, together, eventplus, onemove, biza, fitdoc, sasurea, wooteek, refclone, admin };
 
 export function EpisodeRoute() {
   const { slug = "" } = useParams();

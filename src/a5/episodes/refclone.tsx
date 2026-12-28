@@ -6,56 +6,104 @@ import { useState } from "react";
 import type { Episode } from "./EpisodeCase";
 import d from "./demos.module.css";
 
-const KITS = ["A", "B", "C", "D", "E"];
+type Kit = { k: string; name: string; count: string; look: "dash" | "detail" | "table" | "rows" | "phone"; cov: [string, string][]; feat: string };
+const BO: Kit[] = [
+  { k: "A", name: "Effix — CRM Dashboard", count: "이미지 5 · 제품 화면 3", look: "dash", feat: "3열 위젯 대시보드, 밀도 중간. 흰 바탕에 딥 틸 버튼.", cov: [["y", "홈: KPI 카드 + 할 일 + 최근 활동"], ["y", "탭 + 검색 + Export 테이블"], ["y", "사이드바, 모바일 레이아웃"], ["p", "결제 기록: 표는 직접 구성"], ["n", "마스터-디테일, 폼, 모달, 로그인"]] },
+  { k: "B", name: "Vittori — Hotel Management", count: "샷 2개 · 제품 화면 2", look: "table", feat: "메뉴 그룹 구조가 가장 비슷함. 얇은 보더 카드, 네이비 단색.", cov: [["y", "호텔 KPI 4개"], ["y", "오늘 예약 테이블, 상태 배지"], ["y", "그룹 사이드바, 직원 화면"], ["p", "경고 칩: 알림 배지 참고용"], ["n", "마스터-디테일, 폼, 모달, 모바일"]] },
+  { k: "C", name: "Innex — Hotel Guest Detail", count: "이미지 7 · 제품 화면 2", look: "detail", feat: "목록 위로 흰 슬라이드 패널, 그 안을 2열로. 밀도 높음.", cov: [["y", "결제 상세 패널, 예약 정보"], ["y", "결제 이력 타임라인"], ["y", "청구 항목 표, 탭, 하단 CTA"], ["p", "왼쪽 목록은 일부만 보임"], ["n", "KPI, 필터 테이블, 모바일"]] },
+  { k: "D", name: "Leads CRM — Sales Performance", count: "이미지 6 · 제품 화면 2", look: "table", feat: "KPI 띠 아래 전부 테이블. 다섯 중 가장 촘촘함.", cov: [["y", "9열 고밀도 테이블, 상태 배지"], ["y", "탭 필터 + 검색 + 추가 버튼"], ["y", "여러 행 선택 시 일괄 작업 바"], ["p", "프로필 패널이 기울어진 컷"], ["n", "폼, 모달, 모바일"]] },
+  { k: "E", name: "Skytix — Airline Booking", count: "이미지 9 · 정면 화면 4", look: "rows", feat: "행마다 카드인 목록. 웜그레이 바탕에 골드와 블랙.", cov: [["y", "홈: KPI 3개 + 차트 + 결제 내역"], ["y", "예약 목록: 필터 칩, 페이지네이션"], ["y", "왼쪽 필터 패널"], ["p", "결제 메뉴는 있고 상세는 없음"], ["n", "폼, 모달, 모바일"]] },
+];
+const APP: Kit[] = [
+  { k: "F", name: "Railify — Train Booking App UI Kit", count: "이미지 27 · 키트 265+ 화면", look: "phone", feat: "265개 넘는 화면이 한 시스템. 일관성이 가장 높음.", cov: [["y", "조회 폼, 정보 입력 폼"], ["y", "결제 수단, 요금 상세"], ["y", "PIN 키패드 → 도어 PIN"], ["y", "E-티켓 QR → 객실 키 카드"], ["p", "약관, 에러 화면은 부품만"]] },
+  { k: "G", name: "Home Care Booking App", count: "이미지 6 · 정면 화면 4", look: "phone", feat: "둥근 흰 카드를 쌓은 구조, 밀도 낮음.", cov: [["y", "단계 표시 2/3"], ["y", "날짜 칩, 수량 스테퍼"], ["y", "하단 고정 합계 + CTA"], ["p", "예약 요약 카드"], ["n", "결제 시트, 완료, 키 카드"]] },
+  { k: "H", name: "Checkout & Payment Flow", count: "샷 2개 · 정면 화면 5", look: "phone", feat: "얇은 구분선 리스트만 쓰는 미니멀 스타일.", cov: [["y", "결제 수단 라디오"], ["y", "요금 내역 표"], ["y", "완료 화면"], ["p", "정보 수정 행"], ["n", "키 카드, 약관, 조회 폼"]] },
+  { k: "I", name: "Flexra — Class Booking UI Kit", count: "이미지 6 · 정면 화면 12", look: "phone", feat: "블랙 바탕에 라임 포인트, 사진 카드가 많음.", cov: [["y", "QR 패스 → 객실 키 카드"], ["y", "옵션 카드 선택"], ["y", "예약 내역 탭"], ["p", "결제는 구독 버튼뿐"], ["n", "완료, 약관, 정보 입력 폼"]] },
+  { k: "J", name: "Hotel & Resort Reservation UI Kit", count: "이미지 3 · 정면 화면 3", look: "phone", feat: "리조트 느낌은 가장 강하지만 화면이 3장뿐.", cov: [["y", "예약 요약 → 체크인 확인"], ["y", "요금 내역"], ["p", "호텔 상세 탭"], ["n", "폼, 결제 시트, 키 카드, 완료"]] },
+];
+const MARK: Record<string, string> = { y: "✓", p: "△", n: "✗" };
+/* what the agent kept returning before the board (SKILL.md post-mortem: Nexus / Meetalo); round order is illustrative */
+const AGENT = ["Nexus CRM", "Meetalo", "Nexus CRM", "Meetalo", "Nexus CRM", "Meetalo"];
 
-function PickDemo() {
-  const [mode, setMode] = useState<"ai" | "me">("ai");
-  const [picked, setPicked] = useState<string | null>(null);
-  const [runs, setRuns] = useState<string[]>([]);
-  function askAi() {
-    // what kept happening before the board: the model converged on the same one or two references
-    const next = runs.length % 3 === 2 ? "B" : "A";
-    setPicked(next);
-    setRuns((r) => [...r, next].slice(-6));
-  }
+function Thumb({ look }: { look: Kit["look"] }) {
+  return <div className={d.rbThumb} data-look={look} aria-hidden="true"><i /><i /><i /><i /></div>;
+}
+function AgentPanel() {
+  const [n, setN] = useState(2);
   return (
-    <div className={d.pick}>
-      <div className={d.pickTabs} role="group" aria-label="고르는 방식">
-        <button type="button" aria-pressed={mode === "ai"} onClick={() => { setMode("ai"); setPicked(null); setRuns([]); }}>
-          에이전트가 고르기
-        </button>
-        <button type="button" aria-pressed={mode === "me"} onClick={() => { setMode("me"); setPicked(null); setRuns([]); }}>
-          보드에서 내가 고르기
-        </button>
-      </div>
-      <div className={d.pickBoard}>
-        {KITS.map((k, i) => (
-          <button
-            key={k}
-            type="button"
-            className={d.pickKit}
-            data-on={picked === k || undefined}
-            disabled={mode === "ai"}
-            onClick={() => setPicked(k)}
-            aria-label={`후보 ${k}`}
-          >
-            <i style={{ background: `hsl(${200 + i * 34} 18% ${84 - i * 3}%)` }} />
-            <i style={{ background: `hsl(${200 + i * 34} 22% ${74 - i * 3}%)` }} />
-            <b>{k}</b>
-            <span>{["화면 4 · ✓✓△", "화면 3 · ✓△✗", "화면 4 · ✓✓✓", "화면 2 · △✗✗", "화면 3 · ✓✓△"][i]}</span>
-          </button>
+    <div className={d.rbAgent} data-ui="">
+      <p className={d.pbHead}>시안 작업 기록</p>
+      <ol className={d.rbLog}>
+        {AGENT.slice(0, n).map((r, i) => (
+          <li key={i}>
+            <span>{i + 1}차</span>
+            <div><b>에이전트: “{r}” 를 레퍼런스로 시안을 만들었어요.</b><em>반려 · AI 가 만든 티가 나요</em></div>
+          </li>
         ))}
+      </ol>
+      <button type="button" className={d.pbSubmit} disabled={n >= AGENT.length} onClick={() => setN(n + 1)}>{n >= AGENT.length ? "하루가 지났어요" : "다시 골라 줘"}</button>
+    </div>
+  );
+}
+function BoardPanel() {
+  const [tab, setTab] = useState<"bo" | "app">("bo");
+  const [pick, setPick] = useState<{ bo?: string; app?: string }>({});
+  const [open, setOpen] = useState<string | null>("A");
+  const list = tab === "bo" ? BO : APP;
+  return (
+    <div className={d.rbBoard} data-ui="">
+      <p className={d.pbHead}>셀프 체크인 · 레퍼런스 후보</p>
+      <p className={d.rbNote}>백오피스 5개(A–E), 고객 웹앱 5개(F–J). 각각 하나씩 골라 주시면 그 키트를 기준으로 시작합니다. 이전에 썼던 Nexus CRM, Meetalo 는 뺐습니다. ✓ 화면에 그대로 있음 · △ 비슷한 부품만 · ✗ 없음</p>
+      <div className={d.rbTabs} role="tablist">
+        <button type="button" role="tab" aria-selected={tab === "bo"} onClick={() => { setTab("bo"); setOpen("A"); }}>백오피스 · PC 1440 {pick.bo && <b>{pick.bo}</b>}</button>
+        <button type="button" role="tab" aria-selected={tab === "app"} onClick={() => { setTab("app"); setOpen("F"); }}>고객 웹앱 · 모바일 390 {pick.app && <b>{pick.app}</b>}</button>
       </div>
-      {mode === "ai" ? (
-        <div className={d.pickFoot}>
-          <button type="button" className={d.pickGo} onClick={askAi}>다시 골라 줘</button>
-          <p>{runs.length ? `고른 결과: ${runs.join(" → ")}` : "몇 번 눌러 보세요."}{runs.length >= 3 && " · 매번 같은 두 개예요"}</p>
-        </div>
-      ) : (
-        <div className={d.pickFoot}>
-          <p>{picked ? `후보 ${picked} 로 정했어요. 이 키트 하나를 그대로 따라 만들어요.` : "후보마다 실제 화면 수와 요구 화면 대비 ✓△✗ 가 붙어 있어요. 하나를 고르세요."}</p>
-        </div>
-      )}
+      <ul className={d.rbCards}>
+        {list.map((c) => {
+          const on = pick[tab] === c.k;
+          const y = c.cov.filter((x) => x[0] === "y").length;
+          return (
+            <li key={c.k} data-on={on || undefined} data-open={open === c.k || undefined}>
+              <button type="button" className={d.rbRow} onClick={() => setOpen(open === c.k ? null : c.k)} aria-expanded={open === c.k}>
+                <span className={d.rbLetter}>{c.k}</span>
+                <Thumb look={c.look} />
+                <span className={d.rbMeta}><b>{c.name}</b><small>{c.count} · ✓ {y}/{c.cov.length}</small></span>
+              </button>
+              {open === c.k && (
+                <div className={d.rbBody}>
+                  <ul>{c.cov.map(([m, t]) => <li key={t} data-m={m}><i>{MARK[m]}</i>{t}</li>)}</ul>
+                  <p>{c.feat}</p>
+                  <button type="button" className={d.rbPick} onClick={() => setPick({ ...pick, [tab]: c.k })}>{on ? "골랐어요" : `${c.k} 로 정하기`}</button>
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <p className={d.rbFoot}>
+        {pick.bo && pick.app
+          ? `백오피스 ${pick.bo}, 웹앱 ${pick.app}. 이제 이 두 키트만 그대로 따라 그려요. 실제로는 A 와 C(같은 스튜디오라 이어 붙임), F 를 골랐어요.`
+          : "에이전트가 묻는 건 이것 하나예요. “백오피스 하나, 웹앱 하나 골라 주세요.”"}
+      </p>
+    </div>
+  );
+}
+function PickDemo() {
+  return (
+    <div className={d.fs}>
+      <p className={d.pbHint}>왼쪽은 에이전트가 레퍼런스까지 고르던 때, 오른쪽은 실제로 만든 후보 보드예요. 후보를 열어 ✓△✗ 를 보고 하나씩 골라 보세요.</p>
+      <div className={d.rbGrid}>
+        <section>
+          <p className={d.pbTag}>이전 · 에이전트가 고름</p>
+          <AgentPanel />
+          <p className={d.pbNote} data-bad="">고를 때마다 같은 두 키트로 돌아갔고, 결과는 매번 반려됐어요.</p>
+        </section>
+        <section>
+          <p className={d.pbTag} data-after="">이후 · 보드에서 사람이 고름</p>
+          <BoardPanel />
+        </section>
+      </div>
+      <p className={d.rbCredit}>키트 이름과 화면 수, ✓△✗ 항목은 실제 보드 그대로예요. 썸네일은 원본 이미지 대신 각 키트의 구성을 단순하게 그린 거예요. 고객사와 디자이너 이름은 뺐어요.</p>
     </div>
   );
 }
@@ -72,14 +120,14 @@ export const refclone: Episode = {
   intro: [
     "디자인 시스템의 /ds-make 는 이미 있는 기준 패턴으로 화면을 만들어요. 목록, 분할 목록, 탭 같은 패턴이 있으면 그걸 복제하면 되니까요. 막힌 건 기준 패턴이 아예 없는 새 제품 화면이었어요. 호텔 셀프 체크인의 관리 콘솔과 투숙객용 앱처럼, 시스템에 비슷한 화면이 하나도 없는 경우요.",
     "이 스킬은 회사 저장소가 아니라 제 작업 과정에 따로 붙인 거예요. 기준 패턴이 없을 때 /ds-make 앞에 서는 단계예요. 레퍼런스를 찾고, 사람이 고르고, 고른 것을 그대로 따라 만들고, 측정으로 증명해요. 계기는 하루 종일 반려된 작업이었어요.",
-    "먼저, 반려되던 때의 방식을 직접 눌러 보세요.",
+    "아래 왼쪽은 반려되던 때의 방식이고, 오른쪽은 방식을 바꾼 뒤 실제로 만든 후보 보드예요. 왼쪽에서 ‘다시 골라 줘’를 눌러 보고, 오른쪽에서 후보를 골라 보세요.",
   ],
   blocks: [
     { t: "demo", wide: true, el: <PickDemo /> },
     { t: "h2", c: "하루 종일 반려됐고, 몇 시간 만에 통과했어요" },
     {
       t: "p",
-      c: "처음엔 에이전트에게 레퍼런스까지 맡겼어요. 결과는 매번 ‘AI 가 만든 티가 난다’는 이유로 반려됐어요. 돌아보니 에이전트는 매번 같은 한두 개의 레퍼런스로 돌아가고 있었어요. 위 데모의 ‘다시 골라 줘’처럼요. 방식을 바꾸고 나서는 같은 작업이 몇 시간 만에 가장 좋은 결과로 끝났어요. 스킬 문서 첫머리에 그 차이를 영향이 큰 순서로 적어 두었어요.",
+      c: "처음엔 에이전트에게 레퍼런스까지 맡겼어요. 결과는 매번 ‘AI 가 만든 티가 난다’는 이유로 반려됐어요. 돌아보니 에이전트는 매번 같은 한두 개의 레퍼런스로 돌아가고 있었어요. 위 데모 왼쪽의 ‘다시 골라 줘’처럼요. 방식을 바꾸고 나서는 같은 작업이 몇 시간 만에 가장 좋은 결과로 끝났어요. 스킬 문서 첫머리에 그 차이를 영향이 큰 순서로 적어 두었어요.",
     },
     {
       t: "steps",

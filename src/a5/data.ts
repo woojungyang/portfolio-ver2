@@ -175,7 +175,7 @@ export const projects: Project[] = [
     name: "BIZA SWAP",
     area: "고객용 웹",
     desc: "자체 암호화폐를 보관하고 환전·송금하는 개인 지갑 웹 서비스입니다. 실시간 환율을 첫 화면에 보여 주려고 Next.js(SSR)로 만들고, 영문·국문을 지원했습니다.",
-    url: "https://amaxg.bizauto.io/",
+    url: null,
     logo: biza,
     stacks: ["Next.js", "axios", "SCSS", "i18n"],
     year: "2022",

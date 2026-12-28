@@ -15,11 +15,6 @@ export const EPISODES: EpisodeMeta[] = [
     theme: { bg: "#16141f", ink: "#ffffff", sub: "#a9a4bd", accent: "#c8f031", onAccent: "#16141f" },
   },
   {
-    slug: "waiting", name: "호텔 온라인 줄서기", company: "두왓", period: "2026.02 – 2026.09",
-    line: "‘운영하지 않습니다’ 자리에 ‘가능합니다’가 들어 있었다",
-    theme: { bg: "#f2f3ef", ink: "#14171a", sub: "#5b6168", accent: "#0f8a4f", onAccent: "#ffffff" },
-  },
-  {
     slug: "refclone", name: "ref-clone", company: "개인 작업 도구 · Claude Code 스킬", period: "2026.11",
     line: "에이전트에게 시안을 맡기면 늘 같은 두 개가 나왔다",
     theme: { bg: "#eef1f5", ink: "#0f172a", sub: "#526070", accent: "#2563eb", onAccent: "#ffffff" },
