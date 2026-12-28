@@ -274,16 +274,36 @@
   .fsState[data-text] dd { text-align: left; }
 }
 
-/* admin demo: room picker before / after, side by side */
-.lockGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
-.fs .lockCard { display: grid; gap: 8px; align-content: start; padding: 16px 16px 18px; border: 1px solid #3a3550; border-radius: 14px; background: rgba(255,255,255,.03); }
-.lockCard[data-after] { border-color: #c8f031; }
-.lockTag { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: #a9a4bd; }
-.lockCard[data-after] .lockTag { color: #c8f031; }
-.lockLabel { margin: 0; font-size: 13px; color: #a9a4bd; }
-.lockBox { display: flex; align-items: center; height: 44px; padding: 0 12px; border: 1px solid #c8f031; border-radius: 10px; background: #221f2e; color: #fff; font-size: 15px; transition: opacity .2s ease, border-color .2s ease; }
-.lockBox[data-off] { border-color: #3a3550; color: #6f6a85; opacity: .7; }
-.lockMsg { margin: 0; min-height: 20px; font-size: 14px; font-weight: 700; color: #c8f031; word-break: keep-all; }
-.lockMsg[data-bad] { color: #ff8a8a; }
-.lockNext { margin: 0; font-size: 13px; color: #e9e6f5; }
-@media (max-width: 560px) { .lockGrid { grid-template-columns: 1fr; } }
+/* admin demo: proxy-booking drawers, before / after side by side (real interface fragment, light) */
+.pbTop { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pbHint { margin: 0; font-size: 14px; color: #a9a4bd; word-break: keep-all; }
+.pbHint b { color: #fff; }
+.pbTop .fsGhost { flex: none; height: 36px; padding: 0 14px; font-size: 14px; }
+.pbGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 18px; }
+.pbTag { margin: 0 0 10px; font-size: 14px; font-weight: 700; color: #a9a4bd; }
+.pbTag[data-after] { color: #c8f031; }
+.fs .pbDrawer { display: grid; gap: 12px; padding: 18px; border-radius: 14px; background: #ffffff; color: #16181d; }
+.pbHead { margin: 0 0 4px; font-size: 16px; font-weight: 700; }
+.pbRow { display: grid; gap: 6px; }
+.pbLabel { font-size: 12px; font-weight: 600; color: #5b6070; }
+.pbField { --e: cubic-bezier(0.23, 1, 0.32, 1); position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 40px; padding: 8px 12px; border: 1px solid #d9dce3; border-radius: 8px; background: #fff; color: #9097a6; font: 500 14px/1.35 inherit; text-align: left; cursor: pointer; transition: border-color .15s ease, box-shadow .2s ease, transform .16s var(--e); }
+.pbField:active { transform: scale(.985); }
+.pbField[data-filled] { color: #16181d; }
+.pbField i { font-style: normal; color: #9097a6; font-size: 16px; }
+.pbField b { flex: none; padding: 2px 8px; border-radius: 999px; background: #16141f; color: #c8f031; font-size: 12px; }
+.pbField[data-next] { border-color: #16141f; box-shadow: 0 0 0 3px rgba(200, 240, 49, .55); }
+.pbField[data-pulse="0"] { animation: pbPulseA .5s var(--e); }
+.pbField[data-pulse="1"] { animation: pbPulseB .5s var(--e); }
+@keyframes pbPulseA { 0%, 100% { transform: none; } 30% { transform: scale(1.03); } }
+@keyframes pbPulseB { 0%, 100% { transform: none; } 30% { transform: scale(1.03); } }
+.pbField[data-locked] { background: #f3f4f7; border-color: #e4e6eb; cursor: not-allowed; }
+.pbMute { color: #b3b8c3; }
+.pbWhy { display: inline-flex; align-items: center; gap: 6px; color: #b54708; font-weight: 600; word-break: keep-all; }
+.pbWhy svg { flex: none; }
+.pbSubmit { height: 40px; margin-top: 4px; border: 0; border-radius: 8px; background: #16141f; color: #fff; font: 600 14px/1 inherit; cursor: pointer; }
+.pbSubmit:disabled { background: #e4e6eb; color: #9097a6; cursor: not-allowed; }
+.pbNote { margin: 12px 0 0; min-height: 40px; font-size: 14px; line-height: 1.45; color: #c8f031; word-break: keep-all; }
+.pbNote[data-bad] { color: #ff8a8a; }
+@media (hover: hover) and (pointer: fine) { .pbField:not([data-locked]):hover { border-color: #9097a6; } }
+@media (max-width: 640px) { .pbGrid { grid-template-columns: 1fr; } .pbTop { align-items: flex-start; } }
+@media (prefers-reduced-motion: reduce) { .pbField { transition: none; animation: none !important; } }

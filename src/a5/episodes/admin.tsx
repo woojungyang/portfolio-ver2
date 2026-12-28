@@ -54,40 +54,72 @@ function QueueDemo() {
 
 /* Demo 2: the room picker in proxy booking, before and after side by side. Before, it was just locked; after, it says what to do first.
    The messages are the shipped Korean strings from be08388469. */
-const STEPS: [string, string][] = [
-  ["수분양자", "수분양자 선택 후 객실 선택 가능"],
-  ["계약", "계약 선택·확인 후 객실 선택 가능"],
-  ["예약 계정", "예약 계정 확인 후 객실 선택 가능"],
-  ["투숙 기간", "투숙 기간을 선택해야 객실 선택 가능"],
+const STEPS: { label: string; empty: string; value: string; why: string }[] = [
+  { label: "수분양자", empty: "수분양자 검색", value: "수분양자 A · 1203호", why: "수분양자 선택 후 객실 선택 가능" },
+  { label: "계약", empty: "계약 선택", value: "별장형 · 2026 계약", why: "계약 선택·확인 후 객실 선택 가능" },
+  { label: "예약 계정", empty: "계정 확인", value: "연결 계정 확인됨", why: "예약 계정 확인 후 객실 선택 가능" },
+  { label: "투숙 기간", empty: "날짜 선택", value: "1월 12일 – 14일 · 2박", why: "투숙 기간을 선택해야 객실 선택 가능" },
 ];
-function RoomLockDemo() {
-  const [done, setDone] = useState<boolean[]>([true, false, false, false]);
+const LOCK = (
+  <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+    <rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor" />
+    <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+  </svg>
+);
+function Drawer({ after, done, toggle, poke, poked }: { after: boolean; done: boolean[]; toggle: (i: number) => void; poke: () => void; poked: number }) {
   const first = done.findIndex((x) => !x);
   const open = first < 0;
-  const left = done.filter((x) => !x).length;
+  return (
+    <div className={d.pbDrawer} data-ui="">
+      <p className={d.pbHead}>대리예약 등록</p>
+      {STEPS.map((st, i) => (
+        <div key={st.label} className={d.pbRow}>
+          <span className={d.pbLabel}>{st.label}</span>
+          <button
+            type="button"
+            className={d.pbField}
+            data-filled={done[i] || undefined}
+            data-next={after && i === first ? "" : undefined}
+            data-pulse={after && i === first && poked ? poked % 2 : undefined}
+            onClick={() => toggle(i)}
+            aria-label={st.label + (done[i] ? " 선택 해제" : " 선택")}
+          >
+            <span>{done[i] ? st.value : st.empty}</span>
+            {done[i] ? <i aria-hidden="true">×</i> : after && i === first ? <b>다음</b> : null}
+          </button>
+        </div>
+      ))}
+      <div className={d.pbRow}>
+        <span className={d.pbLabel}>객실</span>
+        <button type="button" className={d.pbField} data-locked={!open || undefined} data-filled={open || undefined} onClick={poke}>
+          {open ? <span>1201호 · 오션뷰 ▾</span> : after ? <span className={d.pbWhy}>{LOCK}{STEPS[first].why}</span> : <span className={d.pbMute}>객실 선택</span>}
+        </button>
+      </div>
+      <button type="button" className={d.pbSubmit} disabled={!open}>등록</button>
+    </div>
+  );
+}
+function RoomLockDemo() {
+  const [done, setDone] = useState<boolean[]>([true, false, false, false]);
+  const [poked, setPoked] = useState(0);
+  const [beforePoked, setBeforePoked] = useState(false);
+  const toggle = (i: number) => setDone(done.map((x, j) => (j === i ? !x : x)));
   return (
     <div className={d.fs}>
-      <div className={d.fsPick} role="group" aria-label="먼저 할 일">
-        <span>먼저 할 일 (눌러서 켜고 끄기)</span>
-        {STEPS.map(([n], i) => (
-          <button key={n} type="button" aria-pressed={done[i]} onClick={() => setDone(done.map((x, j) => (j === i ? !x : x)))}>
-            {done[i] ? "✓ " : ""}{n}
-          </button>
-        ))}
+      <div className={d.pbTop}>
+        <p className={d.pbHint}>칸을 눌러 채우거나 비우고, 잠긴 <b>객실</b> 칸도 눌러 보세요.</p>
+        <button type="button" className={d.fsGhost} onClick={() => { setDone([true, false, false, false]); setBeforePoked(false); }}>처음부터</button>
       </div>
-      <div className={d.lockGrid}>
-        <section className={d.lockCard}>
-          <p className={d.lockTag}>이전</p>
-          <p className={d.lockLabel}>객실</p>
-          <div className={d.lockBox} data-off={!open || undefined}>{open ? "1201호 ▾" : "객실 선택"}</div>
-          <p className={d.lockMsg} data-bad={!open || undefined}>{open ? "선택 가능" : "잠겨 있지만 이유는 없음"}</p>
+      <div className={d.pbGrid}>
+        <section>
+          <p className={d.pbTag}>이전</p>
+          <Drawer after={false} done={done} toggle={toggle} poke={() => setBeforePoked(true)} poked={0} />
+          <p className={d.pbNote} data-bad="">{beforePoked ? "눌러도 아무 반응이 없어요. 왜 잠겼는지는 위 칸을 다 훑어봐야 알아요." : "잠긴 이유를 말해 주지 않아요."}</p>
         </section>
-        <section className={d.lockCard} data-after="">
-          <p className={d.lockTag}>페르소나 리뷰 뒤</p>
-          <p className={d.lockLabel}>객실</p>
-          <div className={d.lockBox} data-off={!open || undefined}>{open ? "1201호 ▾" : "객실 선택"}</div>
-          <p className={d.lockMsg}>{open ? "선택 가능" : STEPS[first][1]}</p>
-          {!open && <p className={d.lockNext}>남은 일 {left}개 · 다음은 「{STEPS[first][0]}」</p>}
+        <section>
+          <p className={d.pbTag} data-after="">페르소나 리뷰 뒤</p>
+          <Drawer after done={done} toggle={toggle} poke={() => setPoked((n) => n + 1)} poked={poked} />
+          <p className={d.pbNote}>잠긴 칸이 이유를 말하고, 먼저 할 칸에 ‘다음’이 붙어요. 객실 칸을 누르면 그 칸이 깜빡여요.</p>
         </section>
       </div>
     </div>
@@ -201,7 +233,7 @@ export const admin: Episode = {
     { t: "h2", c: "페르소나 리뷰: 잠긴 이유가 곧 다음 할 일" },
     {
       t: "p",
-      c: "12월에는 부킹과 수분양 화면 전체를 두 페르소나의 눈으로 처음부터 다시 따라가 봤어요. 프런트 직원은 요금을 고치고 대리예약을 잡는 길을, 수분양 담당자는 숙박권을 주고 명의 변경을 확정하는 길을 그대로 따라가며 어디서 손이 멈추는지 찾는 리뷰예요. 여러 화면에서 걸린 건 ‘눌리지 않는데 왜 안 눌리는지 모르는’ 곳이었어요. 대리예약의 객실 선택이 그랬어요. 수분양자, 계약, 예약 계정, 투숙 기간이 다 정해져야 객실을 고를 수 있는데, 화면은 그냥 잠겨 있기만 했어요. 아래는 같은 상태를 이전 화면과 리뷰 뒤 화면에 나란히 띄운 거예요. 먼저 할 일을 켜고 꺼 보세요.",
+      c: "12월에는 부킹과 수분양 화면 전체를 두 페르소나의 눈으로 처음부터 다시 따라가 봤어요. 프런트 직원은 요금을 고치고 대리예약을 잡는 길을, 수분양 담당자는 숙박권을 주고 명의 변경을 확정하는 길을 그대로 따라가며 어디서 손이 멈추는지 찾는 리뷰예요. 여러 화면에서 걸린 건 ‘눌리지 않는데 왜 안 눌리는지 모르는’ 곳이었어요. 대리예약의 객실 선택이 그랬어요. 수분양자, 계약, 예약 계정, 투숙 기간이 다 정해져야 객실을 고를 수 있는데, 화면은 그냥 잠겨 있기만 했어요. 아래는 같은 대리예약 화면을 이전과 리뷰 뒤로 나란히 놓은 거예요. 두 화면은 같은 입력을 공유해요.",
     },
     { t: "demo", wide: true, el: <RoomLockDemo /> },
     {
