@@ -29,7 +29,12 @@ export type Block =
   | { t: "quote"; c: ReactNode }
   | { t: "demo"; el: ReactNode; cap?: ReactNode; wide?: boolean }
   | { t: "lessons"; items: [string, ReactNode][] }
-  | { t: "evidence"; items: [string, string][] };
+  | { t: "evidence"; items: [string, string][] }
+  /** a chapter of the episode: 1 발단, 2 전개, 3 위기, 4 결말 */
+  | { t: "act"; n: 1 | 2 | 3 | 4; title: string; log?: string };
+
+const ACT = ["", "발단", "전개", "위기", "결말"];
+let EPNO = "";
 
 export type Episode = {
   slug: string;
@@ -164,6 +169,18 @@ function Chat({ b }: { b: Extract<Block, { t: "chat" }> }) {
 
 function render(b: Block, i: number) {
   switch (b.t) {
+    case "act":
+      return (
+        <div key={i} className={e.act} data-n={b.n} role="group" aria-label={`${b.n}화 ${ACT[b.n]}`}>
+          <p className={e.actNo}>
+            <span>EP.{EPNO}</span>
+            <b>#{b.n}</b>
+            <em>{ACT[b.n]}</em>
+          </p>
+          <h2 className={e.actTitle}>{b.title}</h2>
+          {b.log && <p className={e.actLog}>{b.log}</p>}
+        </div>
+      );
     case "p":
       return <p key={i} className={a.p}>{b.c}</p>;
     case "h2":
@@ -245,6 +262,7 @@ export default function EpisodeCase({ ep }: { ep: Episode }) {
     ? { "--t-bg": t.bg, "--t-ink": t.ink, "--t-sub": t.sub, "--t-accent": t.accent, "--t-on": t.onAccent }
     : {}) as React.CSSProperties;
   const Cover = COVERS[ep.slug];
+  EPNO = String(idx + 1).padStart(2, "0");
   return (
     <div ref={ref} className={`${c.root} ${s.page} ${a.article}`} style={themeVars} data-ep={ep.slug}>
       <header className={`${a.top} ${e.topThemed}`}>
@@ -269,7 +287,7 @@ export default function EpisodeCase({ ep }: { ep: Episode }) {
         {HERO[ep.slug]?.stamp && <StampNumber className={e.heroStamp} spec={HERO[ep.slug]!.stamp!} />}
         <div className={e.heroIn}>
           <div className={e.heroText}>
-            <p className={e.heroCo}>{ep.company} · {ep.name} · {ep.period}</p>
+            <p className={e.heroCo}><span className={e.heroEp}>EP.{EPNO}</span>{ep.company} · {ep.name} · {ep.period}</p>
             <h1 className={e.heroTitle}>
               <span>{ep.title[0]}</span> <span>{ep.title[1]}</span>
             </h1>
@@ -292,10 +310,10 @@ export default function EpisodeCase({ ep }: { ep: Episode }) {
 
       <nav className={e.pager} aria-label="다른 사례">
         {prev ? (
-          <a href={`/case/${prev.slug}`}><span>이전 사례</span><b>{prev.name}</b></a>
+          <a href={`/case/${prev.slug}`}><span>지난 화 · EP.{String(idx).padStart(2, "0")}</span><b>{prev.name}</b></a>
         ) : <i />}
         {next ? (
-          <a href={`/case/${next.slug}`} data-next=""><span>다음 사례</span><b>{next.name}</b></a>
+          <a href={`/case/${next.slug}`} data-next=""><span>다음 화 예고 · EP.{String(idx + 2).padStart(2, "0")}</span><b>{next.name}</b><small>{next.line}</small></a>
         ) : <i />}
       </nav>
       <footer className={a.foot}>
