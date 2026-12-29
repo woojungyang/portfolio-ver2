@@ -11,7 +11,7 @@ export const EPISODES: EpisodeMeta[] = [
   },
   {
     slug: "admin", name: "호텔 부킹엔진 · 수분양 관리", company: "두왓", period: "2026.09 – 2026.12",
-    line: "매뉴얼 없이 쓰게 하려고 같은 화면을 다시 뜯었다",
+    line: "매뉴얼 없이 쓰게 하려고 같은 화면을 여러 번 고쳤다",
     theme: { bg: "#16141f", ink: "#ffffff", sub: "#a9a4bd", accent: "#c8f031", onAccent: "#16141f" },
   },
   {
