@@ -103,6 +103,7 @@ export const onemove: Episode = {
   share: "40%",
   stack: ["Next.js", "TypeScript", "Tailwind CSS", "react-query", "shadcn/ui", "react-big-calendar"],
   intro: [
+    "개발자 도구의 Computed 탭에는 1px 이 찍혀 있었어요. 코드에는 분명 0.5px 이라고 적었는데요.",
     "Onemove 는 운동센터의 지점 운영과 수업, 회원을 관리하는 백오피스예요. 먼저 만든 같이운동 어드민과 같은 구조를, 다른 브랜드와 디자인 가이드에 맞춰 한 달 남짓 만에 다시 구축했습니다.",
     "구조는 이미 한 번 만들어 본 것이라, 일정에서 걱정한 건 기능이었어요. 그런데 첫 주에 발목을 잡은 건 기능이 아니라 선 하나였어요. 기획서의 섹션 구분선이 전부 0.5px 이었거든요.",
   ],
