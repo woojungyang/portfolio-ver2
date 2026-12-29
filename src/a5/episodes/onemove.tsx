@@ -16,6 +16,7 @@ const WAYS: { key: string; label: string; style: React.CSSProperties; code: stri
 function HairlineDemo() {
   const [dpr, setDpr] = useState(1);
   const [zoom, setZoom] = useState(1);
+  const [way, setWay] = useState(0);
   const refs = useRef<(HTMLDivElement | null)[]>([]);
   const [measured, setMeasured] = useState<string[]>([]);
   useEffect(() => {
@@ -48,6 +49,23 @@ function HairlineDemo() {
         <div className={e.seg} role="group" aria-label="확대">
           {[1, 4, 8].map((z) => (
             <button key={z} type="button" aria-pressed={zoom === z} onClick={() => setZoom(z)}>{z}배 확대</button>
+          ))}
+        </div>
+      </div>
+      <div className={d.omScreen}>
+        <div className={d.omHead}>
+          <b>수업 관리</b>
+          <div className={e.seg} role="group" aria-label="구분선 방식">
+            {WAYS.map((w, i) => (
+              <button key={w.key} type="button" aria-pressed={way === i} onClick={() => setWay(i)}>{w.label}</button>
+            ))}
+          </div>
+        </div>
+        <div className={d.omRows}>
+          {[["오전 필라테스", "강남점", "10:00", "8 / 10"], ["그룹 PT", "강남점", "12:30", "5 / 6"], ["저녁 요가", "역삼점", "19:00", "12 / 15"], ["스트레칭", "역삼점", "20:30", "3 / 10"]].map((row) => (
+            <div key={row[0]} className={`${d.omRow} ${WAYS[way].pseudo ? d.hairScale : ""}`} style={WAYS[way].style}>
+              {row.map((c) => <span key={c}>{c}</span>)}
+            </div>
           ))}
         </div>
       </div>
