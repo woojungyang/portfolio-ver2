@@ -21,6 +21,17 @@ import { TRACES } from "./case/traces";
 import TryIt from "./case/TryIt";
 import { LAYERS, PATTERN_COUNT, SCALES, SEMANTIC } from "./dsTokens";
 
+const ACT_LABEL = ["", "발단", "전개", "위기", "결말"];
+function DAct({ n, title, log }: { n: 1 | 2 | 3 | 4; title: string; log: string }) {
+  return (
+    <div className={e.act} data-n={n} role="group" aria-label={`${n}화 ${ACT_LABEL[n]}`}>
+      <p className={e.actNo}><span>EP.01</span><b>#{n}</b><em>{ACT_LABEL[n]}</em></p>
+      <h2 className={e.actTitle}>{title}</h2>
+      <p className={e.actLog}>{log}</p>
+    </div>
+  );
+}
+
 const DS = "/case/dowhat/ds";
 
 const SOURCES = ["규약 문서 3,054줄", "기준 화면 코드", "컴포넌트 타입 (일부만 인용)", "Storybook 예시", "에이전트 8개 · 외부 스킬 7종"];
@@ -168,6 +179,7 @@ export default function DowhatCase() {
         </p>
 
         {/* ---------- 2. first attempt ---------- */}
+        <DAct n={1} title="검증을 쌓을수록 에이전트는 무거워졌어요" log="2026년 5월부터 넉 달 동안, 1차 도구 /dd 에 전문가 에이전트와 검증 단계를 계속 붙였어요." />
         <h2 className={a.h2}>처음엔 검증을 쌓으면 될 줄 알았어요</h2>
         <p className={a.p}>
           2026년 5월, 규약을 학습시킨 에이전트 <code>/dd</code> 를 만들었습니다. 한 달 동안 영역별 전문가 에이전트(레이아웃, 모달, 폼, 컴포넌트
@@ -278,6 +290,7 @@ export default function DowhatCase() {
         </ol>
 
         {/* ---------- 3. change of view ---------- */}
+        <DAct n={2} title="넉 달 동안 쌓은 도구를 9월 15일에 지웠어요" log="컴포넌트는 그대로 두고, 남긴 것과 지운 것을 정한 뒤 세 가지 원칙으로 다시 세웠어요." />
         <h2 className={a.h2}>그래서 전부 버렸어요</h2>
         <p className={a.p}>
           2026년 9월 15일, 소비 앱에 배포하던 하네스와 devtools 를 전부 지우는 v5.0.0 을 냈습니다. 컴포넌트와 토큰, 스타일은 한 줄도 바꾸지
@@ -361,6 +374,7 @@ export default function DowhatCase() {
         </p>
 
         {/* ---------- 5. real runs ---------- */}
+        <DAct n={3} title="실제 앱에서 돌리자, 첫 실행은 멈췄어요" log="새 화면은 45분 만에 나왔고, 그 안에 퀴즈의 2번 실수가 남아 있었어요." />
         <h2 className={a.h2}>실제로 돌려 봤어요</h2>
         <p className={a.p}>
           2026년 12월 16일, 실제 어드민 앱의 일회용 작업 트리에서 두 명령을 처음부터 끝까지 돌렸습니다(원본 저장소는 건드리지 않았어요). 먼저 요구 한
@@ -437,6 +451,7 @@ export default function DowhatCase() {
         </details>
 
         {/* ---------- 6. result ---------- */}
+        <DAct n={4} title="도구를 줄이고 남은 것" log="단계 수의 변화, 두 명령 아래의 디자인 시스템, 그리고 아직 남은 한계." />
         <h2 className={a.h2}>작업 단계는 12개에서 4개로 줄었어요</h2>
         <div className={a.big}>
           <strong>

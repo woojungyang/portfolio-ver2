@@ -50,17 +50,22 @@ function spread(g: Graph, src: string) {
 
 function SpreadDemo() {
   const [after, setAfter] = useState(false);
-  const [src, setSrc] = useState<string | null>(null);
+  const [src, setSrc] = useState<string | null>("member.ts");
   const g = after ? AFTER : BEFORE;
-  const dist = useMemo(() => (src && g[src] ? spread(g, src) : {}), [g, src]);
+  const dist = useMemo<Record<string, number>>(() => (src && g[src] ? spread(g, src) : {}), [g, src]);
   const hit = Object.keys(dist).length - (src ? 1 : 0);
+  // each re-checked file, with the import it reaches the edited file through
+  const chain = Object.entries(dist)
+    .filter(([, k]) => k > 0)
+    .sort((x, y) => x[1] - y[1])
+    .map(([f, k]) => ({ f, k, via: g[f].imports.find((i) => dist[i] === k - 1) as string }));
   return (
     <div className={e.demo}>
       <div className={e.demoHead}>
         <span className={e.demoTitle}>모델 파일 하나를 고쳐 보세요</span>
         <div className={e.seg} role="group" aria-label="분리 전후">
-          <button type="button" aria-pressed={!after} onClick={() => { setAfter(false); setSrc(null); }}>분리 전</button>
-          <button type="button" aria-pressed={after} onClick={() => { setAfter(true); setSrc(null); }}>common.ts 분리 후</button>
+          <button type="button" aria-pressed={!after} onClick={() => { setAfter(false); setSrc("member.ts"); }}>분리 전</button>
+          <button type="button" aria-pressed={after} onClick={() => { setAfter(true); setSrc("member.ts"); }}>common.ts 분리 후</button>
         </div>
       </div>
       <div className={d.files}>
@@ -93,6 +98,17 @@ function SpreadDemo() {
           {src ? `${hit}개` : "–"}
         </span>
       </div>
+      {src && (
+        <ol className={d.chain} aria-label="다시 확인해야 하는 파일과 경로">
+          {chain.length === 0 && <li>이 파일을 import 하는 모델이 없어요.</li>}
+          {chain.map((c) => (
+            <li key={c.f} style={{ ["--dl" as string]: `${c.k * 140}ms` }}>
+              <code>{c.f}</code>
+              <span>{c.k === 1 ? `${src} 를 직접 import` : `${c.via} 를 거쳐서 (${c.k}단계)`}</span>
+            </li>
+          ))}
+        </ol>
+      )}
       <p className={e.note}>
         실제 저장소의 import 관계 그대로예요 (분리 전은 커밋 19bc0c0 직전, 분리 후는 19bc0c0). 직접 또는 간접으로 import 하는 모델 파일을
         셌어요. Weekday, ReservationState 같은 enum 때문에 생긴 순환 import 는 이 커밋 뒤에도 남아 있어서, programSchedule 처럼 여전히 넓게 번지는 파일도
@@ -114,10 +130,10 @@ export const together: Episode = {
   intro: [
     "공통 타입 하나를 고쳤을 뿐인데, 상관없어 보이는 파일까지 빨간 줄이 번졌어요.",
     "운동센터 지점 관리자가 지점 운영과 수업, 회원을 관리하는 웹 애플리케이션이에요. 이미 Next.js + TypeScript 로 짜인 코드를 이어받았습니다.",
-    "그런데 공통 타입 하나를 고치면 상관없어 보이는 곳까지 빨간 줄이 번졌어요. 왜 그랬는지, 아래에서 회원 모델(member.ts)을 눌러 보세요.",
+    "원인은 모델 파일 사이의 import 관계에 있었어요. 아래에서 회원 모델(member.ts)을 눌러 보세요.",
   ],
   blocks: [
-    { t: "act", n: 1, title: "타입 하나를 고치면 빨간 줄이 번졌어요", log: "이어받은 코드에서, 회원 파일 하나가 강사와 일정과 예약을 붙들고 있었어요." },
+    { t: "act", n: 1, title: "회원 파일이 지점 정보를 들고 있었어요", log: "이어받은 코드의 import 관계를 그대로 옮겨 왔어요." },
     { t: "demo", wide: true, el: <SpreadDemo /> },
     {
       t: "p",
@@ -210,8 +226,8 @@ export const together: Episode = {
       ],
       cap: "예약 이력 하나가 세 모델에 기대던 것이, 공통 파일 하나로 줄었어요. 위 데모의 ‘분리 후’가 이 상태입니다.",
     },
-    { t: "act", n: 3, title: "공통 파일은 이틀 만에 85줄이 됐어요", log: "‘어디에 둘지 애매한 것’이 전부 모여들었고, 결국 결제와 예약 모델을 import 하기 시작했어요." },
-    { t: "h2", c: "3차: 공통 파일은 이틀 만에 다시 문제가 됐어요" },
+    { t: "act", n: 3, title: "공통 파일은 이틀 만에 85줄이 됐어요" },
+    { t: "h2", c: "3차: 21줄, 31줄, 85줄" },
     {
       t: "p",
       c: "여기서 끝났으면 좋았겠지만, 커밋 기록을 보면 그렇지 않았어요. ‘어디에 둘지 애매한 것’이 전부 common.ts 로 모이기 시작했습니다.",
@@ -289,11 +305,11 @@ export const together: Episode = {
       ],
     },
     { t: "quote", c: "타입은 화면이 아니라 도메인이 소유해야 한다. ‘공통’은 주인이 없다는 뜻이지, 모두의 것이라는 뜻이 아니다." },
-    { t: "act", n: 4, title: "주인을 정하자, 의존이 설명되기 시작했어요", log: "세 번째 정리에서야 각 스키마가 자기 파일로 돌아갔어요. 남은 넉 달은 그 구조 위에서 화면을 만들었어요." },
+    { t: "act", n: 4, title: "정리 뒤의 시간은 화면이었어요", log: "홀딩 모달, 사이드바, select, import 순서. 커밋 359개 중 몇 개를 diff 로 열어 볼게요." },
     { t: "h2", c: "모델 정리는 넉 달 중 사흘이었어요" },
     {
       t: "p",
-      c: "위 이야기는 커밋 네 개짜리예요. 나머지 시간엔 화면을 만들고 고쳤습니다. 이 저장소 커밋 406개 중 359개가 제 것이고, 그중 몇 개를 diff 로 열어 보면 무슨 일을 했는지가 더 정확히 보여요.",
+      c: "이 저장소 커밋 406개 중 359개가 제 것이고, 그중 몇 개를 diff 로 열어 보면 무슨 일을 했는지가 더 정확히 보여요.",
     },
     {
       t: "facts",

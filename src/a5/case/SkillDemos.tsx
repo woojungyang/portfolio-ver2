@@ -94,7 +94,7 @@ const CHAIN: ChainStep[] = [
     without: "읽은 범위가 실행마다 달라, 같은 화면도 판정이 매번 다름" },
   { no: "03", name: "계약 packet", tag: "쓰는 것만", code: PACKET,
     rule: "화면이 쓰는 컴포넌트만 잘라냄. 없는 이름이면 exit 3",
-    role: "packet 밖 prop 은 ‘존재하지 않는다’ — 쓸 수 없음",
+    role: "packet 밖 prop 은 ‘존재하지 않는다’, 쓸 수 없음",
     without: "타입을 일부만 인용한 채 판정" },
   { no: "04", name: "판정 · 수정", tag: "근거 인용", code: FIX,
     rule: "수정마다 clause(조항 원문) · evidence(파일:줄) · action 필수",
@@ -153,7 +153,7 @@ export function JsdocChain() {
           <div data-bad=""><dt>없던 때</dt><dd>{step.without}</dd></div>
         </dl>
       </div>
-      <p className={s.jpipeHint}>노란 줄이 같은 문장입니다. JSDoc 주석 한 줄이 계약 파일 · packet 을 거쳐 실제 수정의 근거로 인용됩니다.</p>
+      <p className={s.jpipeHint}>노란 줄이 같은 문장입니다. JSDoc 주석 한 줄이 계약 파일과 packet 을 거쳐 실제 수정의 근거로 인용됩니다.</p>
     </div>
   );
 }
@@ -167,7 +167,7 @@ const FILES: [string, string, string, string][] = [
   ["scripts/ds-closure.mjs", "160줄", "스크립트", "페이지 진입점의 정적 import 만 따라가 수정 대상을 manifest 로 잠금"],
   ["scripts/ds-contract-packet.mjs", "72줄", "스크립트", "컴포넌트 이름 → 계약 원문 packet. 없는 이름이면 exit 3"],
   ["scripts/ds-rules/contract-scope.mjs", "749줄", "스크립트", "기존 화면이 import 한 컴포넌트의 계약을 모아 packet 으로"],
-  ["scripts/ds-rules/scan.mjs", "199줄", "스크립트", "ast-grep 규칙 스캔 — 게이트의 '잔존 0' 을 판정"],
+  ["scripts/ds-rules/scan.mjs", "199줄", "스크립트", "ast-grep 규칙 스캔. 게이트의 '잔존 0' 을 판정"],
   ["scripts/ds-rules/extract-contract.mjs", "475줄", "빌드", "JSDoc → ds.api.json (ts-morph, 모듈 헤더 주석까지 원문 보존)"],
   ["ds-rules/ds.api.json", "752 심볼", "계약", "에이전트가 읽는 유일한 기준"],
 ];
@@ -222,7 +222,7 @@ export function Anatomy() {
             </ol>
           </>
         )}
-        <p className={s.flowNote}>명령 파일은 패키지 <code>files</code> 에 포함 — 앱이 디자인 시스템을 설치하면 명령도 함께 깔립니다.</p>
+        <p className={s.flowNote}>명령 파일은 패키지 <code>files</code> 에 포함돼서, 앱이 디자인 시스템을 설치하면 명령도 함께 깔립니다.</p>
       </div>
     </div>
   );
@@ -234,7 +234,7 @@ export function Anatomy() {
 const MAKE_LOG: [string, string, string, "step" | "warn" | "ok"][] = [
   ["§", "규약에서 필요한 § 만 읽기", "00-master-contract → 10-page-layout · 07-table · 06a-drawer", "step"],
   ["◇", "정본 패턴 story 선택", "src/patterns/ListPage.stories.tsx", "step"],
-  ["{}", "계약 packet — 쓸 컴포넌트만", "ListPageTemplate · PagePanel · DataFilter · DataTable · ViewDrawer · DataList …", "step"],
+  ["{}", "계약 packet, 쓸 컴포넌트만", "ListPageTemplate · PagePanel · DataFilter · DataTable · ViewDrawer · DataList …", "step"],
   ["+", "새 파일 17개 작성", "model · api · repository · queries · store · ui 3 · page · locales 4", "step"],
   ["!", "규칙 스캔 1건 → 직접 수정 → 재스캔 0건", "ds-closure · ds-rules/scan", "warn"],
   ["✓", "게이트 통과", "인라인 style 0 · pnpm gates 26 · 새 테스트 2 · 새 파일 tsc 오류 0", "ok"],
@@ -350,7 +350,7 @@ export function MakeEvidence() {
 /* ---------------- /ds-fix ---------------- */
 
 const FINDINGS: [string, string, string, string][] = [
-  ["pages/LostFoundPage.tsx", "인라인 스타일 기준선", "style={{ marginTop: 12, padding: '8px 16px', color: '#16835d', … }}", "래퍼 제거 — 표를 PagePanel 에 바로"],
+  ["pages/LostFoundPage.tsx", "인라인 스타일 기준선", "style={{ marginTop: 12, padding: '8px 16px', color: '#16835d', … }}", "래퍼 제거, 표를 PagePanel 에 바로"],
   ["ui/LostFoundTable.tsx", "EmptyState · size JSDoc", "'sm' — compact, embedded contexts (e.g. <DataTable empty=…>)", "표 안 EmptyState md → sm"],
 ];
 

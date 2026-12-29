@@ -5,20 +5,9 @@
 import type { Episode } from "./EpisodeCase";
 import e from "./episode.module.css";
 import d from "./demos.module.css";
+import { useState } from "react";
 
 const BASE = `body{margin:0;padding:16px;font:14px/1.6 -apple-system,'Apple SD Gothic Neo',sans-serif;color:#222}h2{font-size:17px;margin:0 0 8px}`;
-
-const EDITOR_STYLE = `
-p {word-wrap: break-word;}
-figure { margin-inline-start: 0px; margin-inline-end: 0px; }
-.image { margin: auto }
-table .ck-table-resized{ max-width:100%; border: 1px solid #E0E0E0; }
-table:not(.user-info) { width: 100%; }
-.table{ margin:auto; }
-.iframely-responsive { top: 0; left: 0; width: 100%; height: 0; position: relative; padding-bottom: 56.25%; }
-.iframely-responsive>* { top: 0; left: 0; width: 100%; height: 100%; position: absolute; border: 0; }
-.marker-yellow{ background-color:#FDFD77; color:inherit; }
-.marker-green{ background-color:#62F962; color:inherit; }`;
 
 const REPORT = `<h2>주간 운동 처방 (예시)</h2>
 <p>이번 주는 <mark class="marker-yellow">하체 가동성</mark>을 먼저 회복하고, 근력 운동은 <mark class="marker-green">주 3회</mark>로 시작합니다.</p>
@@ -30,9 +19,18 @@ const REPORT = `<h2>주간 운동 처방 (예시)</h2>
 <figure class="media"><div class="iframely-responsive"><div style="background:#e9ecef;display:grid;place-items:center;color:#868e96;font-size:12px">영상 임베드</div></div></figure>
 <p>다음 방문 때 가동 범위를 다시 측정합니다.</p>`;
 
-function doc(styled: boolean, safe: boolean) {
-  const notch = safe ? "body{padding-top:calc(16px + 30px)}" : "";
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${BASE}${styled ? EDITOR_STYLE : ""}${notch}</style></head><body>${REPORT}</body></html>`;
+// the same commonEditorStyle, split by the difference it fixes so each one can be switched on and off
+const RULES: Record<string, string> = {
+  "표 너비": "table .ck-table-resized{ max-width:100%; border: 1px solid #E0E0E0; }\ntable:not(.user-info) { width: 100%; }\n.table{ margin:auto; }",
+  "형광펜": ".marker-yellow{ background-color:#FDFD77; color:inherit; }\n.marker-green{ background-color:#62F962; color:inherit; }",
+  "figure 여백": "figure { margin-inline-start: 0px; margin-inline-end: 0px; }\np {word-wrap: break-word;}",
+  "영상 임베드": ".iframely-responsive { top: 0; left: 0; width: 100%; height: 0; position: relative; padding-bottom: 56.25%; }\n.iframely-responsive>* { top: 0; left: 0; width: 100%; height: 100%; position: absolute; border: 0; }",
+  "노치": "body{ padding-top: calc(16px + 30px); }  /* Safe Area, 데모용 값 */",
+};
+
+function doc(on: string[]) {
+  const css = on.map((k) => RULES[k]).join("\n");
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${BASE}${css}</style></head><body>${REPORT}</body></html>`;
 }
 
 const DIFFS: [string, string, string][] = [
@@ -42,39 +40,47 @@ const DIFFS: [string, string, string][] = [
   ["영상 임베드", "비율 박스 스타일이 없어 크기가 제멋대로예요", "16:9 비율 박스로 고정돼요"],
   ["노치", "제목이 다이내믹 아일랜드 아래로 들어가요", "상단을 Safe Area 만큼 비워요"],
 ];
-function Phone({ fixed }: { fixed: boolean }) {
+function Phone({ on, label }: { on: string[]; label: string }) {
   return (
     <div className={d.phone}>
       <div className={d.screen} style={{ overflow: "hidden" }}>
-        <iframe title={fixed ? "고친 WebView" : "처음 WebView"} sandbox="" srcDoc={doc(fixed, fixed)} style={{ height: "100%" }} />
+        <iframe title={label} sandbox="" srcDoc={doc(on)} style={{ height: "100%" }} />
         <span className={d.island} aria-hidden="true" />
       </div>
     </div>
   );
 }
+
 function WebViewDemo() {
+  const [on, setOn] = useState<string[]>(DIFFS.map(([k]) => k));
+  const toggle = (k: string) => setOn((v) => (v.includes(k) ? v.filter((x) => x !== k) : DIFFS.map(([x]) => x).filter((x) => x === k || v.includes(x))));
   return (
     <div className={d.fs}>
-      <p className={d.pbHint}>같은 리포트 HTML 을 회원 앱 WebView 두 대에 띄웠어요. 두 화면을 스크롤해 보면 아래 다섯 곳이 달라요.</p>
+      <p className={d.pbHint}>같은 리포트 HTML 을 회원 앱 WebView 두 대에 띄웠어요. 아래 다섯 줄을 눌러 오른쪽 화면의 스타일을 하나씩 끄고 켜 보세요.</p>
       <div className={d.pbGrid}>
         <section>
           <p className={d.pbTag}>처음 · 앱 기본 CSS만</p>
-          <Phone fixed={false} />
+          <Phone on={[]} label="처음 WebView" />
         </section>
         <section>
-          <p className={d.pbTag} data-after="">고친 뒤 · 에디터 전용 스타일 + Safe Area</p>
-          <Phone fixed />
+          <p className={d.pbTag} data-after="">고친 뒤 · 켠 규칙 {on.length}/5</p>
+          <Phone on={on} label="고친 WebView" />
         </section>
       </div>
       <ul className={d.fdDiffs}>
         {DIFFS.map(([k, bad, good]) => (
           <li key={k}>
-            <b>{k}</b>
-            <span data-bad="">{bad}</span>
-            <span>{good}</span>
+            <button type="button" className={d.fdToggle} aria-pressed={on.includes(k)} onClick={() => toggle(k)}>
+              <b>{k}</b>
+              <span data-bad="">{bad}</span>
+              <span data-off={!on.includes(k) || undefined}>{on.includes(k) ? good : "꺼져 있어요. 오른쪽도 왼쪽처럼 보여요"}</span>
+            </button>
           </li>
         ))}
       </ul>
+      <pre className={d.fdCode} aria-label="오른쪽 화면에 들어간 스타일">
+        {on.length ? `/* commonEditorStyle 중 켠 규칙 */\n${on.map((k) => RULES[k]).join("\n")}` : "/* 켠 규칙이 없어요. 앱 기본 CSS만 */"}
+      </pre>
       <p className={d.rbCredit}>리포트 내용은 예시이고, 오른쪽 스타일은 실제 앱 코드(commonEditorStyle)를 그대로 넣었어요. 노치 여백 값은 데모용이에요.</p>
     </div>
   );
@@ -95,7 +101,7 @@ export const fitdoc: Episode = {
     "리포트는 웹 어드민의 CKEditor 5 로 썼어요. 그런데 같은 HTML 을 앱 WebView 에 그대로 띄우면 이렇게 보였습니다.",
   ],
   blocks: [
-    { t: "act", n: 1, title: "에디터에서 쓴 리포트가 앱에서 깨졌어요", log: "웹 어드민에서 쓴 HTML 을 회원 앱 WebView 에 그대로 띄웠더니, 표는 화면 밖으로 나가고 형광펜 색은 바뀌었어요." },
+    { t: "act", n: 1, title: "에디터에서 쓴 리포트가 앱에서 깨졌어요", log: "어드민과 앱은 같은 HTML 을 받았는데, 보이는 화면은 달랐어요." },
     { t: "demo", wide: true, el: <WebViewDemo /> },
     { t: "h2", c: "에디터 안에서는 멀쩡했어요" },
     {
@@ -219,8 +225,8 @@ export const fitdoc: Episode = {
       t: "p",
       c: "에디터에 기능 하나(영상)가 늘 때마다 앱 쪽 스타일도 하나씩 따라 늘었어요. 이게 이 방식의 한계이기도 합니다.",
     },
-    { t: "p", c: "리포트 화면은 이렇게 정리됐어요. 하지만 고객 앱에서 가장 오래 붙잡은 건 화면이 아니라, 돈이 오가는 흐름이었어요." },
-    { t: "act", n: 3, title: "닷새 동안 결제 하나로 커밋 아홉 개", log: "iOS 에서 산 구독은 서버에 없었고, 결제 버튼을 누를 때마다 리스너가 하나씩 늘었어요." },
+    { t: "p", c: "리포트 화면은 이렇게 정리됐어요. 그런데 고객 앱 커밋 기록의 끝에는, 화면이 아니라 결제 문제가 남아 있었어요." },
+    { t: "act", n: 3, title: "스토어는 결제했는데, 서버는 몰랐어요", log: "iOS 에서 산 구독은 서버에 없었고, 결제 버튼을 누를 때마다 리스너가 하나씩 늘었어요." },
     { t: "h2", c: "닷새 동안 ‘구독 이슈’ 커밋이 아홉 개였어요" },
     { t: "p", c: "FitDoc 은 두 시기로 나뉘어요. 2022년 가을부터는 고객 앱을, 2023년 여름부터는 B2B 어드민 세 개를 만들었어요. 저장소 네 곳 모두 커밋의 거의 전부가 제 것이에요. 고객 앱 커밋은 2023년 1월에 가장 많고, 노션에 쌓인 QA 이슈를 하나씩 닫은 기록이에요. 그 끝에 2월 10일부터 14일까지 인앱 구독 결제 하나로 이어진 커밋 아홉 개가 있어요." },
     { t: "facts", items: [["고객 앱 · 2022-10 – 12", "132"], ["고객 앱 · 2023-01 – 03", "183"], ["슈퍼 어드민 · 2023-08 – 12", "127"], ["기업 · 의사 어드민 · 2023-10 – 12", "103"]] },

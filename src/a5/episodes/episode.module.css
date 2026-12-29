@@ -302,6 +302,9 @@
 .heroEp { display: inline-block; margin-right: 10px; padding: 2px 8px; border-radius: 6px; background: var(--t-accent, #191f28); color: var(--t-on, #fff); font: 700 12px/1.6 var(--mono); letter-spacing: 0.04em; vertical-align: 1px; }
 .act { position: relative; width: min(1040px, calc(100vw - 32px)); margin: 120px 0 40px 50%; transform: translateX(-50%); padding: 56px clamp(24px, 6vw, 72px) 52px; border-radius: 28px; background: var(--t-bg, #191f28); color: var(--t-ink, #fff); overflow: hidden; }
 .act + h2 { margin-top: 40px; padding-top: 0; border-top: 0; }
+/* per-episode h2 styling must not reach the act title */
+main .act h2.actTitle { display: block !important; margin: 22px 0 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; color: inherit !important; text-decoration: none !important; font-size: clamp(26px, 3.6vw, 40px) !important; letter-spacing: -0.03em !important; }
+main .act h2.actTitle::before { display: none !important; }
 main > .act:first-of-type { margin-top: 72px; }
 .actNo { display: flex; align-items: baseline; gap: 12px; margin: 0; font: 600 13px/1 var(--mono); color: var(--t-sub, #b0b8c1); letter-spacing: 0.04em; }
 .actNo b { font: 800 clamp(56px, 9vw, 96px)/0.9 var(--mono); color: var(--t-accent, #ffee00); letter-spacing: -0.04em; }

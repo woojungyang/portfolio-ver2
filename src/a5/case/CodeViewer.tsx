@@ -68,7 +68,7 @@ export default function CodeViewer({ mode = "files" }: { mode?: "files" | "diff"
           ))}
         </p>
       )}
-      {isDiff && <p className={s.cvUses}>위반 2건을 심고 /ds-fix 를 돌린 결과 — 인라인 style 래퍼 제거, 표 안 EmptyState 크기를 JSDoc 기준(sm)으로.</p>}
+      {isDiff && <p className={s.cvUses}>위반 2건을 심고 /ds-fix 를 돌린 결과. 인라인 style 래퍼 제거, 표 안 EmptyState 크기를 JSDoc 기준(sm)으로.</p>}
       <pre className={s.cvCode}>
         <code>
           {lines.map((l, i) => (

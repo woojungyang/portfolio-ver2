@@ -14,41 +14,57 @@ function DragDemo() {
   const [fixed, setFixed] = useState(false);
   const [log, setLog] = useState<string>("카드 줄을 마우스나 손가락으로 끌어 넘겨 보세요.");
   const [x, setX] = useState(0);
+  const [live, setLive] = useState(0);
+  const [events, setEvents] = useState<string[]>([]);
+  const [page, setPage] = useState<string | null>(null);
   const start = useRef<{ px: number; x: number } | null>(null);
   const moved = useRef(0);
+  const downName = useRef<string | null>(null);
   const max = -(CARDS.length * 148 - 520);
 
   function down(ev: React.PointerEvent) {
     start.current = { px: ev.clientX, x };
     moved.current = 0;
+    downName.current = (ev.target as HTMLElement).closest<HTMLElement>("[data-name]")?.dataset.name ?? null;
+    setLive(0);
+    setEvents(["pointerdown"]);
     (ev.currentTarget as HTMLElement).setPointerCapture(ev.pointerId);
   }
   function move(ev: React.PointerEvent) {
     if (!start.current) return;
     const dx = ev.clientX - start.current.px;
     moved.current = Math.max(moved.current, Math.abs(dx));
+    setLive(Math.round(moved.current));
     setX(Math.min(0, Math.max(max, start.current.x + dx)));
   }
   function up() {
+    if (start.current) setEvents((v) => [...v, `pointermove · 최대 ${Math.round(moved.current)}px`, "pointerup"]);
     start.current = null;
   }
   function click(name: string) {
     const dragged = moved.current > 10;
-    if (fixed && dragged) setLog(`${Math.round(moved.current)}px 끌었어요 → 드래그로 보고 이동하지 않음`);
-    else if (!fixed && dragged) setLog(`${Math.round(moved.current)}px 끌었을 뿐인데 → '${name}' 상세 페이지로 이동`);
-    else setLog(`${Math.round(moved.current)}px · 클릭 → '${name}' 상세 페이지로 이동`);
+    const n = Math.round(moved.current);
+    if (fixed && dragged) {
+      setLog(`${n}px 끌었어요 → 10px 를 넘었으니 드래그로 보고 이동하지 않음`);
+      setEvents((v) => [...v, "click → isDragging 이라 무시"]);
+    } else {
+      setLog(dragged ? `${n}px 끌었을 뿐인데 → '${name}' 상세 페이지로 이동` : `${n}px · 클릭 → '${name}' 상세 페이지로 이동`);
+      setEvents((v) => [...v, `click → navigation('/items/…')`]);
+      setPage(name);
+    }
   }
 
+  const over = live > 10;
   return (
     <div className={e.demo}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
         <b style={{ color: "#fff", fontSize: 15 }}>메인 화면 · 추천 상품 슬라이더</b>
         <div className={e.seg} role="group" aria-label="버전">
-          <button type="button" aria-pressed={!fixed} onClick={() => setFixed(false)}>수정 전</button>
-          <button type="button" aria-pressed={fixed} onClick={() => setFixed(true)}>19b6d83 이후</button>
+          <button type="button" aria-pressed={!fixed} onClick={() => { setFixed(false); setPage(null); }}>수정 전</button>
+          <button type="button" aria-pressed={fixed} onClick={() => { setFixed(true); setPage(null); }}>19b6d83 이후</button>
         </div>
       </div>
-      <div className={d.shelf}>
+      <div className={d.shelf} style={{ position: "relative" }}>
         <div
           className={d.shelfTrack}
           style={{ transform: `translateX(${x}px)` }}
@@ -56,18 +72,48 @@ function DragDemo() {
           onPointerMove={move}
           onPointerUp={up}
           onPointerCancel={up}
+          onClick={(ev) => {
+            // with pointer capture the click lands on the track, so use the card pressed on pointerdown
+            const name = (ev.target as HTMLElement).closest<HTMLElement>("[data-name]")?.dataset.name ?? downName.current;
+            if (name) click(name);
+          }}
         >
           {CARDS.map((n, i) => (
-            <button type="button" key={n} className={d.shelfCard} onClick={() => click(n)}>
+            <button type="button" key={n} className={d.shelfCard} data-name={n}>
               <i style={{ background: `hsl(${(i * 47) % 360} 30% 82%)` }} />
               <b>{n}</b>
               <span>{(39000 + i * 7000).toLocaleString()}원</span>
             </button>
           ))}
         </div>
+        {page && (
+          <div className={d.shelfPage} role="dialog" aria-label={`${page} 상세 페이지`}>
+            <i style={{ background: `hsl(${(CARDS.indexOf(page) * 47) % 360} 30% 82%)` }} />
+            <div>
+              <small>/items/{CARDS.indexOf(page) + 1}</small>
+              <b>{page}</b>
+              <span>{(39000 + CARDS.indexOf(page) * 7000).toLocaleString()}원</span>
+              <p>{fixed || live <= 10 ? "누른 카드의 상세 페이지예요." : "넘기려고 끌었을 뿐인데 상세 페이지가 열렸어요."}</p>
+              <button type="button" className={e.btn} onClick={() => setPage(null)}>← 목록으로</button>
+            </div>
+          </div>
+        )}
       </div>
+      <div className={d.dragMeter}>
+        <div className={d.dragBar} aria-hidden="true">
+          <span style={{ width: `${Math.min(live / 60, 1) * 100}%` }} data-over={over || undefined} />
+          <em style={{ left: `${(10 / 60) * 100}%` }}>10px</em>
+        </div>
+        <b data-over={over || undefined}>{live}px</b>
+        <span>{over ? (fixed ? "드래그 (클릭 무시)" : "드래그인데 클릭도 실행돼요") : "클릭으로 봐요"}</span>
+      </div>
+      {events.length > 0 && (
+        <ol className={d.dragEvents} aria-label="이벤트 순서">
+          {events.map((ev, i) => <li key={i} data-bad={(!fixed && ev.startsWith("click") && live > 10) || undefined}>{ev}</li>)}
+        </ol>
+      )}
       <p className={d.shelfLog} data-bad={(!fixed && log.includes("끌었을 뿐인데")) || undefined}>{log}</p>
-      <p className={e.note}>상품은 예시예요. ‘수정 전’은 끌어도 손을 떼는 순간 클릭이 일어나는 원래 동작, ‘이후’는 10px 넘게 움직였으면 클릭을 무시하는 실제 수정과 같은 규칙입니다.</p>
+      <p className={e.note}>상품은 예시예요. ‘수정 전’은 끌어도 손을 떼는 순간 클릭이 일어나는 원래 동작, ‘이후’는 10px 넘게 움직였으면 클릭을 무시하는 실제 수정과 같은 규칙입니다. 막대는 누른 뒤 가장 멀리 움직인 거리예요.</p>
     </div>
   );
 }
@@ -84,10 +130,10 @@ export const wooteek: Episode = {
   intro: [
     "옆으로 넘기려고 끌었는데, 손을 떼는 순간 상품 페이지가 열렸어요.",
     "여러 브랜드를 한곳에서 파는 복합 쇼핑몰을 혼자 만든 프로젝트예요. 백엔드 없이 시작했고, 기획과 디자인부터 퍼블리싱과 프론트엔드까지 넉 달, 커밋 179개를 전부 제가 했습니다.",
-    "쇼핑몰 메인에는 옆으로 넘기는 상품 줄이 많아요. 그런데 넘기려고 끌면 자꾸 상품 페이지로 들어가 버렸어요. 직접 해 보세요.",
+    "쇼핑몰 메인에는 옆으로 넘기는 상품 줄이 많아요. 아래에서 직접 끌어 보세요.",
   ],
   blocks: [
-    { t: "act", n: 1, title: "넘기려고 끌면 상품 페이지로 들어갔어요", log: "기획부터 배포까지 혼자 한 넉 달. 처음 부딪힌 건 브라우저가 무엇을 클릭으로 보는가였어요." },
+    { t: "act", n: 1, title: "끌기와 클릭이 같은 카드 위에 있었어요", log: "배포 열이틀 전인 9월 4일에 고친 버그예요. 브라우저가 무엇을 클릭으로 보는지부터 다시 봤어요." },
     { t: "demo", wide: true, el: <DragDemo /> },
     { t: "h2", c: "끌기도 결국 클릭이었어요" },
     {
@@ -270,9 +316,9 @@ export const wooteek: Episode = {
       t: "p",
       c: "구조 자체는 Redux 문서의 방식과 같아요. 다만 store 전체를 통째로 저장해서, 나중에 장바구니가 아닌 상태가 store 에 들어오면 그것까지 localStorage 에 남아요. 저장할 slice 만 골라 저장하고, 데이터 모양이 바뀔 때를 대비해 버전 값을 함께 저장했어야 했어요. 저장 형식이 바뀐 뒤 이전 형식의 값을 그대로 읽으면 화면이 깨질 수 있거든요.",
     },
-    { t: "p", c: "여기까지는 흉내가 잘 맞아떨어졌어요. 문제는 흉내 낸 서버의 성질이 화면 코드에 스며들었을 때 생겼어요." },
+    { t: "p", c: "여기까지는 가짜 서버가 제 역할을 했어요. 문제는 가짜 서버에 맞춘 값이 화면 코드에 들어갔을 때 생겼어요." },
     { t: "act", n: 3, title: "같은 메시지로 네 번 커밋한 날", log: "가짜 서버의 1초 지연에 맞춘 2초 타이머. 흉내 낸 서버가 진짜 문제를 만들었어요." },
-    { t: "h2", c: "9월 12일, 같은 메시지의 커밋 네 개" },
+    { t: "h2", c: "카테고리 위치로 스크롤하기" },
     {
       t: "p",
       c: "카테고리 메뉴에서 하위 카테고리를 고르면 그 카테고리 위치로 스크롤하고, 가로로 긴 메뉴도 선택한 항목이 보이게 옮겨야 했어요. 9월 12일 ‘카테고리 메뉴 이동시 스크롤 이슈 수정’이라는 메시지로 커밋이 네 개 있어요. 모바일 카테고리 화면(CategoryContentMb.js)을 두 번은 260줄 가까이 다시 썼어요.",

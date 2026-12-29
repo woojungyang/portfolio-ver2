@@ -109,7 +109,7 @@ export default function Terminal({ trace, onDone }: { trace: Trace; onDone?: () 
         )}
         {phase === "done" && (
           <div className={s.termResult}>
-            <p className={s.termResultHead}>완료 게이트 — 명령 출력으로만 판정</p>
+            <p className={s.termResultHead}>완료 게이트: 명령 출력으로만 판정</p>
             <dl>
               {trace.gates.map(([k, v]) => (
                 <div key={k}>
