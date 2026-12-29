@@ -48,6 +48,7 @@ function SwapDemo() {
   const [amount, setAmount] = useState("");
   const [ti, setTi] = useState(0);
   const [lang, setLang] = useState<"ko" | "en">("ko");
+  const [modal, setModal] = useState(false);
   const tok = TOKENS[ti];
   const m = { ...COMMON[lang], ...tok[lang] };
 
@@ -84,22 +85,23 @@ function SwapDemo() {
   return (
     <div className={e.demo}>
       <div className={e.demoHead}>
-        <span className={e.demoTitle}>스왑 수량을 입력해 보세요</span>
+        <span className={e.demoTitle}>수량을 넣고 [스왑]을 눌러 보세요</span>
         <div className={e.seg} role="group" aria-label="언어">
           <button type="button" aria-pressed={lang === "ko"} onClick={() => setLang("ko")}>한국어</button>
           <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>English</button>
         </div>
       </div>
       <div className={d.swap}>
-        <div className={d.wallet}>
+        <div className={d.wallet} style={{ position: "relative" }}>
+          <p className={d.bzTitle}>{lang === "ko" ? "토큰 스왑" : "Token swap"}</p>
           <label>보낼 토큰</label>
           <div className={d.tokens} role="group" aria-label="토큰">
             {TOKENS.map((t, i) => (
-              <button key={t.sym} type="button" aria-pressed={ti === i} onClick={() => { setTi(i); setAmount(""); }}>{t.sym}</button>
+              <button key={t.sym} type="button" aria-pressed={ti === i} onClick={() => { setTi(i); setAmount(""); setModal(false); }}>{t.sym}</button>
             ))}
           </div>
           <label htmlFor="biza-amount">수량</label>
-          <input id="biza-amount" inputMode="decimal" autoComplete="off" placeholder="0" value={amount} aria-invalid={invalid} onChange={(ev) => setAmount(ev.target.value.trim())} />
+          <input id="biza-amount" inputMode="decimal" autoComplete="off" placeholder="0" value={amount} aria-invalid={invalid} onChange={(ev) => { setAmount(ev.target.value.trim()); setModal(false); }} />
           <div className={d.bal}><span>보유</span><b className={d.mono}>{tok.bal}</b></div>
           <div className={d.bal}><span>소수점 (decimals)</span><b className={d.mono}>{tok.dec}자리</b></div>
           {numeric && (
@@ -110,13 +112,26 @@ function SwapDemo() {
           )}
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 14 }}>
             {samples.map((v) => (
-              <button key={v} type="button" className={e.btnGhost} style={{ height: 30, padding: "0 10px", fontSize: 12, color: "#4e5968" }} onClick={() => setAmount(v)}>
+              <button key={v} type="button" className={e.btnGhost} style={{ height: 30, padding: "0 10px", fontSize: 12, color: "#4e5968" }} onClick={() => { setAmount(v); setModal(false); }}>
                 {v}
               </button>
             ))}
           </div>
+          <button type="button" className={d.bzGo} disabled={amount === ""} onClick={() => setModal(true)}>{lang === "ko" ? "스왑" : "Swap"}</button>
+          {modal && (
+            <div className={d.bzScrim} role="dialog" aria-modal="true" aria-label={ok ? "확인" : "알림"}>
+              <div className={d.bzModal}>
+                <p>{verdict}</p>
+                <div>
+                  {ok && <button type="button" onClick={() => setModal(false)}>{lang === "ko" ? "취소" : "Cancel"}</button>}
+                  <button type="button" data-primary="" onClick={() => setModal(false)}>{lang === "ko" ? "확인" : "OK"}</button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
         <div>
+          <p className={d.bzSide}>[스왑]을 누르면 도는 검사 · components/swap.js</p>
           <ol className={d.checks}>
             {steps.map((x, i) => (
               <li key={i} data-s={amount === "" ? (i === 0 ? "wait" : "skip") : x.s}>
