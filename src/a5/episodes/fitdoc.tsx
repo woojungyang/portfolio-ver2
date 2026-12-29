@@ -90,8 +90,8 @@ export const fitdoc: Episode = {
   share: "80%",
   stack: ["React", "React Native", "react-native-webview", "인앱 결제", "CKEditor 5", "react-query", "FullCalendar"],
   intro: [
-    "운동관리사(핏닥터)가 방문 진단을 하고 개인 맞춤 운동 처방전(운동 리포트)을 쓰면, 회원은 앱에서 그 리포트를 받아 보는 서비스예요. 회원용 React Native 앱과 웹 어드민 3종(슈퍼, 기업, 의사)을 프론트엔드 한 명, 제가 맡았습니다.",
-    "리포트는 웹 어드민의 CKEditor 5 로 썼어요. 그런데 같은 HTML 을 앱 WebView 에 그대로 띄우면 이렇게 보였습니다. 아래에 처음 화면과 고친 화면을 나란히 놓았어요.",
+    "운동관리사(핏닥터)가 방문 진단을 하고 개인 맞춤 운동 처방전(운동 리포트)을 쓰면, 회원은 앱에서 그 리포트를 받아 보는 서비스예요. 회원용 React Native 앱과 웹 어드민 3종(슈퍼, 기업, 의사)의 프론트엔드를 제가 혼자 맡았습니다.",
+    "리포트는 웹 어드민의 CKEditor 5 로 썼어요. 그런데 같은 HTML 을 앱 WebView 에 그대로 띄우면 이렇게 보였습니다.",
   ],
   blocks: [
     { t: "demo", wide: true, el: <WebViewDemo /> },
@@ -303,7 +303,7 @@ export const fitdoc: Episode = {
     { t: "h2", c: "같은 예약 상태를 어드민 셋이 다르게 불렀어요" },
     {
       t: "p",
-      c: "2023년 가을에 만든 B2B 어드민 세 개는 같은 예약 데이터를 슈퍼 관리자, 기업, 의사의 관점에서 보여 줘요. 세 저장소 모두 src/models/reservation.js 에 같은 구조로 상태 이름을 돌려주는 함수가 있어요. 11월 23일, 두 저장소에 용어를 바꾸는 커밋이 각각 있어요.",
+      c: "2023년 하반기에 만든 B2B 어드민 세 개는 같은 예약 데이터를 슈퍼 관리자, 기업, 의사의 관점에서 보여 줘요. 세 저장소 모두 src/models/reservation.js 에 같은 구조로 상태 이름을 돌려주는 함수가 있어요. 11월 23일, 두 저장소에 용어를 바꾸는 커밋이 각각 있어요.",
     },
     {
       t: "diff",
@@ -383,7 +383,7 @@ export const fitdoc: Episode = {
         ["git log · 앱 + 어드민 세 곳", "본인 커밋 client 315 · super 127 · enterprise 72 · doctor 31"],
         ["고객 앱 커밋 45c8551 – 2652afc (2023-02-10 – 14)", "구독 결제 저장 플랫폼 분기 · purchaseUpdatedListener 등록 위치"],
         ["어드민 커밋 f754a1a · e8f99f1 · 832301f5 · 6dd3b427", "예약 상태 용어 · switch 비교 방식"],
-        ["경력기술서 v3.1 · Ficdoc", "개요 · 기술적 난관 · 해결 과정"],
+        ["경력기술서 v3.1 · FitDoc", "개요 · 기술적 난관 · 해결 과정"],
         ["fit-doc-client · themes/LayoutTheme.js", "commonEditorStyle (ck-table-resized · marker-* · iframely · figure)"],
         ["fit-doc-client · screens/ReportDetailScreen.jsx", "HTML_FORMAT 에 스타일 주입 → WebView"],
         ["fit-doc-client · SubscribePayment.jsx", "react-native-iap 회원권 결제"],

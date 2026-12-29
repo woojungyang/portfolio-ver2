@@ -9,7 +9,7 @@ import d from "./demos.module.css";
 const WAYS: { key: string; label: string; style: React.CSSProperties; code: string; pseudo?: boolean }[] = [
   { key: "border", label: "border 0.5px", style: { borderBottom: "0.5px solid #191f28" }, code: "border-b-[0.5px]" },
   { key: "shadow", label: "shadow 0.5px", style: { boxShadow: "0 0.5px 0 #191f28" }, code: "shadow-[0_0.5px_0_#ACACAC]" },
-  { key: "scale", label: "1px 를 반으로 축소", style: {}, code: "::after { height:1px; transform:scaleY(.5) }", pseudo: true },
+  { key: "scale", label: "1px 을 반으로 축소", style: {}, code: "::after { height:1px; transform:scaleY(.5) }", pseudo: true },
   { key: "light", label: "1px + 옅은 색", style: { borderBottom: "1px solid #b0b8c1" }, code: "border-b border-[#B0B8C1]" },
 ];
 
