@@ -31,6 +31,22 @@ const CONTRACTS: [string, string, Stage][] = [
   ["1203호", "별장형", "pay"], ["1207호", "별장형", "grant"], ["1305호", "일반형", "done"], ["1311호", "별장형", "grant"],
   ["1402호", "일반형", "ready"], ["1408호", "별장형", "grant"], ["1502호", "일반형", "pay"], ["1510호", "일반형", "done"],
 ];
+/* Before/after numbers under a demo. Each row: what was measured, before, after, and what the after number means. */
+function Metrics({ rows }: { rows: [string, string, string, string][] }) {
+  return (
+    <dl className={d.mx}>
+      {rows.map(([k, a, b, note]) => (
+        <div key={k}>
+          <dt>{k}</dt>
+          <dd data-bad="">{a}</dd>
+          <span aria-hidden="true">→</span>
+          <dd>{b}</dd>
+          <p>{note}</p>
+        </div>
+      ))}
+    </dl>
+  );
+}
 function QueueDemo() {
   const [pick, setPick] = useState<Stage>("grant");
   return (
@@ -42,10 +58,10 @@ function QueueDemo() {
           <div className={d.pbDrawer} data-ui="">
             <p className={d.pbHead}>처리 현황</p>
             <dl className={d.qStats}>
-              <div><dt>계약 상태</dt><dd>등록 <b>16</b></dd><dd>활성 <b>23</b></dd></div>
-              <div><dt>대기 단계</dt><dd>납부 확인 대기 <b>15</b></dd><dd>이용 준비 대기 <b>1</b></dd><dd data-hit={pick === "grant" || pick === "done" || undefined}>대기 없음 <b>23</b></dd></div>
+              <div><dt>계약 상태</dt><dd>등록 <b>16</b></dd><dd>활성 <b>23</b></dd><dd className={d.qSum} data-hit={pick === "done" || undefined}>= 39</dd></div>
+              <div><dt>대기 단계</dt><dd>납부 확인 대기 <b>15</b></dd><dd>이용 준비 대기 <b>1</b></dd><dd data-hit={pick === "grant" || pick === "done" || undefined}>대기 없음 <b>23</b></dd><dd className={d.qSum} data-hit={pick === "done" || undefined}>= 39</dd></div>
             </dl>
-            <div className={d.qTabs}><span data-on="">계약 목록</span><span>상태 롤업 <i>7</i></span></div>
+            <div className={d.qTabs}><span data-on="">계약 목록</span><span data-hit={pick === "done" || undefined}>상태 롤업 <i>7</i></span></div>
             <ul className={d.qList}>
               {CONTRACTS.map(([room, kind, st]) => (
                 <li key={room} data-hit={st === pick || undefined}>
@@ -55,7 +71,7 @@ function QueueDemo() {
             </ul>
           </div>
           <p className={d.pbNote} data-bad="">
-            {pick === "grant" ? "숙박권을 아직 못 준 계약이 ‘대기 없음’에 섞여 있었어요. 할 일이 남았는데 끝난 것처럼 보였죠." : "같은 39건이 통계 두 줄과 롤업 탭에서 이름만 바꿔 세 번 나와요."}
+            {pick === "grant" ? "숙박권을 아직 못 준 계약이 ‘대기 없음’에 섞여 있었어요. 할 일이 남았는데 끝난 것처럼 보였죠." : pick === "done" ? "같은 39건이 통계 두 줄과 롤업 탭에서 이름만 바꿔 세 번 나와요. 그래서 ‘숫자가 안 맞는다’고 읽혔어요." : "왼쪽에서도 같은 계약은 찾을 수 있어요. 다만 39건을 세는 곳이 세 군데라 어느 숫자를 믿을지 정해야 했어요."}
           </p>
         </section>
         <section>
@@ -77,9 +93,15 @@ function QueueDemo() {
               ))}
             </ul>
           </div>
-          <p className={d.pbNote}>네 단계에 한 번씩만 세고, 탭은 없앴어요. 단계를 누르면 그 단계의 계약만 보여요.</p>
+          <p className={d.pbNote}>네 단계에 한 번씩만 세고, 탭은 없앴어요. 단계를 누르면 그 단계의 계약만 보여요. ‘처리 완료’를 누르면 왼쪽에서 39건이 세 번 나오던 곳이 표시돼요.</p>
         </section>
       </div>
+      <Metrics
+        rows={[
+          ["같은 39건을 세는 곳", "3곳", "1곳", "통계 두 줄과 상태 롤업 탭을 네 단계 한 줄로. 15 + 1 + 5 + 18 = 39"],
+          ["숙박권을 못 받았는데 ‘대기 없음’에 든 계약", "5건", "0건", "새로 세운 ‘권리 부여’ 단계로 옮겨, 오늘 할 일로 보여요."],
+        ]}
+      />
     </div>
   );
 }
@@ -221,22 +243,29 @@ function RoomLockDemo() {
           <p className={d.pbNote}>{away ? "회원을 연결하고 돌아가 보세요. 대리예약 화면은 입력한 그대로 남아 있어요." : "칸마다 어느 메뉴와 엮여 있는지 사유를 적고, 막히면 갈 곳을 알려 줘요. 돌아오면 새로고침으로 이어서 진행해요."}</p>
         </section>
       </div>
+      <Metrics
+        rows={[
+          ["막힌 이유가 적힌 칸", "0칸", "3칸", "계약, 예약 계정, 객실. 객실 칸은 아직 안 한 일 중 가장 앞의 것 하나만 보여 줘요."],
+          ["막혔을 때 풀러 가는 버튼", "없음", "1개", "예약 계정이 없으면 수분양자 화면으로 바로 가요. 이 화면에서는 풀 수 없는 막힘이라서요."],        ]}
+      />
     </div>
   );
 }
 
-/* Demo 3: the words, on the screens they lived on. Left strings shipped before 9496a97e3c / be08388469, right after. */
-const TERMS: [string, string][] = [
-  ["서버 연결 전 · 저장 안 됨", "예정 화면 · 아래 값은 예시이며 저장되지 않음"],
-  ["빌키", "등록 카드(자동 결제와 청구)"],
-  ["PG", "결제대행사"],
-  ["대상 스냅샷 버전", "정산 기준 자료 버전"],
-  ["원장 없음", "아직 지급되지 않았습니다"],
+/* Demo 3: the words, on the screens they lived on. Left strings shipped before 9496a97e3c / be08388469, right after.
+   "need" = what a hotel employee had to already know to read the left word; "tells" = what the right word says by itself. */
+const TERMS: { before: string; after: string; need: string; tells: string }[] = [
+  { before: "서버 연결 전 · 저장 안 됨", after: "예정 화면 · 아래 값은 예시이며 저장되지 않음", need: "‘서버 연결’이 무슨 상태인지, 그래서 지금 입력해도 되는지를 직원이 추측해야 해요.", tells: "아직 쓸 수 없는 화면이고, 보이는 값은 예시이며, 입력해도 남지 않는다는 것." },
+  { before: "빌키", after: "등록 카드(자동 결제와 청구)", need: "결제사가 자동 결제용 카드에 붙이는 키를 개발에서 부르는 이름이에요. 직원은 이게 카드인지조차 알 수 없어요.", tells: "등록된 카드라는 것, 그리고 자동 결제와 청구에 쓰인다는 것." },
+  { before: "PG", after: "결제대행사", need: "Payment Gateway 의 약자예요. 개발과 결제 업계 안에서만 쓰는 말이에요.", tells: "카드 결제를 대신 처리하는 회사와 연결돼 있다는 것." },
+  { before: "대상 스냅샷 버전", after: "정산 기준 자료 버전", need: "정산 대상을 어느 시점에 저장해 둔 사본이라는 개발 개념을 알아야 읽혀요.", tells: "정산을 어떤 자료를 기준으로 계산했는지, 그 자료의 버전이라는 것." },
+  { before: "원장 없음", after: "아직 지급되지 않았습니다", need: "‘원장’은 거래 기록을 쌓는 표의 이름이에요. 비어 있다는 건지 오류인지 구분이 안 돼요.", tells: "숙박권을 아직 준 적이 없다는 상태. 오류가 아니라는 것." },
 ];
 function WordScreen({ after, pick, setPick }: { after: boolean; pick: number; setPick: (i: number) => void }) {
   const t = (i: number) => (
     <button type="button" className={d.wTerm} data-on={pick === i || undefined} data-after={after || undefined} onClick={() => setPick(i)}>
-      {TERMS[i][after ? 1 : 0]}
+      {after ? TERMS[i].after : TERMS[i].before}
+      {!after && <i className={d.wNeed} aria-label="뜻을 따로 알아야 하는 말">?</i>}
     </button>
   );
   return (
@@ -255,19 +284,36 @@ function WordScreen({ after, pick, setPick }: { after: boolean; pick: number; se
 }
 function WordsDemo() {
   const [pick, setPick] = useState(1);
+  const w = TERMS[pick];
   return (
     <div className={d.fs}>
-      <p className={d.pbHint}>밑줄 친 말을 눌러 보세요. 다른 쪽 화면에서 같은 자리의 말이 함께 켜져요.</p>
+      <p className={d.pbHint}>같은 수분양자 상세 화면이에요. 말을 하나씩 눌러, 직원이 그 말을 읽으려면 무엇을 알아야 했는지와 바꾼 말이 무엇을 알려 주는지 비교해 보세요.</p>
       <div className={d.pbGrid}>
         <section>
-          <p className={d.pbTag}>개발자 말</p>
+          <p className={d.pbTag}>바꾸기 전 · 개발자 말</p>
+          <p className={d.wCount} data-bad="">뜻을 따로 알아야 하는 말 <b>5</b>개</p>
           <WordScreen after={false} pick={pick} setPick={setPick} />
         </section>
         <section>
-          <p className={d.pbTag} data-after="">운영자 말</p>
+          <p className={d.pbTag} data-after="">바꾼 뒤 · 운영자 말</p>
+          <p className={d.wCount}>뜻을 따로 알아야 하는 말 <b>0</b>개</p>
           <WordScreen after pick={pick} setPick={setPick} />
         </section>
       </div>
+      <div className={d.wExplain} key={pick} aria-live="polite">
+        <div data-bad="">
+          <small>바꾸기 전</small>
+          <b>{w.before}</b>
+          <p>{w.need}</p>
+        </div>
+        <span aria-hidden="true">→</span>
+        <div>
+          <small>바꾼 뒤</small>
+          <b>{w.after}</b>
+          <p>{w.tells}</p>
+        </div>
+      </div>
+      <p className={d.rbCredit}>화면 문구는 커밋 9496a97e3c, be08388469 전후 그대로예요. 같은 커밋에서 ‘서버’, ‘503’ 같은 말도 걷어 냈고, 같은 사람을 명의자, 당사자로 섞어 부르던 것을 수분양자 하나로 맞췄어요. 4개 언어 문구를 함께 고쳤어요.</p>
     </div>
   );
 }
@@ -283,17 +329,20 @@ export const admin: Episode = {
   stack: ["React", "TypeScript", "TanStack Query", "사내 디자인 시스템", "i18n 4개 언어"],
   intro: [
     "‘등록 버튼이 어디 갔지?’ 권한 없는 계정으로 등록 창을 다 채운 호텔 직원이 한 말이에요.",
-    "두왓의 신사업으로 호텔에 두 가지를 함께 들였어요. 하나는 호텔이 요금, 재고, 패키지, 쿠폰을 관리하는 부킹엔진 관리자예요. 다른 하나는 분양형 호텔의 수분양 관리예요. 객실마다 주인(수분양자)이 따로 있어서, 호텔은 그 주인들의 계약, 숙박권, 대신 잡아 주는 예약, 수익 정산까지 관리해야 해요. 두 화면은 같은 운영 어드민 안에 있고, 수분양의 대리예약은 부킹엔진의 예약 위에서 돌아가요. 그래서 9월부터 12월까지 둘을 한 덩어리로 같이 만들었어요.",
-    "어려움은 두 쪽이 출발점부터 달랐다는 데 있었어요. 부킹은 이미 쓰던 시스템이 있어서, 그 위에 기능을 더하고 운영 어드민으로 옮기면 됐어요. 수분양은 달랐어요. 호텔은 계약, 소유 관계, 숙박권, 정산을 수기 엑셀로 관리하고 있었고, 그걸 시스템으로 옮기려면 엑셀에 흩어진 규칙부터 다시 설계해야 했어요. 기획, 백엔드와 그 규칙을 맞추는 협업이 가장 오래 걸렸어요.",
-    "그렇게 기능 설계는 나왔지만, 엑셀로 일하던 사람들에게는 이 시스템이 너무 어렵게 받아들여졌어요. 게다가 이 호텔은 신사업을 가장 먼저 들여 쓰기로 한 첫 고객사였어요. 그래서 기능을 더하기보다 페르소나를 먼저 세웠어요. 관리자 화면이니 실제로 오래 붙잡고 쓰는 사람은 사무실 직원들이에요. 그중에서도 예약과 요금을 다루는 프런트 직원, 계약과 숙박권을 다루는 수분양 담당자 두 사람을 세워 두고, 그 사람들이 어디서 멈추는지를 따라가며 같은 화면을 여러 번 다시 고쳤어요.",
+    "두왓의 신사업으로 호텔에 두 가지를 함께 들였어요. 하나는 호텔이 요금, 재고, 패키지, 쿠폰을 관리하는 부킹엔진 관리자예요. 다른 하나는 분양형 호텔의 수분양 관리예요. 객실마다 주인(수분양자)이 따로 있어서, 호텔은 그 주인들의 계약, 숙박권, 대신 잡아 주는 예약, 수익 정산까지 관리해야 해요. 수분양의 대리예약은 부킹엔진의 예약 위에서 돌아가서, 9월부터 12월까지 둘을 한 덩어리로 같이 만들었어요.",
+    "기능은 기획대로 다 들어갔어요. 그런데 엑셀로 일하던 직원들에게서 처음 돌아온 말은 ‘어렵다’였어요.",
   ],
   blocks: [
-    { t: "act", n: 1, title: "엑셀로 일하던 호텔에 시스템을 들였어요", log: "첫 고객사, 수기 엑셀, 두 사람의 페르소나. 기능은 다 들어갔는데, 어렵다는 말이 먼저 돌아왔어요." },
+    { t: "act", n: 1, title: "엑셀로 일하던 호텔에 시스템을 들였어요", log: "첫 고객사, 수기 엑셀, 기획 문서 그대로 세운 화면. 어렵다는 말이 먼저 돌아왔어요." },
+    { t: "h2", c: "엑셀에 흩어진 규칙부터 시스템으로" },
+    { t: "p", c: "두 쪽은 출발점부터 달랐어요. 부킹은 이미 쓰던 시스템이 있어서, 그 위에 기능을 더하고 운영 어드민으로 옮기면 됐어요. 수분양은 호텔이 계약, 소유 관계, 숙박권, 정산을 수기 엑셀로 관리하고 있었어요. 시스템으로 옮기려면 엑셀에 흩어진 규칙부터 다시 설계해야 했고, 기획, 백엔드와 그 규칙을 맞추는 데 가장 오래 걸렸어요." },
     { t: "h2", c: "기획 문서를 화면 구조로" },
     {
       t: "p",
       c: "9월에는 따로 떨어져 있던 부킹엔진 관리자를 운영 어드민 안의 모듈로 옮기면서 디자인 시스템 위에서 다시 짰고, 10월 말에는 같은 어드민에 수분양 모듈을 새로 세웠어요. 수분양의 첫 커밋에는 코드보다 기획 입력이 먼저 들어 있어요. 기획 문서의 메뉴 구조도를 기준으로 화면을 나누고, 상세 화면의 탭 순서도 구조도와 하나씩 맞췄어요. 11월에는 기획 프로토타입의 메뉴 53개를 하나씩 대조해, 빠져 있던 명의 변경, 예약 현황, 자료 이관, 운영사 관리를 메뉴로 세웠어요. 아직 서버가 없는 메뉴에는 ‘(예정)’을 붙여 어디까지 쓸 수 있는지 메뉴에서 바로 보이게 했고요.",
     },
+    { t: "h2", c: "기능은 다 있는데, 어렵다고 했어요" },
+    { t: "p", c: "이 호텔은 신사업을 가장 먼저 들여 쓰기로 한 첫 고객사였어요. 엑셀로 일하던 사람들에게 메뉴 53개짜리 시스템은 어렵게 받아들여졌어요. 기능을 더 넣는다고 풀릴 문제가 아니었어요. 그래서 페르소나를 먼저 세웠어요. 관리자 화면을 오래 붙잡고 쓰는 사람은 사무실 직원들이에요. 예약과 요금을 다루는 프런트 직원, 계약과 숙박권을 다루는 수분양 담당자 두 사람을 세워 두고, 그 사람들이 어디서 멈추는지를 따라가며 화면을 고치기로 했어요." },
     { t: "act", n: 2, title: "쓰는 사람이 읽는 단위로 화면을 다시 나눴어요", log: "요금과 재고는 기간으로, 처리 현황은 단계로, 위자드는 한 장으로, 개발자 말은 운영자 말로." },
     { t: "h2", c: "같은 화면을 이틀 동안 세 번" },
     {
@@ -339,7 +388,7 @@ export const admin: Episode = {
       c: "다음 날인 11월 18일에는 틀을 하나로 맞췄어요. ‘관리자 UI 규칙’이라는 커밋 77건으로, 부킹과 수분양 화면에 같은 관리자 화면 규칙을 적용했어요. 목록이라면 상자 하나 안에 필터, 건수, 검색, 보기 설정을 한 줄로 두고, 다른 메뉴로 가는 버튼은 화면 위쪽의 더보기 메뉴로 모으고, 비었을 때와 불러오지 못했을 때는 같은 빈 화면 부품으로 구분해 보여 줘요. 화면마다 생김새가 다르면 운영자는 메뉴를 옮길 때마다 처음부터 다시 배워야 하니까요.",
     },
     { t: "p", c: "화면의 틀은 맞췄어요. 그런데 틀이 맞아도, 버튼이 왜 안 눌리는지 화면이 말해 주지 않는 곳은 남아 있었어요." },
-    { t: "act", n: 3, title: "대리예약은 날짜부터 고르면 거의 매번 막혔어요", log: "권한이 없어 숨긴 버튼은 ‘기능이 없다’로 읽혔어요." },
+    { t: "act", n: 3, title: "대리예약은 날짜부터 고르면 거의 매번 막혔어요", log: "그리고 권한이 없어 숨긴 버튼은 ‘기능이 없다’로 읽혔어요." },
     { t: "h2", c: "막히는 자리마다, 막힌 이유를" },
     {
       t: "p",
@@ -353,7 +402,8 @@ export const admin: Episode = {
       t: "p",
       c: "권한 없는 버튼도 같은 주에 다시 정했어요. 11월 21일에는 누를 수 없는 버튼을 숨기기로 정했는데, 사흘 뒤 현장에서 권한 없는 계정으로 등록 창을 다 채운 직원이 ‘등록 버튼이 어디 갔지?’ 하고 멈췄어요. 숨긴 버튼은 ‘이 기능이 없다’로 읽혀요. 그날 바로 숨김을 거두고, 버튼은 늘 보여 주되 누르면 ‘○○ 권한 없음’과 ‘관리자에게 ○○ 권한 요청’을 띄우게 바꿨어요. 부킹과 수분양 두 모듈을 한꺼번에요.",
     },
-    { t: "act", n: 4, title: "잠긴 이유를 다음 할 일로 바꿨어요" },
+    { t: "p", c: "막힌 대리예약과 숨긴 버튼은 같은 문제였어요. 안 되는 이유를 화면이 말해 주지 않았어요. 화면 하나씩 고쳐서는 끝나지 않는 문제라, 12월에는 전체를 처음부터 다시 따라가기로 했어요." },
+    { t: "act", n: 4, title: "잠긴 이유를 다음 할 일로 바꿨어요", log: "12월 페르소나 리뷰에서, 막힌 칸마다 이유와 갈 곳을 적었어요." },
     { t: "h2", c: "12월, 두 페르소나로 처음부터 다시" },
     {
       t: "p",
@@ -375,15 +425,6 @@ export const admin: Episode = {
     {
       t: "p",
       c: "같은 리뷰에서 다른 화면도 같은 원칙으로 고쳤어요. 판매가 막힌 상품에는 원인과 결과 두 마디로 된 툴팁을 달았고, 재고 칸의 ‘A/B’ 숫자에는 무엇을 무엇으로 나눈 값인지 범례를 붙였어요. 다른 화면에서 필터를 걸고 넘어오면 ‘필터 적용 중’과 [전체 보기]를 보여 줘요. 등록 폼 위에는 ‘입력 필요 3건’처럼 남은 일의 개수를 띄웠어요. 명의 변경은 접수한 뒤 계약이 바뀌었으면 접수 당시와 달라진 항목과 처리 방법을 나란히 보여 주고, 확정할 수 없을 때는 어느 메뉴에서 무엇을 눌러야 하는지 알려 줘요. 매뉴얼을 따로 쥐여 주는 대신, 화면이 그 자리에서 다음 할 일을 알려 주게 한 거예요.",
-    },
-    {
-      t: "lessons",
-      items: [
-        ["페르소나로 걸어 보기", "기능 목록이 아니라 실제로 매일 쓰는 사람(프런트 직원, 수분양 담당자)이 멈추는 자리에서 화면을 고쳐요."],
-        ["나누는 기준부터", "무엇을 보여 줄지보다, 쓰는 사람이 화면을 어떤 단위로 읽는지(기간, 단계)를 먼저 정해요."],
-        ["잠긴 이유 = 다음 할 일", "숨기거나 막기만 하지 않고, 무엇을 먼저 하면 풀리는지 말해요."],
-        ["같은 말, 같은 틀", "운영자의 말로 쓰고, 화면마다 같은 자리에 같은 것을 둬요."],
-      ],
     },
     { t: "h2", c: "이 글의 근거" },
     {

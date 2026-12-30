@@ -372,7 +372,7 @@ export function FixDemo() {
         </label>
       </div>
       <BrowserFrame src={liveSrc(spec)} title={after ? "/ds-fix 후 화면" : "위반 2건이 있는 화면"} path="하우스키핑 / 분실물 관리" height={560} />
-      <p className={s.cap}>/ds-make 로 만든 화면에 위반 2건을 일부러 심고 /ds-fix 를 돌린 실제 기록입니다. 화면은 실제 컴포넌트로 다시 그렸습니다.</p>
+      <p className={s.cap}>/ds-make 가 남긴 실수 1건과 일부러 심은 위반 1건을 /ds-fix 가 고친 실제 기록입니다. 화면은 실제 컴포넌트로 다시 그렸습니다.</p>
       <div className={s.findings}>
         {FINDINGS.map(([file, src, clause, action], i) => (
           <div key={file}>

@@ -113,11 +113,11 @@ export const sasurea: Episode = {
   stack: ["React", "Redux", "react-query", "axios", "SCSS", "i18n", "CometChat", "ApexCharts"],
   intro: [
     "네 저장소 중 멘토 앱의 주소에만 mentoing 이라는 철자가 있었어요. 나머지 세 저장소는 mentoring 이었어요.",
-    "멘토와 멘티를 잇는 온라인 멘토링 플랫폼이에요. 멘티, 멘토, 기업, 슈퍼관리자. 네 역할마다 화면과 관리 기능이 따로 있었고 저장소도 넷이었습니다. 1년 2개월 동안 네 저장소에 제가 남긴 커밋은 1,450건이에요.",
-    "아래에서 역할을 바꿔 가며 ‘멘토링 관리’ 경로를 비교해 보세요. 영어로도 바꿔 보시고요.",
+    "사수래는 멘토와 멘티를 잇는 온라인 멘토링 플랫폼이에요. 멘티, 멘토, 기업, 슈퍼관리자 네 역할마다 화면과 관리 기능이 따로 있었고 저장소도 넷이었어요. 1년 2개월 동안 네 저장소에 제가 남긴 커밋은 1,450건이에요.",
+    "철자 하나는 작은 일이었어요. 문제는 그런 차이를 막을 약속이 어디에도 적혀 있지 않았다는 거였어요. 사람이 바뀌면서 그 빈자리가 드러났고, 인수인계를 맡은 제가 그걸 문서로 메웠어요.",
   ],
   blocks: [
-    { t: "act", n: 1, title: "네 저장소에 네 개의 ‘멘토링 관리’가 있었어요", log: "역할마다 저장소가 따로였고, 같은 메뉴가 저장소마다 조금씩 달랐어요." },
+    { t: "act", n: 1, title: "네 저장소에 네 개의 ‘멘토링 관리’가 있었어요", log: "역할을 바꿔 가며 ‘멘토링 관리’ 경로와 영어 메뉴를 비교해 보세요." },
     { t: "demo", wide: true, el: <RoleDemo /> },
     {
       t: "p",
@@ -128,7 +128,7 @@ export const sasurea: Episode = {
         </>
       ),
     },
-    { t: "act", n: 2, title: "말로 지키던 약속을 문서로 옮겼어요", log: "새로 온 개발자에게 건넬 문서가 없었어요." },
+    { t: "act", n: 2, title: "약속은 말로만 전해졌고, 사람이 바뀌었어요", log: "회의와 코드 리뷰로 지키던 컨벤션이었는데, 새로 온 개발자에게 건넬 문서가 없었어요." },
     { t: "h2", c: "컨벤션은 있었어요. 문서가 없었을 뿐" },
     {
       t: "p",
@@ -147,10 +147,7 @@ export const sasurea: Episode = {
       ],
     },
     { t: "h2", c: "새로 온 사람이 가장 먼저 묻는 것" },
-    {
-      t: "p",
-      c: "문서에 담은 것 중 하나가 공통 커스텀 훅의 규칙이에요. 훅이 세 겹이라, 새로 온 사람은 어느 층에서 시작해야 할지부터 헷갈렸어요. 직접 풀어 보세요.",
-    },
+    { t: "p", c: "가장 자주 받은 질문은 API 를 부르는 훅을 어떻게 만드느냐였어요. 공통 훅이 세 겹이라, 어느 층에서 시작해야 할지부터 헷갈렸어요. 직접 풀어 보세요." },
     {
       t: "quiz",
       file: "// 멘티가 멘토링 상세를 조회하는 훅을 새로 만든다면?",
@@ -169,109 +166,8 @@ export const sasurea: Episode = {
         <><code>useHttpQuery</code> 는 그 아래의 범용 층이라 화면에서 직접 쓰지 않아요. 이 세 층을 모르면 같은 기능의 훅이 저장소마다 다르게 생깁니다.</>,
       ],
     },
-    {
-      t: "code",
-      title: "src/hooks/query/useMentoringQuery.js",
-      src: "sasureaMentee",
-      lines: [
-        { t: "import useApiQuery from './useApiQuery'" },
-        { t: "import useHttpQueryResultBodyCasting from './useHttpQueryResultBodyCasting'" },
-        { t: "import { MentoringDetail } from 'src/models/mentoring'" },
-        { t: "" },
-        { t: "export default function useMentoringQuery(id, params = {}, options = {}) {" },
-        { t: "  const query = useApiQuery(`/api/v1/mentee/mentorings/${id}`, { params }, options)", m: "hit" },
-        { t: "  return useHttpQueryResultBodyCasting(query, (body) => MentoringDetail.from(body))", m: "hit" },
-        { t: "}" },
-      ],
-    },
-    {
-      t: "code",
-      title: "src/hooks/query/useApiQuery.js (주석 제외)",
-      src: "sasureaMentee",
-      lines: [
-        { t: "export default function useApiQuery(url, config = {}, options = {}) {" },
-        { t: "  const client = useApiClient()" },
-        { t: "  config.params = { ...config.params, language: loadData('language') || 'ko' }", m: "hit" },
-        { t: "  …" },
-        { t: "  useRequestInterceptor(client, onFulfilledRequest, onRejectedRequest)" },
-        { t: "  useResponseInterceptor(client, onFulfilledResponse, onRejectedResponse)" },
-        { t: "  options.queryFn = options.queryFn || makeApiQueryFunction(client)" },
-        { t: "  return useHttpQuery(url, requestConfig, options, client)" },
-        { t: "}" },
-      ],
-      cap: "모든 API 요청에 현재 언어가 붙어요. 화면 문구는 i18n, 서버 데이터는 이 파라미터로 한국어와 영어를 맞췄습니다.",
-    },
-    { t: "h2", c: "그래서 적었어요" },
-    {
-      t: "steps",
-      items: [
-        ["있던 약속부터 정리했어요.", "회의와 코드 리뷰로만 전해지던 컨벤션을 모아 문서로 옮기기 시작했습니다."],
-        ["훅과 상태, 컴포넌트 규칙을 썼어요.", "공통 커스텀 훅, 상태 관리 방식, 컴포넌트 구조 규칙을 문서로 작성했어요."],
-        ["팀장님 검토를 거쳤어요.", "초안을 검토받은 뒤 온보딩 자료로 썼습니다."],
-        ["문서로 온보딩했어요.", "새 개발자에게 문서를 기준으로 설명해, 코드 스타일을 빨리 익히도록 도왔어요."],
-      ],
-    },
-    {
-      t: "p",
-      c: "그 밖에 역할별 라우팅과 페이지 구조를 나누고, 반복되는 입력 폼을 공통 컴포넌트로 추상화했어요. 한국어와 영어 i18n, CometChat 실시간 채팅, ApexCharts 대시보드도 만들었습니다.",
-    },
-    { t: "p", c: "문서로 사람이 바뀌는 문제는 풀었어요. 그런데 이 글을 쓰며 네 저장소를 나란히 놓고 비교해 보니, 코드는 문서와 상관없이 갈라져 있었어요." },
-    { t: "act", n: 3, title: "문서를 쓴 뒤에도 파일은 갈라지고 있었어요", log: "네 곳에 다 있는 훅 41개 중 같은 건 17개. 채팅방 이름 한 줄은 여섯 주 동안 두 번씩 고쳤어요." },
-    { t: "h2", c: "같은 파일, 네 벌" },
-    {
-      t: "p",
-      c: "공통 코드는 패키지로 나뉘어 있지 않고, 저장소마다 복사돼 있었습니다. 복사된 파일은 시간이 지나며 조금씩 달라졌어요.",
-    },
-    {
-      t: "facts",
-      items: [
-        ["src/hooks · 네 저장소에 모두 있는 파일 41개 중 완전히 같은 것", "17"],
-        ["src/utilities · 14개 중", "9"],
-        ["src/components · 40개 중", "3"],
-      ],
-    },
-    {
-      t: "diff",
-      title: "",
-      labels: ["useApiQuery.js · 멘티 · 멘토 · 기업 (75줄)", "useApiQuery.js · 슈퍼관리자 (73줄)"],
-      before: [
-        { t: "import { loadData } from 'src/utilities/storage'", m: "del" },
-        { t: "…" },
-        { t: "config.params = { ...config.params,", m: "del" },
-        { t: "  language: loadData('language') || 'ko' }", m: "del" },
-      ],
-      after: [
-        { t: "// 두 줄이 없어요" },
-        { t: "…" },
-        { t: "// 슈퍼관리자는 다국어가 없어서" },
-        { t: "// 언어 파라미터도 붙이지 않아요" },
-      ],
-      cap: "세 저장소의 useApiQuery 는 바이트까지 같고, 슈퍼관리자만 두 줄이 빠졌어요. 이 차이는 의도된 것이지만, 다른 파일의 차이는 의도인지 실수인지 파일만 봐선 알 수 없었어요.",
-    },
-    {
-      t: "p",
-      c: (
-        <>
-          훅처럼 한 번 만들고 거의 손대지 않는 코드는 절반 가까이 같은 모양을 지켰어요. 반대로 화면마다 고치는 컴포넌트는 40개 중 3개만 같았습니다. 위에서 본{" "}
-          <code>mentoingmanagement</code> 오타도 같은 이유예요. 저장소가 넷이면 고칠 때도 네 번 고쳐야 하고, 한 번이라도 빠뜨리면 그 차이가 그대로 남아요.
-        </>
-      ),
-    },
-    { t: "h3", c: "문서 말고 다른 방법은 없었을까" },
-    {
-      t: "causes",
-      items: [
-        <><b>하나의 저장소(모노레포)로 합치기.</b> 가장 근본적이지만, 이미 네 저장소로 배포해 운영 중이었고 저장소마다 담당자가 달랐어요. 프로젝트 중간에 저장소 구조를 바꿀 수는 없었습니다.</>,
-        <><b>공통 코드를 패키지로 빼기.</b> 훅이나 유틸처럼 거의 같은 코드는 사내 패키지로 뽑을 수 있었어요. 다만 슈퍼관리자처럼 일부러 다른 곳을 패키지 옵션으로 열어 두는 설계가 먼저 필요했어요.</>,
-        <><b>린트로 강제하기.</b> 이름 규칙이나 import 경로 같은 건 ESLint 규칙으로 막을 수 있어요. 하지만 ‘어느 훅 층에서 시작하느냐’ 같은 판단은 린트가 대신 못 해요.</>,
-      ],
-    },
-    {
-      t: "p",
-      c: "그래서 당시 할 수 있는 것 중 가장 빠른 건 문서였어요. 사람이 바뀌는 문제는 당장 눈앞에 있었고, 구조를 바꾸는 일은 몇 달은 걸렸을 거예요.",
-    },
-    { t: "h2", c: "채팅방 이름 한 줄을 여섯 주 동안 두 번씩 고쳤어요" },
-    { t: "p", c: "사수래는 1년 넘게 이어졌고, 네 저장소를 합치면 제 커밋이 1,450개예요. 위에서 같은 파일이 네 벌로 갈라진 걸 해시로 확인했는데, diff 를 따라가면 그 갈라짐이 실제로 어떻게 생기는지 보여요. 멘티 앱과 멘토 앱의 실시간 채팅 파일이 가장 잘 보이는 예예요." },
+    { t: "act", n: 3, title: "약속이 없으니, 같은 수정을 두 번씩 했어요", log: "2024년 개편 때 멘티 앱과 멘토 앱의 채팅 파일은 여섯 주 동안 커밋이 짝을 지어 나왔어요." },
+    { t: "p", c: "공통 코드는 패키지로 나뉘어 있지 않고 저장소마다 복사돼 있었어요. 어떤 값을 어디서 만들지 정한 약속이 없으니, 같은 기능을 앱마다 따로 고쳐야 했어요. 실시간 채팅 파일이 가장 잘 보이는 예예요." },
     { t: "facts", items: [["2023-03 – 06 · 첫 구축", "439"], ["2023-07 – 09 · 기능 확장", "492"], ["2023-10 – 12", "221"], ["2024-01 – 04 · 개편", "298"]] },
     { t: "h3", c: "1. 복사한 순간부터 두 파일이었어요" },
     {
@@ -336,7 +232,7 @@ export const sasurea: Episode = {
       t: "p",
       c: "여섯 주 끝에 두 앱이 같은 문자열을 만들게 됐어요. 하지만 같은 값을 다른 식으로 계산하고 있어서, 다음에 한쪽을 고치면 다시 어긋날 수 있는 상태예요. 방 이름이 어긋났을 때 화면에 어떤 이름이 보였는지는 커밋에 남아 있지 않아요. 방을 먼저 만든 쪽의 이름이 남는 구조였을 걸로 보여요.",
     },
-    { t: "h2", c: "‘입장’을 눌렀더니 모달과 토스트가 같이 떴어요" },
+    { t: "h3", c: "3. 한 저장소 안에서도 숫자가 두 곳에 있었어요" },
     {
       t: "p",
       c: "4월 3일 멘토 앱 커밋 2fe9cca 의 메시지는 ‘예약내역 모달, 입장 토스트 동시 출력 이슈 수정’이에요. 대시보드의 확정 예약 표는 행을 누르면 예약 상세 모달이 열리고, 행 끝의 ‘입장’ 버튼을 누르면 화상 멘토링에 들어가요. 시작 10분 전이 아니면 입장 대신 안내 토스트가 떠요. 그런데 버튼은 행 안에 있으니, 버튼 클릭이 행까지 올라가서 토스트와 상세 모달이 한꺼번에 떴어요.",
@@ -368,11 +264,6 @@ export const sasurea: Episode = {
       cap: "행의 onClick 을 지우고, 버튼이 있는 마지막 칸을 뺀 모든 칸에 같은 onClick 을 붙였어요. 그룹 표에도 같은 수정을 했어요.",
     },
     {
-      t: "p",
-      c: "이 방법으로 증상은 사라졌어요. 다만 한 줄로 끝낼 수 있는 일을 표 두 개의 칸마다 반복한 수정이에요. 버튼 핸들러에서 e.stopPropagation() 을 부르면 클릭이 행으로 올라가지 않아요. 칸마다 onClick 을 붙이면 칸 사이의 여백을 눌렀을 땐 아무 일도 안 일어나고, 나중에 칸을 하나 추가할 때 onClick 을 잊으면 그 칸만 눌리지 않아요. 같은 커밋에 IncludesEventTableCell 이라는 감싸는 컴포넌트를 만들어 두고 쓰지 않은 흔적도 남아 있어요. 반복을 줄이려다 그만둔 것으로 보여요.",
-    },
-    { t: "h3", c: "‘10분’은 몇 군데에 적혀 있었을까요" },
-    {
       t: "code",
       title: "같은 커밋의 다른 줄",
       src: "커밋 2fe9cca · confirmation/list.js",
@@ -385,42 +276,85 @@ export const sasurea: Episode = {
       ],
       cap: "안내 문구의 숫자와 판단 함수의 숫자가 따로 있어요.",
     },
+    { t: "p", c: "이 커밋에서 예약 모달의 문구가 ‘5분 전’에서 ‘10분 전’으로 바뀌었어요. 입장 가능 여부는 canEnter(startedAt, 10) 이 판단하고, 안내 문구의 10 은 문자열 안에 따로 적혀 있어요. 멘토와 멘티 저장소에서 ‘분 전부터 입장’이라는 문장을 찾으면 파일 여덟 개가 나와요. 입장 시간이 다시 바뀌면 판단의 숫자와 여덟 개 파일의 문장을 모두 찾아 고쳐야 했어요." },
+    { t: "act", n: 4, title: "말로 지키던 약속을 문서로 옮겼어요", log: "있던 컨벤션을 모으고, 훅과 상태와 컴포넌트 규칙을 쓰고, 검토를 받아 온보딩 자료로 썼어요." },
+    { t: "h2", c: "저장소를 합치는 대신 문서부터" },
+    { t: "p", c: "저장소를 하나로 합치거나 공통 코드를 패키지로 빼는 방법도 있었어요. 하지만 네 저장소는 이미 배포해 운영 중이었고 저장소마다 담당자가 달랐어요. 새 사람은 지금 와 있었어요. 그래서 바로 할 수 있는 문서부터 썼어요." },
+    {
+      t: "steps",
+      items: [
+        ["있던 약속부터 정리했어요.", "회의와 코드 리뷰로만 전해지던 컨벤션을 모아 문서로 옮기기 시작했습니다."],
+        ["훅과 상태, 컴포넌트 규칙을 썼어요.", "공통 커스텀 훅, 상태 관리 방식, 컴포넌트 구조 규칙을 문서로 작성했어요."],
+        ["팀장님 검토를 거쳤어요.", "초안을 검토받은 뒤 온보딩 자료로 썼습니다."],
+        ["문서로 온보딩했어요.", "새 개발자에게 문서를 기준으로 설명해, 코드 스타일을 빨리 익히도록 도왔어요."],
+      ],
+    },
+    { t: "h2", c: "문서에 적은 훅 규칙" },
+    { t: "p", c: "위 퀴즈의 답이 문서의 첫 규칙이었어요. 도메인 훅은 useApiQuery 로 요청하고, 응답은 모델의 from() 으로 바꿔서 돌려준다. useHttpQuery 를 직접 쓰거나 axios 를 직접 부르지 않는다. 이유도 같이 적었어요. useApiQuery 가 인증 인터셉터와 언어 파라미터를 한 번에 붙여 주기 때문에, 이 층을 건너뛰면 그 둘이 빠져요." },
+    {
+      t: "code",
+      title: "src/hooks/query/useMentoringQuery.js",
+      src: "sasureaMentee",
+      lines: [
+        { t: "import useApiQuery from './useApiQuery'" },
+        { t: "import useHttpQueryResultBodyCasting from './useHttpQueryResultBodyCasting'" },
+        { t: "import { MentoringDetail } from 'src/models/mentoring'" },
+        { t: "" },
+        { t: "export default function useMentoringQuery(id, params = {}, options = {}) {" },
+        { t: "  const query = useApiQuery(`/api/v1/mentee/mentorings/${id}`, { params }, options)", m: "hit" },
+        { t: "  return useHttpQueryResultBodyCasting(query, (body) => MentoringDetail.from(body))", m: "hit" },
+        { t: "}" },
+      ],
+    },
+    {
+      t: "code",
+      title: "src/hooks/query/useApiQuery.js (주석 제외)",
+      src: "sasureaMentee",
+      lines: [
+        { t: "export default function useApiQuery(url, config = {}, options = {}) {" },
+        { t: "  const client = useApiClient()" },
+        { t: "  config.params = { ...config.params, language: loadData('language') || 'ko' }", m: "hit" },
+        { t: "  …" },
+        { t: "  useRequestInterceptor(client, onFulfilledRequest, onRejectedRequest)" },
+        { t: "  useResponseInterceptor(client, onFulfilledResponse, onRejectedResponse)" },
+        { t: "  options.queryFn = options.queryFn || makeApiQueryFunction(client)" },
+        { t: "  return useHttpQuery(url, requestConfig, options, client)" },
+        { t: "}" },
+      ],
+      cap: "모든 API 요청에 현재 언어가 붙어요. 화면 문구는 i18n, 서버 데이터는 이 파라미터로 한국어와 영어를 맞췄습니다.",
+    },
+    { t: "p", c: "새로 온 개발자에게는 이 문서를 기준으로 구조와 규칙을 설명했어요. 기획을 모르는 상태로 들어와도, 코드 스타일은 문서를 보고 맞출 수 있게요." },
     {
       t: "p",
-      c: "이 커밋에서 예약 모달의 문구가 ‘5분 전’에서 ‘10분 전’으로 바뀌었어요. 입장 가능 여부는 canEnter(startedAt, 10) 이 판단하고, 안내 문구의 10 은 문자열 안에 따로 적혀 있어요. 지금 멘토와 멘티 저장소에서 ‘분 전부터 입장’이라는 문장을 찾으면 파일 여덟 개가 나와요. 번역 파일 두 개와 표, 모달 컴포넌트들이에요. 입장 시간이 다시 바뀌면 판단에 쓰는 숫자와 여덟 개 파일의 문장을 모두 찾아 고쳐야 하고, 하나라도 빠지면 ‘10분 전부터 들어오세요’라고 안내해 놓고 정작 10분 전에는 막는 화면이 생겨요.",
+      c: "그 밖에 역할별 라우팅과 페이지 구조를 나누고, 반복되는 입력 폼을 공통 컴포넌트로 추상화했어요. 한국어와 영어 i18n, CometChat 실시간 채팅, ApexCharts 대시보드도 만들었습니다.",
     },
+    { t: "h2", c: "문서가 닿지 않은 곳" },
+    { t: "p", c: "이 글을 쓰며 네 저장소의 공통 파일을 해시로 비교해 봤어요. 거의 손대지 않는 훅은 절반 가까이 같은 모양을 지켰고, 화면마다 고치는 컴포넌트는 40개 중 3개만 같았어요. 문서는 사람이 바뀌는 문제를 풀었지만, 복사된 파일이 갈라지는 건 막지 못했어요. 그건 문서가 아니라 공통 패키지나 비교 스크립트가 할 일이었어요." },
     {
-      t: "p",
-      c: "번역 파일에는 이미 {{name}} 처럼 값을 끼워 넣는 자리가 있었어요. 숫자도 {{minutes}} 로 빼고, 판단과 문구가 같은 상수 ENTER_BEFORE_MINUTES 를 읽게 했어야 해요. 이 글의 앞에서 다룬 훅 41개와 채팅방 이름이 저장소 사이의 어긋남이었다면, 이건 한 저장소 안에서 숫자와 문장 사이에 생긴 어긋남이에요.",
-    },
-    { t: "act", n: 4, title: "지금이라면 한 곳에 두겠어요", log: "갈라진 이유를 정리하고, 지금이라면 문서와 함께 무엇을 자동화할지 적었어요." },
-    { t: "h2", c: "이 diff 가 말해 주는 것" },
-    {
-      t: "causes",
+      t: "facts",
       items: [
-        <><b>복사는 한 번이지만, 맞추는 일은 매번이에요.</b> 3월 8일 한 번 복사한 파일 때문에, 그 뒤 고칠 때마다 커밋이 두 개씩 나왔어요.</>,
-        <><b>관점이 뒤집힌 코드는 복사해도 같은 코드가 아니에요.</b> sender 와 receiver 가 앱마다 반대라서, 같은 값을 읽는 경로가 달라지고 실수할 자리가 생겨요.</>,
-        <><b>지금이라면 방 이름은 서버가 정해요.</b> 멘토링 정보만 있으면 만들 수 있는 값이니, 서버가 채팅방을 만들고 앱은 받은 이름을 보여 주기만 하면 돼요. 그게 어렵다면 적어도 이름을 만드는 함수를 하나로 두고, 네 앱이 같은 함수를 쓰게 했을 거예요.</>,
+        ["src/hooks · 네 저장소에 모두 있는 파일 41개 중 완전히 같은 것", "17"],
+        ["src/utilities · 14개 중", "9"],
+        ["src/components · 40개 중", "3"],
       ],
     },
-    { t: "h2", c: "지금 다시 한다면" },
     {
-      t: "causes",
-      items: [
-        <><b>문서와 자동화를 짝으로.</b> 문서에는 ‘왜’만 남기고, 지킬 수 있는 규칙(이름, 경로, import)은 린트와 저장소 템플릿으로 옮기겠어요. 문서는 사람이 안 읽으면 끝이지만, 린트는 커밋할 때마다 검사해요.</>,
-        <><b>네 저장소가 같아야 하는 파일 목록.</b> 위처럼 ‘네 곳에 모두 있는 파일’을 정기적으로 비교하는 스크립트 하나만 있었어도, 의도하지 않은 차이를 일찍 찾았을 거예요. 이번 글을 쓰며 돌려 본 비교가 바로 그거예요.</>,
-        <><b>경로와 메뉴 키는 한 곳에서.</b> 라우트 경로와 i18n 키를 상수 파일 하나로 모아 네 저장소가 같이 쓰게 하면, 오타 하나가 네 갈래로 퍼지지 않아요.</>,
+      t: "diff",
+      title: "",
+      labels: ["useApiQuery.js · 멘티 · 멘토 · 기업 (75줄)", "useApiQuery.js · 슈퍼관리자 (73줄)"],
+      before: [
+        { t: "import { loadData } from 'src/utilities/storage'", m: "del" },
+        { t: "…" },
+        { t: "config.params = { ...config.params,", m: "del" },
+        { t: "  language: loadData('language') || 'ko' }", m: "del" },
       ],
-    },
-    { t: "quote", c: "협업 전에 컨벤션을 정하는 건 결혼식의 성혼선언문과 같다. 약속은 적혀 있을 때 힘을 갖는다." },
-    { t: "h2", c: "배운 것" },
-    {
-      t: "lessons",
-      items: [
-        ["약속은 문서화될 때 힘을 갖는다", "서로 다른 사람이 한 팀으로 일하려면 명확한 약속이 필요하고, 그 약속은 적혀 있어야 사람이 바뀌어도 남아요."],
-        ["컨벤션은 온보딩 가이드", "컨벤션은 코드 모양을 맞추는 일이 아니라 협업과 온보딩을 위한 안내서예요. 처음부터 적고, 바뀔 때마다 고쳐야 합니다."],
-        ["저장소가 나뉘면 약속도 네 번", "같은 기능을 네 저장소에서 만들면 작은 차이가 그대로 쌓여요. 공통 규칙은 한 곳에 있어야 했습니다."],
+      after: [
+        { t: "// 두 줄이 없어요" },
+        { t: "…" },
+        { t: "// 슈퍼관리자는 다국어가 없어서" },
+        { t: "// 언어 파라미터도 붙이지 않아요" },
       ],
+      cap: "세 저장소의 useApiQuery 는 바이트까지 같고, 슈퍼관리자만 두 줄이 빠졌어요. 이 차이는 의도된 것이지만, 다른 파일의 차이는 의도인지 실수인지 파일만 봐선 알 수 없었어요.",
     },
     { t: "h3", c: "이 글의 근거" },
     {
