@@ -359,6 +359,22 @@
 .page .fSrc { margin-top: 8px; font-size: 12px; color: var(--ink-3); }
 .page .findings blockquote { margin: 8px 0 0; padding: 10px 12px; border-left: 3px solid #ffc400; background: #fffbea; font: 12.5px/1.6 var(--mono); color: var(--ink); overflow-wrap: anywhere; }
 .page .fAct { margin-top: 10px; font-size: 14px; font-weight: 600; }
+/* before ↔ after: the frame swaps with a short blur, each finding is checked off in turn, and the gate figures count */
+.page .fixStage { animation: fixSwap 0.5s cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes fixSwap { from { opacity: 0.35; filter: blur(5px); } }
+.page .fix .findings > div { transition: border-color 0.3s ease, background-color 0.3s ease; }
+.page .fix .findings > div:nth-child(2) { transition-delay: 0.12s; }
+.page .fix .findings > div[data-done] { border-color: rgba(22, 131, 93, 0.35); background: #f3faf6; }
+.page .fix .fNo { transition: background-color 0.3s ease, color 0.3s ease; animation: fNoPop 0.42s cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+.page .fix .findings > div:nth-child(2) .fNo { animation-delay: 0.12s; }
+.page .fix .findings > div[data-done] .fNo { background: #16835d; color: #fff; }
+@keyframes fNoPop { from { opacity: 0; transform: scale(0.6); } }
+.page .fix .findings blockquote { transition: border-color 0.3s ease, background-color 0.3s ease; }
+.page .fix .findings > div[data-done] blockquote { border-left-color: #16835d; background: #e9f5ef; }
+.page .fix .fAct { transition: color 0.3s ease; }
+.page .fix .findings > div[data-done] .fAct { color: #16835d; }
+.page .fix .gate { transition: opacity 0.35s ease; }
+.page .fix .gate[data-wait] { opacity: 0.4; }
 
 .page .more { border: 1px solid var(--rule); border-radius: 6px; }
 .page .more summary { padding: 14px 18px; font-size: 14px; font-weight: 600; cursor: pointer; list-style: none; }

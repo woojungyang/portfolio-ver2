@@ -5,6 +5,7 @@
 //  - FixDemo:    before/after with detector labels on the two violations of the real test run
 import { useEffect, useRef, useState } from "react";
 import CodeViewer from "./CodeViewer";
+import { Count } from "./motion";
 import { sampleRows, type Spec } from "./makeFromPrompt";
 import s from "./story.module.css";
 import Terminal from "./Terminal";
@@ -371,12 +372,14 @@ export function FixDemo() {
           위반 표시
         </label>
       </div>
-      <BrowserFrame src={liveSrc(spec)} title={after ? "/ds-fix 후 화면" : "위반 2건이 있는 화면"} path="하우스키핑 / 분실물 관리" height={560} />
+      <div className={s.fixStage} key={after ? "after" : "before"}>
+        <BrowserFrame src={liveSrc(spec)} title={after ? "/ds-fix 후 화면" : "위반 2건이 있는 화면"} path="하우스키핑 / 분실물 관리" height={560} />
+      </div>
       <p className={s.cap}>/ds-make 가 남긴 실수 1건과 일부러 심은 위반 1건을 /ds-fix 가 고친 실제 기록입니다. 화면은 실제 컴포넌트로 다시 그렸습니다.</p>
       <div className={s.findings}>
         {FINDINGS.map(([file, src, clause, action], i) => (
-          <div key={file}>
-            <span className={s.fNo}>{i + 1}</span>
+          <div key={file} data-done={after || undefined}>
+            <span className={s.fNo} key={String(after)}>{after ? "✓" : i + 1}</span>
             <code className={s.fFile}>{file}</code>
             <p className={s.fSrc}>근거 · {src}</p>
             <blockquote>{clause}</blockquote>
@@ -384,9 +387,9 @@ export function FixDemo() {
           </div>
         ))}
       </div>
-      <ul className={s.gate}>
-        <li><b>12</b>잠근 파일</li>
-        <li><b>2</b>수정한 파일</li>
+      <ul className={s.gate} data-wait={!after || undefined}>
+        <li><b>{after ? <Count to={12} ms={700} /> : 12}</b>잠근 파일</li>
+        <li><b>{after ? <Count to={2} ms={700} /> : 2}</b>수정한 파일</li>
         <li><b>0</b>범위 밖 변경</li>
         <li><b>0</b>tsc 신규 에러</li>
       </ul>
