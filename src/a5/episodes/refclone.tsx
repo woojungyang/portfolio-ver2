@@ -1,228 +1,11 @@
 // ref-clone: a personal Claude Code skill (~/.claude/skills/ref-clone, 2026-11-12 – 13), not part of the
 // company design-system repo. Quoted from SKILL.md (post-mortem, hard rules), scripts/ui-gate.sh (Stop hook),
 // scripts/verify.sh, scripts/audit.cjs, references/DS-DECISION.md and REVIEWER-PROMPT.md.
-// The client of the run it came from is not named. Candidate cards in the demo are placeholders.
-import { useState } from "react";
+// The client of the run it came from is not named. BoardDemo (refcloneBoard.tsx) replays the pick with drawn previews.
+// AppDemo and ConsoleDemo show the two prototypes that run produced (public/refclone/*.html), with the client's names replaced.
 import type { Episode } from "./EpisodeCase";
-import d from "./demos.module.css";
-
-type Kit = { k: string; name: string; count: string; look: "dash" | "detail" | "table" | "rows" | "phone"; cov: [string, string][]; feat: string };
-const BO: Kit[] = [
-  { k: "A", name: "Effix — CRM Dashboard", count: "이미지 5 · 제품 화면 3", look: "dash", feat: "3열 위젯 대시보드, 밀도 중간. 흰 바탕에 딥 틸 버튼.", cov: [["y", "홈: KPI 카드 + 할 일 + 최근 활동"], ["y", "탭 + 검색 + Export 테이블"], ["y", "사이드바, 모바일 레이아웃"], ["p", "결제 기록: 표는 직접 구성"], ["n", "마스터-디테일, 폼, 모달, 로그인"]] },
-  { k: "B", name: "Vittori — Hotel Management", count: "샷 2개 · 제품 화면 2", look: "table", feat: "메뉴 그룹 구조가 가장 비슷함. 얇은 보더 카드, 네이비 단색.", cov: [["y", "호텔 KPI 4개"], ["y", "오늘 예약 테이블, 상태 배지"], ["y", "그룹 사이드바, 직원 화면"], ["p", "경고 칩: 알림 배지 참고용"], ["n", "마스터-디테일, 폼, 모달, 모바일"]] },
-  { k: "C", name: "Innex — Hotel Guest Detail", count: "이미지 7 · 제품 화면 2", look: "detail", feat: "목록 위로 흰 슬라이드 패널, 그 안을 2열로. 밀도 높음.", cov: [["y", "결제 상세 패널, 예약 정보"], ["y", "결제 이력 타임라인"], ["y", "청구 항목 표, 탭, 하단 CTA"], ["p", "왼쪽 목록은 일부만 보임"], ["n", "KPI, 필터 테이블, 모바일"]] },
-  { k: "D", name: "Leads CRM — Sales Performance", count: "이미지 6 · 제품 화면 2", look: "table", feat: "KPI 띠 아래 전부 테이블. 다섯 중 가장 촘촘함.", cov: [["y", "9열 고밀도 테이블, 상태 배지"], ["y", "탭 필터 + 검색 + 추가 버튼"], ["y", "여러 행 선택 시 일괄 작업 바"], ["p", "프로필 패널이 기울어진 컷"], ["n", "폼, 모달, 모바일"]] },
-  { k: "E", name: "Skytix — Airline Booking", count: "이미지 9 · 정면 화면 4", look: "rows", feat: "행마다 카드인 목록. 웜그레이 바탕에 골드와 블랙.", cov: [["y", "홈: KPI 3개 + 차트 + 결제 내역"], ["y", "예약 목록: 필터 칩, 페이지네이션"], ["y", "왼쪽 필터 패널"], ["p", "결제 메뉴는 있고 상세는 없음"], ["n", "폼, 모달, 모바일"]] },
-];
-const APP: Kit[] = [
-  { k: "F", name: "Railify — Train Booking App UI Kit", count: "이미지 27 · 키트 265+ 화면", look: "phone", feat: "265개 넘는 화면이 한 시스템. 일관성이 가장 높음.", cov: [["y", "조회 폼, 정보 입력 폼"], ["y", "결제 수단, 요금 상세"], ["y", "PIN 키패드 → 도어 PIN"], ["y", "E-티켓 QR → 객실 키 카드"], ["p", "약관, 에러 화면은 부품만"]] },
-  { k: "G", name: "Home Care Booking App", count: "이미지 6 · 정면 화면 4", look: "phone", feat: "둥근 흰 카드를 쌓은 구조, 밀도 낮음.", cov: [["y", "단계 표시 2/3"], ["y", "날짜 칩, 수량 스테퍼"], ["y", "하단 고정 합계 + CTA"], ["p", "예약 요약 카드"], ["n", "결제 시트, 완료, 키 카드"]] },
-  { k: "H", name: "Checkout & Payment Flow", count: "샷 2개 · 정면 화면 5", look: "phone", feat: "얇은 구분선 리스트만 쓰는 미니멀 스타일.", cov: [["y", "결제 수단 라디오"], ["y", "요금 내역 표"], ["y", "완료 화면"], ["p", "정보 수정 행"], ["n", "키 카드, 약관, 조회 폼"]] },
-  { k: "I", name: "Flexra — Class Booking UI Kit", count: "이미지 6 · 정면 화면 12", look: "phone", feat: "블랙 바탕에 라임 포인트, 사진 카드가 많음.", cov: [["y", "QR 패스 → 객실 키 카드"], ["y", "옵션 카드 선택"], ["y", "예약 내역 탭"], ["p", "결제는 구독 버튼뿐"], ["n", "완료, 약관, 정보 입력 폼"]] },
-  { k: "J", name: "Hotel & Resort Reservation UI Kit", count: "이미지 3 · 정면 화면 3", look: "phone", feat: "리조트 느낌은 가장 강하지만 화면이 3장뿐.", cov: [["y", "예약 요약 → 체크인 확인"], ["y", "요금 내역"], ["p", "호텔 상세 탭"], ["n", "폼, 결제 시트, 키 카드, 완료"]] },
-];
-const MARK: Record<string, string> = { y: "✓", p: "△", n: "✗" };
-/* what the agent kept returning before the board (SKILL.md post-mortem: Nexus / Meetalo); round order is illustrative */
-const AGENT = ["Nexus CRM", "Meetalo", "Nexus CRM", "Meetalo", "Nexus CRM", "Meetalo"];
-
-function Thumb({ look }: { look: Kit["look"] }) {
-  return <div className={d.rbThumb} data-look={look} aria-hidden="true"><i /><i /><i /><i /></div>;
-}
-function AgentPanel() {
-  const [n, setN] = useState(2);
-  return (
-    <div className={d.rbAgent} data-ui="">
-      <p className={d.pbHead}>시안 작업 기록</p>
-      <ol className={d.rbLog}>
-        {AGENT.slice(0, n).map((r, i) => (
-          <li key={i}>
-            <span>{i + 1}차</span>
-            <div><b>에이전트: “{r}”{r.endsWith("CRM") ? "을" : "를"} 레퍼런스로 시안을 만들었어요.</b><em>반려 · AI 가 만든 티가 나요</em></div>
-          </li>
-        ))}
-      </ol>
-      <button type="button" className={d.pbSubmit} disabled={n >= AGENT.length} onClick={() => setN(n + 1)}>{n >= AGENT.length ? "하루가 지났어요" : "다시 골라 줘"}</button>
-    </div>
-  );
-}
-function BoardPanel() {
-  const [tab, setTab] = useState<"bo" | "app">("bo");
-  const [pick, setPick] = useState<{ bo?: string; app?: string }>({});
-  const [open, setOpen] = useState<string | null>("A");
-  const [stage, setStage] = useState<"pick" | "build">("pick");
-  const list = tab === "bo" ? BO : APP;
-  if (stage === "build" && pick.bo && pick.app) return <BuildPanel bo={pick.bo} app={pick.app} back={() => setStage("pick")} />;
-  return (
-    <div className={d.rbBoard} data-ui="">
-      <p className={d.pbHead}>셀프 체크인 · 레퍼런스 후보</p>
-      <p className={d.rbNote}>백오피스 5개(A–E), 고객 웹앱 5개(F–J). 각각 하나씩 골라 주시면 그 키트를 기준으로 시작합니다. 이전에 썼던 Nexus CRM, Meetalo 는 뺐습니다. ✓ 화면에 그대로 있음 · △ 비슷한 부품만 · ✗ 없음</p>
-      <div className={d.rbTabs} role="tablist">
-        <button type="button" role="tab" aria-selected={tab === "bo"} onClick={() => { setTab("bo"); setOpen("A"); }}>백오피스 · PC 1440 {pick.bo && <b>{pick.bo}</b>}</button>
-        <button type="button" role="tab" aria-selected={tab === "app"} onClick={() => { setTab("app"); setOpen("F"); }}>고객 웹앱 · 모바일 390 {pick.app && <b>{pick.app}</b>}</button>
-      </div>
-      <ul className={d.rbCards}>
-        {list.map((c) => {
-          const on = pick[tab] === c.k;
-          const y = c.cov.filter((x) => x[0] === "y").length;
-          return (
-            <li key={c.k} data-on={on || undefined} data-open={open === c.k || undefined}>
-              <button type="button" className={d.rbRow} onClick={() => setOpen(open === c.k ? null : c.k)} aria-expanded={open === c.k}>
-                <span className={d.rbLetter}>{c.k}</span>
-                <Thumb look={c.look} />
-                <span className={d.rbMeta}><b>{c.name}</b><small>{c.count} · ✓ {y}/{c.cov.length}</small></span>
-              </button>
-              {open === c.k && (
-                <div className={d.rbBody}>
-                  <ul>{c.cov.map(([m, t]) => <li key={t} data-m={m}><i>{MARK[m]}</i>{t}</li>)}</ul>
-                  <p>{c.feat}</p>
-                  <button type="button" className={d.rbPick} onClick={() => setPick({ ...pick, [tab]: c.k })}>{on ? "골랐어요" : `${c.k} 로 정하기`}</button>
-                </div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-      <p className={d.rbFoot}>
-        {pick.bo && pick.app
-          ? `백오피스 ${pick.bo}, 웹앱 ${pick.app}. 실제로는 A 와 C(같은 스튜디오라 이어 붙임), F 를 골랐어요.`
-          : "에이전트가 묻는 건 이것 하나예요. “백오피스 하나, 웹앱 하나 골라 주세요.”"}
-      </p>
-      {pick.bo && pick.app && (
-        <button type="button" className={d.rbPick} onClick={() => setStage("build")}>이 두 키트로 만들기 →</button>
-      )}
-    </div>
-  );
-}
-/* what happens after the pick: SKILL.md steps 3-5, verify.sh, audit.cjs and the ui-gate.sh Stop hook. The run itself is illustrative. */
-type Try = "claim" | "verify" | "edit";
-const TRIES: { k: Try; label: string }[] = [
-  { k: "claim", label: "검증 없이 ‘다 했습니다’" },
-  { k: "verify", label: "verify.sh 돌리고 끝내기" },
-  { k: "edit", label: "검증 뒤 CSS 한 줄 고치고 끝내기" },
-];
-const GATE: Record<Try, { ok: boolean; lines: [string, string][] }> = {
-  claim: { ok: false, lines: [["$", "Stop 훅 실행"], ["✗", "verify/score.json 이 없어요"], ["→", "턴을 끝낼 수 없어요. verify.sh 부터 돌려야 해요."]] },
-  verify: {
-    ok: true,
-    lines: [
-      ["$", "verify.sh"],
-      ["✓", "Playwright 로 1440px, 390px 실제 뷰포트에서 렌더"],
-      ["✓", "화면마다 레퍼런스와 렌더를 나란히 붙인 비교 이미지"],
-      ["✓", "audit: doctype 1개, 끝이 </html>"],
-      ["✓", "audit: hover 는 (hover: hover) 안에만"],
-      ["✓", "audit: 네이티브 select 없음, 입력 글자 16px 이상"],
-      ["✓", "audit: 터치 영역, 체크박스 왼쪽 끝, 그리드 아랫줄 정렬"],
-      ["✓", "score.json 기록 (generator: ref-clone/verify.sh)"],
-      ["$", "Stop 훅 실행"],
-      ["✓", "만든 주체, 이미지 해시, 빌드 파일 해시 일치"],
-      ["→", "턴을 끝내도 돼요."],
-    ],
-  },
-  edit: { ok: false, lines: [["$", "Stop 훅 실행"], ["✓", "score.json 은 verify.sh 가 만든 것"], ["✗", "검증 뒤에 css 가 바뀌었어요 (빌드 파일 해시 불일치)"], ["→", "다시 verify.sh 를 돌려야 끝낼 수 있어요."]] },
-};
-/* the same spec content (check-in list / guest form) drawn in each kit's look, simplified from the board's "성격" lines */
-const LOOK: Record<string, { bg: string; ink: string; acc: string; card: string; r: number; line?: boolean; dense?: boolean; panel?: boolean; rows?: boolean }> = {
-  A: { bg: "#ffffff", ink: "#1b2a2f", acc: "#0f5c63", card: "#f3f6f6", r: 8 },
-  B: { bg: "#f7f8fb", ink: "#1b2340", acc: "#1b2a5e", card: "#ffffff", r: 4, line: true },
-  C: { bg: "#eef0f3", ink: "#1d2230", acc: "#2f6df6", card: "#ffffff", r: 6, panel: true, dense: true },
-  D: { bg: "#ffffff", ink: "#15171c", acc: "#5b5bd6", card: "#f4f4f7", r: 4, dense: true },
-  E: { bg: "#f1eee9", ink: "#141414", acc: "#b8913a", card: "#ffffff", r: 10, rows: true },
-  F: { bg: "#ffffff", ink: "#111827", acc: "#2563eb", card: "#f3f4f6", r: 10 },
-  G: { bg: "#f4f5f7", ink: "#1f2937", acc: "#16a34a", card: "#ffffff", r: 18 },
-  H: { bg: "#ffffff", ink: "#111111", acc: "#111111", card: "#ffffff", r: 0, line: true },
-  I: { bg: "#0d0d0d", ink: "#f5f5f5", acc: "#c6f432", card: "#1c1c1c", r: 14 },
-  J: { bg: "#f6f1ea", ink: "#2b2118", acc: "#8a5a2b", card: "#ffffff", r: 12 },
-};
-function Preview({ k, app }: { k: string; app?: boolean }) {
-  const L = LOOK[k];
-  const cell = { background: L.card, borderRadius: L.r, border: L.line ? `1px solid ${L.ink}22` : "0" };
-  if (app)
-    return (
-      <div className={d.rbPrev} data-app="" style={{ background: L.bg, color: L.ink }} aria-label={`${k} 생김새로 그린 체크인 정보 입력 화면`}>
-        <b style={{ fontSize: 9 }}>투숙객 정보</b>
-        {["이름", "휴대폰", "차량 번호"].map((t) => (
-          <span key={t} style={{ ...cell, display: "block", padding: "4px 6px", fontSize: 7, borderBottom: L.line ? `1px solid ${L.ink}55` : undefined, borderRadius: L.line ? 0 : L.r }}>{t}</span>
-        ))}
-        <i style={{ background: L.acc, borderRadius: L.r, color: L.bg, fontSize: 7, fontStyle: "normal", textAlign: "center", padding: "4px 0", marginTop: "auto" }}>다음</i>
-      </div>
-    );
-  return (
-    <div className={d.rbPrev} style={{ background: L.bg, color: L.ink }} aria-label={`${k} 생김새로 그린 체크인 목록 화면`}>
-      <div style={{ display: "flex", gap: 4 }}>
-        <i style={{ width: 22, alignSelf: "stretch", background: L.acc, borderRadius: L.r / 2 }} />
-        <div style={{ flex: 1, display: "grid", gap: L.dense ? 2 : 4 }}>
-          <b style={{ fontSize: 8 }}>오늘 체크인</b>
-          {!L.dense && !L.rows && (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 3 }}>
-              {[12, 4, 2].map((n, i) => <span key={i} style={{ ...cell, padding: 3, fontSize: 8, fontWeight: 700 }}>{n}</span>)}
-            </div>
-          )}
-          {Array.from({ length: L.dense ? 6 : 3 }, (_, i) => (
-            <span key={i} style={{ ...(L.rows ? cell : { borderBottom: `1px solid ${L.ink}1f` }), display: "flex", justifyContent: "space-between", padding: L.rows ? "4px 5px" : "2px 0", fontSize: 6.5 }}>
-              <em style={{ fontStyle: "normal" }}>{["101호", "204호", "305호", "402호", "507호", "610호"][i]}</em>
-              <em style={{ fontStyle: "normal", color: L.acc, fontWeight: 700 }}>{i % 2 ? "대기" : "완료"}</em>
-            </span>
-          ))}
-        </div>
-        {L.panel && <div style={{ ...cell, width: "42%", padding: 4, fontSize: 6.5, boxShadow: "-4px 0 10px rgba(0,0,0,.08)" }}><b>결제 상세</b><br />객실, 결제 이력</div>}
-      </div>
-    </div>
-  );
-}
-function BuildPanel({ bo, app, back }: { bo: string; app: string; back: () => void }) {
-  const [t, setT] = useState<Try | null>(null);
-  const kit = (k: string) => [...BO, ...APP].find((x) => x.k === k) as Kit;
-  const g = t ? GATE[t] : null;
-  return (
-    <div className={d.rbBoard} data-ui="">
-      <p className={d.pbHead}>고른 뒤 · 키트 {bo}, {app} 기준으로 만들기</p>
-      <ol className={d.rbFlow}>
-        {[[bo, "백오피스 PC 1440"], [app, "고객 웹앱 모바일 390"]].map(([k, where]) => (
-          <li key={k}>
-            <span className={d.rbFlowBox}><small>요구 화면</small><b>내용, 상태</b></span>
-            <span aria-hidden="true">+</span>
-            <span className={d.rbFlowBox}><Thumb look={kit(k).look} /><b>{k} 생김새</b></span>
-            <span aria-hidden="true">→</span>
-            <span className={d.rbFlowBox} data-out=""><small>{where}</small><Preview k={k} app={k === app} /></span>
-          </li>
-        ))}
-      </ol>
-      <p className={d.rbNote}>같은 내용이라도 고른 키트에 따라 결과가 달라져요. 다시 골라서 비교해 보세요(색과 구성은 보드의 성격 설명을 단순하게 그린 거예요). 내용과 상태는 기획 캡처에서, 생김새는 고른 키트에서만 가져와요. 두 키트를 섞지 않아요. 그다음은 ‘다 했다’는 말 대신 검증 스크립트와 Stop 훅이 판단해요. 아래에서 턴을 끝내 보세요.</p>
-      <div className={d.rbTries} role="group" aria-label="턴 끝내기 시도">
-        {TRIES.map((x) => (
-          <button type="button" key={x.k} aria-pressed={t === x.k} onClick={() => setT(x.k)}>{x.label}</button>
-        ))}
-      </div>
-      {g && (
-        <ol className={d.rbGate} key={t} data-ok={g.ok || undefined} aria-live="polite">
-          {g.lines.map(([m, txt], i) => (
-            <li key={i} data-m={m} style={{ animationDelay: `${i * 90}ms` }}><i>{m}</i>{txt}</li>
-          ))}
-        </ol>
-      )}
-      <button type="button" className={d.rbBack} onClick={back}>← 다시 고르기</button>
-    </div>
-  );
-}
-function PickDemo() {
-  return (
-    <div className={d.fs}>
-      <p className={d.pbHint}>왼쪽은 에이전트가 레퍼런스까지 고르던 때, 오른쪽은 실제로 만든 후보 보드예요. 후보를 열어 ✓△✗ 를 보고 하나씩 골라 보세요.</p>
-      <div className={d.rbGrid}>
-        <section>
-          <p className={d.pbTag}>이전 · 에이전트가 고름</p>
-          <AgentPanel />
-          <p className={d.pbNote} data-bad="">고를 때마다 같은 두 키트로 돌아갔고, 결과는 매번 반려됐어요.</p>
-        </section>
-        <section>
-          <p className={d.pbTag} data-after="">이후 · 보드에서 사람이 고름</p>
-          <BoardPanel />
-        </section>
-      </div>
-      <p className={d.rbCredit}>키트 이름과 화면 수, ✓△✗ 항목은 실제 보드 그대로예요. 썸네일은 원본 이미지 대신 각 키트의 구성을 단순하게 그린 거예요. 고객사와 디자이너 이름은 뺐어요.</p>
-    </div>
-  );
-}
+import { BoardDemo } from "./refcloneBoard";
+import { AppDemo, ConsoleDemo } from "./refcloneResult";
 
 export const refclone: Episode = {
   slug: "refclone",
@@ -247,9 +30,9 @@ export const refclone: Episode = {
     },
     {
       t: "p",
-      c: "그래서 순서를 바꿨어요. 에이전트가 고르지 않고, 후보만 모아 오게 했어요. 아래 데모 왼쪽이 이전 방식, 오른쪽이 실제로 만든 후보 보드예요. 키트를 두 개 고른 다음 ‘이 두 키트로 만들기’를 누르면, 그 뒤에 스킬이 무엇을 하는지 이어서 볼 수 있어요.",
+      c: "그래서 순서를 바꿨어요. 에이전트가 고르지 않고, 후보만 모아 오게 했어요. 아래 첫 장면이 이전 방식이에요. ‘에이전트는 후보만 모아 오게 하기’를 누르면 실제로 만든 후보 보드가 나와요. 키트를 두 개 고르고 ‘이 두 키트로 만들기’를 누르면, 그 뒤에 스킬이 무엇을 하는지 이어서 볼 수 있어요.",
     },
-    { t: "demo", wide: true, el: <PickDemo /> },
+    { t: "demo", wide: true, el: <BoardDemo /> },
     { t: "act", n: 2, title: "고르는 일만 사람에게 돌려줬어요", log: "후보를 모으고, 보드로 보여 주고, 고른 키트 하나만 그대로 따라 그리기까지." },
     { t: "h2", c: "1. 요구 화면부터 번호를 매겼어요" },
     {
@@ -365,23 +148,60 @@ export const refclone: Episode = {
       c: "남은 두 실패도 규칙이 됐어요. 확인을 마친 수정은 모으지 않고 그때그때 같은 주소에 올려요. 사용자가 ‘통일’, ‘정돈’처럼 규칙을 말하면, 두 제품의 같은 요소 전부에 적용하고 스킬 문서에도 한 줄 추가해요.",
     },
     { t: "act", n: 4, title: "하루 종일 반려됐던 작업이, 몇 시간 만에 통과했어요", log: "바꾼 건 에이전트가 아니라 일을 나누는 방식이었어요." },
+    { t: "h2", c: "그날 나온 화면이에요" },
+    {
+      t: "p",
+      c: "방식을 바꾼 뒤 같은 작업이 몇 시간 만에 그날 가장 좋은 결과로 끝났어요. 말로만 적으면 믿기 어려우니 그때 만든 화면 두 개를 그대로 가져왔어요. 먼저 투숙객이 쓰는 모바일 체크인이에요. 후보 보드의 F 키트를 따라 만들었고, 예약 조회부터 오류까지 화면 11개와 상태 40개가 HTML 파일 하나에 들어 있어요.",
+    },
+    {
+      t: "demo",
+      wide: true,
+      el: <AppDemo />,
+      cap: "실제로 동작하는 프로토타입이에요. 밝게 보이는 화면은 직접 눌러 볼 수 있고, 예약 조회를 누르면 다음 화면으로 이어져요. 호텔과 상품 이름, 결제대행사 이름, 주문번호만 예시 값으로 바꿨어요.",
+    },
+    {
+      t: "p",
+      c: "다음은 직원이 쓰는 관리자 콘솔이에요. 같은 스튜디오의 A 키트와 C 키트를 따라 만들었어요. A 에서는 사이드바와 현황 카드, 탭이 달린 표를 가져왔고, C 에서는 결제관리의 상세 화면을 가져왔어요.",
+    },
+    {
+      t: "demo",
+      wide: true,
+      el: <ConsoleDemo />,
+      cap: "PC 화면 기준으로 만든 콘솔이라 여기서는 줄여서 보여 줘요. 폰에서는 콘솔의 모바일 레이아웃이 그대로 나와요. 직원 이름과 아이디, 지점 이름은 예시 값이에요.",
+    },
+    { t: "h2", c: "앞에서 정한 규칙이 화면에 남아 있어요" },
+    {
+      t: "p",
+      c: "두 화면을 눌러 보면 2막과 3막에서 정한 것들을 하나씩 확인할 수 있어요.",
+    },
+    {
+      t: "steps",
+      items: [
+        ["상태를 빠뜨리지 않았어요", "차량 등록만 해도 두 대 입력, 빈 칸, 번호 형식 오류, 차를 가져오지 않은 경우가 따로 있어요. 1단계 목록에 적은 상태마다 주소가 있어서, 화면 아래 버튼으로 바로 열 수 있어요."],
+        ["색은 키트 이미지에서 읽은 값이에요", "두 파일 모두 색 토큰마다 키트 이미지의 어느 좌표에서 읽었는지 주석으로 남겼어요. 모바일 체크인의 색 테마를 바꿔 보세요. 세 가지 모두 토큰 이름은 같고 브랜드 값만 달라요."],
+        ["키트에 없는 화면은 표시했어요", "오류 화면과 토스트는 키트에 없어요. 키트의 토큰으로 만들고 코드에 derived 라고 적어, 어디가 키트 그대로이고 어디가 새로 만든 것인지 구분돼요."],
+        ["소스에서 가져온 결정이 콘솔에 들어 있어요", "결제 내역의 필터는 D8 대로 적용 칩과 점선 ‘필터 추가’예요. 표는 머리글이 고정되고 본문만 스크롤돼요. 셀렉트는 D5 대로 직접 만든 메뉴이고 6.5줄 뒤부터 스크롤돼요."],
+        ["폼 규칙이 그대로 동작해요", "묵는 분 확인에서 ‘다른 분, 빈 칸’을 열고 이름에 한 글자만 쓴 뒤 칸을 벗어나 보세요. 오류는 입력하는 중이 아니라 칸을 벗어난 뒤에 나오고, 그다음부터는 고치는 대로 다시 검사해요. 콘솔의 추가 요금 청구도 같은 규칙이라, 필수 값이 차기 전에는 청구하기가 눌리지 않아요."],
+      ],
+    },
     { t: "h2", c: "무엇이 결과를 바꿨나" },
     {
       t: "p",
-      c: "방식을 바꾼 뒤 같은 작업이 몇 시간 만에 그날 가장 좋은 결과로 끝났어요. 스킬 문서 첫머리에 그 이유를 영향이 큰 순서로 적어 두었어요. 사람이 보드에서 고른 것, 키트 하나를 그대로 따른 것, 규칙을 소스에서 가져온 것, 완료를 측정으로 판단한 것, 작은 수정을 바로 올린 것이에요. 에이전트가 판단할 일을 줄이고, 사람은 무엇을 닮을지만 고르게 하니 반려가 멈췄어요.",
+      c: "스킬 문서 첫머리에 그 이유를 영향이 큰 순서로 적어 두었어요. 사람이 보드에서 고른 것, 키트 하나를 그대로 따른 것, 규칙을 소스에서 가져온 것, 완료를 측정으로 판단한 것, 작은 수정을 바로 올린 것이에요. 에이전트가 판단할 일을 줄이고, 사람은 무엇을 닮을지만 고르게 하니 반려가 멈췄어요.",
     },
     {
       t: "p",
       c: "그날 전과 후를 나란히 놓으면 이래요.",
     },
     {
-      t: "causes",
-      items: [
-        <><b>레퍼런스.</b> 에이전트가 골랐고 매번 같은 두 키트였어요. 지금은 제품마다 후보 다섯 개를 보드로 보여 주고 사람이 하나를 골라요.</>,
-        <><b>값의 근거.</b> 버튼 높이나 표 행 높이를 감으로 정했어요. 지금은 디자인 시스템 11종 소스의 파일과 줄을 읽고 내린 결정 번호가 있어요.</>,
-        <><b>완료 판단.</b> 에이전트의 ‘확인했습니다’였어요. 지금은 verify.sh 가 쓴 점수 파일을 Stop 훅이 확인하고, 안 맞으면 턴이 끝나지 않아요.</>,
-        <><b>검수.</b> 만든 에이전트가 스스로 봤어요. 지금은 대화를 보지 못한 검수 에이전트가 키트와 렌더를 나란히 놓고 결함 표를 내요.</>,
-        <><b>배포.</b> 고친 걸 모아서 한 번에 올렸어요. 지금은 확인을 마친 수정마다 같은 주소에 바로 올려요.</>,
+      t: "pairs",
+      head: ["방식을 바꾸기 전", "지금"],
+      rows: [
+        ["레퍼런스", "에이전트가 골랐고 매번 같은 두 키트였어요.", "제품마다 후보 다섯 개를 보드로 보여 주고 사람이 하나를 골라요."],
+        ["값의 근거", "버튼 높이나 표 행 높이를 감으로 정했어요.", "디자인 시스템 11종 소스의 파일과 줄을 읽고 내린 결정 번호가 있어요."],
+        ["완료 판단", "에이전트의 ‘확인했습니다’였어요.", "verify.sh 가 쓴 점수 파일을 Stop 훅이 확인하고, 안 맞으면 턴이 끝나지 않아요."],
+        ["검수", "만든 에이전트가 스스로 봤어요.", "대화를 보지 못한 검수 에이전트가 키트와 렌더를 나란히 놓고 결함 표를 내요."],
+        ["배포", "고친 걸 모아서 한 번에 올렸어요.", "확인을 마친 수정마다 같은 주소에 바로 올려요."],
       ],
     },
     {
@@ -392,6 +212,8 @@ export const refclone: Episode = {
     {
       t: "evidence",
       items: [
+        ["그 작업에서 나온 모바일 체크인 프로토타입 (HTML 파일 하나, 2026-11-13)", "화면 11개, 상태 40개, 색 테마 3개, 색 토큰의 표본 좌표와 derived 표기. 고객을 알 수 있는 이름은 예시 값으로 바꿈"],
+        ["그 작업에서 나온 관리자 콘솔 프로토타입 (HTML 파일 하나)", "A, C 키트 기준. 색 토큰의 표본 좌표, 결정 번호(D5, D8)와 폼 규칙 번호 주석, 검수 지적을 고친 구획. 직원과 지점 이름은 예시 값으로 바꿈"],
         ["~/.claude/skills/ref-clone/SKILL.md (2026-11-13)", "사후 분석 다섯 항목, 단계 0–7, 규칙 목록, 실패에서 나온 규칙"],
         ["scripts/ui-gate.sh, verify.sh, audit.cjs, find-kits.sh", "Stop 훅 판정, 실제 뷰포트 렌더와 비교 이미지, 일관성 점검, 키트 검색"],
         ["references/DS-DECISION.md, FORM-RULES.md, ds-notes/ (11종)", "컨트롤 높이, 표, 필터, 셀렉트 결정과 근거 시스템"],

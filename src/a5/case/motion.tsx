@@ -1,7 +1,7 @@
 // Scroll motion for the article page (toss.im-style): reveal on scroll, count-up numbers,
 // scroll-filled quote, reading progress. Content is visible by default; motion is armed only after
 // mount (data-anim on the root) and never when the user prefers reduced motion.
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -87,6 +87,22 @@ export function Count({ to, from = 0, ms = 1200 }: { to: number; from?: number; 
     };
   }, [to, from, ms]);
   return <span ref={ref}>{n.toLocaleString("ko-KR")}</span>;
+}
+
+/** A line whose words rise one after another once its block has scrolled in (styled by [data-hw] in article.module.css).
+    The spaces stay outside the spans so the line wraps as plain text does. */
+export function Rise({ text }: { text: string }) {
+  const ws = text.split(" ");
+  return (
+    <>
+      {ws.map((w, i) => (
+        <Fragment key={i}>
+          <span data-hw="" style={{ ["--w" as string]: i }}>{w}</span>
+          {i < ws.length - 1 ? " " : ""}
+        </Fragment>
+      ))}
+    </>
+  );
 }
 
 /** Text whose words fill in as the reader scrolls past it (uses --q set by useReveal). */

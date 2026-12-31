@@ -3,88 +3,7 @@
 // request) and screens/ReportDetailScreen.jsx (HTML_FORMAT → <WebView source={{ html }}>). The report
 // content in the phones is fictional CKEditor 5 output.
 import type { Episode } from "./EpisodeCase";
-import e from "./episode.module.css";
-import d from "./demos.module.css";
-import { useState } from "react";
-
-const BASE = `body{margin:0;padding:16px;font:14px/1.6 -apple-system,'Apple SD Gothic Neo',sans-serif;color:#222}h2{font-size:17px;margin:0 0 8px}`;
-
-const REPORT = `<h2>주간 운동 처방 (예시)</h2>
-<p>이번 주는 <mark class="marker-yellow">하체 가동성</mark>을 먼저 회복하고, 근력 운동은 <mark class="marker-green">주 3회</mark>로 시작합니다.</p>
-<figure class="table"><table class="ck-table-resized" style="width:520px"><colgroup><col style="width:30%"><col style="width:20%"><col style="width:20%"><col style="width:30%"></colgroup>
-<tbody><tr><td>운동</td><td>세트</td><td>횟수</td><td>메모</td></tr>
-<tr><td>힙 브릿지</td><td>3</td><td>15</td><td>허리 들리지 않게</td></tr>
-<tr><td>스쿼트</td><td>3</td><td>12</td><td>무릎 정렬 확인</td></tr></tbody></table></figure>
-<p>아래 영상으로 동작을 확인해 주세요.</p>
-<figure class="media"><div class="iframely-responsive"><div style="background:#e9ecef;display:grid;place-items:center;color:#868e96;font-size:12px">영상 임베드</div></div></figure>
-<p>다음 방문 때 가동 범위를 다시 측정합니다.</p>`;
-
-// the same commonEditorStyle, split by the difference it fixes so each one can be switched on and off
-const RULES: Record<string, string> = {
-  "표 너비": "table .ck-table-resized{ max-width:100%; border: 1px solid #E0E0E0; }\ntable:not(.user-info) { width: 100%; }\n.table{ margin:auto; }",
-  "형광펜": ".marker-yellow{ background-color:#FDFD77; color:inherit; }\n.marker-green{ background-color:#62F962; color:inherit; }",
-  "figure 여백": "figure { margin-inline-start: 0px; margin-inline-end: 0px; }\np {word-wrap: break-word;}",
-  "영상 임베드": ".iframely-responsive { top: 0; left: 0; width: 100%; height: 0; position: relative; padding-bottom: 56.25%; }\n.iframely-responsive>* { top: 0; left: 0; width: 100%; height: 100%; position: absolute; border: 0; }",
-  "노치": "body{ padding-top: calc(16px + 30px); }  /* Safe Area, 데모용 값 */",
-};
-
-function doc(on: string[]) {
-  const css = on.map((k) => RULES[k]).join("\n");
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${BASE}${css}</style></head><body>${REPORT}</body></html>`;
-}
-
-const DIFFS: [string, string, string][] = [
-  ["표 너비", "에디터에서 늘린 520px 그대로라 화면 밖으로 잘려요", "max-width:100% 로 화면 안에 맞춰져요"],
-  ["형광펜", ".marker-* 스타일이 없어 초록 형광펜도 브라우저 기본 노랑으로 보여요", ".marker-* 색을 앱 쪽에서 다시 정의했어요"],
-  ["figure 여백", "브라우저 기본값(좌우 40px)이 들어가 줄이 안 맞아요", "좌우 여백을 0으로 덮었어요"],
-  ["영상 임베드", "비율 박스 스타일이 없어 크기가 제멋대로예요", "16:9 비율 박스로 고정돼요"],
-  ["노치", "제목이 다이내믹 아일랜드 아래로 들어가요", "상단을 Safe Area 만큼 비워요"],
-];
-function Phone({ on, label }: { on: string[]; label: string }) {
-  return (
-    <div className={d.phone}>
-      <div className={d.screen} style={{ overflow: "hidden" }}>
-        <iframe title={label} sandbox="" srcDoc={doc(on)} style={{ height: "100%" }} />
-        <span className={d.island} aria-hidden="true" />
-      </div>
-    </div>
-  );
-}
-
-function WebViewDemo() {
-  const [on, setOn] = useState<string[]>(DIFFS.map(([k]) => k));
-  const toggle = (k: string) => setOn((v) => (v.includes(k) ? v.filter((x) => x !== k) : DIFFS.map(([x]) => x).filter((x) => x === k || v.includes(x))));
-  return (
-    <div className={d.fs}>
-      <p className={d.pbHint}>같은 리포트 HTML 을 회원 앱 WebView 두 대에 띄웠어요. 아래 다섯 줄을 눌러 오른쪽 화면의 스타일을 하나씩 끄고 켜 보세요.</p>
-      <div className={d.pbGrid}>
-        <section>
-          <p className={d.pbTag}>처음 · 앱 기본 CSS만</p>
-          <Phone on={[]} label="처음 WebView" />
-        </section>
-        <section>
-          <p className={d.pbTag} data-after="">고친 뒤 · 켠 규칙 {on.length}/5</p>
-          <Phone on={on} label="고친 WebView" />
-        </section>
-      </div>
-      <ul className={d.fdDiffs}>
-        {DIFFS.map(([k, bad, good]) => (
-          <li key={k}>
-            <button type="button" className={d.fdToggle} aria-pressed={on.includes(k)} onClick={() => toggle(k)}>
-              <b>{k}</b>
-              <span data-bad="">{bad}</span>
-              <span data-off={!on.includes(k) || undefined}>{on.includes(k) ? good : "꺼져 있어요. 오른쪽도 왼쪽처럼 보여요"}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      <pre className={d.fdCode} aria-label="오른쪽 화면에 들어간 스타일">
-        {on.length ? `/* commonEditorStyle 중 켠 규칙 */\n${on.map((k) => RULES[k]).join("\n")}` : "/* 켠 규칙이 없어요. 앱 기본 CSS만 */"}
-      </pre>
-      <p className={d.rbCredit}>리포트 내용은 예시이고, 오른쪽 스타일은 실제 앱 코드(commonEditorStyle)를 그대로 넣었어요. 노치 여백 값은 데모용이에요.</p>
-    </div>
-  );
-}
+import { WebViewDemo } from "./fitdocDemo";
 
 export const fitdoc: Episode = {
   slug: "fitdoc",
@@ -221,7 +140,7 @@ export const fitdoc: Episode = {
         ["2/3, ‘웹뷰 수정’ (824edd6)", "ReportDetailScreen 219줄이 바뀐 커밋이에요. 표와 형광펜, figure 규칙이 더해지고, 운동 상세 화면도 같은 스타일을 쓰게 했어요."],
       ],
     },
-    { t: "p", c: "이렇게 해서 어드민 에디터에서 쓴 표, 형광펜, 영상이 앱에서도 같은 모양으로 보이게 됐어요. 위 데모의 오른쪽 화면이 이 상태예요. 다만 에디터에 기능이 하나 늘면 앱 쪽 스타일도 하나씩 따라 늘려야 하는 구조였어요." },
+    { t: "p", c: "이렇게 해서 어드민 에디터에서 쓴 표, 형광펜, 영상이 앱에서도 같은 모양으로 보이게 됐어요. 위 데모에서 스위치를 모두 켠 화면이 이 상태예요. 다만 에디터에 기능이 하나 늘면 앱 쪽 스타일도 하나씩 따라 늘려야 하는 구조였어요." },
     { t: "p", c: "어드민 쪽 에디터로 쓴 내용을 앱이 WebView 로 보여 주는 구조였어요. 시기는 달랐지만 양쪽을 다 만들었기 때문에, 웹에서 멀쩡한 표가 앱에서 깨지는 문제를 양쪽 코드를 다 보며 고칠 수 있었어요." },
     { t: "h2", c: "같은 달, 구독 결제" },
     { t: "p", c: "FitDoc 은 두 시기로 나뉘어요. 2022년 가을부터는 고객 앱을, 2023년 여름부터는 B2B 어드민 세 개를 만들었어요. 저장소 네 곳 모두 커밋의 거의 전부가 제 것이에요. 고객 앱 커밋은 2023년 1월에 가장 많고, 노션에 쌓인 QA 이슈를 하나씩 닫은 기록이에요. 그 끝에 2월 10일부터 14일까지 인앱 구독 결제 하나로 이어진 커밋 아홉 개가 있어요." },

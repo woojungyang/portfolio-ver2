@@ -10,12 +10,13 @@
 // screen redesigned three times), 4170f679fa (work queue), aad102a26d · 467f886a08 · 48d6f5af2f · 507352fc38 (wizards to
 // one sheet), f3c3b3fd35 (detail drawer to one column), 9496a97e3c (operator wording), 77 "관리자 UI 규칙" commits on
 // 2026-11-18, ea87414199 (permission buttons), be08388469 (persona review), cf669d931b · bdddb66ba3 (proxy booking),
+// a64ff3c1b0 · 5818266e27 · 00e339effd (the proxy-booking blocker guidance, rebuilt in adminProxy.tsx),
 // ff9f2de4ec … d9a82f7301 + 136523a0c3 (UX review and the partial rollback).
 // The product/client name, hotel names, contract and reservation ids, hosts, API codes and people are left out. Demo room numbers are illustrative.
 import { useState } from "react";
-import type { ReactNode } from "react";
 import type { Episode } from "./EpisodeCase";
 import d from "./demos.module.css";
+import { ProxyBookingDemo } from "./adminProxy";
 
 /* Demo 0: the work-queue counters before and after the redesign (real counts from the commit, 39 contracts) */
 type Stage = "pay" | "ready" | "grant" | "done";
@@ -107,151 +108,6 @@ function QueueDemo() {
 }
 
 
-/* Demo 2: the room picker in proxy booking, before and after side by side. Before, it was just locked; after, it says what to do first.
-   The messages are the shipped Korean strings from be08388469. */
-const LOCK = (
-  <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
-    <rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor" />
-    <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" strokeWidth="1.6" />
-  </svg>
-);
-type Member = "none" | "linked" | "loading" | "ready" | "picked";
-/* real strings: be08388469 (room lock reasons), reservation-list create (no member link) */
-const WHY = {
-  contract: "계약을 고르고 확인한 뒤 객실 선택 가능",
-  member: "예약 계정 확인 후 객실 선택 가능",
-  stay: "투숙 기간을 선택해야 객실 선택 가능",
-};
-function Field({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
-  return (
-    <div className={d.pbRow}>
-      <span className={d.pbLabel}>{label}</span>
-      {children}
-      {hint && <p className={d.pbHelp}>{hint}</p>}
-    </div>
-  );
-}
-function BeforeDrawer() {
-  const [contract, setContract] = useState(false);
-  const [peek, setPeek] = useState(false);
-  return (
-    <div className={d.pbDrawer} data-ui="">
-      <p className={d.pbHead}>대리예약 등록</p>
-      <Field label="수분양자"><div className={d.pbField} data-filled="">수분양자 A · 1203호</div></Field>
-      <Field label="계약">
-        <button type="button" className={d.pbField} data-filled={contract || undefined} onClick={() => setContract(!contract)}>
-          <span>{contract ? "별장형 · 2026 계약" : "계약 선택"}</span>
-        </button>
-      </Field>
-      <Field label="예약 계정">
-        <button type="button" className={d.pbField} onClick={() => setPeek(!peek)}><span>계정 선택</span><i aria-hidden="true">▾</i></button>
-        {peek && <div className={d.pbMenu}>선택할 수 있는 계정이 없습니다</div>}
-      </Field>
-      <Field label="투숙 기간"><div className={d.pbField}><span>날짜 선택</span></div></Field>
-      <Field label="객실"><div className={d.pbField} data-locked=""><span className={d.pbMute}>객실 선택</span></div></Field>
-      <button type="button" className={d.pbSubmit} disabled>등록</button>
-    </div>
-  );
-}
-function AfterDrawer({ onAway }: { onAway: (v: boolean) => void }) {
-  const [contract, setContract] = useState(false);
-  const [member, setMember] = useState<Member>("none");
-  const [away, setAway] = useState(false);
-  const [stay, setStay] = useState(false);
-  const [room, setRoom] = useState(false);
-  const [done, setDone] = useState(false);
-  const memberOk = member === "picked";
-  const next = !contract ? "contract" : !memberOk ? "member" : !stay ? "stay" : !room ? "room" : "";
-  const go = (v: boolean) => { setAway(v); onAway(v); };
-  const refresh = () => { setMember("loading"); setTimeout(() => setMember("ready"), 600); };
-  const reset = () => { setContract(false); setMember("none"); setStay(false); setRoom(false); setDone(false); go(false); };
-  return (
-    <div className={d.pbStage}>
-      <div className={d.pbDrawer} data-ui="" aria-hidden={away || undefined}>
-        <p className={d.pbHead}>대리예약 등록 <button type="button" className={d.pbReset} onClick={reset}>처음부터</button></p>
-        <Field label="수분양자"><div className={d.pbField} data-filled="">수분양자 A · 1203호</div></Field>
-        <Field label="계약" hint="회원이 연결된 수분양자의 계약만 표시 · 잔여 숙박권이 없는 계약은 선택 불가(숙박권 관리에서 지급) · 회원 미연결 계약은 수분양자 상세에서 회원 연결 후 표시">
-          <button type="button" className={d.pbField} data-filled={contract || undefined} data-next={next === "contract" || undefined} onClick={() => setContract(!contract)}>
-            <span>{contract ? "별장형 · 2026 계약" : "계약 선택"}</span>{next === "contract" && <b>다음</b>}
-          </button>
-        </Field>
-        <Field label="예약 계정" hint={member === "picked" ? undefined : "예약 계정은 수분양자 상세의 ‘회원 연결’에서 이어 둔 부킹 회원이에요. 회원 연결과 완납 확인이 끝나야 예약 자격이 생겨요."}>
-          {member === "picked" ? (
-            <button type="button" className={d.pbField} data-filled="" onClick={() => setMember("ready")}><span>회원 A · 수분양자 A 본인</span><i aria-hidden="true">×</i></button>
-          ) : member === "ready" ? (
-            <button type="button" className={d.pbField} data-next={next === "member" || undefined} onClick={() => setMember("picked")}><span>회원 A · 수분양자 A 본인 (선택)</span>{next === "member" && <b>다음</b>}</button>
-          ) : (
-            <div className={d.pbBlock} data-next={next === "member" || undefined}>
-              {member === "none" ? (
-                <>
-                  <p>연결된 회원이 없어요. 수분양자 화면에서 회원 연결부터 해 주세요</p>
-                  <button type="button" onClick={() => go(true)}>수분양자 화면 열기 ↗</button>
-                </>
-              ) : (
-                <>
-                  <p>{member === "loading" ? "계정을 다시 불러오는 중…" : "다른 화면에서 바꿨다면 새로고침으로 불러와요. 위에 입력한 내용은 그대로예요."}</p>
-                  <button type="button" onClick={refresh} disabled={member === "loading"}>↻ 새로고침</button>
-                </>
-              )}
-            </div>
-          )}
-        </Field>
-        <Field label="투숙 기간">
-          <button type="button" className={d.pbField} data-filled={stay || undefined} data-next={next === "stay" || undefined} onClick={() => setStay(!stay)}>
-            <span>{stay ? "1월 12일 – 14일 · 2박" : "날짜 선택"}</span>{next === "stay" && <b>다음</b>}
-          </button>
-        </Field>
-        <Field label="객실" hint={next === "contract" || next === "member" || next === "stay" ? "객실은 계약 자격, 숙박권, 날짜별 한도, 객실 재고를 모두 통과한 것만 보여 줘요. 그래서 앞 칸이 다 채워져야 열려요." : undefined}>
-          {next === "contract" || next === "member" || next === "stay" ? (
-            <div className={d.pbField} data-locked=""><span className={d.pbWhy}>{LOCK}{WHY[next]}</span></div>
-          ) : (
-            <button type="button" className={d.pbField} data-filled={room || undefined} data-next={next === "room" || undefined} onClick={() => setRoom(!room)}>
-              <span>{room ? "1201호 · 오션뷰" : "객실 선택"}</span>{next === "room" && <b>다음</b>}
-            </button>
-          )}
-        </Field>
-        <button type="button" className={d.pbSubmit} disabled={!!next} onClick={() => setDone(true)}>{done ? "예약을 등록했어요" : "등록"}</button>
-      </div>
-      <div className={d.pbAway} data-open={away || undefined} data-ui="" aria-hidden={!away || undefined}>
-        <p className={d.pbHead}>수분양자 상세 · 수분양자 A</p>
-        <p className={d.pbLabel}>회원 연결</p>
-        <div className={d.pbField} data-filled={member !== "none" || undefined}>
-          <span>{member === "none" ? "연결된 회원 없음" : "회원 A · 본인 · 연결됨"}</span>
-        </div>
-        <button type="button" className={d.pbSubmit} disabled={member !== "none"} onClick={() => setMember("linked")}>
-          {member === "none" ? "회원 연결" : "연결했어요"}
-        </button>
-        <button type="button" className={d.pbBack} onClick={() => go(false)}>← 대리예약으로 돌아가기</button>
-      </div>
-    </div>
-  );
-}
-function RoomLockDemo() {
-  const [away, setAway] = useState(false);
-  return (
-    <div className={d.fs}>
-      <p className={d.pbHint}>오른쪽 화면에서 계약을 고른 뒤 <b>예약 계정</b>에서 막혀 보세요. 다른 화면에 다녀와서 이어서 끝까지 등록할 수 있어요.</p>
-      <div className={d.pbGrid}>
-        <section>
-          <p className={d.pbTag}>이전</p>
-          <BeforeDrawer />
-          <p className={d.pbNote} data-bad="">칸마다 무엇에 엮여 있는지 적혀 있지 않아요. 계정 칸을 열어도 ‘없습니다’뿐이라, 메뉴 구조를 모르는 직원은 왜 막혔는지 알 수 없어요.</p>
-        </section>
-        <section>
-          <p className={d.pbTag} data-after="">페르소나 리뷰 뒤</p>
-          <AfterDrawer onAway={setAway} />
-          <p className={d.pbNote}>{away ? "회원을 연결하고 돌아가 보세요. 대리예약 화면은 입력한 그대로 남아 있어요." : "칸마다 어느 메뉴와 엮여 있는지 사유를 적고, 막히면 갈 곳을 알려 줘요. 돌아오면 새로고침으로 이어서 진행해요."}</p>
-        </section>
-      </div>
-      <Metrics
-        rows={[
-          ["막힌 이유가 적힌 칸", "0칸", "3칸", "계약, 예약 계정, 객실. 객실 칸은 아직 안 한 일 중 가장 앞의 것 하나만 보여 줘요."],
-          ["막혔을 때 풀러 가는 버튼", "없음", "1개", "예약 계정이 없으면 수분양자 화면으로 바로 가요. 이 화면에서는 풀 수 없는 막힘이라서요."],        ]}
-      />
-    </div>
-  );
-}
-
 /* Demo 3: the words, on the screens they lived on. Left strings shipped before 9496a97e3c / be08388469, right after.
    "need" = what a hotel employee had to already know to read the left word; "tells" = what the right word says by itself. */
 const TERMS: { before: string; after: string; need: string; tells: string }[] = [
@@ -324,7 +180,7 @@ export const admin: Episode = {
   name: "호텔 부킹엔진 · 수분양 관리",
   period: "2026.09 – 2026.12",
   title: ["매뉴얼 없이 쓰게 하려고", "같은 화면을 여러 번 고쳤어요"],
-  crew: "운영 어드민 저장소 23명 · 기획, 디자인, 백엔드와 함께",
+  crew: "운영 어드민 저장소 23명 · 기획, 백엔드와 함께",
   share: "수분양 98% · 부킹 모듈 81% · 부킹 관리자 91%",
   stack: ["React", "TypeScript", "TanStack Query", "사내 디자인 시스템", "i18n 4개 언어"],
   intro: [
@@ -341,8 +197,10 @@ export const admin: Episode = {
       t: "p",
       c: "9월에는 따로 떨어져 있던 부킹엔진 관리자를 운영 어드민 안의 모듈로 옮기면서 디자인 시스템 위에서 다시 짰고, 10월 말에는 같은 어드민에 수분양 모듈을 새로 세웠어요. 수분양의 첫 커밋에는 코드보다 기획 입력이 먼저 들어 있어요. 기획 문서의 메뉴 구조도를 기준으로 화면을 나누고, 상세 화면의 탭 순서도 구조도와 하나씩 맞췄어요. 11월에는 기획 프로토타입의 메뉴 53개를 하나씩 대조해, 빠져 있던 명의 변경, 예약 현황, 자료 이관, 운영사 관리를 메뉴로 세웠어요. 아직 서버가 없는 메뉴에는 ‘(예정)’을 붙여 어디까지 쓸 수 있는지 메뉴에서 바로 보이게 했고요.",
     },
+    { t: "h2", c: "화면 디자인은 따로 없었어요" },
+    { t: "p", c: "수분양 쪽에서 받은 건 기능을 확인하는 단순한 프로토타입이 전부였어요. 디자인팀이 없어서 화면 시안이 따로 나오지 않았어요. 주어진 디자인 시스템의 부품으로 어떤 화면에 무엇을 어떤 순서로 놓을지를 제가 정해야 했고, 기능을 만드는 일과 화면을 다듬는 일을 같이 했어요." },
     { t: "h2", c: "기능은 다 있는데, 어렵다고 했어요" },
-    { t: "p", c: "이 호텔은 신사업을 가장 먼저 들여 쓰기로 한 첫 고객사였어요. 엑셀로 일하던 사람들에게 메뉴 53개짜리 시스템은 어렵게 받아들여졌어요. 기능을 더 넣는다고 풀릴 문제가 아니었어요. 그래서 페르소나를 먼저 세웠어요. 관리자 화면을 오래 붙잡고 쓰는 사람은 사무실 직원들이에요. 예약과 요금을 다루는 프런트 직원, 계약과 숙박권을 다루는 수분양 담당자 두 사람을 세워 두고, 그 사람들이 어디서 멈추는지를 따라가며 화면을 고치기로 했어요." },
+    { t: "p", c: "이 호텔은 신사업을 가장 먼저 들여 쓰기로 한 첫 고객사였어요. 엑셀로 일하던 사람들에게 메뉴 53개짜리 시스템은 어렵게 받아들여졌어요. 기능을 더 넣는다고 풀릴 문제가 아니었어요. 화면을 정하는 사람이 저였으니, 쓰는 사람이 화면을 보다가 ‘왜?’라고 묻게 되는 곳을 없애는 것도 제 일이었어요. 그래서 페르소나를 먼저 세웠어요. 관리자 화면을 오래 붙잡고 쓰는 사람은 사무실 직원들이에요. 예약과 요금을 다루는 프런트 직원, 계약과 숙박권을 다루는 수분양 담당자 두 사람을 세워 두고, 그 사람들이 어디서 멈추는지를 따라가며 화면을 고치기로 했어요." },
     { t: "act", n: 2, title: "쓰는 사람이 읽는 단위로 화면을 다시 나눴어요", log: "요금과 재고는 기간으로, 처리 현황은 단계로, 위자드는 한 장으로, 개발자 말은 운영자 말로." },
     { t: "h2", c: "같은 화면을 이틀 동안 세 번" },
     {
@@ -402,25 +260,35 @@ export const admin: Episode = {
       t: "p",
       c: "권한 없는 버튼도 같은 주에 다시 정했어요. 11월 21일에는 누를 수 없는 버튼을 숨기기로 정했는데, 사흘 뒤 현장에서 권한 없는 계정으로 등록 창을 다 채운 직원이 ‘등록 버튼이 어디 갔지?’ 하고 멈췄어요. 숨긴 버튼은 ‘이 기능이 없다’로 읽혀요. 그날 바로 숨김을 거두고, 버튼은 늘 보여 주되 누르면 ‘○○ 권한 없음’과 ‘관리자에게 ○○ 권한 요청’을 띄우게 바꿨어요. 부킹과 수분양 두 모듈을 한꺼번에요.",
     },
-    { t: "p", c: "막힌 대리예약과 숨긴 버튼은 같은 문제였어요. 안 되는 이유를 화면이 말해 주지 않았어요. 화면 하나씩 고쳐서는 끝나지 않는 문제라, 12월에는 전체를 처음부터 다시 따라가기로 했어요." },
-    { t: "act", n: 4, title: "잠긴 이유를 다음 할 일로 바꿨어요", log: "12월 페르소나 리뷰에서, 막힌 칸마다 이유와 갈 곳을 적었어요." },
-    { t: "h2", c: "12월, 두 페르소나로 처음부터 다시" },
-    {
-      t: "p",
-      c: "12월에는 부킹과 수분양 화면 전체를 두 페르소나의 눈으로 처음부터 다시 따라갔어요. 프런트 직원은 요금을 고치고 대리예약을 잡는 길을, 수분양 담당자는 숙박권을 주고 명의 변경을 확정하는 길을 따라가며 손이 멈추는 곳을 찾았어요. 가장 많이 걸린 곳은 버튼이 눌리지 않는데 그 이유가 화면에 없는 곳이었고, 대리예약이 대표적이었어요.",
-    },
+    { t: "p", c: "막힌 대리예약과 숨긴 버튼은 같은 문제였어요. 안 되는 이유를 화면이 말해 주지 않았어요. 그 이유를 어디에, 몇 번 말해야 하는지는 예약 계정 칸 하나를 여러 번 고치면서 정해졌어요." },
+    { t: "act", n: 4, title: "잠긴 이유를 다음 할 일로 바꿨어요", log: "같은 막힘의 안내를 11월에 두 번, 12월 페르소나 리뷰에서 한 번 더 고쳤어요." },
+    { t: "h2", c: "예약 한 건이 다섯 메뉴에 걸려 있어요" },
     {
       t: "p",
       c: "기획 가이드에 적힌 대리예약은 수분양자 목록에서 고객의 계약을 고르고 예약을 시작하는 흐름이에요. 직원이 대신 접수해도 계약 자격, 숙박권, 날짜별 한도, 객실 재고 검사는 고객이 직접 예약할 때와 똑같이 적용돼요. 그리고 예약 자격은 수분양자를 등록했다고 생기지 않아요. 수분양자 상세에서 회원을 연결하고 완납이 확인돼야 켜져요. 예약 한 건이 수분양자, 계약, 숙박권 관리, 이용 정책, 객실 재고까지 다섯 메뉴의 상태에 걸려 있는 셈이에요. 설계로는 당연한 연결이지만, 이 구조를 모르는 호텔 직원에게는 ‘이게 왜 안 되지?’라는 물음만 남아요.",
     },
-    { t: "demo", wide: true, el: <RoomLockDemo /> },
     {
       t: "p",
-      c: "그래서 칸마다 어느 메뉴의 값을 가져오는지 적었어요. 계약 칸 아래에는 회원이 연결된 수분양자의 계약만 보이고, 숙박권이 남지 않은 계약은 숙박권 관리에서 지급해야 고를 수 있다고 써 두었어요. 잠긴 객실 칸에는 아직 안 한 일 중 가장 앞의 것 하나만 보여 줘요. 이유를 한꺼번에 늘어놓으면 직원은 그걸 다시 순서대로 읽어야 하니까요.",
+      c: "예약 계정 칸이 그런 자리였어요. 회원이 연결되지 않은 수분양자의 계약을 고르면 이 칸이 꺼져요. 11월 20일의 화면에는 ‘연결된 회원 없음’ 한마디뿐이었어요. 왜 없는지도, 어디서 연결하는지도 화면에 없었어요. 아래는 그 칸이 커밋마다 어떻게 바뀌었는지예요.",
+    },
+    { t: "demo", wide: true, el: <ProxyBookingDemo /> },
+    { t: "h2", c: "세 군데에서 말하던 것을 한 군데로" },
+    {
+      t: "p",
+      c: "같은 날 칸 아래에 사유 한 줄을 적고, 칸 옆에 그 수분양자의 화면을 여는 단추를 붙이고, 같은 내용을 토스트로도 띄웠어요. 다음 날 다시 보니 같은 문장이 화면 세 군데에 나오고 있었어요. 그래서 토스트와 칸 옆 단추, 칸 아래 빨간 줄을 지우고 등록 단추 바로 위의 안내 바 하나로 모았어요. 원인이 된 칸에는 빨간 테두리만 남겼어요. 막힘이 여러 개여도 바는 한 번에 하나만 보여 줘요. 위쪽 칸의 막힘부터 보여 주고, 그게 풀리면 다음 것으로 넘어가요.",
     },
     {
       t: "p",
-      c: "예약 계정처럼 이 화면에서 풀 수 없는 막힘에는, 해결하는 화면으로 가는 버튼을 붙였어요. 수분양자 화면에서 회원을 연결하고 돌아와 새로고침하면, 입력해 둔 값은 그대로 남고 이어서 등록할 수 있어요. 처음부터 다시 입력하지 않아도 되게요.",
+      c: "안내 바의 단추는 그 수분양자의 화면을 새 탭으로 열어요. 예약 등록 창은 입력한 그대로 남아 있고, 다녀오면 같은 자리의 단추가 새로고침으로 바뀌어요. 아직 처리가 안 됐으면 미반영이라고 알려 주고, 됐으면 ‘반영 완료’를 띄운 뒤 이어서 입력하게 해요. 이 화면에서는 풀 수 없는 막힘이어도 처음부터 다시 입력하지 않아도 되게요.",
+    },
+    { t: "h2", c: "12월, 두 페르소나로 처음부터 다시" },
+    {
+      t: "p",
+      c: "12월에는 부킹과 수분양 화면 전체를 두 페르소나의 눈으로 처음부터 다시 따라갔어요. 프런트 직원은 요금을 고치고 대리예약을 잡는 길을, 수분양 담당자는 숙박권을 주고 명의 변경을 확정하는 길을 따라가며 손이 멈추는 곳을 찾았어요. 대리예약에서는 객실 칸이 남아 있었어요. 안내 바는 예약 계정이 왜 막혔는지를 말해 주지만, 그 아래 객실 칸이 왜 꺼져 있는지는 말하지 않았어요.",
+    },
+    {
+      t: "p",
+      c: "그래서 잠긴 객실 칸 아래에 무엇을 먼저 해야 열리는지 한 줄을 적었어요. 수분양자 선택, 계약 확인, 예약 계정 확인, 투숙 기간 선택 가운데 아직 안 된 가장 앞 단계 하나만 보여 줘요. 그 단계가 풀리면 문장도 다음 할 일로 바뀌어요. 4개 언어 문구를 함께 넣었어요.",
     },
     {
       t: "p",
@@ -436,6 +304,7 @@ export const admin: Episode = {
         ["커밋 4170f679fa (2026-11-09)", "처리 현황 4단계 재설계 · 실데이터 39건 대조 · 권리 부여 단계 추가"],
         ["커밋 aad102a26d · 467f886a08 · 48d6f5af2f · 507352fc38 (11-16)", "등록 위자드 네 개 → 한 장"],
         ["커밋 f3c3b3fd35 (2026-11-09)", "예약과 결제 상세 창 한 줄로 · 옵션표 9칸 → 6칸"],
+        ["커밋 a64ff3c1b0 · 5818266e27 (11-20) → 00e339effd (11-21)", "대리예약 막힘 안내 · 빈 칸 → 사유와 이동 단추와 토스트 → 등록 단추 위 안내 바 하나"],
         ["커밋 be08388469 (2026-12-09)", "페르소나 UX 리뷰 반영 · 객실 잠김 원인 · 판매 불가 사유 · 재고 범례 · 넘어온 필터 안내 · 명의 변경 달라진 항목"],
         ["커밋 9496a97e3c (11-16) · ‘관리자 UI 규칙’ 커밋 77건 (11-18)", "운영자 말로 문구 정리(4개 언어) · 목록 화면 틀 통일"],
         ["커밋 9a91be978f · 765c059420 · cf669d931b · 0e6ccb0949 → bdddb66ba3 (11-20 – 24)", "대리예약 계약 먼저 · 한도 미리 계산과 견적 · 막힘 사유 한 줄씩 · 시즌 안내 → 간트"],

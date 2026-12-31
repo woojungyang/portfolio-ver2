@@ -127,7 +127,7 @@ function CacheDemo() {
             <div key={i} data-stale={(stale && x.stale) || undefined} data-hit={x.hit || undefined}>
               {x.k}
               <br />
-              <span style={{ color: "#8b95a1" }}>{x.note}</span>
+              <span style={{ color: "var(--d-mute)" }}>{x.note}</span>
             </div>
           ))}
         </div>

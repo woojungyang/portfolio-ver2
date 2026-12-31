@@ -1,0 +1,1295 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<script>(function(){var q=new URLSearchParams(location.search),d=document.documentElement.dataset;d.theme=q.get("theme")||"navy";if(q.get("embed")==="1")d.embed="1"})()</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>호텔 모바일 체크인 (프로토타입)</title>
+<meta name="robots" content="noindex, nofollow, noarchive, noai, noimageai">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Railify Train Booking App UI Kit — light theme.
+   Every colour below was sampled from the kit with a canvas script (railify-crops/*.png, crop px coords);
+   "derived" = the kit does not draw it, built from the sampled ones.
+   Naming: --color-{bg|fg|border|icon}-{role}[-{emphasis}][-{state}] (same scheme as the backoffice). */
+:root{
+  /* bg */
+  --color-bg-default:#FFFFFF;            /* card fill · s15-c3-r2 (60,830) */
+  --color-bg-subtle:#F6F6F6;             /* grey page · s15-c3-r2 (8,700), s15-c2-r4 */
+  --color-bg-muted:#FBFBFB;              /* PIN box + keypad panel · s27-c2-r4 (35,390) */
+  --color-bg-neutral:#E0E0E1;            /* sheet handle · s18-c4-r3 (190,572) */
+  --color-bg-brand:#235DFF;              /* app bar, primary button · s15-c4-r2 (150,50), s27-c2-r4 Confirm */
+  --color-bg-brand-disabled:#1C4ACC;     /* disabled primary · s27-c4-r4 "Sign in" (60,835) */
+  --color-bg-brand-highlight:#3D70FF;    /* success circle light side · s15-c2-r2 (160,250) */
+  --color-bg-brand-muted:#769BFF;        /* success burst dots · s15-c2-r2 (143,193) */
+  --color-bg-brand-subtle:#EAF0FF;       /* tint button, icon circle, active PIN box · s15-c2-r2 (100,700), s23-c4-r2 (32,155) */
+  --color-bg-on-brand-subtle:#6391FF;    /* progress track on app bar · s27-c2-r2 (250,86) */
+  --color-bg-info-subtle:#E5EAF6;        /* info note · s18-c2-r2 (120,690) */
+  --color-bg-success:#4CDBA8;            /* "Paid" status outline · s15-c3-r2 (343,979) */
+  --color-bg-success-subtle:#EDFBF6;     /* derived: success tint */
+  --color-bg-danger:#F4524D;             /* minus amount red · s23-c4-r2 (295,160) */
+  --color-bg-danger-subtle:#FEEEED;      /* derived: danger tint */
+  --color-bg-warning:#FBA82F;            /* voucher icon orange · s15-c4-r1 (28,560) */
+  --color-bg-warning-subtle:#FFF6EA;     /* derived: warning tint */
+  --color-bg-overlay:rgb(8 17 28 / .6);  /* scrim · solved from s16-c3-r3 over white #6B7077 and over brand #132F77 */
+  --color-bg-inverse:#212020;            /* derived: toast = fg-default */
+  --color-bg-device:#000000;             /* derived: dynamic island (s4 device mock-ups) */
+  /* fg */
+  --color-fg-default:#212020;            /* heading + body · s27-c4-r4 "Welcome back" (30,150) */
+  --color-fg-secondary:#393838;          /* value / caption · s15-c3-r2 (330,800) */
+  --color-fg-muted:#5E5E5F;              /* kv label · s15-c3-r2 "Price (Adult x 1)" (48,800) */
+  --color-fg-subtle:#6B7077;             /* date line, section header · s23-c4-r2 (88,262), s23-c4-r5 */
+  --color-fg-disabled:#9A9A9B;           /* inactive tab · s18-c4-r4 (170,150) */
+  --color-fg-placeholder:#BABABC;        /* placeholder · s27-c4-r4 (28,315) */
+  --color-fg-brand:#235DFF;              /* time, link, success title · s15-c3-r2 (48,636) */
+  --color-fg-on-brand:#FFFFFF;           /* app bar title */
+  --color-fg-info:#4274FF;               /* info note text · s18-c2-r2 (64,690) */
+  --color-fg-success:#4CDBA8;            /* "Paid" text · s15-c3-r2 */
+  --color-fg-danger:#F4524D;             /* s23-c4-r2 */
+  /* border */
+  --color-border-default:#F0F0F0;        /* card / option-card border, card divider · s15-c3-r2 (28,560) */
+  --color-border-subtle:#F5F5F5;         /* bottom bar top line, PIN box · s27-c4-r4 (100,797) */
+  --color-border-strong:#DDDEDF;         /* ticket tear dash · s15-c4-r2 (80,535) */
+  --color-border-input:#BABABC;          /* empty underline field · s27-c4-r4 (200,349) */
+  --color-border-brand:#235DFF;          /* filled/focused underline, checkbox, radio · s27-c1-r5 (200,348) */
+  --color-border-danger:#F4524D;         /* derived: error underline */
+  --color-border-on-brand:#6391FF;       /* lang pill on app bar = progress-track colour */
+  --color-border-input-hover:#6B7077;    /* derived: hovered empty underline = fg-subtle */
+  --color-border-disabled:#DDDEDF;       /* derived: disabled underline (dashed) = border-strong */
+  --color-bg-disabled:#F6F6F6;           /* derived: disabled control fill = bg-subtle */
+  --color-icon-clear:#BABABC;            /* derived: clear (x) disc = placeholder grey */
+  /* device mock-up (PC only, theme-independent titanium) */
+  --color-device-band-hi:#E9E9EB; --color-device-band:#B9B9BC; --color-device-band-lo:#7E7E82;
+  --color-device-bezel:#050505; --color-device-button:#A6A6AA;
+  --shadow-device:0 1px 2px rgb(8 17 28 / .10),0 10px 20px -6px rgb(8 17 28 / .14),0 34px 64px -18px rgb(8 17 28 / .26),0 70px 120px -50px rgb(8 17 28 / .30);
+  /* icon */
+  --color-icon-default:#212020;
+  --color-icon-muted:#6B7077;            /* chevron · s23-c4-r2 (380,160) */
+  --color-icon-brand:#235DFF;
+  --color-icon-on-brand:#FFFFFF;
+  --color-icon-success:#4CDBA8;
+  --color-icon-danger:#F4524D;
+  --color-icon-warning:#FBA82F;
+  --color-icon-info:#4274FF;
+  /* elevation (kit cards are flat; only floating layers cast) */
+  --shadow-float:0 12px 32px rgb(8 17 28 / .14);
+  --shadow-ticket:0 10px 30px rgb(8 17 28 / .18);
+  /* type: Urbanist (kit's Google font) + Noto Sans KR for Hangul */
+  --sans:"Urbanist","Noto Sans KR",system-ui,sans-serif;
+  /* motion */
+  --ease:cubic-bezier(.4,0,.2,1); --ease-out:cubic-bezier(0,0,.2,1); --ease-in:cubic-bezier(.4,0,1,1);
+  --dur-1:150ms; --dur-2:220ms; --dur-3:300ms; --dur-4:420ms;
+  --ease-spring:cubic-bezier(.34,1.56,.64,1);
+  /* shape (kit, at 390 px) */
+  --r-btn:10px; --r-card:12px; --r-sheet:24px; --r-modal:20px;
+  --gx:24px;
+}
+/* ---------- color themes: same token names, brand values swapped ---------- */
+html[data-theme="navy"]{
+  --color-bg-brand:#1B2A4A; --color-bg-brand-disabled:#101A30; --color-bg-brand-highlight:#2C3E66; --color-bg-brand-muted:#8A97B3;
+  --color-bg-brand-subtle:#EDF0F5; --color-bg-on-brand-subtle:#3A4B70; --color-bg-info-subtle:#EDF0F5;
+  --color-fg-brand:#1B2A4A; --color-fg-info:#2C3E66;
+  --color-border-brand:#1B2A4A; --color-border-on-brand:#3A4B70;
+  --color-icon-brand:#1B2A4A; --color-icon-info:#2C3E66;
+}
+html[data-theme="mono"]{
+  --color-bg-brand:#111111; --color-bg-brand-disabled:#000000; --color-bg-brand-highlight:#2B2B2B; --color-bg-brand-muted:#A3A3A3;
+  --color-bg-brand-subtle:#F2F2F2; --color-bg-on-brand-subtle:#3A3A3A; --color-bg-info-subtle:#F2F2F2;
+  --color-fg-brand:#111111; --color-fg-info:#333333;
+  --color-border-brand:#111111; --color-border-on-brand:#3A3A3A;
+  --color-icon-brand:#111111; --color-icon-info:#333333;
+}
+:root{--_sbh:54px;--_bot:34px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--color-bg-default);color:var(--color-fg-default);font:400 14px/1.45 var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer;letter-spacing:inherit}
+input{font:inherit;color:inherit;letter-spacing:inherit}
+h1,h2,h3,p{margin:0}
+svg.i{width:24px;height:24px;flex:none;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+svg.i20{width:20px;height:20px;flex:none;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+svg.i18{width:18px;height:18px;flex:none;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- device mock-up (PC): iPhone 15/16 Pro proportions, all CSS ----------
+   screen 390x844 r47 · black bezel 9 (r56) · titanium band 3 (r59) · buttons on the band */
+.stage{position:relative;height:100%;display:grid;place-items:center}
+.device{position:relative;padding:12px;border-radius:59px;
+  background:
+    linear-gradient(180deg,rgb(255 255 255 / .35),transparent 6%,transparent 94%,rgb(0 0 0 / .18)),
+    linear-gradient(90deg,var(--color-device-band-lo),var(--color-device-band-hi) 1.4%,var(--color-device-band) 3%,var(--color-device-band) 30%,var(--color-device-band-hi) 50%,var(--color-device-band) 70%,var(--color-device-band) 97%,var(--color-device-band-hi) 98.6%,var(--color-device-band-lo));
+  box-shadow:inset 0 0 0 1px rgb(255 255 255 / .45),inset 0 0 0 2px rgb(0 0 0 / .12),var(--shadow-device)}
+.device::before{content:"";position:absolute;inset:3px;border-radius:56px;background:var(--color-device-bezel);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .06)}
+.dbtn{position:absolute;width:4px;border-radius:2px;
+  background:linear-gradient(90deg,var(--color-device-band-lo),var(--color-device-band-hi) 45%,var(--color-device-button));box-shadow:0 1px 2px rgb(0 0 0 / .25)}
+.dbtn.l{left:-3px;border-radius:2px 0 0 2px}
+.dbtn.r{right:-3px;border-radius:0 2px 2px 0;background:linear-gradient(270deg,var(--color-device-band-lo),var(--color-device-band-hi) 45%,var(--color-device-button))}
+.dbtn.action{top:162px;height:32px}
+.dbtn.volup{top:232px;height:62px}
+.dbtn.voldn{top:308px;height:62px}
+.dbtn.power{top:262px;height:100px}
+.phone{position:relative;width:390px;height:844px;border-radius:47px;background:var(--color-bg-default);overflow:clip;isolation:isolate}
+.statusbar{position:absolute;top:0;left:0;right:0;height:54px;z-index:60;display:flex;align-items:center;justify-content:space-between;padding:6px 34px 0 52px;pointer-events:none;font:600 16px/1 var(--sans);color:var(--color-fg-on-brand);transition:color var(--dur-2) var(--ease)}
+.sb-icons{display:flex;gap:6px;align-items:center}
+.island{position:absolute;top:11px;left:50%;width:125px;height:37px;margin-left:-62.5px;border-radius:19px;background:var(--color-bg-device);z-index:61}
+.island::after{content:"";position:absolute;right:13px;top:50%;width:11px;height:11px;margin-top:-5.5px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#2b3a5a 0 18%,#0d1220 40%,#05070c 70%);box-shadow:0 0 0 1.5px #0b0b0d}
+.home-ind{position:absolute;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--color-fg-default);z-index:70;pointer-events:none}
+
+/* ---------- screens ---------- */
+.viewport{position:absolute;inset:0;overflow:clip}
+.scr{position:absolute;inset:0;display:none;flex-direction:column;background:var(--color-bg-default)}
+.scr.on{display:flex}
+.scr.grey{background:var(--color-bg-subtle)}
+.scr.blue{background:var(--color-bg-brand)}
+/* app bar (s15-c4-r2, s27-c2-r2): solid brand, white centred title, white back arrow */
+.appbar{flex:none;position:relative;z-index:3;background:var(--color-bg-brand);color:var(--color-fg-on-brand);padding-top:var(--_sbh)}
+.ab-row{height:60px;display:grid;grid-template-columns:72px 1fr 72px;align-items:center;padding:0 var(--gx)}
+.ab-t{grid-column:2;text-align:center;font:700 20px/1.2 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ab-row>.ib{grid-column:1;justify-self:start}
+.ab-row>.lang{grid-column:3;justify-self:end}
+.ab-prog{display:flex;justify-content:center;padding:0 0 16px}
+.prog{width:160px;height:4px;border-radius:2px;background:var(--color-bg-on-brand-subtle);overflow:hidden}
+.prog-fill{display:block;height:100%;border-radius:2px;background:var(--color-bg-default)}
+.scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:24px var(--gx) 28px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.bab{flex:none;position:relative;z-index:3;display:grid;gap:12px;padding:16px var(--gx) var(--_bot);background:var(--color-bg-default);border-top:1px solid var(--color-border-subtle)}
+.blue .bab{border-top-color:var(--color-bg-default)}
+
+/* typography (kit scale at 390: 24 / 20 / 17 / 16 / 15 / 14 / 12) */
+.stepcap{font:600 13px/1.4 var(--sans);color:var(--color-fg-brand);margin-bottom:8px}
+.h5{font:700 24px/1.3 var(--sans);letter-spacing:-.01em}
+.h6{font:700 20px/1.35 var(--sans)}
+.sub1{font:700 16px/1.45 var(--sans)}
+.sub2{font:700 15px/1.45 var(--sans)}
+.body1{font:400 16px/1.55 var(--sans)}
+.body2{font:400 14px/1.55 var(--sans)}
+.caption{font:400 12px/1.5 var(--sans)}
+.muted{color:var(--color-fg-muted)}
+.lede{margin-top:10px;font:400 15px/1.6 var(--sans);color:var(--color-fg-default)}
+.mt4{margin-top:4px}.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt20{margin-top:20px}.mt24{margin-top:24px}
+.sec{font:700 17px/1.4 var(--sans);margin:24px 0 12px}
+.divider{height:1px;background:var(--color-border-default);margin:16px 0}
+
+/* ---------- buttons (s27: Confirm / Sign in disabled · s15-c2-r2 tint · s18-c4-r4 outline) ---------- */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:50px;min-width:64px;padding:0 20px;border-radius:var(--r-btn);
+  font:600 15px/1 var(--sans);white-space:nowrap;user-select:none;color:var(--color-fg-brand);
+  transition:background-color var(--dur-1) var(--ease),color var(--dur-1) var(--ease),transform var(--dur-1) var(--ease),opacity var(--dur-1) var(--ease)}
+.btn:active{transform:scale(.98)}
+.btn.fw{width:100%}
+.btn.md{height:44px;padding:0 16px;font-size:14px}
+.btn.contained{background:var(--color-bg-brand);color:var(--color-fg-on-brand)}
+.btn.contained:active{background:var(--color-bg-brand-disabled)}
+.btn.tint{background:var(--color-bg-brand-subtle);color:var(--color-fg-brand)}
+.btn.tint:active{background:var(--color-bg-info-subtle)}
+.btn.outlined{background:var(--color-bg-default);box-shadow:inset 0 0 0 1.5px var(--color-border-brand)}
+.btn.outlined:active,.btn.text:active{background:var(--color-bg-brand-subtle)}
+/* hover only where a real pointer can hover, so taps never leave a sticky hover state */
+@media (hover:hover){
+  .btn.contained:hover{background:var(--color-bg-brand-highlight)}
+  .btn.contained:active{background:var(--color-bg-brand-disabled)}
+  .btn.tint:hover{background:var(--color-bg-info-subtle)}
+  .btn.outlined:hover,.btn.text:hover{background:var(--color-bg-brand-subtle)}
+  .lang:hover{background:var(--color-bg-on-brand-subtle)}
+  .lnk:hover{text-decoration:underline}
+  .idx a:hover{background:var(--color-bg-subtle)}
+  .rowbtn:hover{opacity:.75}
+}
+.btn:disabled{cursor:default;pointer-events:none;transform:none}
+.btn.contained:disabled{background:var(--color-bg-neutral);color:var(--color-fg-disabled)}
+.btn.tint:disabled,.btn.outlined:disabled{color:var(--color-fg-disabled);background:var(--color-bg-muted);box-shadow:none}
+:is(.btn,.ib,.lang,.opt,.tile,.chk,.lnk,.rowbtn,.leaverow,.mrow):focus-visible{outline:2px solid var(--color-border-brand);outline-offset:2px}
+.ib{position:relative;display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;color:inherit;flex:none;transition:background-color var(--dur-1) var(--ease),transform var(--dur-1) var(--ease)}
+.ib:active{transform:scale(.9)}
+.ib:disabled{color:var(--color-fg-disabled);cursor:default}
+.ib.edge-s{margin-left:-8px}
+.ib.edge-e{margin-right:-8px}
+.lang{flex:none;display:inline-flex;align-items:center;gap:2px;height:30px;padding:0 6px 0 11px;border-radius:15px;box-shadow:inset 0 0 0 1px var(--color-border-on-brand);font:600 13px/1 var(--sans);color:var(--color-fg-on-brand);transition:background-color var(--dur-1) var(--ease),transform var(--dur-1) var(--ease)}
+.lang:active{transform:scale(.95);background:var(--color-bg-on-brand-subtle)}
+
+/* ---------- boxed field (mobile pattern: Toss / Kakao / Airbnb) ----------
+   label above · 52px box · r12 · 1px border-default · 16px text (no iOS focus zoom).
+   Focus/error = 1px border + 1px inset shadow = 2px drawn inside, so nothing shifts.
+   Colours and type stay Railify; only the shape changes. */
+.field{margin-top:20px}
+.field>label,.flabel{display:block;margin-bottom:8px;font:600 14px/1.4 var(--sans);color:var(--color-fg-default)}
+.fwrap{position:relative;display:flex;align-items:center;height:52px;padding:0 16px;border:1px solid var(--color-border-strong);border-radius:12px;background:var(--color-bg-default);transition:border-color var(--dur-1) var(--ease),box-shadow var(--dur-1) var(--ease),background-color var(--dur-1) var(--ease)}
+@media (hover:hover){.fwrap:hover:not(:has(.inp:disabled,.inp[readonly])){border-color:var(--color-border-strong)}}
+.fwrap:focus-within,.fwrap.is-focus{border-color:var(--color-border-brand);box-shadow:inset 0 0 0 1px var(--color-border-brand)}
+.fwrap:has(.inp.err){border-color:var(--color-border-danger);box-shadow:inset 0 0 0 1px var(--color-border-danger)}
+.fwrap>svg{color:var(--color-icon-muted);margin-left:8px}
+.fwrap:has(.inp:disabled){background:var(--color-bg-disabled);border-color:var(--color-border-default);box-shadow:none}
+.fwrap:has(.inp:disabled)>svg{color:var(--color-fg-disabled)}
+.fwrap:has(.inp[readonly]){background:var(--color-bg-subtle);border-color:transparent;box-shadow:none}
+.field:has(.inp:disabled)>label{color:var(--color-fg-disabled)}
+.inp{flex:1;min-width:0;width:100%;height:100%;border:0;background:none;padding:0;font:500 16px/1.4 var(--sans);color:var(--color-fg-default);outline:0;font-variant-numeric:tabular-nums;border-radius:0;-webkit-appearance:none;appearance:none}
+.inp::placeholder{color:var(--color-fg-placeholder);font-weight:400;opacity:1}
+.inp:disabled{color:var(--color-fg-disabled);-webkit-text-fill-color:var(--color-fg-disabled);cursor:default;opacity:1}
+.inp:disabled::placeholder{color:var(--color-fg-disabled)}
+.inp[readonly]{cursor:default}
+/* clear x: shown while focused AND non-empty (touch has no hover); 44x44 tap target, 20px glyph.
+   pointerdown is cancelled in JS so tapping it never blurs the input (keyboard stays up). */
+.fclr{display:none;place-items:center;width:44px;height:44px;margin:0 -12px 0 0;flex:none;color:var(--color-icon-clear);border-radius:50%;touch-action:manipulation}
+.fclr svg{width:20px;height:20px}
+.fclr:active{color:var(--color-icon-muted)}
+@media (hover:hover){.fclr:hover{color:var(--color-icon-muted)}}
+.fwrap:has(.inp:not(:placeholder-shown):not(:disabled):not([readonly])):is(:focus-within,.is-focus) .fclr{display:grid}
+.fwrap:has(.inp:not(:placeholder-shown):not(:disabled):not([readonly])):is(:focus-within,.is-focus) .trail{display:none}
+/* message slot: helper OR error, same place; no reserved space when empty */
+.fmsg{display:flex;gap:6px;align-items:flex-start;margin-top:8px;font:400 13px/1.5 var(--sans);color:var(--color-fg-muted)}
+.fmsg:empty{display:none}
+.fmsg>svg{width:16px;height:16px;flex:none;margin-top:2px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.fmsg.is-err{color:var(--color-fg-danger);font-weight:500}
+.help{font:400 13px/1.5 var(--sans);color:var(--color-fg-muted);margin-top:8px}
+.plate{margin-top:8px}
+.plate:first-child{margin-top:0}
+.prow{display:flex;align-items:center;gap:4px}
+.plate>.fmsg{display:flex;min-height:20px;margin-top:4px}  /* rows hold remove buttons, so a new error must not shift them */
+.prow>.fwrap{flex:1;min-width:0}
+.prow>.ib{width:44px;height:44px;color:var(--color-icon-muted);margin-right:-10px}
+.prow>.ib:disabled{color:var(--color-fg-disabled)}
+/* loading on the bottom button (F4): spinner + label kept, not greyed */
+.btn .spin{width:18px;height:18px;flex:none;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.btn.contained.loading:disabled{background:var(--color-bg-brand)}
+/* group error (terms) */
+.terms.err .chk[data-req][aria-checked=false] .cb{box-shadow:inset 0 0 0 2px var(--color-border-danger)}
+
+/* ---------- notes (s18-c2-r2 info note; error/warning/success derived) ---------- */
+.alert{display:flex;gap:10px;padding:12px 14px;border-radius:var(--r-btn);font:500 13px/1.6 var(--sans)}
+.alert>svg{width:18px;height:18px;margin-top:2px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.alert .msg{min-width:0;flex:1}
+.alert .atitle{font:700 14px/1.5 var(--sans);margin-bottom:2px}
+.alert ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.alert.info{background:var(--color-bg-info-subtle);color:var(--color-fg-info)}
+.alert.info>svg{color:var(--color-icon-info)}
+.alert.error{background:var(--color-bg-danger-subtle);color:var(--color-fg-danger)}
+.alert.warning{background:var(--color-bg-warning-subtle);color:var(--color-fg-secondary)}
+.alert.warning>svg{color:var(--color-icon-warning)}
+.alert.success{background:var(--color-bg-success-subtle);color:var(--color-fg-secondary)}
+
+/* ---------- badges (s18-c4-r4 "Paid", s15-c3-r2 status) ---------- */
+.chip{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:5px;font:600 11px/1 var(--sans);white-space:nowrap;background:var(--color-bg-brand-subtle);color:var(--color-fg-brand);flex:none;transition:background-color var(--dur-3) var(--ease),color var(--dur-3) var(--ease),box-shadow var(--dur-3) var(--ease)}
+.chip.success{background:var(--color-bg-default);color:var(--color-fg-success);box-shadow:inset 0 0 0 1px var(--color-bg-success)}
+.chip.brand{background:var(--color-bg-brand);color:var(--color-fg-on-brand)}
+
+/* ---------- cards ---------- */
+.paper{background:var(--color-bg-default);border:1px solid var(--color-border-default);border-radius:var(--r-card)}
+.paper.pad{padding:18px}
+.kv{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:7px 0;font:600 14px/1.5 var(--sans);color:var(--color-fg-secondary)}
+.kv>span:first-child{color:var(--color-fg-muted);font-weight:400;flex:none}
+.kv>:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.lnk{color:var(--color-fg-brand);font:600 14px/1.4 var(--sans);border-radius:2px}
+.lnk:active{opacity:.6}
+
+/* ---------- checkbox / radio (s27-c2-r2, s27-c1-r3) ---------- */
+.chk{display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer;user-select:none;min-width:0}
+.cb{position:relative;display:grid;place-items:center;width:22px;height:22px;border-radius:6px;flex:none;box-shadow:inset 0 0 0 2px var(--color-border-brand);color:var(--color-icon-on-brand);transition:background-color var(--dur-1) var(--ease),transform var(--dur-1) var(--ease)}
+.chk:active .cb{transform:scale(.88)}
+.chk.row{width:100%;min-height:44px;padding:10px 0}
+.cb svg{grid-area:1/1;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.cb .on,.cb .mix,.cb .off{display:none}
+[aria-checked=true]>.cb,[aria-checked=mixed]>.cb{background:var(--color-bg-brand)}
+[aria-checked=true]>.cb .on{display:block;animation:pop var(--dur-2) var(--ease-out)}
+[aria-checked=mixed]>.cb .mix{display:block}
+@keyframes pop{from{transform:scale(.4)}to{transform:none}}
+.rd{position:relative;width:22px;height:22px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 2px var(--color-border-brand)}
+.rd::after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--color-bg-brand);transform:scale(0);transition:transform var(--dur-1) var(--ease)}
+[aria-checked=true] .rd::after{transform:scale(1)}
+
+/* terms (derived from s27-c2-r2 checkbox row + s27-c1-r3 option card) */
+.agreeall{width:100%;display:flex;align-items:center;gap:8px;min-height:56px;padding:0 0 0 2px;border:0;border-bottom:1px solid var(--color-border-strong);border-radius:0;background:transparent;font:700 16px/1.4 var(--sans)}
+.terms{margin-top:6px}
+.terms>.trow{display:flex;align-items:center;gap:8px;min-height:54px;padding:0 0 0 2px;border-bottom:1px solid var(--color-border-default)}
+.terms>.trow:last-child{border-bottom:0}
+.terms .chk{flex:1;align-self:stretch;min-height:44px;font:500 15px/1.5 var(--sans);padding:8px 0;color:var(--color-fg-default)}
+.terms .chk:active{opacity:.7}
+.terms .chk b{font-weight:700;color:var(--color-fg-brand)}
+.rowbtn{display:inline-flex;align-items:center;justify-content:flex-end;gap:2px;height:44px;min-width:56px;padding:0 0 0 12px;color:var(--color-fg-brand);font:600 13px/1 var(--sans);flex:none}
+.rowbtn:active{opacity:.6}
+
+/* option cards (s27-c1-r3 Select Verification Method) */
+.tiles{display:grid;gap:12px}
+.tile{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 16px;border-radius:12px;background:var(--color-bg-default);border:1px solid var(--color-border-default);text-align:left;font:700 15px/1.4 var(--sans);transition:border-color var(--dur-1) var(--ease),box-shadow var(--dur-1) var(--ease),background-color var(--dur-1) var(--ease),transform var(--dur-1) var(--ease)}
+.tile:active{transform:scale(.99);background:var(--color-bg-subtle)}
+@media (hover:hover){.tile:hover{border-color:var(--color-border-strong)}}
+.tile[aria-checked=true]{border-color:var(--color-border-brand);background:var(--color-bg-brand-subtle);box-shadow:inset 0 0 0 1px var(--color-border-brand)}
+.tile>svg{color:var(--color-icon-brand)}
+.tile>.tl{flex:1;min-width:0}
+.collapse{display:grid;grid-template-rows:1fr;transition:grid-template-rows var(--dur-3) var(--ease),opacity var(--dur-2) var(--ease)}
+.collapse>div{overflow:hidden}
+.collapse.shut{grid-template-rows:0fr;opacity:0}
+.reg{display:flex;align-items:center;justify-content:space-between;margin-top:20px;padding:14px 16px;border-radius:12px;background:var(--color-bg-subtle);font:500 14px/1.4 var(--sans);color:var(--color-fg-muted)}
+.reg b{color:var(--color-fg-default);font-weight:700}
+
+/* ---------- stay = ticket card (s18-c4-r4 My Ticket, s15-c3-r2 Trip Details) ---------- */
+.stay .sh{display:flex;align-items:center;gap:12px}
+.stay .lg{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--color-bg-brand-subtle);color:var(--color-icon-brand);flex:none}
+.stay .ht{flex:1;min-width:0}
+.stay .rn{display:block;font:700 17px/1.3 var(--sans);font-variant-numeric:tabular-nums}
+.stay .pp{display:block;font:400 12px/1.5 var(--sans);color:var(--color-fg-subtle)}
+.span{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin-top:16px;padding-top:16px;border-top:1px solid var(--color-border-default)}
+.span .end{text-align:right}
+.span .l{font:600 15px/1.4 var(--sans);color:var(--color-fg-default)}
+.span .d{font:700 17px/1.5 var(--sans);color:var(--color-fg-brand);font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:2px}
+.span .t{font:400 12px/1.6 var(--sans);color:var(--color-fg-secondary);font-variant-numeric:tabular-nums}
+.span .mid{display:grid;justify-items:center;gap:4px;color:var(--color-icon-brand)}
+.span .rail{display:flex;align-items:center;gap:6px;width:100%}
+.span .rail::before,.span .rail::after{content:"";flex:1;border-top:1.5px dashed var(--color-border-brand)}
+.span .rail svg{width:22px;height:22px}
+.span .nt{font:500 11px/1 var(--sans);color:var(--color-fg-secondary)}
+.stay .divider{margin:14px 0 6px}
+
+/* ---------- charges / totals (s15-c3-r2 Payment Details) ---------- */
+.charges{list-style:none;margin:0;padding:0}
+.charges li{display:flex;align-items:baseline;gap:12px;padding:7px 0;font:400 14px/1.5 var(--sans);color:var(--color-fg-muted)}
+.charges .cd{font-variant-numeric:tabular-nums;flex:none}
+.charges .cn{flex:1;min-width:0}
+.charges .ca{font-weight:600;color:var(--color-fg-secondary)}
+.charges .ca,.total b{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.total{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.total span{font:600 15px/1.5 var(--sans);color:var(--color-fg-default)}
+.total b{font:700 22px/1.3 var(--sans);color:var(--color-fg-default)}
+
+/* transaction row (s23-c4-r2 Recent Transaction) */
+.cardrow{display:flex;align-items:center;gap:14px;margin-top:14px}
+.cr-ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--color-bg-brand-subtle);color:var(--color-icon-brand);flex:none}
+.cr-t{flex:1;min-width:0}
+.cr-t b{display:block;font:700 15px/1.4 var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cr-t span{display:block;font:400 11px/1.6 var(--sans);color:var(--color-fg-subtle);font-variant-numeric:tabular-nums}
+.cr-a{font:600 16px/1.4 var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--color-fg-default)}
+
+/* leave-notice row (s15-c4-r1 "Discount / Voucher" card row) */
+.leaverow{width:100%;display:flex;align-items:center;gap:12px;min-height:56px;padding:0 12px 0 16px;border-radius:var(--r-card);background:var(--color-bg-default);border:1px solid var(--color-border-default);font:700 15px/1.4 var(--sans);transition:transform var(--dur-1) var(--ease)}
+.leaverow:active{transform:scale(.99);background:var(--color-bg-subtle)}
+.leaverow .lt{flex:1;text-align:left}
+.leaverow>svg{color:var(--color-icon-muted)}
+
+/* ---------- E-Ticket = key card (s15-c4-r2) ---------- */
+.kc-wrap{perspective:1200px}
+.kc{position:relative;background:var(--color-bg-default);border-radius:var(--r-card) var(--r-card) 0 0;cursor:pointer;color:var(--color-fg-default);transform-origin:50% 40%}
+.tk-head{position:relative;overflow:hidden;padding:22px 20px 18px;border-radius:var(--r-card) var(--r-card) 0 0}
+.kc-face{position:absolute;inset:0;padding:22px 20px 18px;transition:opacity var(--dur-3) var(--ease)}
+.kc-lock{background:var(--color-bg-muted);opacity:0;color:var(--color-fg-disabled)}
+.kc-lock .kc-n,.kc-lock .kc-ic{color:var(--color-fg-disabled)}
+.kc.is-locked .kc-lock{opacity:1}
+.kc-top{display:flex;align-items:center;justify-content:space-between}
+.kc-l{font:600 14px/1.4 var(--sans);color:var(--color-fg-subtle)}
+.kc-chip{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:5px;background:var(--color-bg-brand);color:var(--color-fg-on-brand);font:600 11px/1 var(--sans)}
+.kc-lock .kc-chip{background:var(--color-bg-neutral);color:var(--color-fg-muted)}
+.kc-n{font:700 64px/1 var(--sans);font-variant-numeric:tabular-nums;margin-top:12px;color:var(--color-fg-brand);letter-spacing:-.02em}
+.kc-m{font:500 13px/1.5 var(--sans);color:var(--color-fg-secondary);margin-top:10px;font-variant-numeric:tabular-nums}
+.kc-ic{position:absolute;right:20px;bottom:20px;width:44px;height:44px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;color:var(--color-icon-brand)}
+.kc-sheen{position:absolute;top:-20%;bottom:-20%;left:0;width:45%;background:linear-gradient(105deg,transparent,color-mix(in srgb,var(--color-bg-brand) 14%,transparent) 45%,color-mix(in srgb,var(--color-bg-brand) 4%,transparent) 60%,transparent);transform:translateX(-160%) skewX(-12deg);pointer-events:none}
+.tk-tear{position:relative;height:40px;background:var(--color-bg-default)}
+.tk-tear::before,.tk-tear::after{content:"";position:absolute;top:0;width:40px;height:40px;border-radius:50%;background:var(--color-bg-brand)}
+.tk-tear::before{left:-20px}.tk-tear::after{right:-20px}
+.tk-tear i{position:absolute;left:30px;right:30px;top:19px;border-top:1.5px dashed var(--color-border-strong)}
+.tk-cap{font:400 12px/1.5 var(--sans);color:var(--color-fg-subtle);text-align:center;padding:0 20px 4px}
+.tk-body{background:var(--color-bg-default);padding:6px 20px 14px}
+.tk-scallop{height:12px;background:radial-gradient(circle at 10px 12px,transparent 7px,var(--color-bg-default) 7.5px) 0 0/20px 12px repeat-x}
+.tk-sec{padding:14px 0;border-bottom:1px solid var(--color-border-default)}
+.tk-sec:last-child{border-bottom:0}
+
+/* ---------- door PIN (s27-c2-r4 Create new PIN boxes) ---------- */
+.pinhd{display:flex;align-items:center;gap:8px}
+.pinhd>svg{color:var(--color-icon-brand)}
+.pinhd .sub2{white-space:nowrap}
+.pinhd .sp{flex:1}
+.pin{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:14px}
+.pin .t{height:58px;border-radius:var(--r-btn);background:var(--color-bg-muted);border:1px solid var(--color-border-subtle);display:grid;place-items:center;font:700 26px/1 var(--sans);font-variant-numeric:tabular-nums;color:var(--color-fg-default)}
+.pin .t .dot{width:14px;height:14px;border-radius:50%;background:var(--color-fg-default)}
+.pin .t.sk{background:var(--color-bg-brand-subtle);border-color:var(--color-border-brand);animation:pulse 1.2s ease-in-out .3s infinite}
+@keyframes pulse{50%{opacity:.45}}
+
+/* ---------- result hero (s15-c2-r2 success modal content, inline) ---------- */
+.hero{text-align:center;padding-top:20px}
+.burst{position:relative;width:150px;height:130px;margin:0 auto 18px}
+.burst i{position:absolute;border-radius:50%;background:var(--color-bg-brand-muted)}
+.burst i:nth-child(1){width:14px;height:14px;left:6px;top:6px}
+.burst i:nth-child(2){width:10px;height:10px;right:4px;top:18px}
+.burst i:nth-child(3){width:6px;height:6px;left:4px;bottom:30px}
+.burst i:nth-child(4){width:5px;height:5px;right:10px;bottom:22px}
+.burst i:nth-child(5){width:5px;height:5px;left:44px;bottom:0}
+.burst i:nth-child(6){width:4px;height:4px;left:78px;top:0}
+.badge{position:absolute;left:50%;top:50%;width:100px;height:100px;margin:-50px 0 0 -50px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--color-bg-brand-highlight),var(--color-bg-brand))}
+.badge>span{width:40px;height:40px;border-radius:10px;background:var(--color-bg-default);display:grid;place-items:center;color:var(--color-icon-brand)}
+.badge svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.badge.bad{background:var(--color-bg-danger)}
+.badge.bad>span{color:var(--color-icon-danger)}
+.badge.warn{background:var(--color-bg-warning)}
+.badge.warn>span{color:var(--color-icon-warning)}
+.burst:has(.bad) i{background:color-mix(in srgb,var(--color-bg-danger) 55%,var(--color-bg-default))}
+.burst:has(.warn) i{background:color-mix(in srgb,var(--color-bg-warning) 55%,var(--color-bg-default))}
+.hero .h5{color:var(--color-fg-brand)}
+.hero.bad .h5{color:var(--color-fg-default)}
+.empty-ic{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--color-bg-brand-subtle);color:var(--color-icon-brand);margin:0 auto 14px}
+
+/* ---------- state screens: single hero group centred between app bar and bottom bar ---------- */
+.scroll.center{display:flex;flex-direction:column;padding-top:24px;padding-bottom:24px}
+.scroll.center>.cen{flex:1 0 auto;min-height:100%;display:flex;flex-direction:column;justify-content:center}
+.scroll.center .hero{padding-top:0}
+.scroll.fillcol{display:flex;flex-direction:column;padding-bottom:24px}
+.scroll.fillcol>#h-empty>.paper{margin-top:24px}
+.scroll.fillcol>#h-empty:not([hidden]){flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
+.sheet.full .sbody{display:flex;flex-direction:column;justify-content:center}
+
+/* ---------- hero motion (played by adding .play; without it everything sits in its final state) ---------- */
+.play .badge{animation:hero-in var(--dur-4) var(--ease-spring) both}
+.play .badge>span{animation:tile-pop var(--dur-3) var(--ease-spring) 180ms both}
+.play .badge svg{stroke-dasharray:20;animation:draw var(--dur-3) var(--ease-out) 250ms both}
+.play .badge.bad svg{stroke-dasharray:18}
+.play .burst i{animation:fly var(--dur-4) var(--ease-out) both,float 900ms var(--ease)}
+.play .burst i:nth-child(1){--fx:62px;--fy:52px;animation-delay:220ms,640ms}
+.play .burst i:nth-child(2){--fx:-66px;--fy:42px;animation-delay:260ms,680ms}
+.play .burst i:nth-child(3){--fx:68px;--fy:-32px;animation-delay:300ms,720ms}
+.play .burst i:nth-child(4){--fx:-62px;--fy:-40px;animation-delay:340ms,760ms}
+.play .burst i:nth-child(5){--fx:28px;--fy:-62px;animation-delay:380ms,800ms}
+.play .burst i:nth-child(6){--fx:-5px;--fy:63px;animation-delay:420ms,840ms}
+.play.bad-hero .burst,.play .burst:has(.bad){animation:shake var(--dur-3) var(--ease) 620ms both}
+.play .hero .h5{animation:fade-up var(--dur-3) var(--ease-out) 480ms both}
+.play .hero .lede{animation:fade-up var(--dur-3) var(--ease-out) 540ms both}
+.play .stay{animation:fade-up var(--dur-3) var(--ease-out) 600ms both}
+.play .scroll>.alert{animation:fade-up var(--dur-3) var(--ease-out) 660ms both}
+.play .bab>.btn:nth-child(1){animation:fade-up var(--dur-3) var(--ease-out) 720ms both}
+.play .bab>.btn:nth-child(2){animation:fade-up var(--dur-3) var(--ease-out) 780ms both}
+.play.dialog h3,.play .cen .h5{animation:fade-up var(--dur-3) var(--ease-out) 480ms both}
+.play.dialog p,.play .cen>.alert{animation:fade-up var(--dur-3) var(--ease-out) 540ms both}
+.play#h-empty .empty-ic{animation:soft-in var(--dur-4) var(--ease-out) both}
+.play#h-empty .sub1,.play#h-empty .body2{animation:fade-up var(--dur-3) var(--ease-out) 160ms both}
+@keyframes hero-in{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes tile-pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@keyframes draw{from{stroke-dashoffset:20}to{stroke-dashoffset:0}}
+@keyframes fly{from{transform:translate(var(--fx),var(--fy)) scale(.2);opacity:0}to{transform:none;opacity:1}}
+@keyframes float{50%{transform:translateY(-3px) scale(1.25)}}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-6px)}45%{transform:translateX(5px)}70%{transform:translateX(-3px)}}
+@keyframes fade-up{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+@keyframes soft-in{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+
+/* ---------- overlays ---------- */
+.scrim{position:absolute;inset:0;background:var(--color-bg-overlay);opacity:0;pointer-events:none;transition:opacity var(--dur-2) var(--ease);z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+/* bottom sheet (s16-c3-r3 Confirm Cancellation, s18-c4-r3 Share) */
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:41;background:var(--color-bg-default);border-radius:var(--r-sheet) var(--r-sheet) 0 0;padding:10px var(--gx) var(--_bot);max-height:80%;display:flex;flex-direction:column;
+  transform:translateY(105%);visibility:hidden;transition:transform 200ms var(--ease-in),visibility 0s 200ms}
+.sheet.on{transform:none;visibility:visible;transition:transform 280ms var(--ease-out),visibility 0s}
+.sheet.full{top:calc(var(--_sbh) + 8px);max-height:none}
+.handle{width:38px;height:4px;border-radius:2px;background:var(--color-bg-neutral);margin:0 auto 8px;flex:none}
+.shd{position:relative;display:flex;align-items:center;justify-content:center;min-height:52px;flex:none;border-bottom:1px solid var(--color-border-default);margin-bottom:8px}
+.shd .st{font:700 18px/1.4 var(--sans);text-align:center}
+.shd .ib{position:absolute;right:0;top:50%;margin:-20px -8px 0 0;color:var(--color-icon-muted)}
+.sbody{overflow:auto;flex:1;min-height:0;margin:0 calc(-1*var(--gx));padding:8px var(--gx)}
+.sact{display:grid;gap:12px;flex:none;padding-top:16px}
+/* language rows (s23-c4-r5) */
+.opt{display:flex;align-items:center;justify-content:space-between;width:100%;height:54px;font:500 16px/1.5 var(--sans);text-align:left;color:var(--color-fg-default);transition:opacity var(--dur-1) var(--ease)}
+.opt:active{opacity:.6;background:var(--color-bg-subtle)}
+.opt svg{opacity:0;color:var(--color-icon-brand)}
+.opt[aria-selected=true]{font-weight:600;color:var(--color-fg-brand)}
+.opt[aria-selected=true] svg{opacity:1}
+.opt:focus-visible{outline:2px solid var(--color-border-brand);outline-offset:-2px;border-radius:8px}
+.lang svg{transition:transform var(--dur-2) var(--ease)}
+.lang[aria-expanded=true] svg{transform:rotate(180deg)}
+.pgsim{border-radius:var(--r-card);background:var(--color-bg-subtle);padding:16px 18px;font:500 14px/1.7 var(--sans);word-break:break-all;color:var(--color-fg-secondary)}
+.pgsim code{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+/* payment-method cards (s15-c2-r4) */
+.mlist{display:grid;gap:12px;margin-top:16px}
+.mrow{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:0 16px;border-radius:var(--r-card);background:var(--color-bg-default);border:1px solid var(--color-border-default);font:700 15px/1.4 var(--sans);text-align:left;transition:transform var(--dur-1) var(--ease),border-color var(--dur-1) var(--ease)}
+.mrow:active{transform:scale(.99);border-color:var(--color-border-brand);background:var(--color-bg-subtle)}
+.mrow .mi{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--color-bg-brand);color:var(--color-icon-on-brand);flex:none}
+.mrow .mt{flex:1}
+.mrow>svg{color:var(--color-icon-muted)}
+.sum{display:flex;align-items:baseline;justify-content:space-between;padding:12px 16px;border-radius:var(--r-card);background:var(--color-bg-subtle)}
+.sum span{font:400 14px/1.5 var(--sans);color:var(--color-fg-muted)}
+.sum b{font:700 22px/1.3 var(--sans);font-variant-numeric:tabular-nums}
+/* centred modal (s15-c2-r2 Ticket Booking Successful) */
+.dialog{position:absolute;left:44px;right:44px;top:50%;z-index:42;background:var(--color-bg-default);border-radius:var(--r-modal);padding:28px 22px 22px;text-align:center;box-shadow:var(--shadow-float);
+  opacity:0;transform:translateY(-46%) scale(.94);visibility:hidden;pointer-events:none;transition:opacity 180ms var(--ease),transform 180ms var(--ease-in),visibility 0s 180ms}
+.dialog.on{opacity:1;transform:translateY(-50%);visibility:visible;pointer-events:auto;transition:opacity 240ms var(--ease-out),transform 280ms cubic-bezier(.2,1.3,.4,1),visibility 0s}
+.dialog .burst{width:120px;height:104px;margin-bottom:14px}
+.dialog .badge{width:80px;height:80px;margin:-40px 0 0 -40px}
+.dialog .badge>span{width:32px;height:32px;border-radius:8px}
+.dialog .badge svg{width:20px;height:20px}
+.dialog h3{font:700 20px/1.4 var(--sans);color:var(--color-fg-brand)}
+.dialog.bad h3{color:var(--color-fg-danger)}
+.dialog p{margin-top:10px;font:400 14px/1.6 var(--sans);color:var(--color-fg-secondary)}
+.dialog p b{color:var(--color-fg-default);font-weight:700}
+.dialog .acts{display:flex;flex-direction:column-reverse;gap:12px;margin-top:22px}
+/* confirm as bottom sheet (s16-c3-r3) */
+.dialog.as-sheet{left:0;right:0;top:auto;bottom:0;border-radius:var(--r-sheet) var(--r-sheet) 0 0;padding:10px var(--gx) var(--_bot);box-shadow:none;transform:translateY(105%);opacity:1;transition:transform 200ms var(--ease-in),visibility 0s 200ms}
+.dialog.as-sheet.on{transform:none;transition:transform 280ms var(--ease-out),visibility 0s}
+.dialog.as-sheet h3{font:700 18px/1.4 var(--sans);color:var(--color-fg-default);padding:12px 0 14px;border-bottom:1px solid var(--color-border-default)}
+.dialog.as-sheet .q{margin-top:16px;font:700 16px/1.5 var(--sans);color:var(--color-fg-default)}
+.dialog.as-sheet p{margin-top:8px}
+.dialog.as-sheet .acts{flex-direction:row;margin-top:20px}
+.dialog.as-sheet .acts .btn{flex:1}
+/* toast (derived: kit has none) */
+.snack{position:absolute;left:var(--gx);right:var(--gx);bottom:120px;z-index:50;display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 16px;border-radius:var(--r-card);
+  background:var(--color-bg-inverse);color:var(--color-fg-on-brand);box-shadow:var(--shadow-float);font:600 14px/1.45 var(--sans);
+  opacity:0;transform:translateY(28px);visibility:hidden;transition:opacity 180ms var(--ease),transform 180ms var(--ease-in),visibility 0s 180ms}
+.snack.on{opacity:1;transform:none;visibility:visible;transition:opacity var(--dur-2) var(--ease-out),transform var(--dur-4) var(--ease-spring),visibility 0s}
+.snack svg{color:var(--color-icon-success)}
+
+/* ---------- prototype screen index ---------- */
+.idxbtn{position:fixed;left:20px;top:20px;z-index:100;height:40px;padding:0 16px 0 12px;border-radius:20px;background:var(--color-bg-default);color:var(--color-fg-default);font:600 14px/1 var(--sans);display:flex;gap:8px;align-items:center;box-shadow:var(--shadow-float)}
+.idx{position:fixed;left:20px;top:68px;bottom:20px;width:300px;z-index:100;background:var(--color-bg-default);border-radius:var(--r-card);padding:8px 0;overflow:auto;box-shadow:var(--shadow-float);transform:translateX(-340px);transition:transform var(--dur-2) var(--ease-out)}
+.idx.on{transform:none}
+.idx h4{font:700 12px/2.4 var(--sans);color:var(--color-fg-subtle);margin:4px 16px 0}
+.idx a{display:flex;align-items:center;min-height:36px;padding:0 16px;color:var(--color-fg-default);text-decoration:none;font:500 14px/1.4 var(--sans)}
+.idx a:active{background:var(--color-bg-subtle)}
+.idx a.cur{color:var(--color-fg-brand);background:var(--color-bg-brand-subtle);font-weight:700}
+
+@media (max-width:500px){
+  :root{--_sbh:env(safe-area-inset-top,0px);--_bot:max(16px,env(safe-area-inset-bottom))}
+  body{background:var(--color-bg-default)}
+  .stage{display:block;place-items:normal}
+  .device{display:contents}
+  .device::before,.dbtn{display:none}
+  .phone{width:var(--force-w,100vw);height:100vh;height:var(--force-h,var(--vvh,100dvh));transform:translateY(var(--vvt,0px));border-radius:0;box-shadow:none}
+  .statusbar,.island,.home-ind{display:none}
+  .idxbtn{left:0;top:50%;width:12px;height:48px;margin-top:-24px;padding:0;border-radius:0 8px 8px 0;font-size:0;gap:0;opacity:.5;box-shadow:none;background:var(--color-bg-neutral)}
+  .idxbtn svg{display:none}
+  .idx{left:8px;right:8px;width:auto;top:8px;bottom:8px}
+  .idx:not(.on){transform:translateX(calc(-100% - 24px))}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.01ms!important;transition-delay:0s!important;animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important}
+}
+
+/* fit mockup to short windows (scale only, layout stays 390x844) */
+@media (min-width:501px){.device{zoom:var(--fit,1)}}
+
+/* text wrapping: Korean breaks between words, never mid-word; balanced headings */
+body{word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
+h1,h2,h3,.title,.atitle{text-wrap:balance}
+p,li,.msg,.caption,.fmsg{text-wrap:pretty}
+.num,input{word-break:normal}
+.prow>.ib.prm{display:none}
+
+/* portfolio embed (?embed=1): the page around the frame lists the screens, so the prototype's own index is hidden */
+html[data-embed] .idxbtn,html[data-embed] .idx{display:none}
+@media (min-width:501px){html[data-embed],html[data-embed] body{background:transparent}}
+</style>
+</head>
+<body>
+<!-- line icons drawn in the kit's outline style (1.6 stroke, round caps) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4.5M10.5 6l-6 6 6 6"/></symbol>
+  <symbol id="i-clr" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M7.2 7.2l5.6 5.6M12.8 7.2l-5.6 5.6" fill="none" stroke-width="1.7" stroke-linecap="round" style="stroke:var(--color-bg-default)"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+  <symbol id="i-add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6.5 12h11"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5.5M12 7.8v.1"/></symbol>
+  <symbol id="i-err" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M12 7.5V13M12 16.3v.1"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M10.3 4.2 2.9 17.5A2 2 0 0 0 4.6 20.5h14.8a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0Z"/><path d="M12 9.5v4.5M12 17v.1"/></symbol>
+  <symbol id="i-cc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="m8 12.3 2.8 2.8L16.2 9.6"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5.2 3.5h3.1l1.6 4.1-2.1 1.3a11.5 11.5 0 0 0 7.3 7.3l1.3-2.1 4.1 1.6v3.1a2 2 0 0 1-2.2 2A16.6 16.6 0 0 1 3.2 5.7a2 2 0 0 1 2-2.2Z"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="4"/><path d="m10.9 12.6 8.3-8.3M16.4 7.1l2.2 2.2M14.2 9.3l1.6 1.6"/></symbol>
+  <symbol id="i-bed" viewBox="0 0 24 24"><path d="M3 18.5V6.5M3 14.5h18v4M21 14.5v-2.2a3 3 0 0 0-3-3h-7v5.2"/><circle cx="7" cy="11.5" r="1.8"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7M12 14.5v2.5"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="2.8" y="5.2" width="18.4" height="13.6" rx="2.6"/><path d="M2.8 9.8h18.4M6.8 15h3.5"/></symbol>
+  <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3.5 9.3 12 4.3l8.5 5M5.5 10v7M10 10v7M14 10v7M18.5 10v7M3.5 20h17"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8.5 8.5M18 14v4.8a1.2 1.2 0 0 1-1.2 1.2H5.2A1.2 1.2 0 0 1 4 18.8V7.2A1.2 1.2 0 0 1 5.2 6H10"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.8"/><path d="M4.8 20c1.2-3.6 4-5.2 7.2-5.2s6 1.6 7.2 5.2"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.2" r="3.4"/><path d="M2.8 19.5c.9-3.2 3.3-4.8 6.2-4.8s5.3 1.6 6.2 4.8M15.8 4.9a3.3 3.3 0 0 1 0 6.5M18 14.9c1.6.7 2.7 2.2 3.2 4.6"/></symbol>
+  <symbol id="i-door" viewBox="0 0 24 24"><path d="M6 21V4.6A1.6 1.6 0 0 1 7.6 3h8.8A1.6 1.6 0 0 1 18 4.6V21M3.8 21h16.4M14.6 12.4v.1"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.2 19 6v5.2c0 4.4-2.9 7.8-7 9.6-4.1-1.8-7-5.2-7-9.6V6Z"/><path d="m9.2 12 2 2 3.8-3.9"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3.2H7.2a2 2 0 0 0-2 2v13.6a2 2 0 0 0 2 2h9.6a2 2 0 0 0 2-2V8Z"/><path d="M14 3.2V8h4.8M8.8 12.5h6.4M8.8 16h4"/></symbol>
+</svg>
+
+<button class="idxbtn" id="idxbtn" aria-label="화면 목록"><svg class="i20"><use href="#i-menu"/></svg>화면</button>
+<nav class="idx" id="idx"></nav>
+
+<div class="stage">
+<div class="device" id="device"><span class="dbtn l action" aria-hidden="true"></span><span class="dbtn l volup" aria-hidden="true"></span><span class="dbtn l voldn" aria-hidden="true"></span><span class="dbtn r power" aria-hidden="true"></span>
+<div class="phone" id="phone">
+  <div class="island"></div>
+  <div class="statusbar"><span>9:41</span><span class="sb-icons">
+    <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+    <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.4c2.3 0 4.4.9 6 2.4l1.1-1.2A10.3 10.3 0 0 0 8 .8 10.3 10.3 0 0 0 .9 3.6L2 4.8a8.6 8.6 0 0 1 6-2.4Zm0 3.3c1.4 0 2.6.5 3.6 1.4l1.1-1.2A6.8 6.8 0 0 0 8 4.1c-1.8 0-3.4.7-4.7 1.8l1.1 1.2c1-.9 2.2-1.4 3.6-1.4Zm0 3.3c-.6 0-1.2.2-1.6.6L8 11.4l1.6-1.8c-.4-.4-1-.6-1.6-.6Z"/></svg>
+    <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.8" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2.5" fill="currentColor"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2Z" fill="currentColor" opacity=".45"/></svg>
+  </span></div>
+
+  <div class="viewport" id="vp">
+
+  <!-- 1.1 예약 조회 · Railify s27-c4-r4 Welcome back -->
+  <section class="scr" data-scr="lookup">
+    <header class="appbar"><div class="ab-row"><h2 class="ab-t" data-i="nav">예약 조회</h2><button class="lang" data-act="lang" aria-haspopup="listbox" aria-expanded="false" aria-controls="sh-lang"><span class="lc">KO</span><svg class="i18"><use href="#i-drop"/></svg></button></div></header>
+    <div class="scroll">
+      <div class="stepcap">Mobile check-in</div>
+      <h1 class="h5" data-i="title">예약 정보를 입력해 주세요</h1>
+      <div class="alert error mt20" id="lookup-err" role="alert" hidden><svg><use href="#i-err"/></svg><div class="msg" data-i="err">입력한 정보로 예약을 찾지 못했어요. 휴대폰 번호, 객실 번호, 인증번호를 다시 확인해 주세요.</div></div>
+      <form id="lookup-form" novalidate autocomplete="on">
+      <div class="field mt24"><label for="f-phone" data-i="phone">휴대폰 번호</label><div class="fwrap"><input class="inp" id="f-phone" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="next" placeholder="010-0000-0000" maxlength="13" aria-describedby="f-phone-m" required><button type="button" class="fclr" tabindex="-1" aria-label="지우기"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-clr"/></svg></button></div><div class="fmsg" id="f-phone-m" aria-live="polite"></div></div>
+      <div class="field"><label for="f-room" data-i="room">객실 번호</label><div class="fwrap"><input class="inp" id="f-room" inputmode="text" autocomplete="off" autocapitalize="characters" enterkeyhint="next" data-ip="roomPh" placeholder="예: A-105" maxlength="8" aria-describedby="f-room-m" required><button type="button" class="fclr" tabindex="-1" aria-label="지우기"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-clr"/></svg></button></div><div class="fmsg" id="f-room-m" aria-live="polite"></div></div>
+      <div class="field"><label for="f-code" data-i="code">인증번호</label><div class="fwrap"><input class="inp" id="f-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" enterkeyhint="search" data-ip="codePh" placeholder="문자로 받은 인증번호" maxlength="6" aria-describedby="f-code-m" required><button type="button" class="fclr" tabindex="-1" aria-label="지우기"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-clr"/></svg></button></div><div class="fmsg" id="f-code-m" aria-live="polite" data-help-i="codeHelp" data-help="문자로 받은 6자리 숫자예요."></div></div>
+      </form>
+    </div>
+    <div class="bab"><button class="btn contained fw" id="lookup-btn" data-act="lookup"><span data-i="cta">예약 조회</span></button></div>
+  </section>
+
+  <!-- 1.2 예약 확인·약관 · s27-c2-r2 Hello there (progress, checkbox) + s18-c4-r4 ticket card -->
+  <section class="scr" data-scr="terms">
+    <header class="appbar"><div class="ab-row"><h2 class="ab-t">모바일 체크인</h2><button class="lang" data-act="lang" aria-haspopup="listbox" aria-expanded="false" aria-controls="sh-lang"><span class="lc">KO</span><svg class="i18"><use href="#i-drop"/></svg></button></div><div class="ab-prog"><div class="prog" data-step="0"></div></div></header>
+    <div class="scroll">
+      <div class="stepcap">셀프 체크인</div>
+      <h1 class="h5">예약 내용을 확인해 주세요</h1>
+      <div class="paper pad stay mt20">
+        <div class="sh"><span class="lg"><svg class="i20"><use href="#i-bed"/></svg></span><span class="ht"><span class="rn">104</span><span class="pp">글램핑 객실</span></span></div>
+        <div class="span"><div><div class="l">입실</div><div class="d">11.08(일)</div><div class="t">15:00부터</div></div><div class="mid"><span class="rail"><svg class="i"><use href="#i-bed"/></svg></span><span class="nt nights">2박</span></div><div class="end"><div class="l">퇴실</div><div class="d">11.10(화)</div><div class="t">11:00까지</div></div></div>
+        <div class="divider"></div>
+        <div class="kv"><span>예약자</span><span>최*아</span></div>
+        <div class="kv"><span>인원</span><span>3명</span></div>
+      </div>
+      <div class="alert info mt12"><svg><use href="#i-info"/></svg><div class="msg">입실은 오후 3시부터입니다. 객실 문 도어락에 모바일키 비밀번호 6자리를 누르고 * 를 눌러 주세요.</div></div>
+      <button class="chk agreeall mt20" id="agree-all" role="checkbox" aria-checked="false"><span class="cb"><svg class="on" viewBox="0 0 24 24"><use href="#i-check"/></svg><svg class="mix" viewBox="0 0 24 24"><use href="#i-minus"/></svg></span>모두 동의해요</button>
+      <div class="terms" id="termlist">
+        <div class="trow"><button class="chk" role="checkbox" aria-checked="false" data-term="0" data-req="1"><span class="cb"><svg class="on" viewBox="0 0 24 24"><use href="#i-check"/></svg></span><span><b>[필수]</b> 서비스 이용약관</span></button><button class="rowbtn" data-act="termsheet" data-t="0">전문<svg class="i18"><use href="#i-chev"/></svg></button></div>
+        <div class="trow"><button class="chk" role="checkbox" aria-checked="false" data-term="1" data-req="1"><span class="cb"><svg class="on" viewBox="0 0 24 24"><use href="#i-check"/></svg></span><span><b>[필수]</b> 개인정보 수집·이용 동의</span></button><button class="rowbtn" data-act="termsheet" data-t="1">전문<svg class="i18"><use href="#i-chev"/></svg></button></div>
+        <div class="trow"><button class="chk" role="checkbox" aria-checked="false" data-term="2"><span class="cb"><svg class="on" viewBox="0 0 24 24"><use href="#i-check"/></svg></span><span>[선택] 마케팅 정보 수신 동의</span></button><button class="rowbtn" data-act="termsheet" data-t="2">전문<svg class="i18"><use href="#i-chev"/></svg></button></div>
+      </div>
+      <div class="fmsg" id="terms-m" aria-live="polite"></div>
+    </div>
+    <div class="bab"><button class="btn contained fw" id="terms-next" data-act="termsnext">다음</button></div>
+  </section>
+
+  <!-- 1.3 묵는 분 · s27-c1-r3 Proof of Residency (option cards) + s27-c1-r4 fields -->
+  <section class="scr" data-scr="guest">
+    <header class="appbar"><div class="ab-row"><button class="ib edge-s" data-act="back" aria-label="뒤로"><svg class="i"><use href="#i-back"/></svg></button><h2 class="ab-t">모바일 체크인</h2><button class="lang" data-act="lang" aria-haspopup="listbox" aria-expanded="false" aria-controls="sh-lang"><span class="lc">KO</span><svg class="i18"><use href="#i-drop"/></svg></button></div><div class="ab-prog"><div class="prog" data-step="1"></div></div></header>
+    <div class="scroll">
+      <div class="stepcap" data-step="1"></div>
+      <h1 class="h5">누가 묵으시나요?</h1>
+      <p class="lede">예약한 분과 묵는 분이 다르면 묵는 분 정보를 알려 주세요.</p>
+      <div class="tiles mt24" role="radiogroup" aria-label="묵는 분">
+        <button class="tile" role="radio" aria-checked="true" data-who="self"><svg class="i"><use href="#i-user"/></svg><span class="tl">예약한 분(최*아)이 묵어요</span><span class="rd"></span></button>
+        <button class="tile" role="radio" aria-checked="false" data-who="other"><svg class="i"><use href="#i-users"/></svg><span class="tl">다른 분이 묵어요</span><span class="rd"></span></button>
+      </div>
+      <div class="collapse shut" id="other-fields"><div>
+        <div class="reg" id="registered" hidden><span>지금 등록된 분</span><b>홍*동</b></div>
+        <div class="field"><label for="g-name">이름</label><div class="fwrap"><input class="inp" id="g-name" autocomplete="name" enterkeyhint="next" placeholder="묵는 분 이름" maxlength="30" aria-describedby="g-name-m" required><button type="button" class="fclr" tabindex="-1" aria-label="지우기"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-clr"/></svg></button></div><div class="fmsg" id="g-name-m" aria-live="polite"></div></div>
+        <div class="field"><label for="g-phone">휴대폰 번호</label><div class="fwrap"><input class="inp" id="g-phone" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="done" placeholder="010-0000-0000" maxlength="13" aria-describedby="g-phone-m" required><button type="button" class="fclr" tabindex="-1" aria-label="지우기"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-clr"/></svg></button></div><div class="fmsg" id="g-phone-m" aria-live="polite" data-help="묵는 분 휴대폰 번호예요."></div></div>
+      </div></div>
+    </div>
+    <div class="bab"><button class="btn contained fw" id="guest-next" data-act="guestnext">다음</button></div>
+  </section>
+
+  <!-- 1.4 차량 · s18-c1-r3 underline fields + s15-c2-r4 "Add New Payment" tint -->
+  <section class="scr" data-scr="car">
+    <header class="appbar"><div class="ab-row"><button class="ib edge-s" data-act="back" aria-label="뒤로"><svg class="i"><use href="#i-back"/></svg></button><h2 class="ab-t">모바일 체크인</h2><button class="lang" data-act="lang" aria-haspopup="listbox" aria-expanded="false" aria-controls="sh-lang"><span class="lc">KO</span><svg class="i18"><use href="#i-drop"/></svg></button></div><div class="ab-prog"><div class="prog" data-step="2"></div></div></header>
+    <div class="scroll">
+      <div class="stepcap" data-step="2"></div>
+      <h1 class="h5">차량 번호를 알려 주세요</h1>
+      <p class="lede">입실할 때 주차 차량으로 함께 등록해요.</p>
+      <div class="flabel mt24" id="plates-l">차량 번호</div>
+      <div id="plates" role="group" aria-labelledby="plates-l"></div>
+      <div class="help" id="car-help">차량은 5대까지 등록할 수 있어요.</div>
+      <button class="btn tint fw mt16" id="addcar"><svg class="i20"><use href="#i-add"/></svg>차량 더하기</button>
+      <div class="mt24"><button class="chk row body1" id="nocar" role="checkbox" aria-checked="false"><span class="cb"><svg class="on" viewBox="0 0 24 24"><use href="#i-check"/></svg></span>차를 가져오지 않았어요</button></div>
+    </div>
+    <div class="bab"><button class="btn contained fw" id="car-next" data-act="carnext">다음</button></div>
+  </section>
+
+  <!-- 1.5 보증카드 · s27-c4-r2 verify identity + s18-c2-r2 info note -->
+  <section class="scr" data-scr="card">
+    <header class="appbar"><div class="ab-row"><button class="ib edge-s" data-act="back" aria-label="뒤로"><svg class="i"><use href="#i-back"/></svg></button><h2 class="ab-t">모바일 체크인</h2><button class="lang" data-act="lang" aria-haspopup="listbox" aria-expanded="false" aria-controls="sh-lang"><span class="lc">KO</span><svg class="i18"><use href="#i-drop"/></svg></button></div><div class="ab-prog"><div class="prog" data-step="3"></div></div></header>
+    <div class="scroll">
+      <div class="stepcap" data-step="3"></div>
+      <h1 class="h5">보증카드를 등록해 주세요</h1>
+      <p class="lede">체크인할 때는 결제하지 않아요.</p>
+      <div class="alert info mt24"><svg><use href="#i-info"/></svg><div class="msg"><ul>
+        <li>보증카드는 투숙 보증용이에요. 체크인할 때는 결제하지 않아요.</li>
+        <li>퇴실할 때 남은 요금은 카드나 계좌이체로 따로 결제해요.</li>
+        <li>보증카드를 바꾸거나 취소하려면 프런트에 말씀해 주세요.</li>
+      </ul></div></div>
+      <p class="caption muted mt16">다음 화면은 결제대행사의 카드 등록 화면이에요. 등록을 마치면 이 화면으로 돌아와요.</p>
+    </div>
+    <div class="bab"><button class="btn contained fw" data-act="pgsim-card">보증카드 등록하기</button></div>
+  </section>
+
+  <!-- 1.6 입실 · s15-c3-r2 Transaction Details (grey page, trip card, status rows) -->
+  <section class="scr grey" data-scr="checkin">
+    <header class="appbar"><div class="ab-row"><button class="ib edge-s" data-act="back" aria-label="뒤로"><svg class="i"><use href="#i-back"/></svg></button><h2 class="ab-t">모바일 체크인</h2><button class="lang" data-act="lang" aria-haspopup="listbox" aria-expanded="false" aria-controls="sh-lang"><span class="lc">KO</span><svg class="i18"><use href="#i-drop"/></svg></button></div><div class="ab-prog"><div class="prog" data-step="4"></div></div></header>
+    <div class="scroll">
+      <h1 class="h5">입실 준비가 끝났어요</h1>
+      <p class="lede">객실 앞에서 입실하기를 누르면 도어락 비밀번호가 나와요.</p>
+      <div class="paper pad stay mt20">
+        <div class="sh"><span class="lg"><svg class="i20"><use href="#i-bed"/></svg></span><span class="ht"><span class="rn">104</span><span class="pp">글램핑 객실</span></span></div>
+        <div class="span"><div><div class="l">입실</div><div class="d">11.08(일)</div><div class="t">15:00부터</div></div><div class="mid"><span class="rail"><svg class="i"><use href="#i-bed"/></svg></span><span class="nt nights">2박</span></div><div class="end"><div class="l">퇴실</div><div class="d">11.10(화)</div><div class="t">11:00까지</div></div></div>
+        <div class="divider"></div>
+        <div class="kv"><span>차량</span><span>12가3456, 34나5678</span></div>
+        <div class="kv" style="align-items:center"><span>보증카드</span><span class="chip success">등록함</span></div>
+      </div>
+      <div class="alert info mt12"><svg><use href="#i-info"/></svg><div class="msg">입실은 오후 3시부터입니다. 객실 문 도어락에 모바일키 비밀번호 6자리를 누르고 * 를 눌러 주세요.</div></div>
+    </div>
+    <div class="bab"><button class="btn contained fw" data-act="dlg" data-d="dlg-checkin">입실하기</button></div>
+  </section>
+
+  <!-- 1.7 모바일키 · s15-c4-r2 E-Ticket (blue page, notched ticket, scalloped foot) + s27-c2-r4 PIN boxes -->
+  <section class="scr blue" data-scr="key">
+    <header class="appbar"><div class="ab-row"><h2 class="ab-t">글램핑 객실</h2><button class="lang" data-act="lang" aria-haspopup="listbox" aria-expanded="false" aria-controls="sh-lang"><span class="lc">KO</span><svg class="i18"><use href="#i-drop"/></svg></button></div></header>
+    <div class="scroll" style="padding-top:20px">
+      <div class="kc-wrap"><div class="kc" id="keycard" role="img" aria-label="모바일키 · 객실 104 · 사용 가능">
+        <div class="tk-head">
+          <div class="kc-top"><span class="kc-l">객실</span><span class="kc-chip">사용 가능</span></div>
+          <div class="kc-n">104</div>
+          <div class="kc-m">글램핑 객실 · 11.08(일)–11.10(화)</div>
+          <svg class="kc-ic"><use href="#i-bed"/></svg>
+          <div class="kc-face kc-lock" aria-hidden="true">
+            <div class="kc-top"><span class="kc-l">객실</span><span class="kc-chip">준비 중</span></div>
+            <div class="kc-n">104</div>
+            <div class="kc-m">글램핑 객실 · 11.08(일)–11.10(화)</div>
+            <svg class="kc-ic"><use href="#i-lock"/></svg>
+          </div>
+          <div class="kc-sheen" id="sheen"></div>
+        </div>
+      </div></div>
+      <div class="tk-tear"><i></i></div>
+      <div class="tk-body">
+        <div class="tk-sec" style="padding-top:2px">
+          <div class="pinhd"><svg class="i"><use href="#i-key"/></svg><span class="sub2">도어락 비밀번호</span><span class="chip success" id="pinstate">사용 가능</span><span class="sp"></span><button class="lnk" id="pintoggle">숨기기</button></div>
+          <div class="pin" id="pin" aria-label="도어락 비밀번호"></div>
+          <div class="caption mt12 num" style="color:var(--color-fg-subtle)">11.09(월) 13:00부터 11.10(화) 11:00까지</div>
+        </div>
+        <div class="tk-sec"><div class="alert info"><svg><use href="#i-info"/></svg><div class="msg"><div class="atitle">문 여는 방법</div>입실은 오후 3시부터입니다. 객실 문 도어락에 모바일키 비밀번호 6자리를 누르고 * 를 눌러 주세요.</div></div></div>
+        <div class="tk-sec">
+          <div class="sub2" style="margin-bottom:4px">투숙 정보</div>
+          <div class="kv"><span>퇴실</span><span>11.10(화) 11:00</span></div>
+          <div class="kv"><span>차량</span><span>12가3456, 34나5678</span></div>
+        </div>
+      </div>
+      <div class="tk-scallop"></div>
+    </div>
+    <div class="bab"><button class="btn contained fw" data-act="go" data-to="checkout">체크아웃하기</button><button class="btn tint fw" data-act="go" data-to="history">이용 내역</button></div>
+  </section>
+
+  <!-- 1.8 체크아웃 · s15-c4-r1 Review Summary (Payment Details card + voucher row) -->
+  <section class="scr grey" data-scr="checkout">
+    <header class="appbar"><div class="ab-row"><button class="ib edge-s" data-act="back" aria-label="뒤로"><svg class="i"><use href="#i-back"/></svg></button><h2 class="ab-t">체크아웃</h2><button class="lang" data-act="lang" aria-haspopup="listbox" aria-expanded="false" aria-controls="sh-lang"><span class="lc">KO</span><svg class="i18"><use href="#i-drop"/></svg></button></div></header>
+    <div class="scroll">
+      <h1 class="h5">박*훈님, 편히 쉬셨나요?</h1>
+      <div class="sec">이용 내역</div>
+      <div class="paper pad">
+        <ul class="charges">
+          <li><span class="cd">11.08</span><span class="cn">미니바</span><span class="ca">12,000원</span></li>
+          <li><span class="cd">11.08</span><span class="cn">바베큐 그릴 대여</span><span class="ca">30,000원</span></li>
+        </ul>
+        <div class="divider" style="margin:10px 0 14px"></div>
+        <div class="total"><span>남은 결제 금액</span><b>42,000원</b></div>
+      </div>
+      <p class="body2 mt12" style="color:var(--color-fg-secondary)">카드(간편결제 포함)나 계좌이체로 결제해요. 프런트에서 결제하려면 체크아웃하기 전에 프런트에 들러 주세요.</p>
+      <button class="leaverow mt20" id="leavechk" role="checkbox" aria-checked="false"><span class="cb"><svg class="on" viewBox="0 0 24 24"><use href="#i-check"/></svg></span><span class="lt">퇴실 안내를 확인했어요</span><svg class="i20"><use href="#i-chev"/></svg></button>
+    </div>
+    <div class="bab"><button class="btn contained fw" id="paybtn" data-act="pay">42,000원 결제하고 체크아웃하기</button></div>
+  </section>
+
+  <!-- 1.9 완료 · s15-c2-r2 Ticket Booking Successful (as a page) -->
+  <section class="scr" data-scr="done">
+    <header class="appbar"><div class="ab-row"><h2 class="ab-t">체크아웃</h2><button class="lang" data-act="lang" aria-haspopup="listbox" aria-expanded="false" aria-controls="sh-lang"><span class="lc">KO</span><svg class="i18"><use href="#i-drop"/></svg></button></div></header>
+    <div class="scroll">
+      <div class="hero">
+        <div class="burst"><i></i><i></i><i></i><i></i><i></i><i></i><div class="badge ok"><span><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></span></div></div>
+        <h1 class="h5">체크아웃이 끝났어요</h1>
+        <p class="lede" style="color:var(--color-fg-secondary)">이용해 주셔서 감사합니다.</p>
+      </div>
+      <div class="paper pad stay mt24">
+        <div class="sh"><span class="lg"><svg class="i20"><use href="#i-bed"/></svg></span><span class="ht"><span class="rn">103</span><span class="pp">글램핑 객실</span></span></div>
+        <div class="span"><div><div class="l">입실</div><div class="d">11.08(일)</div></div><div class="mid"><span class="rail"><svg class="i"><use href="#i-bed"/></svg></span><span class="nt nights">1박</span></div><div class="end"><div class="l">퇴실</div><div class="d">11.09(월)</div></div></div>
+        <div class="divider"></div>
+        <div class="total"><span style="font-weight:400;color:var(--color-fg-muted)">결제</span><b style="font-size:20px">42,000원</b></div>
+      </div>
+      <div class="alert info mt12"><svg><use href="#i-info"/></svg><div class="msg"><ul><li>객실 문은 닫기만 하면 돼요.</li><li>프런트에 들르지 않아도 돼요.</li><li>주차장은 등록한 차량 번호로 출차해요.</li></ul></div></div>
+    </div>
+    <div class="bab"><button class="btn contained fw" data-act="go" data-to="history">이용 내역 보기</button><button class="btn tint fw" data-act="home">호텔 홈페이지<svg class="i18"><use href="#i-ext"/></svg></button></div>
+  </section>
+
+  <!-- 1.10 이용 내역 · s18-c4-r4 ticket card + s23-c4-r2 Recent Transaction row + s15-c3-r2 totals -->
+  <section class="scr grey" data-scr="history">
+    <header class="appbar"><div class="ab-row"><button class="ib edge-s" data-act="back" aria-label="뒤로"><svg class="i"><use href="#i-back"/></svg></button><h2 class="ab-t">이용 내역</h2><button class="lang" data-act="lang" aria-haspopup="listbox" aria-expanded="false" aria-controls="sh-lang"><span class="lc">KO</span><svg class="i18"><use href="#i-drop"/></svg></button></div></header>
+    <div class="scroll fillcol">
+      <div class="paper pad stay">
+        <div class="sh"><span class="lg"><svg class="i20"><use href="#i-bed"/></svg></span><span class="ht"><span class="rn" id="h-room">103</span><span class="pp">글램핑 객실</span></span></div>
+        <div class="span"><div><div class="l">입실</div><div class="d">11.08(일)</div></div><div class="mid"><span class="rail"><svg class="i"><use href="#i-bed"/></svg></span><span class="nt nights" id="h-nights">1박</span></div><div class="end"><div class="l">퇴실</div><div class="d" id="h-out">11.09(월)</div></div></div>
+        <div class="divider"></div>
+        <div class="kv"><span>예약자</span><span id="h-name">박*훈</span></div>
+      </div>
+      <div id="h-paid">
+        <div class="sec">퇴실 정산</div>
+        <div class="paper pad" style="padding-top:4px">
+          <div class="cardrow"><span class="cr-ic"><svg class="i"><use href="#i-card"/></svg></span><div class="cr-t"><b>신용카드 •••• 4524</b><span>승인 11.09(월) 13:17</span></div><span class="cr-a">42,000원</span></div>
+        </div>
+        <div class="paper pad mt12">
+          <div class="kv" style="padding-top:0"><span>합계</span><span>42,000원</span></div>
+          <div class="kv"><span>결제</span><span>42,000원</span></div>
+          <div class="divider" style="margin:10px 0 14px"></div>
+          <div class="total"><span>남은 금액</span><b>0원</b></div>
+        </div>
+      </div>
+      <div id="h-empty" hidden>
+        <div class="paper pad mt16" style="text-align:center;padding:32px 16px">
+          <div class="empty-ic"><svg class="i"><use href="#i-card"/></svg></div>
+          <div class="sub1">결제한 내역이 없어요.</div>
+          <div class="body2 mt4" style="color:var(--color-fg-subtle)">퇴실할 때 결제하면 여기에 보여요.</div>
+        </div>
+      </div>
+    </div>
+    <div class="bab"><button class="btn contained fw" data-act="back">돌아가기</button></div>
+  </section>
+
+  <!-- 1.11 오류 · derived from s15-c2-r2 hero (kit draws no error page) -->
+  <section class="scr" data-scr="error">
+    <header class="appbar"><div class="ab-row"><span class="ab-t"></span><button class="lang" data-act="lang" aria-haspopup="listbox" aria-expanded="false" aria-controls="sh-lang"><span class="lc">KO</span><svg class="i18"><use href="#i-drop"/></svg></button></div></header>
+    <div class="scroll center"><div class="cen" id="e-group">
+      <div class="hero bad">
+        <div class="burst"><i></i><i></i><i></i><i></i><i></i><i></i><div class="badge bad" id="e-badge"><span><svg viewBox="0 0 24 24"><use href="#i-close"/></svg></span></div></div>
+        <h1 class="h5" id="e-title">입력한 정보가 맞지 않아요</h1>
+      </div>
+      <div class="alert error mt20" id="e-alert" role="alert"><svg id="e-icon"><use href="#i-err"/></svg><div class="msg" id="e-desc">휴대폰 번호, 객실 번호, 인증번호를 다시 확인하거나 프런트로 전화해 주세요.</div></div>
+    </div></div>
+    <div class="bab"><button class="btn contained fw" data-act="call"><svg class="i20"><use href="#i-phone"/></svg>프런트에 전화하기</button></div>
+  </section>
+  </div>
+
+  <!-- overlays -->
+  <div class="scrim" id="scrim"></div>
+
+  <div class="sheet" id="sh-lang" role="dialog" aria-modal="true" aria-labelledby="sh-lang-t">
+    <div class="handle"></div>
+    <div class="shd"><span class="st" id="sh-lang-t" data-i="sheet">언어 선택</span><button class="ib edge-e" data-act="close" aria-label="닫기"><svg class="i"><use href="#i-close"/></svg></button></div>
+    <div class="sbody" role="listbox" aria-labelledby="sh-lang-t" id="lang-list">
+      <button class="opt" role="option" data-lang="ko" aria-selected="true">한국어<svg class="i"><use href="#i-check"/></svg></button>
+      <button class="opt" role="option" data-lang="en" aria-selected="false">English<svg class="i"><use href="#i-check"/></svg></button>
+      <button class="opt" role="option" data-lang="ja" aria-selected="false">日本語<svg class="i"><use href="#i-check"/></svg></button>
+      <button class="opt" role="option" data-lang="zh" aria-selected="false">中文<svg class="i"><use href="#i-check"/></svg></button>
+    </div>
+  </div>
+
+  <div class="sheet" id="sh-term" role="dialog" aria-modal="true" aria-labelledby="term-title">
+    <div class="handle"></div>
+    <div class="shd"><span class="st" id="term-title">서비스 이용약관</span><button class="ib edge-e" data-act="close" aria-label="닫기"><svg class="i"><use href="#i-close"/></svg></button></div>
+    <div class="sbody"><p class="body1" id="term-body">모바일 체크인·체크아웃 서비스 이용약관입니다.</p><div class="caption mt8" style="color:var(--color-fg-subtle)">v1.0판</div></div>
+    <div class="sact"><button class="btn contained fw" data-act="agreeterm">동의하기</button></div>
+  </div>
+
+  <div class="sheet full" id="sh-pgsim-card" role="dialog" aria-modal="true" aria-labelledby="kc-t">
+    <div class="handle"></div>
+    <div class="shd"><span class="st" style="font-size:14px;color:var(--color-fg-subtle)">결제대행사 · 개발용</span><button class="ib edge-e" data-act="close" aria-label="닫기"><svg class="i"><use href="#i-close"/></svg></button></div>
+    <div class="sbody">
+      <div class="h6" id="kc-t">보증카드 등록(가짜)</div>
+      <p class="body2 mt8" style="color:var(--color-fg-secondary)">개발용 가짜 결제창입니다. 실제 결제는 일어나지 않습니다.</p>
+      <div class="pgsim mt16">주문번호 <code>card.sample.0001</code><br>체크인 때는 결제하지 않고 카드만 등록합니다</div>
+    </div>
+    <div class="sact"><button class="btn contained fw" data-act="card-ok">성공으로 돌아가기</button><button class="btn tint fw" data-act="card-fail">실패로 돌아가기</button></div>
+  </div>
+
+  <div class="sheet" id="sh-leave" role="dialog" aria-modal="true" aria-labelledby="lv-t">
+    <div class="handle"></div>
+    <div class="shd"><span class="st" id="lv-t">퇴실 안내</span><button class="ib edge-e" data-act="close" aria-label="닫기"><svg class="i"><use href="#i-close"/></svg></button></div>
+    <div class="sbody"><ul class="body1" style="margin:4px 0 8px;padding-left:0;list-style:none;display:grid;gap:8px;color:var(--color-fg-secondary)"><li>퇴실 시각은 11.09(월) 11:00예요.</li><li>객실 문은 닫기만 하면 돼요. 체크아웃하면 비밀번호가 막혀요.</li><li>두고 가는 물건이 없는지 확인해 주세요.</li></ul></div>
+    <div class="sact"><button class="btn contained fw" data-act="leaveok">확인했어요</button></div>
+  </div>
+
+  <div class="sheet" id="sh-method" role="dialog" aria-modal="true" aria-labelledby="mt-t">
+    <div class="handle"></div>
+    <div class="shd"><span class="st" id="mt-t">결제</span><button class="ib edge-e" data-act="close" aria-label="닫기"><svg class="i"><use href="#i-close"/></svg></button></div>
+    <div class="sbody">
+      <div class="sum"><span>결제 금액</span><b>42,000원</b></div>
+      <p class="body2 mt12" style="color:var(--color-fg-secondary)">결제 수단을 고르면 결제대행사 결제창으로 이동해요. 결제를 마치면 체크아웃까지 이어서 끝나요.</p>
+      <div class="mlist">
+        <button class="mrow" data-act="pgsim-pay"><span class="mi"><svg class="i"><use href="#i-card"/></svg></span><span class="mt">카드·간편결제</span><svg class="i20"><use href="#i-chev"/></svg></button>
+        <button class="mrow" data-act="pgsim-pay"><span class="mi"><svg class="i"><use href="#i-bank"/></svg></span><span class="mt">계좌이체</span><svg class="i20"><use href="#i-chev"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet full" id="sh-pgsim-pay" role="dialog" aria-modal="true" aria-labelledby="kp-t">
+    <div class="handle"></div>
+    <div class="shd"><span class="st" style="font-size:14px;color:var(--color-fg-subtle)">결제대행사 · 개발용</span><button class="ib edge-e" data-act="close" aria-label="닫기"><svg class="i"><use href="#i-close"/></svg></button></div>
+    <div class="sbody">
+      <div class="h6" id="kp-t">카드 결제(가짜)</div>
+      <p class="body2 mt8" style="color:var(--color-fg-secondary)">개발용 가짜 결제창입니다. 실제 결제는 일어나지 않습니다.</p>
+      <div class="pgsim mt16">주문번호<br><code>pay.sample.0001</code><br>금액 42,000원</div>
+    </div>
+    <div class="sact"><button class="btn contained fw" data-act="pay-ok">성공으로 돌아가기</button><button class="btn tint fw" data-act="pay-fail">실패로 돌아가기</button></div>
+  </div>
+
+  <div class="dialog bad" id="dlg-cardfail" role="alertdialog" aria-modal="true"><div class="burst"><i></i><i></i><i></i><i></i><i></i><i></i><div class="badge bad"><span><svg viewBox="0 0 24 24"><use href="#i-card"/></svg></span></div></div><h3>보증카드를 등록하지 못했어요</h3><p>카드 정보를 다시 확인하거나 다른 카드로 등록해 주세요.</p><div class="acts"><button class="btn tint fw" data-act="close">닫기</button><button class="btn contained fw" data-act="pgsim-card">다시 등록하기</button></div></div>
+  <div class="dialog as-sheet" id="dlg-checkin" role="alertdialog" aria-modal="true"><div class="handle"></div><h3>지금 입실할까요?</h3><p class="q">입실하면 체크인이 끝나고 <b>104</b> 도어락 비밀번호가 발급돼요.</p><div class="acts"><button class="btn tint" data-act="close">취소</button><button class="btn contained" data-act="docheckin">입실하기</button></div></div>
+  <div class="dialog bad" id="dlg-payfail" role="alertdialog" aria-modal="true"><div class="burst"><i></i><i></i><i></i><i></i><i></i><i></i><div class="badge bad"><span><svg viewBox="0 0 24 24"><use href="#i-close"/></svg></span></div></div><h3>결제하지 못했어요</h3><p>결제 수단을 확인하고 다시 결제해 주세요. 프런트에서 결제해도 돼요.</p><div class="acts"><button class="btn tint fw" data-act="close">닫기</button><button class="btn contained fw" data-act="sheet" data-s="sh-method">다시 결제하기</button></div></div>
+
+  <div class="snack" id="toast" role="status" aria-live="polite"><svg class="i20"><use href="#i-cc"/></svg><span id="toast-t">보증카드를 등록했어요</span></div>
+  <div class="home-ind"></div>
+</div>
+</div>
+</div>
+
+<script>
+/* prototype hook: ?w=390&h=844 pins the full-bleed layout to an exact device size (headless Chrome can't go below a 500 px window) */
+(function(){const q=new URLSearchParams(location.search),w=+q.get('w'),h=+q.get('h');if(w)document.documentElement.style.setProperty('--force-w',w+'px');if(h)document.documentElement.style.setProperty('--force-h',h+'px')})();
+</script>
+<script>
+(function(){
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PIN='250902';
+const CS=getComputedStyle(document.documentElement),EASE_STD=CS.getPropertyValue('--ease').trim()||'ease',EASE_OUT=CS.getPropertyValue('--ease-out').trim()||'ease-out';
+
+/* ---------- progress (Railify app-bar progress bar, s27-c2-r2) + step caption ---------- */
+const STEPS=['약관','묵는 분','차량','보증카드'];
+$$('.prog').forEach(p=>{const at=+p.dataset.step;p.setAttribute('role','progressbar');p.setAttribute('aria-label','체크인 단계');
+ p.setAttribute('aria-valuemin','0');p.setAttribute('aria-valuemax','4');p.setAttribute('aria-valuenow',String(Math.min(at+1,4)));
+ p.innerHTML=`<span class="prog-fill" style="width:${Math.min(at+1,4)/4*100}%"></span>`});
+$$('.stepcap[data-step]').forEach(c=>{const at=+c.dataset.step;c.textContent=`${at+1} / 4 · ${STEPS[at]}`});
+function progIn(sc){const f=sc&&sc.querySelector('.prog-fill');if(!f||RM||!f.animate)return;const at=+f.parentNode.dataset.step;
+ f.animate([{width:Math.max(at,0)/4*100+'%'},{width:f.style.width}],{duration:420,easing:EASE_OUT,delay:120,fill:'backwards'})}
+
+/* ---------- i18n (lookup) ---------- */
+const I18N={
+ ko:{nav:'예약 조회',title:'예약 정보를 입력해 주세요',phone:'휴대폰 번호',room:'객실 번호',roomPh:'예: A-105',code:'인증번호',codePh:'문자로 받은 인증번호',err:'입력한 정보로 예약을 찾지 못했어요. 휴대폰 번호, 객실 번호, 인증번호를 다시 확인해 주세요.',cta:'예약 조회',sheet:'언어 선택',c:'KO',codeHelp:'문자로 받은 6자리 숫자예요.',ePhoneReq:'휴대폰 번호를 입력해 주세요.',ePhone:'휴대폰 번호를 다시 확인해 주세요. 예: 010-1234-5678',eRoomReq:'객실 번호를 입력해 주세요.',eRoom:'객실 번호를 다시 확인해 주세요. 예: A-105',eCodeReq:'인증번호를 입력해 주세요.',eCode:'인증번호 6자리를 숫자로 입력해 주세요.'},
+ en:{nav:'Find reservation',title:'Enter your reservation details',phone:'Mobile number',room:'Room number',roomPh:'e.g. A-105',code:'Verification code',codePh:'Code from your text message',err:'We couldn’t find a reservation with these details. Check your mobile number, room number and code.',cta:'Find reservation',sheet:'Language',c:'EN',codeHelp:'The 6-digit code from your text message.',ePhoneReq:'Enter your mobile number.',ePhone:'Check your mobile number. e.g. 010-1234-5678',eRoomReq:'Enter your room number.',eRoom:'Check your room number. e.g. A-105',eCodeReq:'Enter the verification code.',eCode:'Enter the 6-digit code using numbers only.'},
+ ja:{nav:'予約照会',title:'予約情報を入力してください',phone:'携帯電話番号',room:'客室番号',roomPh:'例：A-105',code:'認証番号',codePh:'SMSで届いた認証番号',err:'入力された情報で予約が見つかりませんでした。携帯電話番号・客室番号・認証番号をもう一度ご確認ください。',cta:'予約照会',sheet:'言語',c:'JA',codeHelp:'SMSで届いた6桁の数字です。',ePhoneReq:'携帯電話番号を入力してください。',ePhone:'携帯電話番号をご確認ください。例：010-1234-5678',eRoomReq:'客室番号を入力してください。',eRoom:'客室番号をご確認ください。例：A-105',eCodeReq:'認証番号を入力してください。',eCode:'認証番号は6桁の数字で入力してください。'},
+ zh:{nav:'查询预订',title:'请输入预订信息',phone:'手机号码',room:'房间号',roomPh:'例：A-105',code:'验证码',codePh:'短信中收到的验证码',err:'未找到相应预订。请重新确认手机号码、房间号和验证码。',cta:'查询预订',sheet:'语言',c:'ZH',codeHelp:'短信中收到的6位数字。',ePhoneReq:'请输入手机号码。',ePhone:'请确认手机号码。例：010-1234-5678',eRoomReq:'请输入房间号。',eRoom:'请确认房间号。例：A-105',eCodeReq:'请输入验证码。',eCode:'请输入6位数字验证码。'}};
+let lang='ko';
+function setLang(l){lang=l;const d=I18N[l];
+ $$('[data-i]').forEach(e=>{if(d[e.dataset.i]!=null)e.textContent=d[e.dataset.i]});
+ $$('[data-ip]').forEach(e=>e.placeholder=d[e.dataset.ip]);
+ $$('.lang .lc').forEach(s=>s.textContent=d.c);
+ $$('.lang').forEach(b=>b.setAttribute('aria-label','언어 선택, 지금 '+d.c));
+ $$('#sh-lang .opt').forEach(o=>o.setAttribute('aria-selected',o.dataset.lang===l));
+ $$('.fmsg').forEach(m=>m._f&&m._f.paint());
+}
+
+/* ---------- navigation (screen transitions) ---------- */
+let cur=null; const hist=[];
+function screenEl(id){return $(`.scr[data-scr="${id}"]`)}
+function chrome(sc){if(!sc)return;const s=sc.querySelector('.scroll'),ab=sc.querySelector('.appbar'),bb=sc.querySelector('.bab');
+ if(ab)ab.classList.toggle('raised',s.scrollTop>0);
+ if(bb)bb.classList.toggle('flat',s.scrollHeight-s.clientHeight-s.scrollTop<=1)}
+$$('.scr .scroll').forEach(s=>s.addEventListener('scroll',()=>chrome(s.closest('.scr')),{passive:true}));
+addEventListener('resize',()=>chrome(cur&&screenEl(cur)));
+function show(id,dir){
+ const next=screenEl(id); if(!next)return;
+ const prev=cur&&screenEl(cur);
+ closeAll();
+ if(prev===next){onEnter(id);return}
+ next.classList.add('on'); next.querySelector('.scroll').scrollTop=0;
+ if(prev&&dir&&!RM&&next.animate){
+   const a=dir>0?['100%','-30%']:['-30%','100%'];
+   next.style.zIndex=dir>0?2:1; prev.style.zIndex=dir>0?1:2;
+   next.animate([{transform:`translateX(${a[0]})`},{transform:'none'}],{duration:300,easing:EASE_STD});
+   const pa=prev.animate([{transform:'none',opacity:1},{transform:`translateX(${a[1]})`,opacity:dir>0?.6:1}],{duration:300,easing:EASE_STD});
+   pa.onfinish=()=>{prev.classList.remove('on');prev.style.zIndex='';next.style.zIndex=''};
+ }else if(prev){prev.classList.remove('on')}
+ cur=id; onEnter(id);
+ clearTimeout(show.t); show.t=setTimeout(()=>{$$('.scr.on').forEach(e=>{if(e!==screenEl(cur))e.classList.remove('on');e.style.zIndex='';if(e.getAnimations)e.getAnimations().forEach(x=>{if(!x.effect||!x.effect.target||!x.effect.target.closest('.kc-wrap,#pin,.prog'))try{x.finish()}catch(_){}})})},340);
+}
+function go(id){if(cur)hist.push(cur);show(id,1)}
+function back(){const p=hist.pop()||'lookup';show(p,-1)}
+
+/* ---------- overlays ---------- */
+let opener=null;
+function openSheet(id,from){closeAll();opener=from||null;$('#scrim').classList.add('on');$('#'+id).classList.add('on');
+ if(id==='sh-lang'){$$('.lang').forEach(b=>b.setAttribute('aria-expanded',b===from));const s=$('#sh-lang .opt[aria-selected=true]');if(s&&from)setTimeout(()=>s.focus({preventScroll:true}),RM?0:200)}}
+function openDlg(id){closeAll();$('#scrim').classList.add('on');const d=$('#'+id);d.classList.add('on');if(d.querySelector('.badge'))play(d)}
+function closeAll(){const was=$$('.sheet.on,.dialog.on').length;$$('.sheet.on,.dialog.on').forEach(e=>e.classList.remove('on'));$('#scrim').classList.remove('on');
+ $$('.lang[aria-expanded=true]').forEach(b=>b.setAttribute('aria-expanded','false'));
+ if(was&&opener&&document.contains(opener)){try{opener.focus({preventScroll:true})}catch(_){}}opener=null}
+/* hero motion: remove + reflow + add so it replays on every entry; without .play the final state shows */
+function play(el){if(!el)return;el.classList.remove('play');if(RM)return;void el.offsetWidth;el.classList.add('play')}
+let tt;function toast(t,stay){const el=$('#toast');$('#toast-t').textContent=t;
+ const sc=cur&&screenEl(cur),bb=sc&&sc.querySelector('.bab');
+ el.style.bottom=((bb?bb.offsetHeight:0)+8)+'px';
+ el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(tt);if(!stay)tt=setTimeout(()=>el.classList.remove('on'),4000)}
+$('#scrim').onclick=()=>closeAll();
+addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
+
+/* ---------- form fields (FORM-RULES F1–F9) ----------
+   blur validates the first time (only after the user has typed), then every input re-validates live;
+   submit validates all and focuses the first invalid field. Inputs are never re-rendered while typing. */
+const KO_ERR={eNameReq:'묵는 분 이름을 입력해 주세요.',eName:'이름을 2자 이상 입력해 주세요.',ePlate:'차량 번호를 다시 확인해 주세요. 예: 12가 3456',ePlateReq:'차량 번호를 입력하거나 ‘차를 가져오지 않았어요’를 골라 주세요.',eTerms:'필수 약관에 모두 동의해 주세요.'};
+const T=k=>k&&((I18N[lang]&&I18N[lang][k])||KO_ERR[k]||I18N.ko[k]||k);
+const ICON_ERR='<svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-err"/></svg>';
+function field(inp,check,onchange){
+ const mid=inp.getAttribute('aria-describedby');   /* rows may still be detached when bound */
+ const msg=document.getElementById(mid)||(inp.closest('.field,.plate')||document).querySelector('#'+CSS.escape(mid));
+ const f={inp,msg,dirty:false,shown:false,err:'',srv:false,
+  value(){return inp.value},
+  run(){f.err=inp.disabled?'':check(inp.value.trim(),inp.value);return !f.err},
+  paint(){const bad=(f.shown&&f.err)||f.srv;inp.classList.toggle('err',!!bad);
+   if(bad)inp.setAttribute('aria-invalid','true');else inp.removeAttribute('aria-invalid');
+   if(!msg)return;const showErr=f.shown&&f.err;msg.classList.toggle('is-err',!!showErr);
+   const help=msg.dataset.helpI?T(msg.dataset.helpI):msg.dataset.help;
+   const html=showErr?ICON_ERR+'<span>'+T(f.err)+'</span>':(help?'<span>'+help+'</span>':'');
+   if(msg._h!==html){msg.innerHTML=html;msg._h=html}},
+  show(){f.run();f.shown=!!f.err;f.paint();return !f.err},
+  reset(){f.dirty=false;f.shown=false;f.srv=false;f.err='';f.paint()}};
+ if(msg)msg._f=f;
+ inp.addEventListener('input',()=>{f.dirty=true;if(f.shown){f.run();f.shown=!!f.err;f.paint()}onchange&&onchange(f)});
+ inp.addEventListener('blur',()=>{if(f.dirty&&!inp.disabled){f.run();f.shown=!!f.err;f.paint()}});
+ const clr=inp.parentNode.querySelector('.fclr');
+ if(clr){clr.setAttribute('aria-label','지우기');
+  ['pointerdown','mousedown'].forEach(t=>clr.addEventListener(t,e=>e.preventDefault()));   /* tapping x never blurs: keyboard stays up */
+  clr.addEventListener('click',()=>{inp.value='';inp.focus({preventScroll:true});f.dirty=false;f.shown=false;f.srv=false;f.run();f.paint();onchange&&onchange(f)})}
+ f.paint();return f}
+function submitFields(list){let first=null;list.forEach(f=>{if(!f.show()&&!first)first=f});
+ if(first){first.inp.focus({preventScroll:true});first.inp.scrollIntoView({block:'center',behavior:RM?'auto':'smooth'})}return !first}
+const digits=v=>v.replace(/\D/g,'');
+const fmtPhone=v=>{const d=digits(v);return d.length===11?d.replace(/(\d{3})(\d{4})(\d{4})/,'$1-$2-$3'):d.length===10?d.replace(/(\d{3})(\d{3})(\d{4})/,'$1-$2-$3'):v};
+const checkPhone=(req,bad)=>v=>!v?req:/^01[016789]\d{7,8}$/.test(digits(v))&&/^[\d\s-]+$/.test(v)?'':bad;
+function setLoading(btn,on){btn.classList.toggle('loading',on);btn.setAttribute('aria-busy',on);
+ let s=btn.querySelector('.spin');if(on&&!s){s=document.createElement('span');s.className='spin';s.setAttribute('aria-hidden','true');btn.prepend(s)}else if(!on&&s)s.remove();
+ btn.disabled=on}
+/* keyboard Next/Done: Enter moves to the next enabled field; on the last field it submits */
+function enterNav(root,getList,submit){root.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||e.keyCode===229)return;
+ const list=getList(),i=list.indexOf(e.target);if(i<0)return;e.preventDefault();
+ const nx=list.slice(i+1).find(x=>!x.disabled&&x.offsetParent);if(nx)nx.focus();else submit()})}
+/* live phone mask 010-0000-0000; caret stays after the same digit; backspace over a hyphen deletes the digit before it */
+const fmtLive=d=>{d=d.slice(0,11);return d.length<4?d:d.length<8?d.slice(0,3)+'-'+d.slice(3):d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7)};
+function reformat(inp,caretDigits){const v=fmtLive(digits(inp.value));if(v===inp.value&&caretDigits==null)return;inp.value=v;
+ let p=0,c=0;if(caretDigits!=null){while(p<v.length&&c<caretDigits){if(/\d/.test(v[p]))c++;p++}}else p=v.length;
+ if(document.activeElement===inp)inp.setSelectionRange(p,p)}
+function phoneMask(inp){
+ inp.addEventListener('beforeinput',e=>{const a=inp.selectionStart,b=inp.selectionEnd;
+  if(e.inputType==='deleteContentBackward'&&a===b&&a>1&&inp.value[a-1]==='-'){e.preventDefault();
+   const nd=digits(inp.value.slice(0,a-2)).length;inp.value=inp.value.slice(0,a-2)+inp.value.slice(a-1);reformat(inp,nd);
+   inp.dispatchEvent(new Event('input',{bubbles:true}))}});
+ inp.addEventListener('input',()=>{const pos=inp.selectionStart??inp.value.length;reformat(inp,digits(inp.value.slice(0,pos)).length)})}
+phoneMask($('#f-phone'));phoneMask($('#g-phone'));
+$('#f-code').addEventListener('input',e=>{const i=e.target,v=digits(i.value).slice(0,6);if(v!==i.value)i.value=v});
+$('#lookup-form').addEventListener('submit',e=>e.preventDefault());
+/* tap outside a field blurs it (iOS keeps focus when a non-focusable area is tapped), which runs blur validation.
+   Taps on buttons/links are left alone so the keyboard doesn't drop and move the button mid-tap. */
+document.addEventListener('pointerdown',e=>{const a=document.activeElement;if(!a||!a.classList||!a.classList.contains('inp'))return;
+ if(e.target.closest('.fwrap,input,textarea,button,a,[role=button],[role=checkbox],[role=radio],[data-act]'))return;a.blur()},true);
+/* focused field scrolls to the middle of the scroll area, i.e. above the bottom bar (after the keyboard has risen) */
+document.addEventListener('focusin',e=>{const i=e.target;if(!i.classList||!i.classList.contains('inp'))return;clearTimeout(focusT);
+ focusT=setTimeout(()=>{if(document.activeElement===i)i.scrollIntoView({block:'center',behavior:RM?'auto':'smooth'})},matchMedia('(pointer:coarse)').matches?280:0)});
+let focusT;
+/* bottom bar stays above the on-screen keyboard: on a real phone the app height follows visualViewport
+   (the layout is a 100dvh flex column with a sticky footer). Not applied when ?h= pins the size or in the PC mock-up. */
+(function(){const vv=window.visualViewport;if(!vv||new URLSearchParams(location.search).get('h'))return;const r=document.documentElement.style;
+ const fit=()=>{if(innerWidth>500){r.removeProperty('--vvh');r.removeProperty('--vvt');return}
+  r.setProperty('--vvh',vv.height+'px');r.setProperty('--vvt',vv.offsetTop+'px');
+  const a=document.activeElement;if(a&&a.classList&&a.classList.contains('inp'))a.scrollIntoView({block:'center'})};
+ vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);fit()})();
+
+/* ---------- lookup ---------- */
+const LF=[
+ field($('#f-phone'),checkPhone('ePhoneReq','ePhone'),syncLookup),
+ field($('#f-room'),v=>!v?'eRoomReq':/^[A-Za-z]{0,2}-?\d{2,4}$/.test(v)?'':'eRoom',syncLookup),
+ field($('#f-code'),v=>!v?'eCodeReq':/^\d{6}$/.test(v)?'':'eCode',syncLookup)];
+$('#f-phone').addEventListener('blur',e=>{const v=fmtPhone(e.target.value);if(v!==e.target.value)e.target.value=v});
+function syncLookup(f){if(f&&LF.some(x=>x.srv))lookupErr(false);const b=$('#lookup-btn');if(!b.classList.contains('loading'))b.disabled=['#f-phone','#f-room','#f-code'].some(i=>!$(i).value.trim())}
+function lookupFill(p,r,c){$('#f-phone').value=p;$('#f-room').value=r;$('#f-code').value=c;LF.forEach(f=>f.reset());lookupErr(false);setLoading($('#lookup-btn'),false);syncLookup()}
+function lookupErr(on){LF.forEach(f=>{f.srv=on;f.paint()});$('#lookup-err').hidden=!on}
+enterNav($('#lookup-form'),()=>LF.map(f=>f.inp),doLookup);
+let lookupT;
+function doLookup(){if($('#lookup-btn').classList.contains('loading'))return;if(!submitFields(LF))return;const b=$('#lookup-btn');setLoading(b,true);clearTimeout(lookupT);
+ lookupT=setTimeout(()=>{setLoading(b,false);syncLookup();
+  const ok=$('#f-room').value.trim()==='104'&&$('#f-code').value.trim()==='104104'&&digits($('#f-phone').value).endsWith('0104');
+  if(ok){go('terms')}else{lookupErr(true);$('#lookup-err').scrollIntoView({block:'nearest'});if(!RM)$('#lookup-err').animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(5px)'},{transform:'translateX(-3px)'},{transform:'none'}],{duration:320})}},900)}
+
+/* ---------- terms ---------- */
+const TERMS=[['서비스 이용약관','모바일 체크인·체크아웃 서비스 이용약관입니다.'],['개인정보 수집·이용 동의','모바일 체크인을 위해 휴대폰 번호, 이름, 차량 번호를 수집·이용합니다.'],['마케팅 정보 수신 동의','호텔의 이벤트와 혜택 소식을 받아 보실 수 있어요.']];
+let termIdx=0;
+let termsShown=false;
+function termsOk(){return $$('#termlist .chk[data-req]').every(i=>i.getAttribute('aria-checked')==='true')}
+function paintTerms(){const bad=termsShown&&!termsOk();$('#termlist').classList.toggle('err',bad);
+ $$('#termlist .chk[data-req]').forEach(c=>{if(bad&&c.getAttribute('aria-checked')!=='true'){c.setAttribute('aria-invalid','true');c.setAttribute('aria-describedby','terms-m')}else c.removeAttribute('aria-invalid')});
+ const m=$('#terms-m');m.classList.toggle('is-err',bad);m.innerHTML=bad?ICON_ERR+'<span>'+T('eTerms')+'</span>':'';if(!bad)termsShown=false}
+function syncTerms(){const items=$$('#termlist .chk');const n=items.filter(i=>i.getAttribute('aria-checked')==='true').length;
+ $('#agree-all').setAttribute('aria-checked',n===items.length?'true':n?'mixed':'false');paintTerms();$('#terms-next').disabled=!termsOk()}
+function termsNext(){if(termsOk())return go('guest');termsShown=true;paintTerms();
+ const f=$$('#termlist .chk[data-req]').find(c=>c.getAttribute('aria-checked')!=='true');f.focus({preventScroll:true});f.scrollIntoView({block:'center',behavior:RM?'auto':'smooth'})}
+function setTerms(arr,shown){termsShown=!!shown;$$('#termlist .chk').forEach((c,i)=>c.setAttribute('aria-checked',!!arr[i]));syncTerms()}
+$$('#termlist .chk').forEach(c=>c.onclick=()=>{c.setAttribute('aria-checked',c.getAttribute('aria-checked')!=='true');syncTerms()});
+$('#agree-all').onclick=()=>{const on=$('#agree-all').getAttribute('aria-checked')!=='true';setTerms([on,on,on])};
+
+/* ---------- guest ---------- */
+const GF=[field($('#g-name'),v=>!v?'eNameReq':v.length<2?'eName':'',syncGuest),field($('#g-phone'),checkPhone('ePhoneReq','ePhone'),syncGuest)];
+$('#g-phone').addEventListener('blur',e=>{const v=fmtPhone(e.target.value);if(v!==e.target.value)e.target.value=v});
+enterNav($('#other-fields'),()=>GF.map(f=>f.inp),guestNext);
+function who(){return ($('[data-who][aria-checked=true]')||{}).dataset?.who}
+function syncGuest(){const other=who()==='other';GF.forEach(f=>{f.inp.disabled=!other});$('#guest-next').disabled=other&&GF.some(f=>!f.inp.value.trim())}
+function setWho(w,reg){$$('[data-who]').forEach(t=>{t.setAttribute('aria-checked',t.dataset.who===w);t.tabIndex=t.dataset.who===w?0:-1});
+ $('#other-fields').classList.toggle('shut',w!=='other');$('#registered').hidden=!reg;if(w!=='other')GF.forEach(f=>f.reset());syncGuest()}
+function guestFill(n,p){$('#g-name').value=n;$('#g-phone').value=p;GF.forEach(f=>f.reset());syncGuest()}
+$$('[data-who]').forEach(t=>{t.onclick=()=>setWho(t.dataset.who,!$('#registered').hidden);
+ t.onkeydown=e=>{if(!['ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const all=$$('[data-who]');const n=all[(all.indexOf(t)+(e.key==='ArrowDown'||e.key==='ArrowRight'?1:all.length-1))%all.length];setWho(n.dataset.who,!$('#registered').hidden);n.focus()}});
+function guestNext(){if(who()!=='other'||submitFields(GF))go('car')}
+
+/* ---------- car: rows are built only on add/remove; typing never rebuilds them ---------- */
+let CF=[],plateSeq=0;
+const checkPlate=v=>!v?(CF.every(f=>!f.inp.value.trim())?'ePlateReq':''):/^\d{2,3}[가-힣]\d{4}$/.test(v.replace(/\s/g,''))?'':'ePlate';
+function plateRow(v){const id='pl'+(++plateSeq);const r=document.createElement('div');r.className='plate';
+ r.innerHTML=`<div class="prow"><div class="fwrap"><input class="inp" id="${id}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="예: 12가 3456" maxlength="10" aria-describedby="${id}-m"><button type="button" class="fclr" tabindex="-1" aria-label="지우기"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-clr"/></svg></button></div><button type="button" class="ib prm"><svg class="i20"><use href="#i-close"/></svg></button></div><div class="fmsg" id="${id}-m" aria-live="polite"></div>`;
+ const inp=r.querySelector('input');inp.value=v;const f=field(inp,checkPlate,syncCar);f.row=r;
+ r.querySelector('.prm').onclick=()=>removeCar(f);
+ /* one rule: only the in-field × . Clearing an extra row removes it; an empty extra row is dropped on blur */
+ r.querySelector('.fclr').addEventListener('click',()=>setTimeout(()=>{if(!inp.value&&CF.length>1)removeCar(f)},0));
+ inp.addEventListener('blur',()=>setTimeout(()=>{if(!inp.value.trim()&&CF.length>1&&CF.includes(f)&&document.activeElement!==inp){const i=CF.indexOf(f);f.row.remove();CF.splice(i,1);labelRows();syncCar()}},120));
+ return f}
+function labelRows(){CF.forEach((f,i)=>{f.inp.setAttribute('aria-label','차량 번호 '+(i+1));f.inp.enterKeyHint=i===CF.length-1?'done':'next';f.row.querySelector('.prm').setAttribute('aria-label','차량 번호 '+(i+1)+' 빼기')})}
+function setCars(list,errIdx){const box=$('#plates');box.innerHTML='';CF=list.map(plateRow);CF.forEach(f=>box.appendChild(f.row));labelRows();
+ if(errIdx!=null){CF[errIdx].dirty=true;CF[errIdx].show()}syncCar()}
+function removeCar(f){if(CF.length===1){f.inp.value='';f.reset();f.inp.focus();return syncCar()}
+ const i=CF.indexOf(f);f.row.remove();CF.splice(i,1);labelRows();syncCar();(CF[i]||CF[i-1]).inp.focus()}
+function readCars(){return CF.map(f=>f.inp.value)}
+function syncCar(){const none=$('#nocar').getAttribute('aria-checked')==='true';
+ CF.forEach(f=>{f.inp.disabled=none;f.row.querySelector('.prm').disabled=none;if(none){f.shown=false;f.paint()}});
+ $('#addcar').disabled=none||CF.length>=5;$('#car-next').disabled=!none&&CF.every(f=>!f.inp.value.trim())}
+$('#addcar').onclick=()=>{if(CF.length<5){const f=plateRow('');CF.push(f);$('#plates').appendChild(f.row);labelRows();syncCar();f.inp.focus()}};
+$('#nocar').onclick=()=>{$('#nocar').setAttribute('aria-checked',$('#nocar').getAttribute('aria-checked')!=='true');syncCar()};
+enterNav($('#plates'),()=>CF.map(f=>f.inp),carNext);
+function carNext(){if($('#nocar').getAttribute('aria-checked')==='true')return go('card');
+ if(submitFields(CF))go('card')}
+
+/* ---------- key (KeyCard reveal + PIN) ---------- */
+let pinHidden=false, keyTimers=[];
+function renderPin(mode){const p=$('#pin');p.classList.toggle('hid',mode==='hidden');
+ p.innerHTML=[...PIN].map(d=>`<span class="t${mode==='pending'?' sk':''}">${mode==='show'?d:mode==='hidden'?'<i class="dot"></i>':''}</span>`).join('');
+ p.setAttribute('aria-label',mode==='show'?'도어락 비밀번호 '+PIN.split('').join(' '):mode==='hidden'?'도어락 비밀번호 숨김':'도어락 비밀번호 준비 중');
+ $('#pintoggle').textContent=mode==='hidden'?'보기':'숨기기'}
+$('#pintoggle').onclick=()=>{pinHidden=!pinHidden;renderPin(pinHidden?'hidden':'show')};
+function pinChip(ready){const c=$('#pinstate');c.textContent=ready?'사용 가능':'준비 중';c.className='chip'+(ready?' success':'')}
+function keyFinal(){keyTimers.forEach(clearTimeout);keyTimers=[];const k=$('#keycard');k.classList.remove('is-locked');pinChip(true);renderPin(pinHidden?'hidden':'show')}
+function sheen(ms){$('#sheen').animate([{transform:'translateX(-160%) skewX(-12deg)'},{transform:'translateX(330%) skewX(-12deg)'}],{duration:ms,easing:EASE_STD})}
+function keyAnimate(){keyTimers.forEach(clearTimeout);keyTimers=[];
+ if(RM||!Element.prototype.animate){keyFinal();return}
+ const k=$('#keycard');
+ k.classList.add('is-locked');pinChip(false);renderPin('pending');
+ const T=(f,ms)=>keyTimers.push(setTimeout(f,ms));
+ k.animate([{transform:'translateY(16px) scale(.97)',opacity:0},{transform:'none',opacity:1}],{duration:300,easing:EASE_OUT});
+ T(()=>{k.animate([{transform:'none'},{transform:'rotateY(-14deg) rotateX(5deg) scale(.97)',offset:.45},{transform:'rotateY(2deg) scale(1.01)',offset:.8},{transform:'none'}],{duration:900,easing:EASE_STD})},500);
+ T(()=>{k.classList.remove('is-locked')},900);
+ T(()=>sheen(1000),1150);
+ T(()=>{pinChip(true);renderPin(pinHidden?'hidden':'show');
+   $$('#pin .t').forEach((d,i)=>d.animate([{transform:'translateY(12px) scale(.9)',opacity:0},{transform:'none',opacity:1}],{duration:225,delay:i*70,easing:EASE_OUT,fill:'backwards'}))},1400);
+ T(()=>{keyFinal()},2400);
+}
+$('#keycard').onclick=()=>{if(!RM)sheen(800)};
+
+/* ---------- checkout ---------- */
+let payAfterLeave=false;function setLeave(on){$('#leavechk').setAttribute('aria-checked',on)}
+$('#leavechk').onclick=()=>openSheet('sh-leave');
+
+/* ---------- history ---------- */
+function setHistory(empty){$('#h-paid').hidden=empty;$('#h-empty').hidden=!empty;
+ $('#h-name').textContent=empty?'최*아':'박*훈';$('#h-room').textContent=empty?'104':'103';
+ $('#h-out').textContent=empty?'11.10(화)':'11.09(월)';$('#h-nights').textContent=empty?'2박':'1박'}
+
+/* ---------- error ---------- */
+const ERRS={mismatch:['입력한 정보가 맞지 않아요','휴대폰 번호, 객실 번호, 인증번호를 다시 확인하거나 프런트로 전화해 주세요.','error'],link:['링크를 열 수 없어요','기간이 지났거나 주소가 맞지 않아요. 프런트로 전화해 주세요.','error'],busy:['요청이 많아요','잠시 뒤 다시 시도해 주세요.','warning']};
+function setErr(k){const e=ERRS[k];$('#e-title').textContent=e[0];$('#e-desc').textContent=e[1];$('#e-alert').className='alert mt20 '+e[2];$('#e-badge').className='badge '+(e[2]==='warning'?'warn':'bad');$('#e-badge use').setAttribute('href',e[2]==='warning'?'#i-warn':'#i-close');$('#e-icon use').setAttribute('href',e[2]==='warning'?'#i-warn':'#i-err')}
+
+function onEnter(id){if(id==='key')keyAnimate();if(id==='done'||id==='error')play(screenEl(id));if(id==='history'&&!$('#h-empty').hidden)play($('#h-empty'));progIn(screenEl(id));requestAnimationFrame(()=>chrome(screenEl(id)))}
+
+/* ---------- actions ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
+ switch(a){
+  case 'go':go(b.dataset.to);break;
+  case 'back':back();break;
+  case 'lang':openSheet('sh-lang',b);break;
+  case 'termsnext':termsNext();break;
+  case 'guestnext':guestNext();break;
+  case 'lookup':doLookup();break;
+  case 'close':closeAll();break;
+  case 'termsheet':termIdx=+b.dataset.t;$('#term-title').textContent=TERMS[termIdx][0];$('#term-body').textContent=TERMS[termIdx][1];openSheet('sh-term');break;
+  case 'agreeterm':$$('#termlist .chk')[termIdx].setAttribute('aria-checked','true');syncTerms();closeAll();break;
+  case 'carnext':carNext();break;
+  case 'pgsim-card':openSheet('sh-pgsim-card');break;
+  case 'card-ok':closeAll();go('checkin');setTimeout(()=>toast('보증카드를 등록했어요'),RM?0:340);break;
+  case 'card-fail':openDlg('dlg-cardfail');break;
+  case 'dlg':openDlg(b.dataset.d);break;
+  case 'docheckin':closeAll();go('key');break;
+  case 'sheet':openSheet(b.dataset.s);break;
+  case 'leaveok':setLeave(true);closeAll();if(payAfterLeave){payAfterLeave=false;setTimeout(()=>openSheet('sh-method'),RM?0:260)}break;
+  case 'pay':if($('#leavechk').getAttribute('aria-checked')!=='true'){payAfterLeave=true;openSheet('sh-leave')}else openSheet('sh-method');break;
+  case 'pgsim-pay':openSheet('sh-pgsim-pay');break;
+  case 'pay-ok':closeAll();go('done');setTimeout(()=>toast('결제했어요'),RM?0:340);break;
+  case 'pay-fail':openDlg('dlg-payfail');break;
+  case 'home':toast('호텔 홈페이지로 이동해요');break;
+  case 'call':toast('프런트에 전화를 걸어요');break;
+ }});
+$$('#sh-lang .opt').forEach(o=>{o.onclick=()=>{setLang(o.dataset.lang);setTimeout(closeAll,RM?0:180)};
+ o.onkeydown=e=>{const all=$$('#sh-lang .opt'),i=all.indexOf(o);let n=null;
+  if(e.key==='ArrowDown')n=all[(i+1)%all.length];else if(e.key==='ArrowUp')n=all[(i+all.length-1)%all.length];else if(e.key==='Home')n=all[0];else if(e.key==='End')n=all[all.length-1];
+  if(n){e.preventDefault();n.focus()}}});
+
+/* ---------- states (index + hash) ---------- */
+const S=[
+ ['1.1 예약 조회',[
+  ['lookup-empty','1.1 빈 상태',()=>{setLang('ko');lookupFill('','','');show('lookup')}],
+  ['lookup','1.1.1 입력한 상태',()=>{setLang('ko');lookupFill('010-0000-0104','104','104104');show('lookup');$('#f-code').focus({preventScroll:true})}],
+  ['lookup-error','1.1.2 정보가 맞지 않을 때',()=>{setLang('ko');lookupFill('010-0000-0102','102','');show('lookup');lookupErr(true)}],
+  ['lookup-invalid','1.1 형식 오류로 조회 누름',()=>{setLang('ko');lookupFill('010-12','A105!','1234');show('lookup');setTimeout(doLookup,RM?0:350)}],
+  ['lookup-loading','1.1 조회 중(로딩)',()=>{setLang('ko');lookupFill('010-0000-0104','104','104104');show('lookup');setLoading($('#lookup-btn'),true)}],
+  ['lookup-lang','1.1.3 언어 선택 시트',()=>{setLang('ko');lookupFill('','','');show('lookup');openSheet('sh-lang')}],
+  ['lookup-zh','1.1.4 중국어로 바꾼 화면',()=>{lookupFill('','','');show('lookup');setLang('zh')}]]],
+ ['1.2 예약 확인·약관',[
+  ['terms','1.2 처음 들어온 상태',()=>{setLang('ko');setTerms([0,0,0]);show('terms')}],
+  ['terms-agreed','1.2.1 필수 약관 동의',()=>{setLang('ko');setTerms([1,1,0]);show('terms')}],
+  ['terms-error','1.2 필수 약관 없이 다음',()=>{setLang('ko');setTerms([0,1,0],true);show('terms')}],
+  ['terms-sheet','1.2.2 약관 전문 시트',()=>{setLang('ko');setTerms([0,0,0]);show('terms');termIdx=0;openSheet('sh-term')}]]],
+ ['1.3 묵는 분 확인',[
+  ['guest','1.3 예약한 분이 묵어요',()=>{setWho('self',false);show('guest')}],
+  ['guest-other','1.3.1 다른 분 · 입력한 상태',()=>{setWho('other',false);guestFill('홍길동','010-1234-5678');show('guest');$('#g-phone').focus({preventScroll:true})}],
+  ['guest-other-empty','1.3 다른 분 · 빈 칸',()=>{setWho('other',false);guestFill('','');show('guest')}],
+  ['guest-error','1.3 다른 분 · 형식 오류',()=>{setWho('other',false);guestFill('홍','010-12');show('guest');GF.forEach(f=>{f.dirty=true;f.show()})}],
+  ['guest-return','1.3.2 다시 들어왔을 때',()=>{setWho('other',true);guestFill('홍길동','010-1234-5678');show('guest')}]]],
+ ['1.4 차량 등록',[
+  ['car','1.4.1 두 대 입력',()=>{$('#nocar').setAttribute('aria-checked','false');setCars(['12가3456','34나5678']);show('car')}],
+  ['car-empty','1.4.2 빈 칸 세 개',()=>{$('#nocar').setAttribute('aria-checked','false');setCars(['','','']);show('car')}],
+  ['car-error','1.4.3 번호 형식 오류',()=>{$('#nocar').setAttribute('aria-checked','false');setCars(['12가3456','ABC1234'],1);show('car')}],
+  ['car-none','1.4 차를 가져오지 않았어요',()=>{$('#nocar').setAttribute('aria-checked','true');setCars(['']);show('car')}]]],
+ ['1.5 보증카드',[
+  ['card','1.5.1 등록 안내',()=>show('card')],
+  ['card-pgsim','1.5.2 카드 등록창',()=>{show('card');openSheet('sh-pgsim-card')}],
+  ['card-fail','1.5.3 등록 실패 창',()=>{show('card');openDlg('dlg-cardfail')}]]],
+ ['1.6 입실',[
+  ['checkin','1.6.1 입실 준비',()=>show('checkin')],
+  ['checkin-toast','1.6.2 카드 등록 직후 토스트',()=>{show('checkin');toast('보증카드를 등록했어요',1)}],
+  ['checkin-confirm','1.6.3 입실 확인 창',()=>{show('checkin');openDlg('dlg-checkin')}]]],
+ ['1.7 모바일키',[
+  ['key','1.7.1 비밀번호 발급 뒤 (애니메이션)',()=>{pinHidden=false;show('key')}],
+  ['key-hidden','1.7 비밀번호 숨김',()=>{pinHidden=true;show('key');keyFinal()}]]],
+ ['1.8 체크아웃·결제',[
+  ['checkout','1.8.1 남은 요금',()=>{setLeave(false);show('checkout')}],
+  ['checkout-notice','1.8.2 퇴실 안내 시트',()=>{setLeave(false);show('checkout');openSheet('sh-leave')}],
+  ['checkout-method','1.8.3 결제 수단 시트',()=>{setLeave(true);show('checkout');openSheet('sh-method')}],
+  ['checkout-pgsim','1.8.4 결제창',()=>{setLeave(true);show('checkout');openSheet('sh-pgsim-pay')}],
+  ['checkout-fail','1.8.5 결제 실패 창',()=>{setLeave(true);show('checkout');openDlg('dlg-payfail')}]]],
+ ['1.9 체크아웃 완료',[
+  ['done-toast','1.9.1 결제 직후 토스트',()=>{show('done');toast('결제했어요',1)}],
+  ['done','1.9.2 완료',()=>show('done')]]],
+ ['1.10 이용 내역',[
+  ['history','1.10.1 퇴실 정산 뒤',()=>{setHistory(false);show('history')}],
+  ['history-empty','1.10.2 결제가 없을 때',()=>{setHistory(true);show('history')}]]],
+ ['1.11 오류',[
+  ['err-mismatch','1.11.1 입력한 정보가 맞지 않아요',()=>{setErr('mismatch');show('error')}],
+  ['err-link','1.11.2 링크를 열 수 없어요',()=>{setErr('link');show('error')}],
+  ['err-busy','1.11.3 요청이 많아요',()=>{setErr('busy');show('error')}]]]];
+const MAP={};const nav=$('#idx');
+S.forEach(([g,items])=>{const h=document.createElement('h4');h.textContent=g;nav.appendChild(h);
+ items.forEach(([id,label,fn])=>{MAP[id]=fn;const a=document.createElement('a');a.href='#'+id;a.textContent=label;a.dataset.id=id;nav.appendChild(a)})});
+MAP.guestinfo=MAP.guest;MAP.error=MAP['err-mismatch'];
+function route(){const id=(location.hash||'#lookup').slice(1);const fn=MAP[id]||MAP.lookup;$('#toast').classList.remove('on');hist.length=0;
+ const order=['lookup','terms','guest','car','card','checkin','key','checkout'];const base=id.split('-')[0];const ix=order.indexOf(base==='done'?'checkout':base==='history'?'key':base);
+ if(ix>0)for(let i=0;i<ix;i++)hist.push(order[i]);
+ if(base==='done'||base==='history'){hist.push(base==='done'?'checkout':'key')}
+ fn();
+ $$('#idx a').forEach(a=>a.classList.toggle('cur',a.dataset.id===id))}
+addEventListener('hashchange',route);
+$('#idxbtn').onclick=()=>nav.classList.toggle('on');
+nav.addEventListener('click',e=>{if(e.target.tagName==='A'){if(location.hash===e.target.getAttribute('href'))route();if(innerWidth<500)nav.classList.remove('on')}});
+setCars(['12가3456','34나5678']);renderPin('show');syncTerms();
+route();
+})();
+</script><script>(function(){function f(){var h=window.innerHeight,w=window.innerWidth;var s=Math.min(1,(h-32)/868,(w-32)/414);document.documentElement.style.setProperty("--fit",s>0?s:1)}f();addEventListener("resize",f)})()</script>
+</body>
+</html>

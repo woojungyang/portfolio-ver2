@@ -155,14 +155,14 @@
 
 /* quiz (toss "느껴지시나요?" pattern) */
 .article .quiz { border-radius: 16px; background: #f9fafb; border: 1px solid var(--rule); overflow: hidden; }
-.article .quizCode { margin: 0; padding: 24px 0; overflow-x: auto; background: #0d0f12; }
-.article .quizCode code { position: relative; display: block; padding: 0 24px; color: #c9cdd2; font: 500 13px/1.85 var(--mono); white-space: pre; transition: background 0.4s, color 0.4s; }
+.article .quizCode { margin: 0; padding: 24px 0; overflow-x: auto; background: var(--c-bg, #0d0f12); }
+.article .quizCode code { position: relative; display: block; padding: 0 24px; color: var(--c-ink, #c9cdd2); font: 500 13px/1.85 var(--mono); white-space: pre; transition: background 0.4s, color 0.4s; }
 .article .quizCode code[data-bad] { background: rgba(255, 91, 91, 0.16); color: #ffd1d1; box-shadow: inset 3px 0 0 #ff5b5b; }
 .article .quizCode code i, .article .quizA i { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-left: 10px; border-radius: 50%; background: #ff5b5b; color: #fff; font: 700 11px/1 var(--sans); font-style: normal; vertical-align: 1px; }
 .article .quizQ { padding: 24px 24px 0; color: var(--ink); font-size: 19px; font-weight: 700; word-break: keep-all; }
 .article .quizOpts { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px 24px 24px; }
 .article .quizOpts button { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px 0 12px; border: 1px solid var(--rule); border-radius: 12px; background: #fff; color: var(--ink); font-size: 16px; font-weight: 600; cursor: pointer; transition: transform 0.16s var(--ease), border-color 0.2s ease, background 0.2s ease; }
-.article .quizOpts button span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: #e8f3ff; color: #3182f6; font-size: 12px; font-weight: 700; }
+.article .quizOpts button span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--c-bg, #e8f3ff); color: var(--c-hit, #3182f6); font-size: 12px; font-weight: 700; }
 @media (hover: hover) { .article .quizOpts button:hover { border-color: #b0b8c1; } }
 .article .quizOpts button:active { transform: scale(0.97); }
 .article .quizOpts button[aria-pressed="true"] { border-color: var(--ink); }
@@ -209,6 +209,10 @@
 .article[data-anim] .layers > div[data-r]:not([data-in]) { transform: translateY(12px) scale(0.97); }
 .article[data-anim] .verdicts > span[data-r]:not([data-in]) { transform: scale(0.92); }
 .article[data-anim] .h2[data-r]:not([data-in]) { transform: translateY(12px); }
+/* a heading split into words (Rise): the heading stays put and its words rise one after another */
+.article[data-anim] .h2[data-r]:not([data-in]):has([data-hw]) { opacity: 1; transform: none; filter: none; clip-path: inset(-60px -60px -60px -60px); }
+.article [data-hw] { display: inline-block; transition: opacity 0.5s ease, transform 0.7s var(--ease), filter 0.5s ease; transition-delay: calc(min(var(--w), 14) * 45ms + 120ms); }
+.article[data-anim] .h2[data-r]:not([data-in]) [data-hw] { opacity: 0; transform: translateY(0.5em); filter: blur(6px); }
 
 /* problem diagram: documents drift, never settle */
 .article .scatter i { animation: drift 5s ease-in-out infinite; animation-delay: calc(var(--i) * -0.9s); }
@@ -240,6 +244,54 @@
 .article .show a:active > div { transform: scale(0.98); transition-duration: 0.12s; }
 @media (hover: hover) and (pointer: fine) { .article .show a:hover > div { transform: translateY(-3px); box-shadow: 0 14px 32px -18px rgba(0, 0, 0, 0.24); } }
 
+/* ---------- detail layer: what each part does after its block has arrived ---------- */
+/* figures: 2 and 4 never leave an empty cell; long values are set smaller; a bare count gets a bar scaled to the set */
+@media (min-width: 761px) {
+  .article .facts[data-n="2"], .article .facts[data-n="4"][data-long] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .article .facts[data-n="4"]:not([data-long]) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .article .facts[data-n="4"]:not([data-long]) > div { padding: 20px 18px; }
+  .article .facts[data-n="5"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .article .facts[data-n="5"] > div { grid-column: span 2; }
+  .article .facts[data-n="5"] > div:nth-child(n + 4) { grid-column: span 3; }
+}
+.article .facts dt { font-variant-numeric: tabular-nums; }
+.article .facts dd { line-height: 1.5; word-break: keep-all; }
+.article .facts[data-long] dt { font-size: 19px; line-height: 1.45; letter-spacing: -0.3px; word-break: keep-all; }
+.article .facts dt i { display: block; width: max(4px, calc(var(--p) * 100%)); height: 4px; margin: 12px 0 10px; border-radius: 2px; background: currentColor; clip-path: inset(0 0 0 0 round 2px); transition: clip-path 0.9s var(--ease-io); transition-delay: calc(var(--d, 0ms) + 0.3s); }
+.article[data-anim] .facts > div:not([data-in]) dt i { clip-path: inset(0 100% 0 0 round 2px); }
+
+/* numbered steps: the number lands after its line */
+.article .steps li::before { transition: opacity 0.3s ease, transform 0.5s var(--ease); transition-delay: calc(var(--d, 0ms) + 0.18s); }
+.article[data-anim] .steps li:not([data-in])::before { opacity: 0; transform: scale(0.6); }
+
+/* a caption follows its figure */
+.article .fig figcaption { transition: opacity 0.5s ease 0.45s, transform 0.6s var(--ease) 0.45s; }
+.article[data-anim] .fig:not([data-in]) figcaption { opacity: 0; transform: translateY(8px); }
+
+/* opening paragraphs arrive one after another */
+.article .intro[data-in] p { animation: introIn 0.7s var(--ease) backwards; }
+.article .intro[data-in] p:nth-child(2) { animation-delay: 90ms; }
+.article .intro[data-in] p:nth-child(3) { animation-delay: 180ms; }
+.article .intro[data-in] p:nth-child(n + 4) { animation-delay: 270ms; }
+@keyframes introIn { from { opacity: 0; transform: translateY(14px); } }
+
+/* quiz: the choices arrive in order; the right one answers back, a wrong pick shakes its head */
+.article .fig[data-in] .quizOpts button { animation: optIn 0.5s var(--ease) backwards; animation-delay: calc(0.3s + var(--i, 0) * 70ms); }
+.article .fig[data-in] .quizQ { animation: introIn 0.6s var(--ease) 0.18s backwards; }
+@keyframes optIn { from { opacity: 0; transform: translateY(10px) scale(0.96); } }
+.article .quiz[data-shown] .quizOpts button[data-right] { animation: optRight 0.5s var(--ease); }
+.article .quiz[data-shown] .quizOpts button[aria-pressed="true"]:not([data-right]) { animation: optWrong 0.36s ease; }
+@keyframes optRight { 40% { transform: scale(1.06); } }
+@keyframes optWrong { 20% { transform: translateX(-5px); } 45% { transform: translateX(4px); } 70% { transform: translateX(-2px); } }
+.article .quizOpts button span { transition: background-color 0.25s ease, color 0.25s ease, transform 0.4s var(--ease); }
+.article .quizOpts button[data-right] span { transform: scale(1.1); }
+.article .quizCode code[data-bad] { animation: badIn 0.5s var(--ease) backwards; }
+@keyframes badIn { from { box-shadow: inset 0 0 0 #ff5b5b; background: transparent; } }
+
+/* header links answer a press */
+.article .top nav a { transition: transform 0.16s var(--ease), background-color 0.2s ease, color 0.2s ease; }
+.article .top nav a:active { transform: scale(0.97); }
+
 @media (prefers-reduced-motion: reduce) {
   .article *, .article *::before { animation: none !important; transition: opacity 0.2s ease !important; transform: none !important; filter: none !important; }
 }
@@ -253,6 +305,9 @@
   .article .who { width: 32px; height: 32px; font-size: 10px; }
   .article .facts { grid-template-columns: 1fr 1fr; }
   .article .facts dt { font-size: 24px; }
+  .article .facts[data-n="3"] > div:last-child, .article .facts[data-n="5"] > div:last-child { grid-column: 1 / -1; }
+  .article .facts[data-long] { grid-template-columns: 1fr; }
+  .article .facts[data-long] dt { font-size: 17px; }
   .article .timeline::before { left: 7px; }
   .article .timeline li { grid-template-columns: 1fr; padding-left: 28px; }
   .article .timeline li::before { left: 2px; }

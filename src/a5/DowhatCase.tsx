@@ -9,27 +9,21 @@ import c from "./case/case.module.css";
 import { useHead } from "./case/DocShell";
 import { DS_COMPONENTS } from "./case/dsComponents";
 import { Chat, ViolationQuiz } from "./case/Immersive";
-import { Count, FillText, useReveal } from "./case/motion";
+import { Count, FillText, Rise, useReveal } from "./case/motion";
 import { Anatomy, FixDemo, FixEvidence, JsdocChain, MakeDemo, MakeEvidence } from "./case/SkillDemos";
 import s from "./case/story.module.css";
 import e from "./episodes/episode.module.css";
 import { StampNumber, useHeroParallax } from "./episodes/heroMotion";
 import { PARALLAX } from "./episodes/EpisodeCase";
+import { Act } from "./episodes/acts";
 import { useEffect, useState as useHeroState } from "react";
 import Terminal from "./case/Terminal";
 import { TRACES } from "./case/traces";
 import TryIt from "./case/TryIt";
 import { LAYERS, PATTERN_COUNT, SCALES, SEMANTIC } from "./dsTokens";
 
-const ACT_LABEL = ["", "발단", "전개", "위기", "결말"];
 function DAct({ n, title, log }: { n: 1 | 2 | 3 | 4; title: string; log: string }) {
-  return (
-    <div className={e.act} data-n={n} role="group" aria-label={`${n}화 ${ACT_LABEL[n]}`}>
-      <p className={e.actNo}><span>EP.01</span><b>#{n}</b><em>{ACT_LABEL[n]}</em></p>
-      <h2 className={e.actTitle}>{title}</h2>
-      <p className={e.actLog}>{log}</p>
-    </div>
-  );
+  return <Act slug="dowhat" n={n} title={title} log={log} />;
 }
 
 const DS = "/case/dowhat/ds";
@@ -180,7 +174,7 @@ export default function DowhatCase() {
 
         {/* ---------- 2. first attempt ---------- */}
         <DAct n={1} title="검증을 쌓을수록 에이전트는 무거워졌어요" log="2026년 5월부터 넉 달 동안, 1차 도구 /dd 에 전문가 에이전트와 검증 단계를 계속 붙였어요." />
-        <h2 className={a.h2}>처음엔 검증을 쌓으면 될 줄 알았어요</h2>
+        <h2 className={a.h2}><Rise text="처음엔 검증을 쌓으면 될 줄 알았어요" /></h2>
         <p className={a.p}>
           2026년 5월, 규약을 학습시킨 에이전트 <code>/dd</code> 를 만들었습니다. 한 달 동안 영역별 전문가 에이전트(레이아웃, 모달, 폼, 컴포넌트
           등)와 검증 단계를 계속 붙였어요. 단계는 12개, 에이전트는 8개, 외부 스킬은 7종까지 늘었습니다.
@@ -263,7 +257,7 @@ export default function DowhatCase() {
           판정할 자료가 없으니 위반도 없었던 거죠. 보고는 틀리지 않았지만, 아무것도 검사하지 않았습니다.
         </p>
 
-        <h2 className={a.h2}>왜 고칠수록 무거워졌을까요?</h2>
+        <h2 className={a.h2}><Rise text="왜 고칠수록 무거워졌을까요?" /></h2>
         <p className={a.p}>넉 달을 돌아보니, 에이전트가 화면 하나를 만들 때 들여다봐야 하는 자료가 이만큼이었어요.</p>
         <Fig cap="기준이 흩어져 있던 1차 구조. 에이전트는 화면마다 이 자료를 전부 다시 탐색했습니다.">
           <div className={a.dark}>
@@ -291,7 +285,7 @@ export default function DowhatCase() {
 
         {/* ---------- 3. change of view ---------- */}
         <DAct n={2} title="넉 달 동안 쌓은 도구를 9월 15일에 지웠어요" log="컴포넌트는 그대로 두고, 남긴 것과 지운 것을 정한 뒤 세 가지 원칙으로 다시 세웠어요." />
-        <h2 className={a.h2}>그래서 전부 버렸어요</h2>
+        <h2 className={a.h2}><Rise text="그래서 전부 버렸어요" /></h2>
         <p className={a.p}>
           2026년 9월 15일, 소비 앱에 배포하던 하네스와 devtools 를 전부 지우는 v5.0.0 을 냈습니다. 컴포넌트와 토큰, 스타일은 한 줄도 바꾸지
           않았어요. 쓰는 쪽이 보는 화면은 그대로 두고, 그 화면을 만들게 하던 도구만 걷어낸 겁니다.
@@ -327,7 +321,7 @@ export default function DowhatCase() {
         </ol>
 
         {/* ---------- 4. principles ---------- */}
-        <h2 className={a.h2}>1. 기준은 한 곳에: 규칙을 JSDoc 에 썼어요</h2>
+        <h2 className={a.h2}><Rise text="1. 기준은 한 곳에: 규칙을 JSDoc 에 썼어요" /></h2>
         <p className={a.p}>
           “언제, 어떻게 쓰는가”를 문서가 아니라 컴포넌트 코드 바로 옆 JSDoc 에 적었습니다. 코드를 고치는 사람이 같은 자리에서 규칙도 고치니까,
           규칙과 구현이 어긋날 일이 줄어요.
@@ -340,7 +334,7 @@ export default function DowhatCase() {
           <JsdocChain />
         </Fig>
 
-        <h2 className={a.h2}>2. 판단할 자료만 잘라서: 에이전트는 판단만 해요</h2>
+        <h2 className={a.h2}><Rise text="2. 판단할 자료만 잘라서: 에이전트는 판단만 해요" /></h2>
         <p className={a.p}>
           1차 도구에서 에이전트는 탐색까지 맡았어요. 지금은 탐색을 전부 스크립트가 합니다. 에이전트가 받는 건 “이 화면이 쓰는 컴포넌트의 계약”뿐이고,
           거기에 없는 컴포넌트는 쓸 수도 없어요. 계약에 없는 이름을 대면 스크립트가 exit 3 으로 끝나니까요.
@@ -354,7 +348,7 @@ export default function DowhatCase() {
           <li><b>파일 하나에 에이전트 하나.</b> 파일마다 에이전트를 동시에(최대 8개) 띄워요. 조정 역할은 판정하지 않고 결과를 모으기만 합니다.</li>
         </ul>
 
-        <h2 className={a.h2}>3. 완료는 명령 출력으로: 말로는 끝나지 않아요</h2>
+        <h2 className={a.h2}><Rise text="3. 완료는 명령 출력으로: 말로는 끝나지 않아요" /></h2>
         <p className={a.p}>완료 조건은 네 가지 명령 출력입니다. 하나라도 어기면 끝나지 않고, 실패한 파일만 다시 돌아요.</p>
         <div className={a.gates}>
           {[
@@ -375,7 +369,7 @@ export default function DowhatCase() {
 
         {/* ---------- 5. real runs ---------- */}
         <DAct n={3} title="실제 앱에서 돌리자, 첫 실행은 멈췄어요" log="새 화면은 45분 만에 나왔고, 그 안에 퀴즈의 2번 실수가 남아 있었어요." />
-        <h2 className={a.h2}>실제로 돌려 봤어요</h2>
+        <h2 className={a.h2}><Rise text="실제로 돌려 봤어요" /></h2>
         <p className={a.p}>
           2026년 12월 16일, 실제 어드민 앱의 일회용 작업 트리에서 두 명령을 처음부터 끝까지 돌렸습니다(원본 저장소는 건드리지 않았어요). 먼저 요구 한
           줄로 새 화면을 만들고, 그 화면에 위반을 심어 고치게 했어요.
@@ -452,7 +446,7 @@ export default function DowhatCase() {
 
         {/* ---------- 6. result ---------- */}
         <DAct n={4} title="12단계가 4단계로 줄었고, 완료는 명령이 판정해요" log="1차와 2차의 차이, 두 명령 아래의 디자인 시스템, 그리고 아직 남은 한계." />
-        <h2 className={a.h2}>작업 단계는 12개에서 4개로 줄었어요</h2>
+        <h2 className={a.h2}><Rise text="작업 단계는 12개에서 4개로 줄었어요" /></h2>
         <div className={a.big}>
           <strong>
             <Count to={12} from={0} ms={700} /> <em>→</em> <Count to={4} from={12} ms={1600} />
@@ -482,7 +476,7 @@ export default function DowhatCase() {
           </div>
         </dl>
 
-        <h2 className={a.h2}>1차와 2차를 나란히 놓으면</h2>
+        <h2 className={a.h2}><Rise text="1차와 2차를 나란히 놓으면" /></h2>
         <ol className={a.steps}>
           <li><b>기준.</b> 3,054줄 규약 문서와 기준 화면 코드, Storybook 예시에 흩어져 있었어요. 지금은 컴포넌트 JSDoc 한 곳에 쓰고, 빌드가 계약 파일 하나(752 심볼)로 모아요.</li>
           <li><b>탐색.</b> 에이전트가 화면마다 자료를 전부 다시 찾았고, 고칠 대상은 도메인 전체 grep 으로 잡았어요. 지금은 스크립트가 페이지의 정적 import 만 따라가 대상을 잠그고, 그 화면이 쓰는 컴포넌트의 계약만 잘라 줘요.</li>
@@ -492,7 +486,7 @@ export default function DowhatCase() {
         </ol>
 
         {/* ---------- 7. the system underneath ---------- */}
-        <h2 className={a.h2}>이 모든 게 올라선 디자인 시스템</h2>
+        <h2 className={a.h2}><Rise text="이 모든 게 올라선 디자인 시스템" /></h2>
         <p className={a.p}>
           두 명령이 기대는 건 결국 디자인 시스템 자체예요. Radix UI 프리미티브 위에 CSS Modules 와 CSS 변수 토큰으로 만들었고, 런타임 스타일 엔진
           없이 <code>data-theme</code> 속성 하나로 라이트와 다크 테마가 바뀝니다. Vite 로 라이브러리를 빌드해 사설 npm 레지스트리에 semver 로
@@ -573,13 +567,13 @@ export default function DowhatCase() {
         </p>
 
         {/* ---------- 8. try + lessons ---------- */}
-        <h2 className={a.h2}>직접 해 보세요</h2>
+        <h2 className={a.h2}><Rise text="직접 해 보세요" /></h2>
         <p className={a.p}>요구를 한 줄 쓰면, 같은 디자인 시스템 컴포넌트로 페이지 전체(셸, 헤더, 필터, 표, 상세)를 그려 줍니다.</p>
         <Fig wide>
           <TryIt />
         </Fig>
 
-        <h2 className={a.h2}>아직 남은 것</h2>
+        <h2 className={a.h2}><Rise text="아직 남은 것" /></h2>
         <p className={a.p}>
           기준 패턴은 Storybook 예시에 의존하고, 기능 배치가 적절한지는 아직 사람이 검토합니다. 12월 16일 실행에서 찾은 대로 스캐너에 인라인 스타일과
           하드코딩 색 규칙을 더하고, 두 명령의 게이트를 하나의 스크립트로 합치는 일이 남아 있어요.

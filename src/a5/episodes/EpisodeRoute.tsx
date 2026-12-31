@@ -78,7 +78,7 @@ export function CaseIndex() {
         </div>
       </main>
       <footer className={a.foot}>
-        <p>© 2026 양우정. 이 페이지의 글과 화면은 허락 없이 복제 · 학습에 쓸 수 없습니다.</p>
+        <p>© 2026 양우정. 이 페이지의 글과 화면은 허락 없이 복제하거나 학습에 쓸 수 없습니다.</p>
       </footer>
     </div>
   );

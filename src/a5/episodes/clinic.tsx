@@ -37,7 +37,7 @@ function CrawlerDemo() {
         { t: "  <link rel=\"preload\" as=\"image\" href=\"/assets/main-mo.png\">", m: 1 },
         { t: "</head>" },
         { t: "<body>" },
-        { t: "  <main> 진료 안내 · 성장 · 성조숙증 · 소아비만 … </main>", m: 1 },
+        { t: "  <main> 진료 안내, 성장, 성조숙증, 소아비만 … </main>", m: 1 },
       ]
     : [
         { t: "<html lang=\"ko\">" },
@@ -60,28 +60,18 @@ function CrawlerDemo() {
         </div>
       </div>
       <div className={d.crawl}>
-        <pre aria-label="HTML 응답">
-          {html.map((l, i) => (
-            <div key={i} data-m={("m" in l && l.m) || undefined} data-empty={("e" in l && l.e) || undefined}>{l.t}</div>
-          ))}
-        </pre>
-        <div style={{ display: "grid", gap: 12, alignContent: "start" }}>
-          <div className={d.serp} data-empty={!server || undefined}>
-            <small>검색 결과 미리보기</small>
-            <h5>{server ? live : "(제목 없음)"}</h5>
-            <p>{server ? "성장 검사부터 상담까지, 우리 아이 성장 단계에 맞춘 진료를 안내합니다." : "페이지 내용을 읽지 못했어요."}</p>
-          </div>
-          <div className={d.serp}>
-            <small>카카오톡에 링크를 붙였을 때 (og 태그만 읽어요)</small>
-            <div className={d.kakao} data-empty={!server || undefined}>
-              <div className={d.kakaoImg}>{server ? "og:image · 1200 × 630" : "이미지 없음"}</div>
-              <div className={d.kakaoBody}>
-                <b>{server ? live : "https://병원-주소 (예시)"}</b>
-                <span>{server ? "성장 검사부터 상담까지, 우리 아이 성장 단계에 맞춘 진료를 안내합니다." : "제목과 설명을 읽지 못해 주소만 보여요"}</span>
-              </div>
-            </div>
-          </div>
-          <div className={d.serp} style={{ opacity: server ? 1 : 0.45 }}>
+        <div className={d.crawlLeft}>
+          <pre aria-label="HTML 응답" key={mode}>
+            {html.map((l, i) => (
+              <div key={i + l.t} style={{ ["--i" as string]: i }} data-m={("m" in l && l.m) || undefined} data-empty={("e" in l && l.e) || undefined}>{l.t}</div>
+            ))}
+          </pre>
+          <ul className={d.crawlRead} key={"r" + mode} aria-label="크롤러가 읽은 것">
+            {["제목", "설명", "대표 이미지", "본문"].map((x, i) => (
+              <li key={x} style={{ ["--i" as string]: i }} data-ok={server || undefined}><b>{server ? "✓" : "✗"}</b>{x}</li>
+            ))}
+          </ul>
+          <div className={d.serp} data-dim={!server || undefined}>
             <small>관리 화면에서 제목 수정</small>
             <input
               value={draft}
@@ -100,8 +90,25 @@ function CrawlerDemo() {
             </div>
           </div>
         </div>
+        <div style={{ display: "grid", gap: 12, alignContent: "start" }}>
+          <div className={d.serp} data-empty={!server || undefined} data-play="" key={"s" + mode}>
+            <small>검색 결과 미리보기</small>
+            <h5 key={live}>{server ? live : "(제목 없음)"}</h5>
+            <p>{server ? "성장 검사부터 상담까지, 우리 아이 성장 단계에 맞춘 진료를 안내합니다." : "페이지 내용을 읽지 못했어요."}</p>
+          </div>
+          <div className={d.serp}>
+            <small>카카오톡에 링크를 붙였을 때 (og 태그만 읽어요)</small>
+            <div className={d.kakao} data-empty={!server || undefined} data-play="" key={"k" + mode}>
+              <div className={d.kakaoImg}>{server ? "og:image 1200 × 630" : "이미지 없음"}</div>
+              <div className={d.kakaoBody}>
+                <b key={live}>{server ? live : "https://병원-주소 (예시)"}</b>
+                <span>{server ? "성장 검사부터 상담까지, 우리 아이 성장 단계에 맞춘 진료를 안내합니다." : "제목과 설명을 읽지 못해 주소만 보여요"}</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-      <p className={e.note}>병원 이름과 문구는 예시예요. 오른쪽 아래는 실제 구조(관리 화면 → 메타태그 API → generateMetadata, 60초 캐시)를 흉내 낸 것입니다.</p>
+      <p className={e.note}>병원 이름과 문구는 예시예요. 제목 수정 칸은 실제 구조(관리 화면 → 메타태그 API → generateMetadata, 60초 캐시)를 흉내 낸 거예요.</p>
     </div>
   );
 }

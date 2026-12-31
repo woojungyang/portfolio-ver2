@@ -1,0 +1,58 @@
+/* FitDoc demo: before phone, five switches, after phone. Colours come from the case's .fs variables (demos.module.css).
+   Entrances are keyframes with fill "backwards", so the resting state is always the visible one. */
+.wv { --e: cubic-bezier(0.23, 1, 0.32, 1); padding: 26px 28px 24px; text-align: left; }
+.hint { margin: 0; max-width: 62ch; font-size: 15px; line-height: 1.6; color: var(--s-text); word-break: keep-all; }
+
+.stage { display: grid; grid-template-columns: 252px minmax(0, 1fr) 252px; gap: 32px; align-items: center; margin-top: 20px; }
+.side { display: grid; gap: 10px; justify-items: center; }
+.tag { display: flex; align-items: baseline; gap: 8px; margin: 0; font-size: 13px; color: var(--s-mute); }
+.tag b { font-size: 15px; font-weight: 700; color: var(--s-ink); }
+.tag[data-after] b { color: var(--s-acc); }
+
+.phone { width: 252px; height: 452px; padding: 9px; border-radius: 34px; background: #14100f; transition: box-shadow 0.5s ease; }
+.phone[data-on] { box-shadow: 0 0 0 4px var(--s-acc-line); }
+.screen { position: relative; height: 100%; overflow: hidden; border-radius: 26px; background: #fff; }
+.screen iframe { display: block; width: 100%; height: 100%; border: 0; }
+.island { position: absolute; left: 50%; top: 8px; width: 84px; height: 22px; margin-left: -42px; border-radius: 12px; background: #14100f; pointer-events: none; }
+
+.mid { display: grid; gap: 14px; align-content: center; min-width: 0; }
+.count { display: flex; align-items: baseline; gap: 8px; margin: 0; color: var(--s-ink); }
+.count span { margin-right: 4px; font-size: 14px; font-weight: 600; color: var(--s-mute); }
+.count b { display: inline-block; min-width: 0.62em; font-size: 44px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; animation: numIn 0.45s var(--e) backwards; }
+.count i { font-size: 20px; font-style: normal; font-weight: 700; color: var(--s-mute); }
+@keyframes numIn { from { opacity: 0; transform: translateY(0.4em); filter: blur(5px); } }
+
+.rules { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.rule { all: unset; box-sizing: border-box; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; width: 100%; min-height: 60px; padding: 10px 16px 10px 14px; border-radius: 14px; background: var(--s-field); cursor: pointer; transition: transform 0.16s var(--e), background-color 0.25s ease; }
+.rule:active { transform: scale(0.98); }
+.rule:focus-visible { outline: 2px solid var(--s-acc); outline-offset: 2px; }
+.sw { position: relative; flex: none; width: 40px; height: 24px; border-radius: 12px; background: #d8c3ba; transition: background-color 0.25s ease; }
+.sw i { position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 0.28s var(--e); }
+.rule[aria-checked="true"] .sw { background: var(--s-acc); }
+.rule[aria-checked="true"] .sw i { transform: translateX(16px); }
+.ruleText { display: grid; gap: 1px; min-width: 0; }
+.ruleText b { font-size: 15px; font-weight: 700; line-height: 1.4; color: var(--s-ink); }
+.ruleText span { font-size: 13px; line-height: 1.45; color: var(--s-bad); word-break: keep-all; animation: swapIn 0.4s var(--e) backwards; }
+.ruleText span[data-ok] { color: var(--s-acc); }
+@keyframes swapIn { from { opacity: 0; transform: translateY(6px); filter: blur(3px); } }
+
+.code { margin-top: 20px; padding: 14px 18px 16px; border-radius: 14px; background: var(--s-code-bg); color: var(--s-code-ink); min-height: 124px; }
+.code p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--s-code-mute); word-break: keep-all; }
+.code p b { color: var(--s-code-strong); font-weight: 700; }
+.code pre { margin: 10px 0 0; font: 500 12.5px/1.7 var(--mono); font-variant-ligatures: none; white-space: pre-wrap; word-break: break-all; }
+.code code { display: block; font: inherit; animation: lineIn 0.4s var(--e) backwards; animation-delay: calc(var(--i) * 70ms); }
+.code pre[data-off] code { color: var(--s-code-mute); text-decoration: line-through; }
+@keyframes lineIn { from { opacity: 0; transform: translateX(-10px); } }
+.credit { margin: 14px 0 0; font-size: 13px; line-height: 1.6; color: var(--s-mute); word-break: keep-all; }
+
+@media (max-width: 960px) {
+  .stage { grid-template-columns: minmax(0, 1fr) 252px; gap: 20px; }
+  .side[data-first] { display: none; }
+}
+@media (max-width: 640px) {
+  .wv { padding: 18px 16px 18px; }
+  .stage { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .side { order: -1; }
+  .phone { zoom: 0.82; }
+  .code { min-height: 0; }
+}
