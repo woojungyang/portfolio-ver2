@@ -95,18 +95,19 @@ function H2({ text }: { text: string }) {
 }
 
 /* Figures that are a bare count ("29", "21줄") count up and get a bar scaled to the largest of the set. */
-const NUM = /^(\d+)(\D{0,2})$/;
+const NUM = /^(\d[\d,]*)(\D{0,2})$/;
+const num = (m: RegExpExecArray | null) => Number((m ? m[1] : "0").replace(/,/g, ""));
 function Facts({ items }: { items: [string, string][] }) {
   const ms = items.map(([, v]) => NUM.exec(v));
   const all = ms.every(Boolean);
-  const max = all ? Math.max(...ms.map((m) => Number(m![1]))) : 0;
+  const max = all ? Math.max(...ms.map(num)) : 0;
   return (
     <dl className={a.facts} data-n={items.length} data-long={!all || undefined}>
       {items.map(([k, v], j) => (
         <div key={k}>
           <dt>
-            {all ? <><Count to={Number(ms[j]![1])} ms={1100} />{ms[j]![2]}</> : v}
-            {all && max > 0 && <i style={{ ["--p" as string]: Number(ms[j]![1]) / max }} aria-hidden="true" />}
+            {all ? <><Count to={num(ms[j])} ms={1100} />{ms[j]![2]}</> : v}
+            {all && max > 0 && <i style={{ ["--p" as string]: num(ms[j]) / max }} aria-hidden="true" />}
           </dt>
           <dd>{plain(k)}</dd>
         </div>
@@ -316,7 +317,7 @@ export default function EpisodeCase({ ep }: { ep: Episode }) {
         {HERO[ep.slug]?.stamp && <StampNumber className={e.heroStamp} spec={HERO[ep.slug]!.stamp!} />}
         <div className={e.heroIn}>
           <div className={e.heroText}>
-            <p className={e.heroCo}><span className={e.heroEp}>EP.{EPNO}</span>{ep.company}, {ep.name}, {ep.period}</p>
+            <p className={e.heroCo}><span className={e.heroEp}>EP.{EPNO}</span>{ep.company}, {ep.name}, {plain(ep.period)}</p>
             <h1 className={e.heroTitle}>
               <span>{ep.title[0]}</span> <span>{ep.title[1]}</span>
             </h1>
