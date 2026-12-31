@@ -142,6 +142,77 @@ function CrawlerDemo() {
   );
 }
 
+/* src/lib/getGenerateMetaTag.ts (and the same lines in src/app/layout.tsx): f4954c5 (9/17 09:52) and 73fd0cc (9/17 10:12).
+   ogTitle is og_title from the meta-tag API, z.string().nullable(), so an empty field arrives as null. The titles are examples. */
+const OG = "겨울방학 성장 검사 안내";
+const OG_SAYS: Record<string, string> = {
+  "0e": "OG 제목 칸이 비면 값은 null 이에요. title 은 ?? '' 때문에 빈 문자열이 되고, 이미지 설명은 null 뒤에 문자열이 붙어 ‘null대표 이미지’가 돼요.",
+  "0f": "값이 있으면 두 줄 다 채워져요. 그래서 OG 제목을 비워 둔 페이지에서만 드러나는 버그였어요.",
+  "1e": "비어 있으면 페이지 제목으로 대신해요. 이미지 설명도 페이지 제목 뒤에 ‘대표 이미지’를 붙여요.",
+  "1f": "+ 가 ?? 보다 먼저 계산돼요. 그래서 OG 제목이 있으면 이미지 설명은 OG 제목 그대로이고, ‘대표 이미지’가 붙지 않아요.",
+};
+const q = (s: string) => `'${s}'`;
+
+function OgDemo() {
+  const root = useRef<HTMLDivElement>(null);
+  const [fixed, setFixed] = useState(false);
+  const [filled, setFilled] = useState(false);
+  useAutoplay(root, [["OG 제목 입력", 3400], ["10:12 수정 뒤", 3800], ["OG 제목 비움", 3600], ["9월 17일 09:52", 3000]], { first: 3000 });
+  const og = filled ? OG : null;
+  const title = fixed ? og ?? TITLE : og ?? "";
+  const alt = fixed ? og ?? TITLE + "대표 이미지" : `${og}대표 이미지`;
+  const bad = !fixed && !filled;
+  const key = `${fixed ? 1 : 0}${filled ? "f" : "e"}`;
+  const lines: { t: string; m?: 1; e?: 1 }[] = [
+    { t: "openGraph: {" },
+    { t: `  title: ${q(title)},`, ...(bad ? { e: 1 as const } : { m: 1 as const }) },
+    { t: "  images: [{" },
+    { t: "    url: …, width: 1200, height: 630," },
+    { t: `    alt: ${q(alt)},`, ...(bad ? { e: 1 as const } : { m: 1 as const }) },
+    { t: "  }]," },
+    { t: "}," },
+  ];
+  return (
+    <div className={e.demo} ref={root}>
+      <div className={e.demoHead}>
+        <span className={e.demoTitle}>메타데이터 헬퍼가 돌려준 OG 값</span>
+        <div className={e.seg} role="group" aria-label="커밋">
+          <button type="button" aria-pressed={!fixed} onClick={() => setFixed(false)}>9월 17일 09:52</button>
+          <button type="button" aria-pressed={fixed} onClick={() => setFixed(true)}>10:12 수정 뒤</button>
+        </div>
+      </div>
+      <div className={d.crawl}>
+        <div className={d.crawlLeft}>
+          <pre aria-label="openGraph 값" key={key}>
+            {lines.map((l, i) => (
+              <div key={i + l.t} style={{ ["--i" as string]: i }} data-m={l.m} data-empty={l.e}>{l.t}</div>
+            ))}
+          </pre>
+        </div>
+        <div style={{ display: "grid", gap: 12, alignContent: "start" }}>
+          <div className={d.serp}>
+            <small>관리 화면 · 메타태그</small>
+            <div style={{ display: "grid", gridTemplateColumns: "auto minmax(0, 1fr)", gap: "8px 12px", marginTop: 10, fontSize: 14, alignItems: "center" }}>
+              <span style={{ color: "#6b7684" }}>제목</span>
+              <b style={{ fontWeight: 600 }}>{TITLE}</b>
+              <span style={{ color: "#6b7684" }}>OG 제목</span>
+              <b style={{ fontWeight: 600, color: filled ? undefined : "#b0b8c1" }}><Held show={filled ? OG : "(비워 둠)"} all={[OG, "(비워 둠)"]} /></b>
+            </div>
+            <div className={e.seg} role="group" aria-label="OG 제목" style={{ marginTop: 12 }}>
+              <button type="button" aria-pressed={!filled} onClick={() => setFilled(false)}>OG 제목 비움</button>
+              <button type="button" aria-pressed={filled} onClick={() => setFilled(true)}>OG 제목 입력</button>
+            </div>
+          </div>
+          <p className={e.note} style={{ margin: 0 }}>
+            <Held show={OG_SAYS[key]} all={Object.values(OG_SAYS)} />
+          </p>
+        </div>
+      </div>
+      <p className={e.note}>제목과 OG 제목은 예시예요. 왼쪽은 헬퍼의 return 문에서 openGraph 부분만 옮겼어요.</p>
+    </div>
+  );
+}
+
 export const clinic: Episode = {
   slug: "clinic",
   company: "스타닥",
@@ -312,22 +383,52 @@ export const clinic: Episode = {
     {
       t: "causes",
       items: [
-        <><b>sitemap 을 손으로 다시 만들어야 했어요.</b> 처음 넣은 건 무료 생성기로 만든 정적 sitemap.xml 이었어요. 페이지 6개 주소와 날짜가 고정으로 적혀 있어서, 이벤트가 하나 추가될 때마다 파일을 새로 만들어야 했어요.</>,
+        <><b>sitemap 을 손으로 다시 만들어야 했어요.</b> 처음 넣은 건 무료 생성기로 만든 정적 sitemap.xml 이었어요. 페이지 5개의 주소와 생성 시각이 고정으로 적혀 있어서, 이벤트가 하나 추가될 때마다 파일을 새로 만들어야 했어요.</>,
         <><b>제목 하나 고치는 데 배포가 필요했어요.</b> 병원 쪽에서 검색 문구를 바꾸고 싶을 때마다 제가 코드를 고쳐 배포해야 하는 구조였어요.</>,
         <><b>OG 제목을 비워 두면 ‘null대표 이미지’가 됐어요.</b> 이미지 설명은 ogTitle 에 ‘대표 이미지’를 붙여 만들었는데, 값이 비어 있으면 null 이 그대로 붙었어요.</>,
         <><b>메타 API 가 실패하면 무엇이 보일지 정해 두지 않았어요.</b> 메타데이터를 서버에서 가져오는 순간, 그 서버가 응답하지 않을 때의 화면도 정해야 했어요.</>,
       ],
     },
     { t: "act", n: 4, title: "목록과 문구를 데이터에서 만들게 했어요", log: "sitemap 은 라우트 핸들러로, 메타태그는 관리 데이터와 헬퍼 하나로 바꿨어요. 두 번째 병원은 처음부터 이 구조로 시작했어요." },
-    { t: "h2", c: "9월 16일부터 17일까지 커밋 순서대로" },
+    { t: "h2", c: "정적 sitemap 에서 라우트 핸들러로" },
     {
-      t: "steps",
-      items: [
-        ["9/16, 정적 sitemap 을 넣었어요.", <>무료 온라인 생성기로 만든 <code>public/sitemap.xml</code> 이었어요. 페이지 6개의 주소와 <code>lastmod 2025-09-15</code> 가 고정으로 적혀 있었죠.</>],
-        ["9/17, 하루 만에 지웠어요.", <>이벤트가 추가될 때마다 이 파일을 손으로 다시 만들어야 했어요. 정적 파일 두 개를 지우고 <code>app/sitemap.xml/route.ts</code> 와 <code>robots.txt/route.ts</code> 라우트 핸들러로 바꿔, 백엔드가 데이터로 생성한 목록을 그대로 내보내게 했어요.</>],
-        ["9/17, 페이지별 메타태그를 만들었어요.", <>제목과 설명, OG 를 백엔드 관리 데이터(<code>/meta-tags/{"{page}"}</code>)에서 가져오는 헬퍼를 만들고, 라우트 레이아웃 4곳에 붙였어요. 메타태그를 바꾸려고 배포할 필요가 없어졌어요.</>],
-        ["9/17, ‘null대표 이미지’ 버그를 고쳤어요.", <>OG 제목을 비워 두면 <code>ogTitle + '대표 이미지'</code> 가 <code>'null대표 이미지'</code> 가 되고, OG 제목은 빈 문자열이 됐어요. 비어 있으면 페이지 제목으로 대신하도록 고쳤어요.</>],
+      t: "p",
+      c: "9월 16일 오전, 무료 온라인 생성기로 만든 sitemap.xml 을 public 폴더에 넣었어요. 페이지 다섯 개의 주소와 생성 시각이 고정으로 적힌 파일이라, 이벤트 상세 페이지는 목록에 없었고 페이지가 늘 때마다 생성기를 다시 돌려야 했어요. 다음 날 오후 4시, 이 파일과 robots.txt 를 지우고 같은 주소로 응답하는 라우트 핸들러 두 개를 만들었어요. sitemap 은 이제 백엔드가 데이터로 만든 목록을 받아 그대로 내보내요.",
+    },
+    {
+      t: "diff",
+      title: "",
+      labels: ["public/sitemap.xml · 9/16 11:01", "app/sitemap.xml/route.ts · 9/17 16:00"],
+      before: [
+        { t: "<!-- created with Free Online Sitemap Generator -->", m: "del" },
+        { t: "<url><loc>https://병원-주소/</loc>", m: "del" },
+        { t: "  <lastmod>2025-09-15T07:32:08+00:00</lastmod>", m: "del" },
+        { t: "<url><loc>https://병원-주소/introduce</loc> …", m: "del" },
+        { t: "<url><loc>https://병원-주소/clinic</loc> …", m: "del" },
+        { t: "<url><loc>https://병원-주소/questionnaire</loc> …", m: "del" },
+        { t: "<url><loc>https://병원-주소/event</loc> …", m: "del" },
       ],
+      after: [
+        { t: "export async function GET() {", m: "add" },
+        { t: `  const upstream = \`\${process.env.NEXT_PUBLIC_API_URL}/seo/sitemap.xml\`;`, m: "add" },
+        { t: "  const res = await fetch(upstream);", m: "add" },
+        { t: "  const body = await res.text();", m: "add" },
+        { t: "  return new Response(body, {", m: "add" },
+        { t: "    headers: { 'Content-Type': 'application/xml; charset=utf-8' },", m: "add" },
+        { t: "  });", m: "add" },
+        { t: "}", m: "add" },
+      ],
+      cap: "왼쪽 파일의 다섯 주소에는 모두 같은 생성 시각이 적혀 있었어요. 오른쪽 핸들러는 목록을 직접 만들지 않고, 백엔드의 sitemap 을 받아 XML 형식 그대로 돌려줘요. 주소는 예시로 바꿨어요.",
+    },
+    { t: "h2", c: "OG 제목을 비워 둔 페이지" },
+    {
+      t: "p",
+      c: "같은 날 오전에는 페이지별 메타태그를 붙였어요. 9시 52분에 소개, 진료, 이벤트, 문진 네 라우트에 서버 레이아웃을 만들어 getGenerateMetaTag 헬퍼로 관리 데이터를 읽게 했고, 10시 9분에 홈도 같은 방식으로 바꿨어요. 3분 뒤인 10시 12분 커밋이 OG 제목을 비워 둔 페이지의 값을 고쳤어요.",
+    },
+    { t: "demo", wide: true, el: <OgDemo /> },
+    {
+      t: "p",
+      c: "고친 줄은 OG 제목이 비었을 때를 정확히 막아요. 대신 OG 제목이 있으면 이미지 설명에서 ‘대표 이미지’가 빠져요. 두 경우의 이미지 설명 모양이 다른 채로 지금 코드에 남아 있고, 괄호 한 쌍이면 맞출 수 있어요.",
     },
     {
       t: "code",
