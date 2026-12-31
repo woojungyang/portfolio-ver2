@@ -29,7 +29,7 @@ function HairlineDemo() {
           if (WAYS[i].key === "shadow") return "두께 개념 없음 (그림자)";
           if (WAYS[i].pseudo) return `0.5px → 기기 픽셀 ${Math.max(0.5 * r, 0.5)}개 분량`;
           const w = parseFloat(getComputedStyle(el).borderBottomWidth);
-          return `계산값 ${w}px · 기기 픽셀 ${Math.round(w * r * 100) / 100}개`;
+          return `계산값 ${w}px, 기기 픽셀 ${Math.round(w * r * 100) / 100}개`;
         }),
       );
     };
@@ -45,7 +45,7 @@ function HairlineDemo() {
   return (
     <div className={e.demoLight}>
       <div className={e.demoHead}>
-        <span className={e.demoTitle}>지금 이 화면에서 그려지는 선 · 기기 픽셀 비율 {dpr}</span>
+        <span className={e.demoTitle}>지금 이 화면에서 그려지는 선, 기기 픽셀 비율 {dpr}</span>
         <div className={e.seg} role="group" aria-label="확대">
           {[1, 4, 8].map((z) => (
             <button key={z} type="button" aria-pressed={zoom === z} onClick={() => setZoom(z)}>{z}배 확대</button>

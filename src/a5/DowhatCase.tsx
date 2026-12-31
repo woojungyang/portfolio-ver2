@@ -28,7 +28,7 @@ function DAct({ n, title, log }: { n: 1 | 2 | 3 | 4; title: string; log: string 
 
 const DS = "/case/dowhat/ds";
 
-const SOURCES = ["규약 문서 3,054줄", "기준 화면 코드", "컴포넌트 타입 (일부만 인용)", "Storybook 예시", "에이전트 8개 · 외부 스킬 7종"];
+const SOURCES = ["규약 문서 3,054줄", "기준 화면 코드", "컴포넌트 타입 (일부만 인용)", "Storybook 예시", "에이전트 8개, 외부 스킬 7종"];
 const SYMPTOMS = ["타입을 일부만 인용", "판정이 실행마다 다름", "빈 자료로 “위반 0건” 보고"];
 
 const TIMELINE: [string, string, string][] = [
@@ -36,8 +36,8 @@ const TIMELINE: [string, string, string][] = [
   ["2026.05", "1차 도구 /dd", "규약을 학습시킨 에이전트에 영역 전문가와 검증 단계를 한 달 동안 계속 추가"],
   ["2026.06", "규약 문서 축소", "3,054줄 → 1,007줄. 그래도 판정은 흔들렸어요"],
   ["2026.08", "검증을 dev 서버로", "devtools(/__audit), 화면 잠금, 백그라운드 판정 세션. 불안정은 그대로"],
-  ["2026.09.15", "전부 폐기 · v5.0.0", "에이전트, 명령, devtools, bin 을 지우고 컴포넌트와 토큰만 남김"],
-  ["2026.09", "2차 /ds-fix · /ds-make", "기준은 JSDoc 한 곳, 완료는 명령 출력으로"],
+  ["2026.09.15", "전부 폐기, v5.0.0", "에이전트, 명령, devtools, bin 을 지우고 컴포넌트와 토큰만 남김"],
+  ["2026.09", "2차 /ds-fix, /ds-make", "기준은 JSDoc 한 곳, 완료는 명령 출력으로"],
   ["2026.12.16", "실제 앱에서 검증", "일회용 작업 트리에서 두 명령을 처음부터 끝까지 실행"],
 ];
 
@@ -136,7 +136,7 @@ export default function DowhatCase() {
         <StampNumber className={e.heroStamp} spec={{ from: 0, to: 234 }} />
         <div className={e.heroIn}>
           <div className={e.heroText}>
-            <p className={e.heroCo}>두왓 · Design System · 2025.10 – 진행 중 · v5.0.3</p>
+            <p className={e.heroCo}>두왓, Design System, 2025.10 – 진행 중, v5.0.3</p>
             <h1 className={e.heroTitle}>
               <span>새로 만들지 않고,</span> <span>찾아 쓰게 하는 디자인 시스템</span>
             </h1>
@@ -199,12 +199,12 @@ export default function DowhatCase() {
               <thead><tr><th>스킬</th><th>출처</th><th>부를 수 있는 전문가</th><th>언제</th></tr></thead>
               <tbody>
                 {[
-  ["accessibility", "addyosmani/web-quality-skills", "폼 · 드로어 · 다이얼로그", "키보드 트랩, aria, 대비가 의심될 때"],
-  ["make-interfaces-feel-better", "jakubkrehel", "드로어 · 다이얼로그 · 팝오버 · 컴포넌트", "hover, 전환, 모서리 같은 마감을 정할 때"],
-  ["emil-design-eng", "emilkowalski/skill", "레이아웃 · 컴포넌트", "‘뭔가 어색한’ 디테일을 검토할 때"],
-  ["web-design-guidelines", "vercel-labs/agent-skills", "레이아웃 · 컴포넌트", "간격, 정렬, 타이포 일관성을 볼 때"],
-  ["frontend-design", "anthropics/skills", "레이아웃 · 총괄", "새 페이지의 위계를 잡을 때"],
-  ["ui-ux-pro-max", "nextlevelbuilder", "총괄 · 레이아웃", "조합안을 넓혀야 할 때"],
+  ["accessibility", "addyosmani/web-quality-skills", "폼, 드로어, 다이얼로그", "키보드 트랩, aria, 대비가 의심될 때"],
+  ["make-interfaces-feel-better", "jakubkrehel", "드로어, 다이얼로그, 팝오버, 컴포넌트", "hover, 전환, 모서리 같은 마감을 정할 때"],
+  ["emil-design-eng", "emilkowalski/skill", "레이아웃, 컴포넌트", "‘뭔가 어색한’ 디테일을 검토할 때"],
+  ["web-design-guidelines", "vercel-labs/agent-skills", "레이아웃, 컴포넌트", "간격, 정렬, 타이포 일관성을 볼 때"],
+  ["frontend-design", "anthropics/skills", "레이아웃, 총괄", "새 페이지의 위계를 잡을 때"],
+  ["ui-ux-pro-max", "nextlevelbuilder", "총괄, 레이아웃", "조합안을 넓혀야 할 때"],
   ["supanova-design-engine", "uxjoseph", "총괄", "랜딩, 홍보 페이지일 때만"],
 ].map(([n, src, who, when]) => (
                   <tr key={n}><td><code>{n}</code></td><td>{src}</td><td>{who}</td><td>{when}</td></tr>
@@ -394,7 +394,7 @@ export default function DowhatCase() {
           처음 퀴즈의 2번입니다.
         </p>
         <details className={a.more}>
-          <summary>실행 기록 · 실제 앱 캡처 · 생성 코드 원문</summary>
+          <summary>실행 기록, 실제 앱 캡처, 생성 코드 원문</summary>
           <div>
             <Terminal trace={TRACES.make} />
             <MakeEvidence />
@@ -438,7 +438,7 @@ export default function DowhatCase() {
           실제로 위반을 잡은 건 게이트의 <code>style={"{{"}</code> 검사였습니다. 게이트를 스캐너 하나에 맡기지 않고 여러 명령으로 겹쳐 둔 덕분이었어요.
         </p>
         <details className={a.more}>
-          <summary>실행 기록 · 실제 diff</summary>
+          <summary>실행 기록, 실제 diff</summary>
           <div>
             <FixEvidence />
           </div>
@@ -539,7 +539,7 @@ export default function DowhatCase() {
                 <div key={l.name}>
                   <b>{l.name}</b>
                   <span><Count to={l.items.length} /></span>
-                  <p>{l.items.slice(0, 6).join(" · ")}{l.items.length > 6 ? " …" : ""}</p>
+                  <p>{l.items.slice(0, 6).join(", ")}{l.items.length > 6 ? " …" : ""}</p>
                 </div>
               ))}
             </div>
@@ -579,7 +579,7 @@ export default function DowhatCase() {
           하드코딩 색 규칙을 더하고, 두 명령의 게이트를 하나의 스크립트로 합치는 일이 남아 있어요.
         </p>
       </main>
-      <footer className={a.foot}>© 2026 양우정 · 코드와 문서의 무단 복제 · 수집 · AI 학습 이용을 금합니다.</footer>
+      <footer className={a.foot}>© 2026 양우정. 코드와 문서를 허락 없이 복제하거나 수집하거나 AI 학습에 쓸 수 없습니다.</footer>
     </div>
   );
 }

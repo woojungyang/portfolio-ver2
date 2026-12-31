@@ -64,7 +64,7 @@ export function CaseIndex() {
                 style={{ ["--t-bg" as string]: t.bg, ["--t-ink" as string]: t.ink, ["--t-sub" as string]: t.sub, ["--t-accent" as string]: t.accent, ["--t-on" as string]: t.onAccent, ["--i" as string]: i }}
               >
                 <div className={x.text}>
-                  <small>{m.company} · {m.period}</small>
+                  <small>{m.company}, {m.period}</small>
                   <b>{m.name}</b>
                   <p>{m.line}</p>
                   <span className={x.go}>읽기 <i aria-hidden="true">→</i></span>

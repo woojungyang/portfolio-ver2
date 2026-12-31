@@ -135,7 +135,8 @@
 .heroArt { animation: heroIn 0.9s 0.18s cubic-bezier(0.23, 1, 0.32, 1) both; }
 @keyframes heroIn { from { opacity: 0; transform: translateY(18px); } }
 @media (max-width: 860px) {
-  .heroIn { grid-template-columns: 1fr; }
+  .heroIn { grid-template-columns: minmax(0, 1fr); }
+  .heroIn > * { min-width: 0; }
   .word span { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -292,7 +293,7 @@
 .hero[data-hero="split"] .heroTitle { font-size: clamp(34px, 3.5vw, 54px); }
 
 @media (max-width: 860px) {
-  .hero[data-hero="split"] .heroIn { grid-template-columns: 1fr; }
+  .hero[data-hero="split"] .heroIn { grid-template-columns: minmax(0, 1fr); }
   .hero[data-hero="split"] .heroText { padding: 48px 24px 40px; }
   .heroCode { column-width: auto; columns: 1; }
 

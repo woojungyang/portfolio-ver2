@@ -259,7 +259,7 @@
 .page .flowTabs button { flex: 1; height: 34px; border: 0; border-radius: 7px; background: transparent; color: #8b93a1; font: 600 13px/1 var(--mono); cursor: pointer; transition: background .2s, color .2s; }
 .page .flowTabs button[aria-selected="true"] { background: #2a2e37; color: var(--y); }
 @media (hover: hover) { .page .flowTabs button:hover { color: #fff; } }
-.page .flowBox ol li { animation: flowIn .45s cubic-bezier(.2,.8,.2,1) both; }
+.page .flowBox ol li { animation: flowIn .45s cubic-bezier(.2,.8,.2,1) backwards; }
 .page .flowBox ol li:nth-child(2) { animation-delay: .08s; } .page .flowBox ol li:nth-child(3) { animation-delay: .16s; } .page .flowBox ol li:nth-child(4) { animation-delay: .24s; } .page .flowBox ol li:nth-child(5) { animation-delay: .32s; }
 @keyframes flowIn { from { opacity: 0; transform: translateX(-10px); } }
 @media (prefers-reduced-motion: reduce) { .page .flowBox ol li { animation: none; } }
@@ -268,7 +268,33 @@
 .page .flowBox li { position: relative; padding-left: 18px; border-left: 2px solid #3a3f4a; }
 .page .flowBox li b { display: block; font-size: 15px; }
 .page .flowBox li span { display: block; margin-top: 6px; font-size: 13px; line-height: 1.6; color: #c3c8d1; }
-.page .flowBox li.fan { border-left-color: var(--y); }
+/* steps play one at a time; the files a step names light up in the tree beside it */
+.page .flowStep { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.page .flowStep:focus-visible { outline: 2px solid var(--y); outline-offset: 4px; border-radius: 2px; }
+.page .flowBox ol li { transition: border-color 0.25s ease; }
+.page .flowBox ol li b, .page .flowBox ol li span, .page .flowBox ol .uses, .page .flowBox ol .owners { transition: opacity 0.25s ease; }
+.page .flowBox ol[data-focus] li:not([data-on]) b, .page .flowBox ol[data-focus] li:not([data-on]) span,
+.page .flowBox ol[data-focus] li:not([data-on]) .uses, .page .flowBox ol[data-focus] li:not([data-on]) .owners { opacity: 0.45; }
+.page .flowBox ol li[data-on]:not([data-auto]) { border-left-color: var(--y); }
+.page .flowBox ol li::before { content: ""; position: absolute; left: -2px; top: 0; width: 2px; height: 100%; background: var(--y); transform: scaleY(0); transform-origin: top; }
+.page .flowBox ol li[data-auto]::before { transform: scaleY(1); animation: flowTick var(--ms, 1700ms) linear backwards; }
+@keyframes flowTick { from { transform: scaleY(0); } }
+.page .uses { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 9px; }
+.page .uses i { font: 500 11.5px/1.4 var(--mono); font-style: normal; color: #7d8594; transition: color 0.25s ease; }
+.page .uses i::before { content: "→ "; color: #555c69; }
+.page .flowBox ol li[data-on] .uses i { color: var(--y); }
+.page .tree li { transition: opacity 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease; box-shadow: -10px 0 0 transparent, 10px 0 0 transparent; }
+.page .tree li::before { transition: width 0.3s cubic-bezier(0.23, 1, 0.32, 1), border-color 0.3s ease; }
+.page .tree ul[data-focus] li:not([data-on]) { opacity: 0.45; }
+.page .tree li[data-on] { background: #fffbd6; box-shadow: -10px 0 0 #fffbd6, 10px 0 0 #fffbd6; }
+.page .tree li[data-on]::before { width: 11px; border-top: 2px solid #14161c; }
+.page .anatomy:not([data-seen]) .tree li { opacity: 0; }
+.page .anatomy[data-seen] .tree li { animation: treeIn 0.5s cubic-bezier(0.23, 1, 0.32, 1) backwards; animation-delay: calc(var(--i, 0) * 45ms); }
+@keyframes treeIn { from { opacity: 0; transform: translateY(8px); } }
+@media (hover: hover) and (pointer: fine) { .page .flowStep:hover b { color: var(--y); } }
+@media (prefers-reduced-motion: reduce) {
+  .page .anatomy[data-seen] .tree li, .page .flowBox ol li[data-auto]::before { animation: none; }
+}
 .page .owners { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .page .owners i { font: 500 11px/1 var(--mono); font-style: normal; padding: 6px 8px; border: 1px solid #4b5260; border-radius: 3px; color: #e6e8ec; }
 .page .flowNote { margin-top: 20px; padding-top: 16px; border-top: 1px solid #2b2f38; font-size: 12.5px; line-height: 1.6; color: #a9b0bd; }

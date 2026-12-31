@@ -53,16 +53,16 @@ export default function CodeViewer({ mode = "files" }: { mode?: "files" | "diff"
         ))}
         {mode === "diff" && (
           <button type="button" role="tab" aria-selected className={s.cvDiffTab}>
-            /ds-fix diff — 2 files
+            /ds-fix diff, 2 files
           </button>
         )}
       </div>
       {!isDiff && names.length > 0 && (
         <p className={s.cvUses}>
-          디자인 시스템 컴포넌트 {names.length}개 사용 —{" "}
+          디자인 시스템 컴포넌트 {names.length}개 사용:{" "}
           {names.map((n, i) => (
             <Fragment key={n}>
-              {i > 0 && " · "}
+              {i > 0 && ", "}
               <mark className={s.dsMark}>{n}</mark>
             </Fragment>
           ))}

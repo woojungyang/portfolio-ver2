@@ -27,7 +27,7 @@ function Clinic() {
         <div className={k.cardImg}><span>1200 × 630</span></div>
         <b>{on ? "성장클리닉 | 우리 아이 키 성장 상담" : "‎"}</b>
         <p>{on ? "성장 검사부터 상담까지, 성장 단계에 맞춘 진료" : "‎"}</p>
-        <small>{on ? "og:title · og:description · og:image" : "<title></title> · 미리보기 없음"}</small>
+        <small>{on ? "og:title, og:description, og:image" : "<title></title>, 미리보기 없음"}</small>
       </div>
     </div>
   );
@@ -60,7 +60,7 @@ function Together() {
       <div className={k.ideProb}>
         <p>
           문제 <b>{fixed ? 0 : shown}</b>
-          <em>{fixed ? "지점 요약을 지점 파일로 옮긴 뒤 · 같은 수정, 빨간 줄 0" : typed ? "필드 하나 추가했을 뿐인데" : "회원 파일에 있던 지점 요약, 필드 하나만 추가해 볼게요"}</em>
+          <em>{fixed ? "지점 요약을 지점 파일로 옮긴 뒤, 같은 수정에 빨간 줄 0" : typed ? "필드 하나 추가했을 뿐인데" : "회원 파일에 있던 지점 요약, 필드 하나만 추가해 볼게요"}</em>
         </p>
         <ul>
           {PROBLEMS.map(([f, c], i) => (
@@ -88,7 +88,7 @@ function Onemove() {
           ))}
         </div>
       </div>
-      <p className={k.hairCap}>border-b-[0.5px] → 계산값 <b>1px</b> · 기기 픽셀 비율 1</p>
+      <p className={k.hairCap}>border-b-[0.5px] → 계산값 <b>1px</b>, 기기 픽셀 비율 1</p>
     </div>
   );
 }
@@ -108,7 +108,7 @@ function EventPlus() {
       <p>
         {step === 0 && "PATCH /admin/events/12 …"}
         {step === 1 && "refetch() → 상세 key 만 다시 요청"}
-        {step >= 2 && "사이드바 key · stale, 다시 가져올 계기 없음"}
+        {step >= 2 && "사이드바 key 는 stale, 다시 가져올 계기 없음"}
       </p>
     </div>
   );
@@ -211,7 +211,7 @@ function RefClone() {
           </div>
         ))}
       </div>
-      <p className={k.boardCap}>{step < 4 ? "에이전트: " + ["A", "B", "A", "B"][step] + " · 또 같은 후보" : "사람: C 로 정했어요 → 그대로 따라 만들기"}</p>
+      <p className={k.boardCap}>{step < 4 ? "에이전트: " + ["A", "B", "A", "B"][step] + ", 또 같은 후보" : "사람: C 로 정했어요 → 그대로 따라 만들기"}</p>
     </div>
   );
 }
@@ -242,7 +242,7 @@ function Admin() {
   const after = step >= 2;
   return (
     <div className={k.q} data-after={after || undefined}>
-      <p className={k.qHead}><span>처리 현황</span><b>{after ? "4단계 · 39건" : "통계 3줄 · 탭 1개"}</b></p>
+      <p className={k.qHead}><span>처리 현황</span><b>{after ? "4단계, 39건" : "통계 3줄, 탭 1개"}</b></p>
       <div className={k.qBody}>
         <ul className={k.qBefore} aria-hidden={after || undefined}>
           <li><span>계약 상태</span><i>등록 16 · 활성 23</i></li>

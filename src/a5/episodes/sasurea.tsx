@@ -65,7 +65,7 @@ function RoleDemo() {
         <div className={d.bwBar} aria-hidden="true">
           <i /><i /><i />
           <span className={d.bwUrl}>
-            <small>{r.repo} ·</small>
+            <small>{r.repo}</small>
             {r.drift ? <>{parts[0]}<mark>{r.drift}</mark>{parts[1]}<mark>{r.drift}</mark>{parts[2]}</> : r.path}
           </span>
         </div>
@@ -153,10 +153,10 @@ export const sasurea: Episode = {
       file: "// 멘티가 멘토링 상세를 조회하는 훅을 새로 만든다면?",
       code: [
         { t: "src/hooks/" },
-        { t: "  httpClient/   useApiClient · useRequestInterceptor · useResponseInterceptor" },
-        { t: "  query/        useHttpQuery · useApiQuery · 도메인 훅 40개" },
-        { t: "  mutation/     useHttpMutation · useApiMutation · 도메인 훅 21개" },
-        { t: "src/models/     mentoring.js · mentor.js · mentee.js …" },
+        { t: "  httpClient/   useApiClient, useRequestInterceptor, useResponseInterceptor" },
+        { t: "  query/        useHttpQuery, useApiQuery, 도메인 훅 40개" },
+        { t: "  mutation/     useHttpMutation, useApiMutation, 도메인 훅 21개" },
+        { t: "src/models/     mentoring.js, mentor.js, mentee.js …" },
       ],
       q: "어떤 방식으로 만들어야 할까요?",
       options: ["useQuery + axios 직접", "useApiQuery + 모델 변환", "useHttpQuery 직접"],

@@ -74,7 +74,7 @@ const PACKET = `$ node scripts/ds-contract-packet.mjs EmptyState
 - **size** — Vertical density.
 - \`'sm'\` — compact, embedded contexts …`;
 
-const FIX = `// FILE_AUDIT · LostFoundTable.tsx
+const FIX = `// FILE_AUDIT, LostFoundTable.tsx
 { "clause": "'sm' — compact, embedded contexts
              (e.g. <DataTable empty=…>)",
   "evidence": "LostFoundTable.tsx:69",
@@ -86,19 +86,19 @@ const FIX = `// FILE_AUDIT · LostFoundTable.tsx
 type ChainStep = { no: string; name: string; tag: string; rule: string; role: string; without: string; code: string };
 const CHAIN: ChainStep[] = [
   { no: "01", name: "JSDoc", tag: "원본은 한 곳", code: JSDOC,
-    rule: "값마다 쓰는 자리를 한 줄씩. sm 표 안 · md 목록 · lg 전체 페이지 (계약 14 jsdoc-grammar)",
+    rule: "값마다 쓰는 자리를 한 줄씩. sm 표 안, md 목록, lg 전체 페이지 (계약 14 jsdoc-grammar)",
     role: "사람이 IDE 에서 읽는 설명 = 에이전트가 인용하는 조항",
     without: "기준이 3천 줄 문서와 기준 코드에 흩어져, 화면마다 다시 탐색" },
   { no: "02", name: "ds.api.json", tag: "752 심볼", code: API,
-    rule: "요약 없이 원문 그대로 옮김 (extract-contract.mjs · ts-morph)",
+    rule: "요약 없이 원문 그대로 옮김 (extract-contract.mjs, ts-morph)",
     role: "에이전트가 읽는 유일한 기준. 패키지와 함께 배포",
     without: "읽은 범위가 실행마다 달라, 같은 화면도 판정이 매번 다름" },
   { no: "03", name: "계약 packet", tag: "쓰는 것만", code: PACKET,
     rule: "화면이 쓰는 컴포넌트만 잘라냄. 없는 이름이면 exit 3",
     role: "packet 밖 prop 은 ‘존재하지 않는다’, 쓸 수 없음",
     without: "타입을 일부만 인용한 채 판정" },
-  { no: "04", name: "판정 · 수정", tag: "근거 인용", code: FIX,
-    rule: "수정마다 clause(조항 원문) · evidence(파일:줄) · action 필수",
+  { no: "04", name: "판정, 수정", tag: "근거 인용", code: FIX,
+    rule: "수정마다 clause(조항 원문), evidence(파일:줄), action 필수",
     role: "01 의 sm 문장을 근거로 LostFoundTable.tsx:69 md → sm",
     without: "보고만 믿다가 빈 자료로 “위반 0건” 보고" },
 ];
@@ -173,15 +173,71 @@ const FILES: [string, string, string, string][] = [
   ["ds-rules/ds.api.json", "752 심볼", "계약", "에이전트가 읽는 유일한 기준"],
 ];
 
+type FlowStep = { t: string; d: string; uses: number[]; owners?: boolean };
+// uses = indexes into FILES. Only the files a step's own sentence (or that file's role line) names.
+const FLOWS: Record<"make" | "fix", { title: string; steps: FlowStep[] }> = {
+  make: {
+    title: "/ds-make 한 번이 도는 순서, 서브에이전트 없이 한 세션",
+    steps: [
+      { t: "1. 요구 기록", d: "요구 한 줄, 화면 이미지, 링크에서 보이는 것만 그대로 받아 적음. 해석이나 디자인 제안은 쓰지 않음", uses: [0] },
+      { t: "2. 시안", d: "화면 유형 4개 중 1개와 정본 패턴 1개를 고르고, 쓸 컴포넌트를 ds-contract-packet 으로 검증. 없는 이름이면 exit 3", uses: [4, 8] },
+      { t: "3. 마지막 질문 1회", d: "“여기다 만들까?” 생성 위치와 라우트만 확인. 그 전엔 되묻지 않음", uses: [0] },
+      { t: "4. 생성", d: "정본 패턴을 복제하고 데이터, 문구, 연결만 바꿈. packet 에 없는 컴포넌트와 prop 은 쓸 수 없음", uses: [4] },
+      { t: "5. 명령 게이트", d: "/ds-fix 와 같은 게이트. 스캔 0, 인라인 style 0, 범위 밖 변경 0, tsc 신규 에러 0", uses: [6] },
+    ],
+  },
+  fix: {
+    title: "/ds-fix 한 번이 도는 순서, 파일마다 에이전트 하나",
+    steps: [
+      { t: "coordinator", d: "ds-closure 로 대상 파일 잠금 → contract-scope 와 scan 으로 packet 생성. 소스는 직접 읽지도 고치지도 않음", uses: [1, 3, 5, 6] },
+      { t: "owner × 파일 수 (동시, 최대 8)", d: "파일 하나 = 에이전트 하나. packet 의 조항 원문을 인용해야 수정 가능", uses: [2], owners: true },
+      { t: "명령 게이트", d: "재스캔 0, 인라인 style 0, 변경 ⊆ 잠근 파일, tsc 신규 에러 0. 실패한 파일만 수리 라운드", uses: [6] },
+    ],
+  },
+};
+const FLOW_MS = 1700;
+const base = (p: string) => p.slice(p.lastIndexOf("/") + 1);
+
 export function Anatomy() {
   const [flow, setFlow] = useState<"make" | "fix">("make");
+  const [at, setAt] = useState(-1);
+  const [auto, setAuto] = useState(false);
+  const [seen, setSeen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const timers = useRef<number[]>([]);
+  const stop = () => { timers.current.forEach((t) => window.clearTimeout(t)); timers.current = []; setAuto(false); };
+  const play = (k: "make" | "fix") => {
+    stop();
+    setAt(-1);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const n = FLOWS[k].steps.length;
+    setAuto(true);
+    for (let i = 0; i < n; i++) timers.current.push(window.setTimeout(() => setAt(i), 700 + i * FLOW_MS));
+    timers.current.push(window.setTimeout(() => { setAt(-1); setAuto(false); }, 700 + n * FLOW_MS));
+  };
+  useEffect(() => {
+    const el = root.current;
+    if (!el || typeof IntersectionObserver === "undefined") { setSeen(true); return; }
+    const io = new IntersectionObserver((es) => {
+      if (!es.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      setSeen(true);
+      play("make");
+    }, { threshold: 0.25 });
+    io.observe(el);
+    return () => { io.disconnect(); stop(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const steps = FLOWS[flow].steps;
+  const lit = at >= 0 ? steps[at].uses : [];
+  const pick = (i: number) => { stop(); setAt((v) => (v === i ? -1 : i)); };
   return (
-    <div className={s.anatomy}>
+    <div ref={root} className={s.anatomy} data-seen={seen || undefined}>
       <div className={s.tree}>
         <p className={s.treeRoot}>@dowhat/design-system</p>
-        <ul>
-          {FILES.map(([path, size, kind, role]) => (
-            <li key={path}>
+        <ul data-focus={at >= 0 || undefined}>
+          {FILES.map(([path, size, kind, role], i) => (
+            <li key={path} data-on={lit.includes(i) || undefined} style={{ ["--i" as string]: i }}>
               <code>{path}</code>
               <span className={s.kind} data-kind={kind}>{kind}</span>
               <em>{size}</em>
@@ -193,52 +249,38 @@ export function Anatomy() {
       <div className={s.flowBox}>
         <div className={s.flowTabs} role="tablist" aria-label="명령별 순서">
           {(["make", "fix"] as const).map((k) => (
-            <button key={k} type="button" role="tab" aria-selected={flow === k} onClick={() => setFlow(k)}>
+            <button key={k} type="button" role="tab" aria-selected={flow === k} onClick={() => { setFlow(k); play(k); }}>
               /ds-{k}
             </button>
           ))}
         </div>
-        {flow === "make" ? (
-          <>
-            <p className={s.flowTitle}>/ds-make 한 번이 도는 순서 · 서브에이전트 없이 한 세션</p>
-            <ol key="make">
-              <li><b>1. 요구 기록</b><span>요구 한 줄 · 화면 이미지 · 링크에서 보이는 것만 그대로 받아 적음. 해석이나 디자인 제안은 쓰지 않음</span></li>
-              <li><b>2. 시안</b><span>화면 유형 4개 중 1개와 정본 패턴 1개를 고르고, 쓸 컴포넌트를 ds-contract-packet 으로 검증. 없는 이름이면 exit 3</span></li>
-              <li className={s.fan}><b>3. 마지막 질문 1회</b><span>“여기다 만들까?” 생성 위치 · 라우트만 확인. 그 전엔 되묻지 않음</span></li>
-              <li><b>4. 생성</b><span>정본 패턴을 복제하고 데이터 · 문구 · 배선만 바꿈. packet 에 없는 컴포넌트 · prop 은 쓸 수 없음</span></li>
-              <li><b>5. 명령 게이트</b><span>/ds-fix 와 같은 게이트. 스캔 0 · 인라인 style 0 · 범위 밖 변경 0 · tsc 신규 에러 0</span></li>
-            </ol>
-          </>
-        ) : (
-          <>
-            <p className={s.flowTitle}>/ds-fix 한 번이 도는 순서 · 파일마다 에이전트 하나</p>
-            <ol key="fix">
-              <li><b>coordinator</b><span>ds-closure 로 대상 파일 잠금 → contract-scope · scan 으로 packet 생성. 소스는 직접 읽지도 고치지도 않음</span></li>
-              <li className={s.fan}>
-                <b>owner × 파일 수 (동시, 최대 8)</b>
-                <span>파일 하나 = 에이전트 하나. packet 의 조항 원문을 인용해야 수정 가능</span>
-                <div className={s.owners}>{["Page.tsx", "Toolbar.tsx", "Table.tsx", "Drawer.tsx"].map((f) => <i key={f}>{f}</i>)}</div>
-              </li>
-              <li><b>명령 게이트</b><span>재스캔 0 · 인라인 style 0 · 변경 ⊆ 잠근 파일 · tsc 신규 에러 0. 실패한 파일만 수리 라운드</span></li>
-            </ol>
-          </>
-        )}
-        <p className={s.flowNote}>명령 파일은 패키지 <code>files</code> 에 포함돼서, 앱이 디자인 시스템을 설치하면 명령도 함께 깔립니다.</p>
+        <p className={s.flowTitle}>{FLOWS[flow].title}</p>
+        <ol key={flow} data-focus={at >= 0 || undefined} style={{ ["--ms" as string]: `${FLOW_MS}ms` }}>
+          {steps.map((st, i) => (
+            <li key={st.t} data-on={i === at || undefined} data-auto={(i === at && auto) || undefined}>
+              <button type="button" className={s.flowStep} aria-pressed={i === at} onClick={() => pick(i)}>
+                <b>{st.t}</b>
+                <span>{st.d}</span>
+              </button>
+              {st.owners && <div className={s.owners}>{["Page.tsx", "Toolbar.tsx", "Table.tsx", "Drawer.tsx"].map((f) => <i key={f}>{f}</i>)}</div>}
+              <div className={s.uses}>{st.uses.map((u) => <i key={u}>{base(FILES[u][0])}</i>)}</div>
+            </li>
+          ))}
+        </ol>
+        <p className={s.flowNote}>단계를 누르면 그 단계가 쓰는 파일이 파일 목록에서 켜져요. 명령 파일은 패키지 <code>files</code> 에 포함돼서, 앱이 디자인 시스템을 설치하면 명령도 함께 깔립니다.</p>
       </div>
     </div>
   );
 }
 
-/* ---------------- /ds-make ---------------- */
-
 // condensed from the recorded run (TRACES.make) — same steps, same files, same numbers
 const MAKE_LOG: [string, string, string, "step" | "warn" | "ok"][] = [
-  ["§", "규약에서 필요한 § 만 읽기", "00-master-contract → 10-page-layout · 07-table · 06a-drawer", "step"],
+  ["§", "규약에서 필요한 § 만 읽기", "00-master-contract → 10-page-layout, 07-table, 06a-drawer", "step"],
   ["◇", "정본 패턴 story 선택", "src/patterns/ListPage.stories.tsx", "step"],
-  ["{}", "계약 packet, 쓸 컴포넌트만", "ListPageTemplate · PagePanel · DataFilter · DataTable · ViewDrawer · DataList …", "step"],
-  ["+", "새 파일 17개 작성", "model · api · repository · queries · store · ui 3 · page · locales 4", "step"],
-  ["!", "규칙 스캔 1건 → 직접 수정 → 재스캔 0건", "ds-closure · ds-rules/scan", "warn"],
-  ["✓", "게이트 통과", "인라인 style 0 · pnpm gates 26 · 새 테스트 2 · 새 파일 tsc 오류 0", "ok"],
+  ["{}", "계약 packet, 쓸 컴포넌트만", "ListPageTemplate, PagePanel, DataFilter, DataTable, ViewDrawer, DataList …", "step"],
+  ["+", "새 파일 17개 작성", "model, api, repository, queries, store, ui 3, page, locales 4", "step"],
+  ["!", "규칙 스캔 1건 → 직접 수정 → 재스캔 0건", "ds-closure, ds-rules/scan", "warn"],
+  ["✓", "게이트 통과", "인라인 style 0, pnpm gates 26, 새 테스트 2, 새 파일 tsc 오류 0", "ok"],
 ];
 
 export function MakeDemo() {
@@ -278,7 +320,7 @@ export function MakeDemo() {
       <div className={s.win}>
         <div className={s.winBar}>
           <i /><i /><i />
-          <span>admin-app — /ds-make</span>
+          <span>admin-app, /ds-make</span>
           {playing && (
             <button type="button" className={s.replay} onClick={() => setRun((r) => r + 1)} aria-label="처음부터 다시 재생">
               ↻ 다시 재생
@@ -328,7 +370,7 @@ export function MakeDemo() {
         </div>
       </div>
       <p className={s.cap}>
-        2026-12-16 실제 실행을 줄인 로그와, 생성된 구성(템플릿 · 필터 · 표 · 상세 Drawer)을 실제 컴포넌트로 다시 그린 화면입니다. 행을 누르면 상세가
+        2026-12-16 실제 실행을 줄인 로그와, 생성된 구성(템플릿, 필터, 표, 상세 Drawer)을 실제 컴포넌트로 다시 그린 화면입니다. 행을 누르면 상세가
         열립니다. {TRACES.make.summary}.
       </p>
     </div>
@@ -352,7 +394,7 @@ export function MakeEvidence() {
 
 const FINDINGS: [string, string, string, string][] = [
   ["pages/LostFoundPage.tsx", "인라인 스타일 기준선", "style={{ marginTop: 12, padding: '8px 16px', color: '#16835d', … }}", "래퍼 제거, 표를 PagePanel 에 바로"],
-  ["ui/LostFoundTable.tsx", "EmptyState · size JSDoc", "'sm' — compact, embedded contexts (e.g. <DataTable empty=…>)", "표 안 EmptyState md → sm"],
+  ["ui/LostFoundTable.tsx", "EmptyState, size JSDoc", "'sm' — compact, embedded contexts (e.g. <DataTable empty=…>)", "표 안 EmptyState md → sm"],
 ];
 
 export function FixDemo() {
@@ -381,7 +423,7 @@ export function FixDemo() {
           <div key={file} data-done={after || undefined}>
             <span className={s.fNo} key={String(after)}>{after ? "✓" : i + 1}</span>
             <code className={s.fFile}>{file}</code>
-            <p className={s.fSrc}>근거 · {src}</p>
+            <p className={s.fSrc}>근거: {src}</p>
             <blockquote>{clause}</blockquote>
             <p className={s.fAct}>→ {action}</p>
           </div>

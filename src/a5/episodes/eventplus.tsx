@@ -88,7 +88,7 @@ function CacheDemo() {
       </div>
       <div className={d.cache}>
         <div className={d.side}>
-          <p>사이드바 · 단계별 개수</p>
+          <p>사이드바, 단계별 개수</p>
           {STAGES.map((st, i) => (
             <div key={st} data-on={i === stage || undefined}>
               {st}
@@ -101,7 +101,7 @@ function CacheDemo() {
         <div>
           <div className={d.detail}>
             <h4>기업 송년회 (가상의 행사)</h4>
-            <p>실제 서버 값: {STAGES[stage - 1]} {truth[stage - 1]}건 · {STAGES[stage]} {truth[stage]}건</p>
+            <p>실제 서버 값: {STAGES[stage - 1]} {truth[stage - 1]}건, {STAGES[stage]} {truth[stage]}건</p>
             <span className={d.stage}>{STAGES[stage]}</span>
             <div style={{ marginTop: 16, display: "flex", gap: 8, flexWrap: "wrap" }}>
               <button type="button" className={e.btn} onClick={advance} disabled={stage >= STAGES.length - 1}>

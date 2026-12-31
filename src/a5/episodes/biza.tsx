@@ -131,7 +131,7 @@ function SwapDemo() {
           )}
         </div>
         <div>
-          <p className={d.bzSide}>[스왑]을 누르면 도는 검사 · components/swap.js</p>
+          <p className={d.bzSide}>[스왑]을 누르면 도는 검사, components/swap.js</p>
           <ol className={d.checks}>
             {steps.map((x, i) => (
               <li key={i} data-s={amount === "" ? (i === 0 ? "wait" : "skip") : x.s}>

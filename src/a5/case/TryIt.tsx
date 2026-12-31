@@ -58,7 +58,7 @@ export default function TryIt() {
           </button>
         </div>
         <p className={s.fine}>
-          체험판은 모델을 부르지 않습니다. 요청에서 필터 · 컬럼 · 상세 여부를 읽고, 그 구성을 실제 디자인 시스템 컴포넌트로 바로 그려 보여 줍니다. 데이터는 예시입니다.
+          체험판은 모델을 부르지 않습니다. 요청에서 필터, 컬럼, 상세 여부를 읽고, 그 구성을 실제 디자인 시스템 컴포넌트로 바로 그려 보여 줍니다. 데이터는 예시입니다.
         </p>
       </div>
 
@@ -78,7 +78,7 @@ export default function TryIt() {
                 <div className={s.tryScreen}>
                   <iframe
                     src={`/ds-live/index.html?try=${encodeURIComponent(encode({ ...spec, rows: sampleRows(spec, 14) }))}`}
-                    title={`${spec.title} — 실제 디자인 시스템 컴포넌트로 그린 화면`}
+                    title={`${spec.title}, 실제 디자인 시스템 컴포넌트로 그린 화면`}
                   />
                   <p className={s.tryNote}>실제 디자인 시스템 컴포넌트로 그린 화면입니다. 필터·검색·페이지 이동{spec.detail ? "·행 클릭 상세" : ""}이 동작합니다.</p>
                 </div>

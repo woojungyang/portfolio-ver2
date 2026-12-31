@@ -129,7 +129,7 @@ function Code({ lines, title, src }: { lines: Line[]; title: string; src?: strin
     <div className={e.code}>
       <p className={e.codeBar}>
         <span>{plain(title)}</span>
-        {src && <em>{src}</em>}
+        {src && <em>{plain(src)}</em>}
       </p>
       <pre>
         {lines.map((l, i) => (
@@ -328,7 +328,7 @@ export default function EpisodeCase({ ep }: { ep: Episode }) {
       <main className={a.col}>
         <div className={e.meta}>
           <div><span>투입</span><b>{plain(ep.crew)}</b></div>
-          <div><span>기여도</span><b>{ep.share}</b></div>
+          <div><span>기여도</span><b>{plain(ep.share)}</b></div>
           <div><span>스택</span><b>{ep.stack.join(", ")}</b></div>
         </div>
         <div className={a.intro}>

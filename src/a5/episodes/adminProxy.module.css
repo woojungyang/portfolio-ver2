@@ -4,6 +4,11 @@
 .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 18px 0 0; padding: 0; list-style: none; }
 .steps button { display: grid; gap: 4px; width: 100%; min-height: 58px; padding: 10px 12px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 10px; background: rgba(255, 255, 255, .04); color: #e9e6f5; text-align: left; cursor: pointer; transition: background .16s ease, border-color .16s ease, transform .16s cubic-bezier(0.23, 1, 0.32, 1); }
 .steps button:active { transform: scale(.98); }
+/* autoplay: a thin bar along the bottom of the commit that is showing, filling for as long as it stays */
+.steps button { position: relative; overflow: hidden; }
+.steps button::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #16141f; opacity: .5; transform: scaleX(0); transform-origin: left; }
+.steps button[data-auto]::after { transform: scaleX(1); animation: pxTick var(--ms, 2600ms) linear backwards; }
+@keyframes pxTick { from { transform: scaleX(0); } }
 .steps small { font-size: 12px; color: #a9a4bd; font-variant-numeric: tabular-nums; }
 .steps b { font-size: 14px; font-weight: 600; word-break: keep-all; }
 .steps button[aria-pressed="true"] { background: #c8f031; border-color: #c8f031; color: #16141f; }
@@ -12,6 +17,12 @@
 
 .what { display: grid; gap: 4px; margin: 12px 0 16px; min-height: 66px; font-size: 14px; line-height: 1.55; color: #e9e6f5; word-break: keep-all; animation: pxIn .28s cubic-bezier(0.23, 1, 0.32, 1); }
 .what code { font: 12px/1.4 var(--mono); color: #a9a4bd; }
+/* on wide screens the commit switcher stays in view while the tall drawer scrolls under it, so the lower fields can be compared too */
+@media (min-width: 900px) {
+  .head { position: sticky; top: 60px; z-index: 6; margin: 8px -24px 0; padding: 10px 24px 0; background: var(--s-bg, #16141f); }
+  .head .steps { margin-top: 0; }
+  .head .what { margin-bottom: 0; padding-bottom: 14px; min-height: 80px; }
+}
 
 /* the admin window */
 .app { border-radius: 14px; overflow: hidden; background: #f2f4f7; color: #1c1c1e; font-size: 14px; line-height: 1.4; }

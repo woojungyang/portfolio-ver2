@@ -163,7 +163,7 @@ export const clinic: Episode = {
     },
     {
       t: "code",
-      title: "app/questionnaire — 저성장 셀프진단",
+      title: "app/questionnaire, 저성장 셀프진단",
       src: "레이아웃은 서버, 본문은 클라이언트",
       lines: [
         { t: "// layout.tsx (서버)" },
@@ -173,7 +173,7 @@ export const clinic: Episode = {
         { t: "" },
         { t: "// page.tsx" },
         { t: "'use client';" },
-        { t: "// 체크리스트 단계 · 선택 상태는 브라우저에서 (152줄)" },
+        { t: "// 체크리스트 단계, 선택 상태는 브라우저에서 (152줄)" },
       ],
     },
     { t: "h2", c: "휴대폰에서 첫 화면을 빨리" },

@@ -76,7 +76,7 @@ function QueueDemo() {
           </p>
         </section>
         <section>
-          <p className={d.pbTag} data-after="">재설계 후 · 4단계</p>
+          <p className={d.pbTag} data-after="">재설계 후, 4단계</p>
           <div className={d.pbDrawer} data-ui="">
             <p className={d.pbHead}>처리 현황 <small>계약 39건</small></p>
             <div className={d.qSeg} role="group" aria-label="단계">
@@ -146,12 +146,12 @@ function WordsDemo() {
       <p className={d.pbHint}>같은 수분양자 상세 화면이에요. 말을 하나씩 눌러, 직원이 그 말을 읽으려면 무엇을 알아야 했는지와 바꾼 말이 무엇을 알려 주는지 비교해 보세요.</p>
       <div className={d.pbGrid}>
         <section>
-          <p className={d.pbTag}>바꾸기 전 · 개발자 말</p>
+          <p className={d.pbTag}>바꾸기 전, 개발자 말</p>
           <p className={d.wCount} data-bad="">뜻을 따로 알아야 하는 말 <b>5</b>개</p>
           <WordScreen after={false} pick={pick} setPick={setPick} />
         </section>
         <section>
-          <p className={d.pbTag} data-after="">바꾼 뒤 · 운영자 말</p>
+          <p className={d.pbTag} data-after="">바꾼 뒤, 운영자 말</p>
           <p className={d.wCount}>뜻을 따로 알아야 하는 말 <b>0</b>개</p>
           <WordScreen after pick={pick} setPick={setPick} />
         </section>
@@ -177,7 +177,7 @@ function WordsDemo() {
 export const admin: Episode = {
   slug: "admin",
   company: "두왓",
-  name: "호텔 부킹엔진 · 수분양 관리",
+  name: "호텔 부킹엔진과 수분양 관리",
   period: "2026.09 – 2026.12",
   title: ["매뉴얼 없이 쓰게 하려고", "같은 화면을 여러 번 고쳤어요"],
   crew: "운영 어드민 저장소 23명 · 기획, 백엔드와 함께",

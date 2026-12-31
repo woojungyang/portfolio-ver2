@@ -24,6 +24,7 @@ const TXT = [
   { title: "계정 미발급", desc: "수분양자 상세에서 계정 발급 필요", go: "수분양자 상세 열기", notYet: "아직 반영되지 않음. 이동한 화면에서 처리를 완료한 뒤 다시 새로고침 필요", link: "계정 발급", linked: "계정 발급·회원 연결 완료" },
 ];
 const DONE = "이어서 입력 가능";
+const AUTO_MS = 2600;
 const MEMBER = "수분양자 A (본인) / 회원 A (010-****-1234)";
 const ROWS: [string, string, string, string][] = [
   ["R-2612-0418", "수분양자 C", "12.24 – 12.26 (2박)", "예약 확정"],
@@ -51,7 +52,8 @@ function Lab({ children, req }: { children: string; req?: boolean }) {
 }
 
 export function ProxyBookingDemo() {
-  const [step, setStep] = useState(3);
+  // starts on the first commit when it will autoplay; otherwise on the last, interactive one
+  const [step, setStep] = useState(() => (typeof IntersectionObserver !== "undefined" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 3));
   const [tab, setTab] = useState<"list" | "owner">("list");
   const [linked, setLinked] = useState(false);
   const [phase, setPhase] = useState<Phase>("go");
@@ -60,6 +62,23 @@ export function ProxyBookingDemo() {
   const [sent, setSent] = useState(false);
   const timer = useRef(0);
   useEffect(() => () => window.clearTimeout(timer.current), []);
+  // autoplay: the four commits in order, once, when the demo scrolls into view
+  const [auto, setAuto] = useState(-1);
+  const root = useRef<HTMLDivElement>(null);
+  const autoT = useRef<number[]>([]);
+  const stopAuto = () => { autoT.current.forEach((x) => window.clearTimeout(x)); autoT.current = []; setAuto(-1); };
+  useEffect(() => {
+    const el = root.current;
+    if (!el || typeof IntersectionObserver === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const io = new IntersectionObserver((es) => {
+      if (!es.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      STEPS.forEach((_, i) => autoT.current.push(window.setTimeout(() => { reset(i); setAuto(i < STEPS.length - 1 ? i : -1); }, 400 + i * AUTO_MS)));
+    }, { rootMargin: "0px 0px -35% 0px" });
+    io.observe(el);
+    return () => { io.disconnect(); stopAuto(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const reset = (s: number) => {
     window.clearTimeout(timer.current);
     setStep(s); setTab("list"); setLinked(false); setPhase("go"); setStay(false); setRoom(false); setSent(false);
@@ -103,14 +122,15 @@ export function ProxyBookingDemo() {
                     : "등록 단추가 켜졌어요.";
 
   return (
-    <div className={d.fs}>
+    <div className={d.fs} ref={root} onPointerDownCapture={stopAuto} onKeyDownCapture={stopAuto}>
       <p className={d.pbHint}>
         같은 상황이에요. 회원이 연결되지 않은 수분양자의 계약으로 대리예약을 잡으려는 직원의 화면을 커밋 순서대로 놓았어요. <b>뒤의 두 단계는 직접 풀어 볼 수 있어요.</b>
       </p>
+      <div className={p.head}>
       <ol className={p.steps}>
         {STEPS.map((s, i) => (
           <li key={s.sha}>
-            <button type="button" aria-pressed={step === i} onClick={() => reset(i)}>
+            <button type="button" aria-pressed={step === i} data-auto={auto === i || undefined} style={{ ["--ms" as string]: `${AUTO_MS}ms` }} onClick={() => reset(i)}>
               <small>{s.date}</small>
               <b>{s.name}</b>
             </button>
@@ -121,6 +141,7 @@ export function ProxyBookingDemo() {
         <code>{STEPS[step].sha}</code>
         {STEPS[step].add}
       </p>
+      </div>
 
       <div className={p.app} data-ui="">
         <div className={p.tabs} role="tablist" aria-label="열린 화면">

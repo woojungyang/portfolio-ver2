@@ -10,12 +10,12 @@ export const EPISODES: EpisodeMeta[] = [
     theme: { bg: "#191f28", ink: "#ffffff", sub: "#b0b8c1", accent: "#ffee00", onAccent: "#191f28" },
   },
   {
-    slug: "admin", name: "호텔 부킹엔진 · 수분양 관리", company: "두왓", period: "2026.09 – 2026.12",
+    slug: "admin", name: "호텔 부킹엔진과 수분양 관리", company: "두왓", period: "2026.09 – 2026.12",
     line: "매뉴얼 없이 쓰게 하려고 같은 화면을 여러 번 고쳤다",
     theme: { bg: "#16141f", ink: "#ffffff", sub: "#a9a4bd", accent: "#c8f031", onAccent: "#16141f" },
   },
   {
-    slug: "refclone", name: "ref-clone", company: "개인 작업 도구 · Claude Code 스킬", period: "2026.11",
+    slug: "refclone", name: "ref-clone", company: "개인 작업 도구, Claude Code 스킬", period: "2026.11",
     line: "에이전트에게 시안을 맡기면 늘 같은 두 개가 나왔다",
     theme: { bg: "#eef1f5", ink: "#0f172a", sub: "#526070", accent: "#2563eb", onAccent: "#ffffff" },
   },
