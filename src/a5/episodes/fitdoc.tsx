@@ -63,19 +63,19 @@ export const fitdoc: Episode = {
   share: "80%",
   stack: ["React", "React Native", "react-native-webview", "인앱 결제", "CKEditor 5", "react-query", "FullCalendar"],
   intro: [
-    "어드민에서는 멀쩡하던 표가, 회원 앱에서는 화면 밖으로 잘려 나갔어요.",
-    "FitDoc 은 운동관리사(핏닥터)가 방문 진단을 하고 개인 맞춤 운동 처방전(운동 리포트)을 쓰면, 회원이 앱에서 그 리포트를 받아 보는 서비스예요. 리포트를 쓰는 웹 어드민과 회원용 React Native 앱의 프론트엔드를 제가 혼자 맡았어요.",
-    "리포트는 회원이 이 앱을 여는 이유였어요. 그 리포트를 웹 어드민의 CKEditor 5 로 쓰고, 앱은 같은 HTML 을 WebView 로 띄웠어요. 그런데 같은 HTML 이 앱에서는 이렇게 보였어요.",
+    "관리자 웹에서는 멀쩡하던 표가, 회원 앱에서는 화면 밖으로 잘려 나갔어요.",
+    "FitDoc 은 운동관리사(핏닥터)가 방문 진단을 하고 개인 맞춤 운동 처방전(운동 리포트)을 쓰면, 회원이 앱에서 그 리포트를 받아 보는 서비스예요. 저는 회원용 React Native 앱의 프론트엔드를 혼자 맡았고, 2023년에는 웹 어드민 3종(슈퍼, 기업, 의사)도 만들었어요.",
+    "리포트는 회원이 이 앱을 여는 이유였어요. 그 리포트는 별도의 관리자 웹에서 CKEditor 5 로 썼고, 앱은 같은 HTML 을 WebView 로 띄웠어요. 그런데 같은 HTML 이 앱에서는 이렇게 보였어요.",
   ],
   blocks: [
-    { t: "act", n: 1, title: "에디터에서 쓴 리포트가 앱에서 깨졌어요", log: "같은 HTML 인데 어드민의 에디터에서는 멀쩡했고, 회원 앱에서는 다섯 군데가 달랐어요." },
+    { t: "act", n: 1, title: "에디터에서 쓴 리포트가 앱에서 깨졌어요", log: "같은 HTML 인데 관리자 웹의 에디터에서는 멀쩡했고, 회원 앱에서는 다섯 군데가 달랐어요." },
     { t: "demo", wide: true, el: <WebViewDemo /> },
     { t: "h2", c: "에디터 안에서는 멀쩡했어요" },
     {
       t: "p",
       c: (
         <>
-          CKEditor 5 는 편집 화면에 자기 스타일시트를 함께 불러와요. 그래서 어드민에서는 표도, 형광펜도, 영상도 다 제대로 보였어요. 하지만 앱으로
+          CKEditor 5 는 편집 화면에 자기 스타일시트를 함께 불러와요. 그래서 관리자 웹에서는 표도, 형광펜도, 영상도 다 제대로 보였어요. 하지만 앱으로
           넘어가는 건 <b>HTML 문자열뿐</b>이었어요. 클래스 이름은 남아 있는데 그 클래스를 꾸미던 CSS 는 따라오지 않았죠. 여기에 제가 앱에서 쓰던 CSS
           까지 겹치면서 충돌이 났어요.
         </>
@@ -90,20 +90,6 @@ export const fitdoc: Episode = {
       ],
     },
     { t: "act", n: 2, title: "에디터가 전제한 스타일이 HTML 에 없었어요", log: "CKEditor 가 무엇을 저장하고 무엇을 저장하지 않는지부터 확인했어요." },
-    { t: "h2", c: "어드민의 Editor 화면 하나, 앱의 화면 둘" },
-    { t: "p", c: "어드민에서는 리포트, 운동, 템플릿 세 목록이 Editor 화면 하나를 같이 썼어요. 주소도 /report-exercise/:path/:id 하나였어요. 이 화면의 CKEditor 5 가 만든 HTML 을 앱에서는 리포트 상세와 운동 상세 두 화면이 받아 띄웠어요. 그래서 에디터가 저장하는 HTML 의 모양을 두 앱 화면이 똑같이 처리해야 했어요." },
-    {
-      t: "code",
-      title: "어드민 App.js · 리포트와 운동 라우트",
-      src: "fit-doc-b2b-super",
-      lines: [
-        { t: "/report-exercise/report      <Report />" },
-        { t: "/report-exercise/exercise    <Exercise />" },
-        { t: "/report-exercise/template    <Template />" },
-        { t: "/report-exercise/:path/:id   <Editor />", m: "hit" },
-      ],
-      cap: "2023년 8월 슈퍼 어드민 첫 커밋의 App.js 에 이전 어드민의 라우트가 주석으로 옮겨져 있어요. Route 태그는 경로와 화면 이름만 남겨 줄였어요. 세 목록에서 글을 열면 모두 같은 Editor 화면으로 가요.",
-    },
     { t: "h2", c: "콘텐츠 스타일은 저장되지 않아요" },
     {
       t: "p",
@@ -198,22 +184,21 @@ export const fitdoc: Episode = {
         />
       ),
     },
-    { t: "p", c: "이렇게 해서 어드민 에디터에서 쓴 표, 형광펜, 영상이 앱에서도 같은 모양으로 보이게 됐어요. 앞의 WebView 데모에서 스위치를 모두 켠 화면이 이 상태예요. 다만 에디터에 기능이 하나 늘면 앱 쪽 스타일도 하나씩 따라 늘려야 하는 구조였어요." },
+    { t: "p", c: "이렇게 해서 관리자 웹의 에디터에서 쓴 표, 형광펜, 영상이 앱에서도 같은 모양으로 보이게 됐어요. 앞의 WebView 데모에서 스위치를 모두 켠 화면이 이 상태예요. 다만 에디터에 기능이 하나 늘면 앱 쪽 스타일도 하나씩 따라 늘려야 하는 구조였어요." },
     { t: "h2", c: "에디터 플러그인과 앱 스타일 규칙의 짝" },
     {
       t: "p",
-      c: "에디터에서 켠 기능마다 앱 쪽에 짝이 되는 규칙이 있어요. 표 열 너비 조절에는 ck-table-resized 규칙, 형광펜 네 색에는 marker-* 규칙, 영상 삽입에는 oembed 를 iframe 으로 바꾸는 videoConvert 가 짝이에요. 어드민의 에디터 설정과 앱의 commonEditorStyle 은 다른 저장소에 있고, 두 곳을 모두 제가 고쳤어요.",
+      c: "에디터에서 켠 기능마다 앱 쪽에 짝이 되는 규칙이 있어요. 표 열 너비 조절에는 ck-table-resized 규칙, 형광펜 네 색에는 marker-* 규칙, 영상 삽입에는 oembed 를 iframe 으로 바꾸는 videoConvert 가 짝이에요. 에디터 설정은 관리자 웹 저장소에 있고, 제가 고친 건 앱 저장소의 commonEditorStyle 과 videoConvert 쪽이에요.",
     },
     {
       t: "p",
-      c: "남은 약점은 이 짝을 확인하는 코드가 없다는 점이에요. 에디터에 플러그인을 하나 더 켜면, 앱 문자열에 규칙을 손으로 더하기 전까지 그 기능은 앱에서 꾸밈 없이 보여요. 다시 만든다면 에디터 설정에서 켠 플러그인 목록과 앱의 스타일 규칙을 맞대는 검사부터 둘 거예요.",
+      c: "남은 약점은 이 짝을 확인하는 코드가 없다는 점이에요. 에디터에 플러그인을 하나 더 켜면, 앱 문자열에 규칙을 손으로 더하기 전까지 그 기능은 앱에서 꾸밈 없이 보여요. 다시 만든다면 앱이 받은 리포트 HTML 에서 클래스 이름을 모아, commonEditorStyle 에 규칙이 없는 클래스를 찾는 검사부터 둘 거예요.",
     },
     { t: "h3", c: "이 글의 근거" },
     {
       t: "evidence",
       items: [
         ["git log · fit-doc-client", "본인 커밋 315 (2022-10 – 2023-03)"],
-        ["fit-doc-b2b-super 커밋 5a3a236 (2023-08-24) · App.js", "이전 어드민 라우트 주석 · /report-exercise/:path/:id → Editor"],
         ["경력기술서 v3.1 · FitDoc", "개요 · 기술적 난관 · 해결 과정"],
         ["fit-doc-client · themes/LayoutTheme.js", "commonEditorStyle (ck-table-resized · marker-* · iframely · figure)"],
         ["fit-doc-client · screens/ReportDetailScreen.jsx", "HTML_FORMAT 에 스타일 주입 → WebView"],
