@@ -39,14 +39,15 @@
 .what h4 { margin: 10px 0 0; font: 700 19px/1.4 var(--sans); letter-spacing: -0.02em; color: var(--d-ink); word-break: keep-all; }
 .body { margin: 8px 0 0; font: 400 15px/1.65 var(--sans); color: var(--d-ink); opacity: 0.86; word-break: keep-all; text-wrap: pretty; }
 .body code, .rows code { font: 500 0.92em/1.4 var(--mono, ui-monospace, Menlo, monospace); }
-.rows { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.rows li { display: grid; grid-template-columns: 4.6em minmax(0, 1fr); gap: 6px 12px; align-items: baseline; padding: 12px 14px; border-radius: 12px; background: var(--d-soft); font: 400 14px/1.5 var(--sans); color: var(--d-ink); animation: tlIn 0.4s var(--tl-e) backwards; animation-delay: calc(var(--k) * 60ms + 80ms); }
+/* the rows share one name column, as wide as the longest lane name, so every row's commits start at the same edge */
+.rows { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 12px; margin: 0; padding: 0; list-style: none; }
+.rows li { grid-column: 1 / -1; display: grid; grid-template-columns: max-content minmax(0, 1fr); grid-template-columns: subgrid; gap: 6px 12px; align-items: baseline; padding: 12px 14px; border-radius: 12px; background: var(--d-soft); font: 400 14px/1.5 var(--sans); color: var(--d-ink); animation: tlIn 0.4s var(--tl-e) backwards; animation-delay: calc(var(--k) * 60ms + 80ms); }
 .rows li > b { font-weight: 700; white-space: nowrap; }
 .rows li[data-none] .msgs { opacity: 0.6; }
 .msgs { display: grid; gap: 2px; min-width: 0; word-break: keep-all; }
 .msgs q { quotes: "‘" "’"; }
 .rows code { grid-column: 2; justify-self: start; padding: 4px 9px; border-radius: 6px; background: var(--d-ink); color: var(--d-bg); font-size: 12.5px; overflow-wrap: anywhere; }
-.rows li.verdict { grid-template-columns: minmax(0, 1fr); background: var(--tl-bad); color: #fff; font-weight: 600; word-break: keep-all; }
+.rows li.verdict { display: block; background: var(--tl-bad); color: #fff; font-weight: 600; word-break: keep-all; }
 .rows li.verdict[data-same] { background: var(--tl-ok); }
 @keyframes tlIn { from { opacity: 0; transform: translateY(10px); } }
 
@@ -58,6 +59,10 @@
   .chart[data-lanes="1"] .names { display: none; }
   .chart[data-lanes="2"] .names span:nth-child(1)::before { content: "윗줄 "; opacity: 0.6; }
   .chart[data-lanes="2"] .names span:nth-child(2)::before { content: "아랫줄 "; opacity: 0.6; }
+  .chart[data-lanes="3"] .names { grid-auto-flow: row; gap: 3px; }
+  .chart[data-lanes="3"] .names span:nth-child(1)::before { content: "윗줄 "; opacity: 0.6; }
+  .chart[data-lanes="3"] .names span:nth-child(2)::before { content: "가운뎃줄 "; opacity: 0.6; }
+  .chart[data-lanes="3"] .names span:nth-child(3)::before { content: "아랫줄 "; opacity: 0.6; }
   .day[data-gap] { margin-left: 6px; }
   .day[data-gap]::before { left: -4px; }
   .cell i { width: 7px; height: 4px; }
@@ -69,7 +74,6 @@
   .detail { grid-template-columns: minmax(0, 1fr); }
   .when { font-size: 28px; }
   .what h4 { font-size: 17px; }
-  .rows li { grid-template-columns: 4.2em minmax(0, 1fr); }
   .rows li code { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) {

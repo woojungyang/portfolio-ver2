@@ -4,6 +4,54 @@
 // content in the phones is fictional CKEditor 5 output.
 import type { Episode } from "./EpisodeCase";
 import { WebViewDemo } from "./fitdocDemo";
+import { Timeline, type TimelineDay } from "./timeline";
+
+// fit-doc-client, commits that touched screens/ReportDetailScreen.jsx, screens/ExerciseDetailScreen.jsx and themes/LayoutTheme.js:
+// 539ed72 d33a53c faf6c87 (12-26) · 80cb447 (01-31) · 824edd6 9789f5a 33ba1ed (02-03) · 836e1b0 (02-13) · 3772b18 (02-16) · 5568ed3 (02-17)
+const EDITOR_DAYS: TimelineDay[] = [
+  {
+    d: "12/26", n: [3, 1, 0], title: "두 화면을 WebView 로 바꿨어요",
+    body: "리포트와 운동 내용을 앱 컴포넌트로 그리던 코드를 지우고, 서버가 준 HTML 을 WebView 에 띄웠어요. 두 화면은 HTML 문서와 그 안의 style 을 각자 만들었어요.",
+    msgs: [["웹뷰 추가", "테이블 추가", "콘솔제거"], ["웹뷰 추가"], null],
+    vals: ["<style> 리포트 화면의 규칙 </style>", "<style> 운동 화면의 규칙 </style>", null],
+    verdict: { same: false, text: "두 화면의 스타일은 서로 다른 문자열이에요." },
+  },
+  {
+    d: "1/31", n: [1, 1, 1], title: "공용 스타일이 생겼지만, 사본도 남았어요", play: true,
+    body: "리포트에 영상 임베드를 넣으면서 LayoutTheme.js 에 commonEditorStyle 40줄을 만들었어요. 두 화면은 아직 이 값을 가져오지 않고 각자의 사본을 썼어요.",
+    msgs: [["리포트동영상 추가"], ["리포트동영상 추가"], ["리포트동영상 추가"]],
+    vals: ["table .ck-table-resized { … }  /* 사본 */", "table .ck-table-resized { … }  /* 사본 */", "export const commonEditorStyle = `…`"],
+    verdict: { same: false, text: "표와 영상 규칙이 세 곳에 따로 있어요." },
+  },
+  {
+    d: "2/3", n: [3, 3, 1], title: "두 화면이 사본을 지우고 공용 스타일을 넣었어요", play: true,
+    body: "두 화면의 style 안에 있던 규칙을 지우고 commonEditorStyle 을 넣었어요. 형광펜 네 가지 색도 공용 파일로 옮겼고, 회원 정보 표는 table:not(.user-info) 로 에디터 규칙에서 뺐어요.",
+    msgs: [["웹뷰 수정", "노션 웹뷰 이슈 수정", "노션 이슈 수정"], ["웹뷰 수정", "노션 웹뷰 이슈 수정", "노션 이슈 수정"], ["웹뷰 수정"]],
+    vals: [`\${commonEditorStyle}`, `\${commonEditorStyle}`, ".marker-green { … } .marker-blue { … }"],
+    verdict: { same: true, text: "두 화면이 같은 스타일 문자열을 넣어요." },
+  },
+  {
+    d: "2/13", n: [1, 1, 1], title: "스크롤 스크립트도 공용으로 옮겼어요", play: true,
+    body: "스크롤 위치를 앱에 알리는 스크립트가 두 화면에 똑같이 적혀 있었어요. LayoutTheme.js 의 commonJsScript 하나로 옮겼어요.",
+    msgs: [["코드 리펙토링"], ["코드 리펙토링"], ["코드 리펙토링"]],
+    vals: [`\${commonJsScript}`, `\${commonJsScript}`, "export const commonJsScript = `…`"],
+    verdict: { same: true, text: "스크립트도 한 곳에서 가져와요." },
+  },
+  {
+    d: "2/16", n: [0, 0, 1], title: "공용 파일에 한 줄을 더했어요",
+    body: "에디터 표를 가운데에 두는 규칙을 LayoutTheme.js 에만 넣었어요. 화면 파일은 고치지 않았지만, 리포트와 운동 상세의 표가 함께 가운데로 와요.",
+    msgs: [null, null, ["에디터 수정"]],
+    vals: [null, null, ".table { margin: auto; }"],
+    verdict: { same: true, text: "한 번 고치면 두 화면에 같이 들어가요." },
+  },
+  {
+    d: "2/17", n: [1, 1, 0], title: "영상 변환 코드를 함수 하나로 모았어요", play: true,
+    body: "에디터의 oembed 태그를 유튜브 iframe 으로 바꾸는 코드도 두 화면에 따로 있었어요. utilities/video.js 의 videoConvert 로 옮기고, 두 화면은 이 함수를 불러요.",
+    msgs: [["웹뷰 비디오 삽입 코드 수정"], ["웹뷰 비디오 삽입 코드 수정"], null],
+    vals: ["videoConvert(match, body)", "videoConvert(match, body)", null],
+    verdict: { same: true, text: "두 화면이 같은 함수로 영상을 바꿔요." },
+  },
+];
 
 export const fitdoc: Episode = {
   slug: "fitdoc",
@@ -132,17 +180,22 @@ export const fitdoc: Episode = {
       ],
       cap: "iOS 는 사용자가 누른 이동만 navigationType 'click' 으로 알려 주고, 안드로이드는 그 구분이 없어서 플랫폼마다 조건이 달라요. 안드로이드는 막힌 링크를 about:blank#blocked 로 바꿔 보내서 따로 잡았어요.",
     },
-    { t: "h3", c: "3. 운동 상세 화면도 같은 스타일로" },
+    { t: "h3", c: "3. 두 화면이 한 파일의 스타일을 써요" },
+    { t: "p", c: "운동 상세 화면도 에디터가 쓴 HTML 을 WebView 로 띄워요. 처음에는 리포트 화면과 운동 상세 화면이 스타일을 각자 갖고 있었고, 한쪽만 고치면 두 화면의 표와 영상이 다르게 보였어요. 아래는 두 화면이 갖고 있던 사본이 공용 파일로 옮겨 간 날들이에요." },
     {
-      t: "steps",
-      items: [
-        ["1/31, ‘리포트 동영상 추가’", <>리포트에 영상 임베드가 들어오면서 <code>commonEditorStyle</code> 이 처음 생겼어요. LayoutTheme.js 에 40줄이 들어갔어요.</>],
-        ["2/3, ‘웹뷰 수정’", "ReportDetailScreen 219줄이 바뀐 커밋이에요. 표와 형광펜, figure 규칙이 더해지고, 운동 상세 화면도 같은 스타일을 쓰게 했어요."],
-      ],
+      t: "demo",
+      wide: true,
+      el: (
+        <Timeline
+          lanes={["리포트 화면", "운동 상세 화면", "LayoutTheme.js"]}
+          days={EDITOR_DAYS}
+          note="세 파일을 고친 커밋만 셌어요. 제목은 앞의 브랜치 표시를 떼고 적었고, 코드는 줄여 적었어요."
+        />
+      ),
     },
-    { t: "p", c: "이렇게 해서 어드민 에디터에서 쓴 표, 형광펜, 영상이 앱에서도 같은 모양으로 보이게 됐어요. 위 데모에서 스위치를 모두 켠 화면이 이 상태예요. 다만 에디터에 기능이 하나 늘면 앱 쪽 스타일도 하나씩 따라 늘려야 하는 구조였어요." },
+    { t: "p", c: "이렇게 해서 어드민 에디터에서 쓴 표, 형광펜, 영상이 앱에서도 같은 모양으로 보이게 됐어요. 앞의 WebView 데모에서 스위치를 모두 켠 화면이 이 상태예요. 다만 에디터에 기능이 하나 늘면 앱 쪽 스타일도 하나씩 따라 늘려야 하는 구조였어요." },
     { t: "h2", c: "같은 달, 구독 결제" },
-    { t: "p", c: "FitDoc 은 두 시기로 나뉘어요. 2022년 가을부터는 고객 앱을, 2023년 여름부터는 B2B 어드민 세 개를 만들었어요. 저장소 네 곳 모두 커밋의 거의 전부가 제 것이에요. 고객 앱 커밋은 2023년 1월에 가장 많고, 노션에 쌓인 QA 이슈를 하나씩 닫은 기록이에요. 그 끝에 2월 10일부터 14일까지 인앱 구독 결제 하나로 이어진 커밋 아홉 개가 있어요." },
+    { t: "p", c: "FitDoc 은 두 시기로 나뉘어요. 2022년 가을부터는 고객 앱을, 2023년 여름부터는 B2B 어드민 세 개를 만들었어요. 저장소 네 곳 모두 커밋의 거의 전부가 제 것이에요. 고객 앱 커밋은 2023년 1월에 가장 많고, 노션에 쌓인 QA 이슈를 하나씩 닫은 기록이에요. 그 끝에 2월 10일부터 14일까지 인앱 구독 결제 하나로 이어진 제 커밋 아홉 개가 있어요. 14일에는 다른 개발자도 같은 결제 파일을 두 번 고쳤어요." },
     { t: "facts", items: [["고객 앱 · 2022-10 – 12", "132"], ["고객 앱 · 2023-01 – 03", "183"], ["슈퍼 어드민 · 2023-08 – 12", "127"], ["기업 · 의사 어드민 · 2023-10 – 12", "103"]] },
     { t: "h3", c: "iOS 에서 산 구독이 서버에 저장되지 않았어요" },
     {
@@ -236,6 +289,7 @@ export const fitdoc: Episode = {
         ["fit-doc-client · screens/ReportDetailScreen.jsx", "HTML_FORMAT 에 스타일 주입 → WebView"],
         ["fit-doc-client · SubscribePayment.jsx", "react-native-iap 회원권 결제"],
         ["커밋 80cb447 (2023-01-31) · 824edd6 (2023-02-03)", "commonEditorStyle 신설 · 웹뷰 수정"],
+        ["git log · ReportDetailScreen.jsx · ExerciseDetailScreen.jsx · LayoutTheme.js (2022-12-26 – 2023-02-17)", "두 화면의 style 사본 → commonEditorStyle · commonJsScript · videoConvert"],
         ["ReportDetailScreen.jsx · useGetDeviceInfomation.js", "onShouldStartLoadWithRequest · viewport meta · IOSPADDINGBOTTOM"],
       ],
     },
