@@ -74,7 +74,8 @@
 .num p { font-size: 13px; color: var(--t-sub); }
 .num b { display: block; margin: 4px 0 14px; font: 600 clamp(20px, 2.6vw, 32px)/1.2 var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace); letter-spacing: -0.02em; color: var(--t-ink); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .num b i { display: inline-block; width: 2px; height: 0.9em; margin-left: 2px; vertical-align: -0.1em; background: var(--t-accent); animation: blink 1s steps(1) infinite; }
-.numDim { color: var(--t-sub) !important; }
+.num b mark { padding: 0 0.04em; border-radius: 4px; background: transparent; color: inherit; transition: background-color 0.3s ease, color 0.3s ease; }
+.num b mark[data-on] { background: var(--t-accent); color: var(--t-on); }
 .numRow { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; padding: 12px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); font: 500 12.5px/1.4 var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace); color: var(--t-sub); opacity: 0.35; transform: translateY(6px); transition: opacity 0.4s var(--e), transform 0.4s var(--e); }
 .numRow[data-on] { opacity: 1; transform: none; }
 .numRow strong { color: var(--t-accent); }

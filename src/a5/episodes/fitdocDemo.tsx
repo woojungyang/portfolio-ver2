@@ -4,6 +4,7 @@
 // output. The document inside each phone is never reloaded: only the text of one <style> changes, so the page's own
 // CSS transitions show each rule taking effect.
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useAutoplay, type AutoStep } from "../case/motion";
 import d from "./demos.module.css";
 import s from "./fitdocDemo.module.css";
 
@@ -54,27 +55,17 @@ export function WebViewDemo() {
   const root = useRef<HTMLDivElement>(null);
   const [on, setOn] = useState<string[]>([]);
   const [last, setLast] = useState<{ k: string; on: boolean } | null>(null);
-  const timers = useRef<number[]>([]);
-  const stop = () => { timers.current.forEach((t) => window.clearTimeout(t)); timers.current = []; };
-
-  // once on screen, the rules switch on one after another; any press takes over
+  // with reduced motion nothing plays: every rule is on from the start
   useEffect(() => {
-    const el = root.current;
-    const all = RULES.map((r) => r.k);
-    if (!el || typeof IntersectionObserver === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setOn(all); return; }
-    const io = new IntersectionObserver((es) => {
-      if (!es.some((x) => x.isIntersecting)) return;
-      io.disconnect();
-      RULES.forEach((r, i) => {
-        timers.current.push(window.setTimeout(() => { setOn((v) => (v.includes(r.k) ? v : [...v, r.k])); setLast({ k: r.k, on: true }); }, 700 + i * 780));
-      });
-    }, { rootMargin: "0px 0px -30% 0px" });
-    io.observe(el);
-    return () => { io.disconnect(); stop(); };
+    if (typeof IntersectionObserver === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) setOn(RULES.map((r) => r.k));
   }, []);
+  // plays by itself while on screen: the rules switch on one after another, stay, and start over from none. Any press takes over
+  useAutoplay(root, [
+    ...RULES.map((r, i): AutoStep => [`[data-k="${r.k}"]`, i === RULES.length - 1 ? 3800 : 1100]),
+    [() => { setOn([]); setLast(null); }, 1500],
+  ], { first: 900 });
 
   const toggle = (k: string) => {
-    stop();
     const was = on.includes(k);
     setOn(was ? on.filter((x) => x !== k) : [...on, k]);
     setLast({ k, on: !was });
@@ -83,9 +74,9 @@ export function WebViewDemo() {
   const shown = last ? RULES.find((r) => r.k === last.k)! : null;
 
   return (
-    <div className={`${d.fs} ${s.wv}`} ref={root}>
+    <div className={`${d.fs} ${s.wv}`} ref={root} data-stage="">
       <p className={s.hint}>같은 리포트 HTML 을 회원 앱 WebView 에 띄웠어요. 스위치를 켜면 ‘고친 뒤’ 화면에 그 규칙이 들어가요.</p>
-      <div className={s.stage}>
+      <div className={s.stage} data-stage="">
         <section className={s.side} data-first="">
           <p className={s.tag}><b>처음</b>앱 기본 CSS 만</p>
           <Phone css="" label="처음 WebView" />
@@ -101,11 +92,15 @@ export function WebViewDemo() {
               const is = on.includes(r.k);
               return (
                 <li key={r.k} style={vars({ "--i": i })}>
-                  <button type="button" className={s.rule} role="switch" aria-checked={is} onClick={() => toggle(r.k)}>
+                  <button type="button" className={s.rule} data-k={r.k} role="switch" aria-checked={is} onClick={() => toggle(r.k)}>
                     <span className={s.sw} aria-hidden="true"><i /></span>
                     <span className={s.ruleText}>
                       <b>{r.k}</b>
-                      <span key={String(is)} data-ok={is || undefined}>{is ? r.good : r.bad}</span>
+                      {/* the other sentence is laid out under this one, hidden, so the switch keeps its height */}
+                      <span className={s.ruleMsg}>
+                        <span key={String(is)} data-ok={is || undefined}>{is ? r.good : r.bad}</span>
+                        <span aria-hidden="true">{is ? r.bad : r.good}</span>
+                      </span>
                     </span>
                   </button>
                 </li>
@@ -120,13 +115,22 @@ export function WebViewDemo() {
         </section>
       </div>
 
-      <div className={s.code} aria-live="polite">
-        <p>{shown ? <><b>{shown.k}</b>{last!.on ? " 규칙을 켰어요. ‘고친 뒤’ 화면에 들어간 CSS 예요." : " 규칙을 껐어요. 이 CSS 가 빠졌어요."}</> : "아직 켠 규칙이 없어요. 두 화면이 같아요."}</p>
+      <div className={`${s.code} ${d.hold}`} aria-live="polite">
+        {/* every rule's text is laid out here, hidden, in the same cell: the box is as tall as the longest one and never resizes */}
+        {RULES.map((r) => (
+          <div key={r.k} aria-hidden="true" style={{ visibility: "hidden" }}>
+            <p><b>{r.k}</b> 규칙을 켰어요. ‘고친 뒤’ 화면에 들어간 CSS 예요.</p>
+            <pre>{r.css.split("\n").map((l, i) => <code key={i}>{l}</code>)}</pre>
+          </div>
+        ))}
+        <div>
+        <p><span key={shown ? shown.k + String(last!.on) : "none"} className={d.tx}>{shown ? <><b>{shown.k}</b>{last!.on ? " 규칙을 켰어요. ‘고친 뒤’ 화면에 들어간 CSS 예요." : " 규칙을 껐어요. 이 CSS 가 빠졌어요."}</> : "아직 켠 규칙이 없어요. 두 화면이 같아요."}</span></p>
         {shown && (
           <pre key={shown.k + String(last!.on)} data-off={!last!.on || undefined}>
             {shown.css.split("\n").map((l, i) => <code key={i} style={vars({ "--i": i })}>{l}</code>)}
           </pre>
         )}
+        </div>
       </div>
       <p className={s.credit}>리포트 내용은 예시예요. 스위치로 들어가는 CSS 는 실제 앱 코드(commonEditorStyle 과 리포트 화면의 style 블록)에서 가져왔고, 표 최대 너비와 노치 여백만 데모용 값이에요.</p>
     </div>

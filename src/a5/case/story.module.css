@@ -190,9 +190,13 @@
 .page .jpipe { --e: cubic-bezier(0.22, 1, 0.36, 1); margin-top: 32px; padding: 28px; border-radius: 10px; background: #0f1115; color: #e6e8ec; }
 .page .jpipeTrack { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 0 24px; padding: 6px 0 0; list-style: none; }
 .page .jpipeRail { position: absolute; left: 12.5%; right: 12.5%; top: 28px; height: 2px; background: #262a33; pointer-events: none; }
-.page .jpipeRail b { position: absolute; inset: 0 auto 0 0; width: calc(var(--at) / 3 * 100%); background: var(--y); transition: width 0.9s var(--e); box-shadow: 0 0 12px rgba(255, 238, 0, 0.6); }
-.page .jpipeRail b::after { content: ""; position: absolute; right: -6px; top: -5px; width: 12px; height: 12px; border-radius: 50%; background: var(--y); box-shadow: 0 0 0 6px rgba(255, 238, 0, 0.18); animation: jpipePulse 1.4s ease-in-out infinite; }
-@keyframes jpipePulse { 50% { box-shadow: 0 0 0 11px rgba(255, 238, 0, 0); } }
+/* the rail fills and its head travels with transforms, and the head's ring pulses with scale and opacity: the width and
+   box-shadow versions were laid out and painted on the main thread on every frame, for as long as the page was open */
+.page .jpipeTrack .jpipeRail b { position: absolute; inset: 0; background: var(--y); transform-origin: 0 50%; transform: scaleX(calc(var(--at) / 3)); transition: transform 0.9s var(--e); }
+.page .jpipeTrack .jpipeRail em { display: block; position: absolute; inset: 0; transform: translateX(calc(var(--at) / 3 * 100%)); transition: transform 0.9s var(--e); }
+.page .jpipeRail em::before, .page .jpipeRail em::after { content: ""; position: absolute; left: -6px; top: -5px; width: 12px; height: 12px; border-radius: 50%; background: var(--y); }
+.page .jpipeRail em::before { opacity: 0.2; transform: scale(2); animation: jpipePulse 1.4s ease-in-out infinite; }
+@keyframes jpipePulse { 50% { opacity: 0; transform: scale(2.8); } }
 .page .jpipeTrack li { position: relative; z-index: 1; }
 .page .jpipeTrack button { position: relative; display: grid; justify-items: center; gap: 6px; width: 100%; padding: 0 0 14px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .page .jpipeDot { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #1a1d24; border: 1px solid #2c313b; font: 600 12px/1 var(--mono); color: #7d8492; transition: transform 0.6s var(--e), background 0.4s, color 0.4s, border-color 0.4s; }
@@ -207,6 +211,10 @@
 @keyframes jpipeTimer { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (hover: hover) { .page .jpipeTrack button:hover .jpipeDot { border-color: #555c6b; } }
 
+.page .jpipeHold { display: grid; }
+.page .jpipeHold > .jpipeStage { grid-area: 1 / 1; min-width: 0; }
+.page .jpipeHold > [aria-hidden="true"] { visibility: hidden; pointer-events: none; }
+.page .jpipeHold > [aria-hidden="true"] * { animation: none !important; }
 .page .jpipeStage { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; min-height: 300px; }
 .page .jpipeCode { margin: 0; padding: 18px 0; border-radius: 8px; background: #16191f; border: 1px solid #23272f; overflow-x: auto; font: 12.5px/1.75 var(--mono); }
 .page .jpipeCode code { display: block; padding: 0 18px; white-space: pre; color: #c9ced6; opacity: 0; transform: translateX(-10px); animation: jpipeLine 0.5s var(--e) forwards; animation-delay: calc(var(--l) * 45ms); }
@@ -263,6 +271,10 @@
 .page .flowBox ol li:nth-child(2) { animation-delay: .08s; } .page .flowBox ol li:nth-child(3) { animation-delay: .16s; } .page .flowBox ol li:nth-child(4) { animation-delay: .24s; } .page .flowBox ol li:nth-child(5) { animation-delay: .32s; }
 @keyframes flowIn { from { opacity: 0; transform: translateX(-10px); } }
 @media (prefers-reduced-motion: reduce) { .page .flowBox ol li { animation: none; } }
+.page .flowHold { display: grid; }
+.page .flowHold > div { grid-area: 1 / 1; min-width: 0; }
+.page .flowHold > [aria-hidden="true"] { visibility: hidden; pointer-events: none; }
+.page .flowHold > [aria-hidden="true"] li { animation: none; }
 .page .flowTitle { font-size: 13px; font-weight: 600; color: #a9b0bd; margin-bottom: 16px; }
 .page .flowBox ol { display: grid; gap: 22px; }
 .page .flowBox li { position: relative; padding-left: 18px; border-left: 2px solid #3a3f4a; }
@@ -309,7 +321,12 @@
 .page .winBody { display: grid; grid-template-columns: 42% 58%; height: 620px; }
 .page .agent { display: flex; flex-direction: column; gap: 10px; padding: 20px; background: #0e0e0e; color: #fff; overflow: hidden; }
 .page .agentLabel { font-size: 12px; color: #ababab; }
-.page .ask { padding: 12px 14px; border: 1px solid #333; border-radius: 6px; font-size: 13.5px; line-height: 1.6; color: #f2f2f2; }
+.page .ask { display: grid; padding: 12px 14px; border: 1px solid #333; border-radius: 6px; font-size: 13.5px; line-height: 1.6; color: #f2f2f2; }
+.page .ask > span { grid-area: 1 / 1; min-width: 0; }
+.page .ask > span[aria-hidden="true"] { visibility: hidden; }
+.page .agentOut { display: flex; flex-direction: column; gap: 10px; }
+.page .agentOut[aria-hidden="true"] { visibility: hidden; }
+.page .agentOut[aria-hidden="true"] li { animation: none; }
 .page .agentSay { font-size: 14px; line-height: 1.55; color: #fff; }
 .page .log { display: grid; margin-top: 2px; }
 .page .log li { display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid #222; animation: logIn 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
@@ -331,9 +348,12 @@
 .page .resultPage { flex: 1; min-height: 0; overflow: auto; animation: pageIn 0.6s cubic-bezier(0.23, 1, 0.32, 1) both; }
 .page .resultPage iframe { display: block; width: 100%; min-width: 700px; height: 100%; border: 0; }
 @keyframes pageIn { from { opacity: 0.001; transform: translateY(12px) scale(0.985); filter: blur(3px); } }
-.page .resultWait { flex: 1; display: grid; place-items: center; min-height: 0; background: repeating-linear-gradient(90deg, #f6f7f9 0 40%, #eef0f3 50%, #f6f7f9 60% 100%) 0 0 / 300% 100%; animation: shimmer 1.4s linear infinite; }
-.page .resultWait span { font: 500 12px/1 var(--mono); color: #9aa0ab; }
-@keyframes shimmer { to { background-position: -150% 0; } }
+/* the waiting band moves as a transform, and only while the request is being typed. (It used to move its background
+   position from the moment the page loaded: that is worked out and painted on the main thread on every frame, on screen or not.) */
+.page .resultWait { position: relative; flex: 1; display: grid; place-items: center; min-height: 0; overflow: hidden; background: #f6f7f9; }
+.page .make[data-play] .resultWait::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(234, 237, 241, 0), #eaedf1 50%, rgba(234, 237, 241, 0)); transform: translateX(-100%); animation: shimmer 1.4s linear infinite; }
+.page .resultWait span { position: relative; font: 500 12px/1 var(--mono); color: #9aa0ab; }
+@keyframes shimmer { to { transform: translateX(100%); } }
 .page .ask .caret { display: inline-block; height: 1em; margin-left: 2px; vertical-align: -2px; background: currentColor; }
 .page .replay { margin-left: auto; height: 24px; padding: 0 10px; border: 1px solid #333; border-radius: 6px; background: transparent; color: #9aa0ab; font: 500 11.5px/1 var(--mono); cursor: pointer; transition: transform 0.16s cubic-bezier(0.23, 1, 0.32, 1), color 0.2s ease; }
 .page .replay:active { transform: scale(0.96); }
@@ -341,10 +361,10 @@
 @media (max-width: 900px) {
   .page .winBody { grid-template-columns: 1fr; height: auto; }
   .page .agent { padding: 16px; }
-  .page .resultPage { height: 520px; flex: none; }
+  .page .resultPage, .page .resultWait { height: 520px; flex: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .page .log li, .page .resultPage, .page .caret, .page .resultWait { animation: none; }
+  .page .log li, .page .resultPage, .page .caret, .page .make[data-play] .resultWait::before { animation: none; }
 }
 .page .makeOld { display: grid; grid-template-columns: 280px 1fr; gap: 20px; align-items: start; }
 .page .makeSide { display: grid; gap: 10px; }
@@ -388,7 +408,9 @@
 .page .findings blockquote { margin: 8px 0 0; padding: 10px 12px; border-left: 3px solid #ffc400; background: #fffbea; font: 12.5px/1.6 var(--mono); color: var(--ink); overflow-wrap: anywhere; }
 .page .fAct { margin-top: 10px; font-size: 14px; font-weight: 600; }
 /* before ↔ after: the frame swaps with a short blur, each finding is checked off in turn, and the gate figures count */
-.page .fixStage { animation: fixSwap 0.5s cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+.page .fixStage { display: grid; }
+.page .fixStage > div { grid-area: 1 / 1; min-width: 0; visibility: hidden; }
+.page .fixStage > div[data-on] { visibility: visible; animation: fixSwap 0.5s cubic-bezier(0.23, 1, 0.32, 1) backwards; }
 @keyframes fixSwap { from { opacity: 0.35; filter: blur(5px); } }
 .page .fix .findings > div { transition: border-color 0.3s ease, background-color 0.3s ease; }
 .page .fix .findings > div:nth-child(2) { transition-delay: 0.12s; }

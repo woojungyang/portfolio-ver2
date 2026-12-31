@@ -3,9 +3,9 @@
 //  - Anatomy:    the files a skill is made of (real paths and line counts from the DS repo)
 //  - MakeDemo:   request → whole page (v0-style), rendered live with the real DS
 //  - FixDemo:    before/after with detector labels on the two violations of the real test run
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import CodeViewer from "./CodeViewer";
-import { Count } from "./motion";
+import { Count, useAutoplay } from "./motion";
 import { sampleRows, type Spec } from "./makeFromPrompt";
 import s from "./story.module.css";
 import Terminal from "./Terminal";
@@ -35,13 +35,17 @@ const FRAME_W = 900;
 export function BrowserFrame({ src, title, path, height = 600 }: { src: string; title: string; path: string; height?: number }) {
   const box = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
-  useEffect(() => {
+  // measured before the first paint: on a narrow screen the frame would otherwise show one frame at full size and then shrink
+  useLayoutEffect(() => {
     const el = box.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => {
+    if (!el) return;
+    const fit = () => {
       const w = el.clientWidth;
       setZoom(w > 0 && w < FRAME_W ? w / FRAME_W : 1);
-    });
+    };
+    fit();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -101,7 +105,7 @@ const FIX = `// FILE_AUDIT, LostFoundTable.tsx
 type ChainStep = { no: string; name: string; tag: string; rule: string; role: string; without: string; code: string };
 const CHAIN: ChainStep[] = [
   { no: "01", name: "JSDoc", tag: "원본은 한 곳", code: JSDOC,
-    rule: "값마다 쓰는 자리를 한 줄씩. sm 표 안, md 목록, lg 전체 페이지 (계약 14 jsdoc-grammar)",
+    rule: "값마다 쓰는 곳을 한 줄씩. sm 표 안, md 목록, lg 전체 페이지 (계약 14 jsdoc-grammar)",
     role: "사람이 IDE 에서 읽는 설명 = 에이전트가 인용하는 조항",
     without: "기준이 3천 줄 문서와 기준 코드에 흩어져, 화면마다 다시 탐색" },
   { no: "02", name: "ds.api.json", tag: "752 심볼", code: API,
@@ -136,12 +140,11 @@ export function JsdocChain() {
     const t = setTimeout(() => setAt((i) => (i + 1) % CHAIN.length), STEP_MS);
     return () => clearTimeout(t);
   }, [auto, at]);
-  const step = CHAIN[at];
   const pick = (i: number) => { setAt(i); setAuto(false); };
   return (
     <div ref={root} className={s.jpipe} style={{ ["--at" as string]: at, ["--ms" as string]: `${STEP_MS}ms` }}>
       <ol className={s.jpipeTrack} role="tablist" aria-label="JSDoc 한 문장이 수정 근거가 되기까지">
-        <i className={s.jpipeRail}><b /></i>
+        <i className={s.jpipeRail}><b /><em /></i>
         {CHAIN.map((c, i) => (
           <li key={c.no} data-on={i === at || undefined} data-past={i < at || undefined}>
             <button type="button" role="tab" aria-selected={i === at} onClick={() => pick(i)}>
@@ -153,21 +156,27 @@ export function JsdocChain() {
           </li>
         ))}
       </ol>
-      <div className={s.jpipeStage} key={at}>
-        <pre className={s.jpipeCode}>
-          {step.code.split("\n").map((ln, i) => (
-            <code key={i} style={{ ["--l" as string]: i }}
-              data-hit={HIT.test(ln) || undefined}
-              data-diff={ln.startsWith("-") ? "del" : ln.startsWith("+") ? "add" : undefined}>
-              {ln || " "}
-            </code>
-          ))}
-        </pre>
-        <dl className={s.jpipeMeta}>
-          <div><dt>규칙</dt><dd>{step.rule}</dd></div>
-          <div><dt>역할</dt><dd>{step.role}</dd></div>
-          <div data-bad=""><dt>없던 때</dt><dd>{step.without}</dd></div>
-        </dl>
+      {/* every step is laid out in one cell and only the current one shows, so the box keeps the height of its tallest
+          step and nothing under it moves while the steps play */}
+      <div className={s.jpipeHold}>
+        {CHAIN.map((c, n) => (
+          <div className={s.jpipeStage} key={(n === at ? "on" : "off") + n} aria-hidden={n !== at || undefined}>
+            <pre className={s.jpipeCode}>
+              {c.code.split("\n").map((ln, i) => (
+                <code key={i} style={{ ["--l" as string]: i }}
+                  data-hit={HIT.test(ln) || undefined}
+                  data-diff={ln.startsWith("-") ? "del" : ln.startsWith("+") ? "add" : undefined}>
+                  {ln || " "}
+                </code>
+              ))}
+            </pre>
+            <dl className={s.jpipeMeta}>
+              <div><dt>규칙</dt><dd>{c.rule}</dd></div>
+              <div><dt>역할</dt><dd>{c.role}</dd></div>
+              <div data-bad=""><dt>없던 때</dt><dd>{c.without}</dd></div>
+            </dl>
+          </div>
+        ))}
       </div>
       <p className={s.jpipeHint}>노란 줄이 같은 문장입니다. JSDoc 주석 한 줄이 계약 파일과 packet 을 거쳐 실제 수정의 근거로 인용됩니다.</p>
     </div>
@@ -237,12 +246,14 @@ export function Anatomy() {
       if (!es.some((e) => e.isIntersecting)) return;
       io.disconnect();
       setSeen(true);
-      play("make");
     }, { threshold: 0.25 });
     io.observe(el);
     return () => { io.disconnect(); stop(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // plays by itself while on screen: the steps of /ds-make, then those of /ds-fix, in turn
+  const span = (k: "make" | "fix") => 700 + FLOWS[k].steps.length * FLOW_MS + 1500;
+  useAutoplay(root, [["/ds-make", span("make")], ["/ds-fix", span("fix")]], { first: 900 });
   const steps = FLOWS[flow].steps;
   const lit = at >= 0 ? steps[at].uses : [];
   const pick = (i: number) => { stop(); setAt((v) => (v === i ? -1 : i)); };
@@ -269,20 +280,30 @@ export function Anatomy() {
             </button>
           ))}
         </div>
-        <p className={s.flowTitle}>{FLOWS[flow].title}</p>
-        <ol key={flow} data-focus={at >= 0 || undefined} style={{ ["--ms" as string]: `${FLOW_MS}ms` }}>
-          {steps.map((st, i) => (
-            <li key={st.t} data-on={i === at || undefined} data-auto={(i === at && auto) || undefined}>
-              <button type="button" className={s.flowStep} aria-pressed={i === at} onClick={() => pick(i)}>
-                <b>{st.t}</b>
-                <span>{st.d}</span>
-              </button>
-              {st.owners && <div className={s.owners}>{["Page.tsx", "Toolbar.tsx", "Table.tsx", "Drawer.tsx"].map((f) => <i key={f}>{f}</i>)}</div>}
-              <div className={s.uses}>{st.uses.map((u) => <i key={u}>{base(FILES[u][0])}</i>)}</div>
-            </li>
-          ))}
-        </ol>
-        <p className={s.flowNote}>단계를 누르면 그 단계가 쓰는 파일이 파일 목록에서 켜져요. 명령 파일은 패키지 <code>files</code> 에 포함돼서, 앱이 디자인 시스템을 설치하면 명령도 함께 깔립니다.</p>
+        {/* both commands are laid out in one cell and only the chosen one shows: the box keeps the taller one's height */}
+        <div className={s.flowHold}>
+          {(["make", "fix"] as const).map((k) => {
+            const on = k === flow;
+            return (
+              <div key={k} aria-hidden={!on || undefined}>
+                <p className={s.flowTitle}>{FLOWS[k].title}</p>
+                <ol key={on ? "on" : "off"} data-focus={(on && at >= 0) || undefined} style={{ ["--ms" as string]: `${FLOW_MS}ms` }}>
+                  {FLOWS[k].steps.map((st, i) => (
+                    <li key={st.t} data-on={(on && i === at) || undefined} data-auto={(on && i === at && auto) || undefined}>
+                      <button type="button" className={s.flowStep} aria-pressed={on && i === at} onClick={() => pick(i)}>
+                        <b>{st.t}</b>
+                        <span>{st.d}</span>
+                      </button>
+                      {st.owners && <div className={s.owners}>{["Page.tsx", "Toolbar.tsx", "Table.tsx", "Drawer.tsx"].map((f) => <i key={f}>{f}</i>)}</div>}
+                      <div className={s.uses}>{st.uses.map((u) => <i key={u}>{base(FILES[u][0])}</i>)}</div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            );
+          })}
+        </div>
+        <p className={s.flowNote}>단계를 누르면 그 단계가 쓰는 파일이 파일 목록에서 켜져요. 명령 파일은 패키지 <code>files</code> 에 포함돼서, 앱이 디자인 시스템을 설치하면 명령도 함께 들어옵니다.</p>
       </div>
     </div>
   );
@@ -307,11 +328,12 @@ export function MakeDemo() {
     const el = root.current;
     if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
     setTyped(0);
+    // starts when the top of the window has come a third of the way up the screen, whatever the window's own height is
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       io.disconnect();
       setRun(1);
-    }, { threshold: 0.4 });
+    }, { rootMargin: "0px 0px -30% 0px" });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -345,27 +367,30 @@ export function MakeDemo() {
         <div className={s.winBody} key={run}>
           <div className={s.agent}>
             <p className={s.agentLabel}>요구</p>
+            {/* the whole request holds the box's height while it is typed, and the answer holds its room before it arrives:
+                on a narrow screen the window is as tall as its content, and it used to grow by a screen as it played */}
             <div className={s.ask}>
-              {prompt.slice(0, typed)}
-              {!done && <em className={s.caret} />}
+              <span aria-hidden="true">{prompt}</span>
+              <span>
+                {prompt.slice(0, typed)}
+                {!done && <em className={s.caret} />}
+              </span>
             </div>
-            {done && (
-              <>
-                <p className={s.agentLabel}>Agent</p>
-                <p className={s.agentSay}>기존 패턴을 복제해 데이터와 문구만 바꾸고, 명령 게이트를 통과한 뒤 넘기겠습니다.</p>
-                <ol className={s.log}>
-                  {MAKE_LOG.map(([icon, title, sub, kind], i) => (
-                    <li key={title} data-kind={kind} style={{ animationDelay: `${0.2 + i * 0.35}s` }}>
-                      <i>{icon}</i>
-                      <div>
-                        <b>{title}</b>
-                        <span>{sub}</span>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              </>
-            )}
+            <div className={s.agentOut} key={done ? "out" : "wait"} aria-hidden={!done || undefined}>
+              <p className={s.agentLabel}>Agent</p>
+              <p className={s.agentSay}>기존 패턴을 복제해 데이터와 문구만 바꾸고, 명령 게이트를 통과한 뒤 넘기겠습니다.</p>
+              <ol className={s.log}>
+                {MAKE_LOG.map(([icon, title, sub, kind], i) => (
+                  <li key={title} data-kind={kind} style={{ animationDelay: `${0.2 + i * 0.35}s` }}>
+                    <i>{icon}</i>
+                    <div>
+                      <b>{title}</b>
+                      <span>{sub}</span>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
             <div className={s.input}>
               <span className={s.chipCmd}>/ds-make</span>
               <span className={s.chipArg}>분실물 관리 목록 화면…</span>
@@ -415,9 +440,16 @@ const FINDINGS: [string, string, string, string][] = [
 export function FixDemo() {
   const [after, setAfter] = useState(false);
   const [marks, setMarks] = useState(true);
-  const spec = { ...LOST_FOUND, rows: [], mode: after ? ("after" as const) : ("before" as const), marks };
+  // Both screens stay loaded and the demo shows one of them. (It used to load the frame again on every switch: each
+  // load starts the whole design-system app, and the demo switches by itself every few seconds while it is on screen.)
+  const src = (mode: "before" | "after") => liveSrc({ ...LOST_FOUND, rows: [], mode, marks });
+  const met = useRef(false); // the fixed screen is loaded the first time it is asked for, then kept
+  if (after) met.current = true;
+  // plays by itself while on screen: the screen before the fix and after it, in turn
+  const root = useRef<HTMLDivElement>(null);
+  useAutoplay(root, [["/ds-fix 후", 4600], ["수정 전", 4200]], { first: 2600 });
   return (
-    <div className={s.fix}>
+    <div className={s.fix} ref={root} data-stage="">
       <div className={s.fixBar}>
         <div className={s.seg} role="tablist" aria-label="수정 전후">
           <button type="button" role="tab" aria-selected={!after} onClick={() => setAfter(false)}>수정 전</button>
@@ -429,11 +461,18 @@ export function FixDemo() {
           위반 표시
         </label>
       </div>
-      <div className={s.fixStage} key={after ? "after" : "before"}>
-        <BrowserFrame src={liveSrc(spec)} title={after ? "/ds-fix 후 화면" : "위반 2건이 있는 화면"} path="하우스키핑 / 분실물 관리" height={560} />
+      <div className={s.fixStage}>
+        <div data-on={!after || undefined} aria-hidden={after || undefined}>
+          <BrowserFrame src={src("before")} title="위반 2건이 있는 화면" path="하우스키핑 / 분실물 관리" height={560} />
+        </div>
+        {met.current && (
+          <div data-on={after || undefined} aria-hidden={!after || undefined}>
+            <BrowserFrame src={src("after")} title="/ds-fix 후 화면" path="하우스키핑 / 분실물 관리" height={560} />
+          </div>
+        )}
       </div>
-      <p className={s.cap}>/ds-make 가 남긴 실수 1건과 일부러 심은 위반 1건을 /ds-fix 가 고친 실제 기록입니다. 화면은 실제 컴포넌트로 다시 그렸습니다.</p>
-      <div className={s.findings}>
+      <p className={s.cap}>/ds-make 가 남긴 실수 1건과 일부러 넣은 위반 1건을 /ds-fix 가 고친 실제 기록입니다. 화면은 실제 컴포넌트로 다시 그렸습니다.</p>
+      <div className={s.findings} data-stage="">
         {FINDINGS.map(([file, src, clause, action], i) => (
           <div key={file} data-done={after || undefined}>
             <span className={s.fNo} key={String(after)}>{after ? "✓" : i + 1}</span>
@@ -444,7 +483,7 @@ export function FixDemo() {
           </div>
         ))}
       </div>
-      <ul className={s.gate} data-wait={!after || undefined}>
+      <ul className={s.gate} data-wait={!after || undefined} data-stage="">
         <li><b>{after ? <Count to={12} ms={700} /> : 12}</b>잠근 파일</li>
         <li><b>{after ? <Count to={2} ms={700} /> : 2}</b>수정한 파일</li>
         <li><b>0</b>범위 밖 변경</li>

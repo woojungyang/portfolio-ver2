@@ -6,7 +6,7 @@
 .article { --ink: #191f28; --body: #333d4b; --sub: #6b7684; --rule: #e5e8eb; --blk: #000; background: #fff; color: var(--body); }
 
 /* header */
-.article .top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; height: 60px; padding: 0 max(24px, calc(50% - 512px)); background: rgba(255, 255, 255, 0.96); border-bottom: 1px solid #f2f4f6; backdrop-filter: saturate(180%) blur(12px); }
+.article .top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; height: 60px; padding: 0 max(24px, calc(50% - 512px)); background: #fff; border-bottom: 1px solid #f2f4f6; }
 .article .logo { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
 .article .logo i { width: 20px; height: 20px; border-radius: 6px; background: var(--ink); box-shadow: inset 0 -7px 0 #ffee00; }
 .article .top nav { display: flex; align-items: center; gap: 4px; }
@@ -31,7 +31,9 @@
 /* figures */
 .article .fig { margin: 40px 0; }
 .article .fig[data-wide] { width: min(1040px, calc(100vw - 48px)); margin-left: calc(50% - min(520px, 50vw - 24px)); }
-.article .fig figcaption { margin-top: 12px; color: var(--sub); font-size: 14px; line-height: 1.55; text-align: center; word-break: keep-all; }
+.article .fig figcaption { margin-top: 12px; color: var(--sub); font-size: 14px; line-height: 1.55; text-align: center; word-break: keep-all; text-wrap: balance; }
+/* a caption breaks between sentences, never inside one that still fits the line */
+.article .fig figcaption [data-s] { display: inline-block; max-width: 100%; text-wrap: balance; }
 .article .fig[data-wide] figcaption { max-width: 700px; margin-left: auto; margin-right: auto; }
 .article .dark { padding: 40px; border-radius: 16px; background: var(--blk); color: #fff; }
 .article .darkTitle { color: #fff; font-size: 22px; font-weight: 700; text-align: center; letter-spacing: -0.3px; }
@@ -168,8 +170,13 @@
 .article .quizOpts button[aria-pressed="true"] { border-color: var(--ink); }
 .article .quizOpts button[data-right] { border-color: #00c471; background: #e9fbf3; }
 .article .quizOpts button[data-right] span { background: #00c471; color: #fff; }
-.article .quizA { padding: 0 24px 24px; display: grid; gap: 10px; animation: quizIn 0.4s var(--ease) both; }
-.article .quizA p { font-size: 16px; line-height: 1.65; word-break: keep-all; }
+.article .quizA { padding: 0 24px 24px; display: grid; gap: 10px; }
+/* the verdict and each line of the explanation arrive in order; the verdict is keyed by the pick, so it arrives again on a new pick */
+.article .quizA p { font-size: 16px; line-height: 1.65; word-break: keep-all; animation: quizIn 0.45s var(--ease) backwards; }
+.article .quizA p:nth-child(2) { animation-delay: 70ms; }
+.article .quizA p:nth-child(3) { animation-delay: 140ms; }
+.article .quizA p:nth-child(4) { animation-delay: 210ms; }
+.article .quizA p:nth-child(5) { animation-delay: 280ms; }
 .article .quizA i { margin: 0 8px 0 0; }
 .article .quizA b { color: var(--ink); }
 .article .quizA code { padding: 1px 5px; border-radius: 4px; background: #eceef1; color: var(--ink); font: 500 14px/1 var(--mono); }
@@ -194,7 +201,7 @@
 
 /* ---------- motion (armed by useReveal: data-anim on root, data-r/data-in on items) ---------- */
 .article { --ease: cubic-bezier(0.23, 1, 0.32, 1); --ease-io: cubic-bezier(0.77, 0, 0.175, 1); }
-.article .progress { position: absolute; left: 0; bottom: -1px; width: 100%; height: 2px; background: var(--ink); transform-origin: 0 50%; transform: scaleX(var(--read, 0)); }
+.article .progress { position: absolute; left: 0; bottom: -1px; width: 100%; height: 2px; background: var(--ink); transform-origin: 0 50%; transform: scaleX(0); will-change: transform; }
 
 /* title: lines rise out of a blur on load */
 .article .title span { display: inline-block; animation: titleIn 0.9s var(--ease) both; }
@@ -202,10 +209,12 @@
 @keyframes titleIn { from { opacity: 0; transform: translateY(18px); filter: blur(6px); } }
 
 /* generic scroll reveal */
+/* (only opacity and transform move here. A figure used to open out of a clip-path as well: that is painted again on
+   every frame, and a figure is the heaviest thing on the page, so each one stuttered as it scrolled in.) */
 .article [data-r] { transition: opacity 0.6s var(--ease), transform 0.9s var(--ease), clip-path 1s var(--ease); transition-delay: var(--d, 0ms); }
 .article[data-anim] [data-r]:not([data-in]) { opacity: 0; transform: translateY(24px); }
-.article[data-anim] .fig[data-r]:not([data-in]) { transform: translateY(32px) scale(0.98); clip-path: inset(3% 2% 0 2% round 16px); }
-.article .fig[data-r] { clip-path: inset(-80px -80px -80px -80px round 0px); }
+.article[data-anim] .fig[data-r]:not([data-in]) { transform: translateY(32px) scale(0.98); }
+.article .fig[data-r] { isolation: isolate; }
 .article[data-anim] .layers > div[data-r]:not([data-in]) { transform: translateY(12px) scale(0.97); }
 .article[data-anim] .verdicts > span[data-r]:not([data-in]) { transform: scale(0.92); }
 .article[data-anim] .h2[data-r]:not([data-in]) { transform: translateY(12px); }

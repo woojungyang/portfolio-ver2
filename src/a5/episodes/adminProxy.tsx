@@ -3,7 +3,8 @@
 // Section titles, field labels, placeholders and messages are the shipped ko strings at each commit; the layout
 // follows the drawer config (기본 정보 → 객실·일정 → 인원 → 예약 요약) and the docked guide bar component.
 // Names, room numbers, dates, counts and the list rows behind the drawer are illustrative.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { tap, useAutoplay } from "../case/motion";
 import d from "./demos.module.css";
 import p from "./adminProxy.module.css";
 
@@ -62,23 +63,26 @@ export function ProxyBookingDemo() {
   const [sent, setSent] = useState(false);
   const timer = useRef(0);
   useEffect(() => () => window.clearTimeout(timer.current), []);
-  // autoplay: the four commits in order, once, when the demo scrolls into view
+  // plays by itself while on screen: the four commits in order, then the last one is worked through to the end
+  // (open the owner, issue the account, come back, refresh, pick the stay and the room, register)
   const [auto, setAuto] = useState(-1);
   const root = useRef<HTMLDivElement>(null);
-  const autoT = useRef<number[]>([]);
-  const stopAuto = () => { autoT.current.forEach((x) => window.clearTimeout(x)); autoT.current = []; setAuto(-1); };
-  useEffect(() => {
-    const el = root.current;
-    if (!el || typeof IntersectionObserver === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const io = new IntersectionObserver((es) => {
-      if (!es.some((e) => e.isIntersecting)) return;
-      io.disconnect();
-      STEPS.forEach((_, i) => autoT.current.push(window.setTimeout(() => { reset(i); setAuto(i < STEPS.length - 1 ? i : -1); }, 400 + i * AUTO_MS)));
-    }, { rootMargin: "0px 0px -35% 0px" });
-    io.observe(el);
-    return () => { io.disconnect(); stopAuto(); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const stopAuto = () => setAuto(-1);
+  // a commit is pressed like any other control, and its time bar starts with the press
+  const commit = (i: number) => () => { tap(root.current?.querySelector(`[data-c="${i}"]`), () => { reset(i); setAuto(i < 3 ? i : -1); }); };
+  useAutoplay(root, [
+    [commit(0), AUTO_MS],
+    [commit(1), AUTO_MS],
+    [commit(2), AUTO_MS],
+    [commit(3), 2400],
+    [TXT[3].go, 1900],
+    [TXT[3].link, 1800],
+    ["예약 목록", 1300],
+    ["새로고침", 2300],
+    ['[data-f="stay"]', 1600],
+    ['[data-f="room"]', 1500],
+    ["등록", 3400],
+  ], { first: 600 });
   const reset = (s: number) => {
     window.clearTimeout(timer.current);
     setStep(s); setTab("list"); setLinked(false); setPhase("go"); setStay(false); setRoom(false); setSent(false);
@@ -86,7 +90,21 @@ export function ProxyBookingDemo() {
   const t = TXT[step];
   const live = step >= 2;
   const memberOk = live && phase === "done";
-  const go = () => { setTab("owner"); setPhase("refresh"); };
+  // the owner page takes the height the booking screen had, so the page under the demo does not move on the way there and back
+  const stageEl = useRef<HTMLDivElement>(null);
+  const [hold, setHold] = useState(0);
+  const toOwner = () => { setHold((h) => stageEl.current?.offsetHeight ?? h); setTab("owner"); };
+  // the booking screen never gets shorter than it has been (a commit with a shorter form would pull up everything under the demo);
+  // a new width starts over
+  const [floor, setFloor] = useState(0);
+  useLayoutEffect(() => { const h = Math.ceil(stageEl.current?.getBoundingClientRect().height ?? 0); if (h > floor) setFloor(h); });
+  useEffect(() => {
+    let w = window.innerWidth;
+    const on = () => { if (window.innerWidth !== w) { w = window.innerWidth; setFloor(0); } };
+    window.addEventListener("resize", on);
+    return () => window.removeEventListener("resize", on);
+  }, []);
+  const go = () => { toOwner(); setPhase("refresh"); };
   const refresh = () => {
     setPhase("checking");
     timer.current = window.setTimeout(() => setPhase(linked ? "done" : "notYet"), 700);
@@ -122,7 +140,7 @@ export function ProxyBookingDemo() {
                     : "등록 단추가 켜졌어요.";
 
   return (
-    <div className={d.fs} ref={root} onPointerDownCapture={stopAuto} onKeyDownCapture={stopAuto}>
+    <div className={d.fs} ref={root} data-stage="" onPointerDownCapture={stopAuto} onKeyDownCapture={stopAuto}>
       <p className={d.pbHint}>
         같은 상황이에요. 회원이 연결되지 않은 수분양자의 계약으로 대리예약을 잡으려는 직원의 화면을 커밋 순서대로 놓았어요. <b>뒤의 두 단계는 직접 풀어 볼 수 있어요.</b>
       </p>
@@ -130,7 +148,7 @@ export function ProxyBookingDemo() {
       <ol className={p.steps}>
         {STEPS.map((s, i) => (
           <li key={s.sha}>
-            <button type="button" aria-pressed={step === i} data-auto={auto === i || undefined} style={{ ["--ms" as string]: `${AUTO_MS}ms` }} onClick={() => reset(i)}>
+            <button type="button" data-c={i} aria-pressed={step === i} data-auto={auto === i || undefined} style={{ ["--ms" as string]: `${AUTO_MS}ms` }} onClick={() => reset(i)}>
               <small>{s.date}</small>
               <b>{s.name}</b>
             </button>
@@ -138,21 +156,21 @@ export function ProxyBookingDemo() {
         ))}
       </ol>
       <p className={p.what} key={step}>
-        <code>{STEPS[step].sha}</code>
         {STEPS[step].add}
       </p>
       </div>
 
-      <div className={p.app} data-ui="">
+      <div className={p.app} data-ui="" data-stage="">
         <div className={p.tabs} role="tablist" aria-label="열린 화면">
           <button type="button" role="tab" aria-selected={tab === "list"} onClick={() => setTab("list")}>예약 목록</button>
           {live && phase !== "go" && (
-            <button type="button" role="tab" aria-selected={tab === "owner"} onClick={() => setTab("owner")}>수분양자 목록</button>
+            <button type="button" role="tab" aria-selected={tab === "owner"} onClick={toOwner}>수분양자 목록</button>
           )}
         </div>
 
         {tab === "owner" ? (
-          <div className={p.owner}>
+          <div className={p.owner} style={{ minHeight: Math.max(hold, floor) || undefined }}>
+            <div className={p.ownerIn}>
             <p className={p.crumb}>수분양 관리 › 수분양자 목록 › 수분양자 상세</p>
             <h4>수분양자 A</h4>
             <dl className={p.info}>
@@ -172,9 +190,10 @@ export function ProxyBookingDemo() {
                 {linked ? "처리 완료" : t.link}
               </button>
             </div>
+            </div>
           </div>
         ) : (
-          <div className={p.stage}>
+          <div className={p.stage} ref={stageEl} data-stage="" style={{ minHeight: floor || undefined }}>
             <div className={p.page} aria-hidden="true">
               <div className={p.pageHead}><b>예약 목록</b><span>예약 등록</span></div>
               <div className={p.table}>
@@ -192,9 +211,9 @@ export function ProxyBookingDemo() {
                 <em>열기</em>
               </div>
             )}
-            <div className={p.drawer} role="group" aria-label="예약 등록">
+            <div className={p.drawer} role="group" aria-label="예약 등록" data-stage="">
               <header><b>예약 등록</b><span aria-hidden="true">✕</span></header>
-              <div className={p.body}>
+              <div className={p.body} data-stage="">
                 <h5>기본 정보</h5>
                 <div className={p.row2}>
                   <div className={p.f}>
@@ -217,7 +236,7 @@ export function ProxyBookingDemo() {
                 <div className={p.f}>
                   <Lab req>예약 계정</Lab>
                   {memberOk ? (
-                    <div className={p.ctl}><span>{MEMBER}</span><i aria-hidden="true">▾</i></div>
+                    <div className={p.ctl}><span data-v="">{MEMBER}</span><i aria-hidden="true">▾</i></div>
                   ) : step === 1 ? (
                     <div className={p.withBtn}>
                       <div className={p.ctl} data-off=""><span>연결된 회원 없음</span><i aria-hidden="true">▾</i></div>
@@ -238,15 +257,15 @@ export function ProxyBookingDemo() {
                 <h5>객실·일정</h5>
                 <div className={p.f}>
                   <Lab req>투숙 기간</Lab>
-                  <button type="button" className={p.ctl} data-ph={stay ? undefined : ""} aria-pressed={stay} onClick={() => { setStay(!stay); setRoom(false); setSent(false); }}>
-                    <span>{stay ? "2027.01.12 – 2027.01.14 (2박)" : "시작일 – 종료일"}</span><i aria-hidden="true">▦</i>
+                  <button type="button" className={p.ctl} data-f="stay" data-ph={stay ? undefined : ""} aria-pressed={stay} onClick={() => { setStay(!stay); setRoom(false); setSent(false); }}>
+                    <span key={String(stay)} data-v="">{stay ? "2027.01.12 – 2027.01.14 (2박)" : "시작일 – 종료일"}</span><i aria-hidden="true">▦</i>
                   </button>
                 </div>
                 <div className={p.f}>
                   <Lab req>객실</Lab>
                   {roomOpen ? (
-                    <button type="button" className={p.ctl} data-ph={room ? undefined : ""} aria-pressed={room} onClick={() => { setRoom(!room); setSent(false); }}>
-                      <span>{room ? "1203호 · 별장형 (계약 호실)" : "객실 선택"}</span><i aria-hidden="true">▾</i>
+                    <button type="button" className={p.ctl} data-f="room" data-ph={room ? undefined : ""} aria-pressed={room} onClick={() => { setRoom(!room); setSent(false); }}>
+                      <span key={String(room)} data-v="">{room ? "1203호 · 별장형 (계약 호실)" : "객실 선택"}</span><i aria-hidden="true">▾</i>
                     </button>
                   ) : (
                     <div className={p.ctl} data-off=""><span>객실 선택</span><i aria-hidden="true">▾</i></div>
@@ -278,7 +297,7 @@ export function ProxyBookingDemo() {
               {live && !sent && !(phase === "done" && stay) && (
                 <div className={p.bar} data-done={phase === "done" ? "" : undefined} data-shake={phase === "notYet" ? "" : undefined} data-new={step === 2 && phase === "go" ? "" : undefined} role="status">
                   <i aria-hidden="true">{phase === "done" ? "✓" : "!"}</i>
-                  <span>
+                  <span key={phase === "checking" ? "refresh" : phase} data-v="">
                     <b>{phase === "done" ? "반영 완료" : t.title}</b>
                     <small>{phase === "done" ? DONE : phase === "notYet" ? t.notYet : t.desc}</small>
                   </span>
@@ -290,19 +309,19 @@ export function ProxyBookingDemo() {
               )}
               <footer>
                 <span className={p.ghost}>취소</span>
-                <button type="button" className={p.primary} disabled={!canSubmit} onClick={() => setSent(true)}>{sent ? "등록 완료" : "등록"}</button>
+                <button type="button" className={p.primary} disabled={!canSubmit} onClick={() => setSent(true)}><span key={String(sent)} data-v="">{sent ? "등록 완료" : "등록"}</span></button>
               </footer>
             </div>
           </div>
         )}
       </div>
 
-      <p className={d.pbNote} data-bad={!live ? "" : undefined} aria-live="polite">{say}</p>
-      <dl className={d.mx}>
+      <p className={d.pbNote} data-bad={!live ? "" : undefined} aria-live="polite"><span key={say} className={d.tx}>{say}</span></p>
+      <dl className={d.mx} data-stage="">
         <div>
           <dt>막힌 이유를 읽을 수 있는 곳</dt>
           <dd data-bad="">0곳</dd><span aria-hidden="true">→</span><dd>2곳</dd>
-          <p>안내 바와 객실 칸 아래. 중간에 토스트, 칸 아래, 단추 세 군데로 늘었던 것은 하루 만에 안내 바 하나로 줄였어요.</p>
+          <p>안내 바와 객실 칸 아래예요. 중간에 토스트, 칸 아래, 단추 세 군데로 늘었던 것은 하루 만에 안내 바 하나로 줄였어요.</p>
         </div>
         <div>
           <dt>막힘을 풀러 가는 단추</dt>

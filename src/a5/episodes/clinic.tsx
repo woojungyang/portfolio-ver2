@@ -3,12 +3,21 @@
 // next/font/local), src/app/*/layout.tsx (server metadata) + page.tsx ('use client'), sitemap.xml/robots.txt
 // route handlers, HomeClient hero <Image priority>. The same helper exists in the second clinic's repo.
 // Clinic names in the demo are placeholders; no doctor, address, booking link or domain appears.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Held, tap, useAutoplay } from "../case/motion";
 import type { Episode } from "./EpisodeCase";
 import e from "./episode.module.css";
 import d from "./demos.module.css";
 
 type Mode = "csr" | "server";
+
+const TITLE = "성장클리닉 | 우리 아이 키 성장 상담";
+/* the title the demo types by itself (an example value, like the first one) */
+const TITLE2 = "성장클리닉 | 겨울방학 성장 검사 안내";
+const DESC = "성장 검사부터 상담까지, 우리 아이 성장 단계에 맞춘 진료를 안내합니다.";
+const NO_TITLE = "(제목 없음)", NO_BODY = "페이지 내용을 읽지 못했어요.", ONLY_URL = "https://병원-주소 (예시)", NO_CARD = "제목과 설명을 읽지 못해 주소만 보여요";
+/* what the line next to the save button can say (the countdown at its longest) */
+const SAVE_SAYS = ["서버에서 메타데이터를 만들 때만 의미가 있어요", "revalidate: 60 · 캐시가 낡을 때까지 60초 (빨리 감기)", "배포 없이 반영됨", "저장 → 60초가 지난 뒤 첫 요청이 갱신을 시작"];
 
 function CrawlerDemo() {
   const [mode, setMode] = useState<Mode>("csr");
@@ -50,8 +59,28 @@ function CrawlerDemo() {
         { t: "  <!-- 내용은 JS 가 실행된 뒤에야 생김 -->" },
       ];
 
+  // plays by itself while on screen: the server response, a title edited and saved (the result changes once the cache window has passed), then back.
+  // The edited title is an example value, like the first one.
+  const root = useRef<HTMLDivElement>(null);
+  // the title is typed, not swapped: what the two titles share stays, the rest is written a letter at a time
+  const typing = useRef(0);
+  useEffect(() => () => window.clearInterval(typing.current), []);
+  const type = (to: string) => {
+    window.clearInterval(typing.current);
+    let n = 0;
+    while (n < to.length && to[n] === TITLE[n]) n++;
+    setDraft(to.slice(0, n));
+    typing.current = window.setInterval(() => { n++; setDraft(to.slice(0, n)); if (n >= to.length) window.clearInterval(typing.current); }, 70);
+  };
+  useAutoplay(root, [
+    ["서버에서 메타데이터 생성", 3400],
+    [() => { tap(root.current?.querySelector("input"), () => type(TITLE2)); }, 2100],
+    ["저장", 6200],
+    ["클라이언트에서만 그림", 500],
+    [() => { setDraft(TITLE); setLive(TITLE); }, 2800],
+  ]);
   return (
-    <div className={e.demo}>
+    <div className={e.demo} ref={root} onPointerDownCapture={() => window.clearInterval(typing.current)}>
       <div className={e.demoHead}>
         <span className={e.demoTitle}>검색 크롤러가 처음 받는 HTML</span>
         <div className={e.seg} role="group" aria-label="렌더링 방식">
@@ -85,7 +114,7 @@ function CrawlerDemo() {
                 저장
               </button>
               <span style={{ fontSize: 12.5, color: "#6b7684" }}>
-                {!server ? "서버에서 메타데이터를 만들 때만 의미가 있어요" : left > 0 ? `revalidate: 60 · 캐시가 낡을 때까지 ${left}초 (빨리 감기)` : draft === live ? "배포 없이 반영됨" : "저장 → 60초가 지난 뒤 첫 요청이 갱신을 시작"}
+                <Held show={!server ? SAVE_SAYS[0] : left > 0 ? `revalidate: 60 · 캐시가 낡을 때까지 ${left}초 (빨리 감기)` : draft === live ? SAVE_SAYS[2] : SAVE_SAYS[3]} all={SAVE_SAYS} />
               </span>
             </div>
           </div>
@@ -93,16 +122,16 @@ function CrawlerDemo() {
         <div style={{ display: "grid", gap: 12, alignContent: "start" }}>
           <div className={d.serp} data-empty={!server || undefined} data-play="" key={"s" + mode}>
             <small>검색 결과 미리보기</small>
-            <h5 key={live}>{server ? live : "(제목 없음)"}</h5>
-            <p>{server ? "성장 검사부터 상담까지, 우리 아이 성장 단계에 맞춘 진료를 안내합니다." : "페이지 내용을 읽지 못했어요."}</p>
+            <h5 key={live}><Held show={server ? live : NO_TITLE} all={[NO_TITLE, TITLE, TITLE2]} /></h5>
+            <p><Held show={server ? DESC : NO_BODY} all={[DESC, NO_BODY]} /></p>
           </div>
           <div className={d.serp}>
             <small>카카오톡에 링크를 붙였을 때 (og 태그만 읽어요)</small>
             <div className={d.kakao} data-empty={!server || undefined} data-play="" key={"k" + mode}>
               <div className={d.kakaoImg}>{server ? "og:image 1200 × 630" : "이미지 없음"}</div>
               <div className={d.kakaoBody}>
-                <b key={live}>{server ? live : "https://병원-주소 (예시)"}</b>
-                <span>{server ? "성장 검사부터 상담까지, 우리 아이 성장 단계에 맞춘 진료를 안내합니다." : "제목과 설명을 읽지 못해 주소만 보여요"}</span>
+                <b key={live}><Held show={server ? live : ONLY_URL} all={[ONLY_URL, TITLE, TITLE2]} /></b>
+                <span><Held show={server ? DESC : NO_CARD} all={[DESC, NO_CARD]} /></span>
               </div>
             </div>
           </div>
@@ -125,7 +154,7 @@ export const clinic: Episode = {
   intro: [
     "클라이언트에서만 그리는 방식 그대로였다면, 카카오톡에 붙인 병원 링크는 제목도 이미지도 없는 빈 카드로 보였을 거예요.",
     "병원 마케팅 회사에서, 병원마다 검색 유입과 예약을 목표로 하는 반응형 웹사이트를 혼자 설계하고 만들었어요. 성장클리닉과 탈모 클리닉, 두 곳이에요.",
-    "어드민만 만들던 제가 처음으로 로그인하지 않은 사람과 검색 크롤러가 볼 화면을 짰어요. 결과물은 화면이 아니라 검색 결과와 공유 카드로 평가받았어요.",
+    "어드민만 만들던 제가 처음으로 로그인하지 않은 사람과 검색 크롤러가 볼 화면을 짰어요. 사람들이 이 사이트를 처음 보는 곳은 화면이 아니라 검색 결과와 공유 카드였어요.",
   ],
   blocks: [
     { t: "act", n: 1, title: "첫 HTML 이 비어 있으면, 링크는 빈 카드가 돼요", log: "검색 크롤러와 메신저가 처음 받는 HTML 을 렌더링 방식별로 바꿔 보세요." },
@@ -135,7 +164,7 @@ export const clinic: Episode = {
       c: (
         <>
           그동안 해 온 어드민은 로그인한 사람만 보는 화면이라 검색 노출을 신경 쓸 일이 없었어요. 클라이언트 렌더링에 익숙한 방식 그대로 짜면, 서버가 처음 보내는
-          HTML 에는 제목도 내용도 비어 있습니다. 주 고객층인 학부모와 40대에서 60대는 대부분 휴대폰으로, 그것도 검색이나 메신저로 공유된 링크로 들어왔어요.
+          HTML 에는 제목도 내용도 비어 있어요. 주 고객층인 학부모와 40대에서 60대는 대부분 휴대폰으로, 그것도 검색이나 메신저로 공유된 링크로 들어왔어요.
         </>
       ),
     },
@@ -146,18 +175,18 @@ export const clinic: Episode = {
         <>
           맞아요. 구글은 페이지를 받은 뒤 나중에 자바스크립트를 실행해 다시 읽어요. 하지만 그건 ‘언젠가’이고, 첫 HTML 에 있는 정보가 가장 빨리, 확실하게
           읽혀요. 더 큰 문제는 링크 미리보기였어요. 카카오톡이나 슬랙에 링크를 붙이면 보이는 제목과 설명, 이미지 카드는, 그 서비스가 <b>첫 HTML 의 OG 태그만</b>{" "}
-          읽어서 만들어요. 자바스크립트를 실행하지 않습니다. 링크로 들어오는 고객이 많은 병원 사이트에서, 빈 미리보기는 곧 클릭 손실이었어요.
+          읽어서 만들어요. 자바스크립트를 실행하지 않아요. 링크로 들어오는 고객이 많은 병원 사이트라서, 미리보기가 비면 안 됐어요.
         </>
       ),
     },
-    { t: "act", n: 2, title: "검색에 걸릴 부분은 서버, 만지는 부분은 브라우저", log: "라우트마다 렌더링을 나눴어요. 브라우저에 둔 스크롤 화면은 8월에 두 번 다시 짰어요." },
+    { t: "act", n: 2, title: "검색에 나올 부분은 서버에서, 눌러 쓰는 부분은 브라우저에서 그렸어요", log: "라우트마다 렌더링을 나눴어요. 브라우저에 둔 스크롤 화면은 8월에 두 번 다시 짰어요." },
     { t: "h2", c: "화면마다 렌더링 방식을 나눴어요" },
     {
       t: "p",
       c: (
         <>
-          검색과 미리보기에 걸려야 하는 건 <b>메타데이터</b>, 사용자가 만지는 건 <b>셀프진단 같은 인터랙션</b>이었어요. App Router 에서는 레이아웃과 페이지를
-          따로 둘 수 있어서, 라우트마다 서버 레이아웃이 메타데이터를 만들고 상호작용이 많은 본문은 클라이언트 컴포넌트로 뒀습니다.
+          검색과 미리보기에 나와야 하는 건 <b>메타데이터</b>였고, 사용자가 직접 누르는 건 <b>셀프진단 같은 인터랙션</b>이었어요. App Router 에서는 레이아웃과 페이지를
+          따로 둘 수 있어서, 라우트마다 서버 레이아웃이 메타데이터를 만들고 상호작용이 많은 본문은 클라이언트 컴포넌트로 뒀어요.
         </>
       ),
     },
@@ -196,8 +225,8 @@ export const clinic: Episode = {
       ],
       cap: "priority 는 이 이미지를 지연 로딩에서 빼고 미리 받게 해요. 폰트는 next/font/local 로 Pretendard 를 셀프호스팅하고 display: swap 을 걸었어요.",
     },
-    { t: "h2", c: "브라우저에 둔 화면이 무거워졌어요" },
-    { t: "p", c: "시안에는 스크롤에 반응하는 구간이 많았어요. 펼쳐지는 배너, 스크롤 위치를 따라 켜지는 탭 같은 것들이에요. 8월에 만든 이 부분이 휴대폰에서 버벅이기 시작했어요." },
+    { t: "h2", c: "브라우저에 둔 화면이 휴대폰에서 끊겼어요" },
+    { t: "p", c: "시안에는 스크롤에 반응하는 구간이 많았어요. 펼쳐지는 배너, 스크롤 위치를 따라 켜지는 탭 같은 것들이에요. 8월에 만든 이 부분이 휴대폰에서 끊기기 시작했어요." },
     { t: "h3", c: "1. 스크롤할 때마다 페이지 전체가 다시 그려졌어요" },
     {
       t: "p",
@@ -206,7 +235,7 @@ export const clinic: Episode = {
     {
       t: "diff",
       title: "src/app/page.tsx → src/components/ScrollSection.tsx",
-      labels: ["수정 전 (page.tsx)", "a7fbefe · 2025-08-21"],
+      labels: ["수정 전 (page.tsx)", "수정 뒤 (2025-08-21)"],
       before: [
         { t: "const [progress, setProgress] = useState(0);", m: "del" },
         { t: "const widthPct = 60 + progress * 40;" },
@@ -238,7 +267,7 @@ export const clinic: Episode = {
     },
     {
       t: "p",
-      c: "바뀐 건 값을 넘기는 길이에요. style.setProperty 는 React 를 거치지 않아서, 스크롤 중에는 브라우저가 CSS 만 다시 계산해요. 배너를 별도 컴포넌트로 떼어 내서, locked 가 바뀔 때도 메인 페이지 전체가 아니라 이 컴포넌트만 렌더링돼요. 한 번 끝까지 펼쳐지면 locked 로 리스너를 떼고, 다시 줄어들지 않게 했어요. 같은 커밋에서 화면 폭을 읽는 코드를 useViewportSize 훅으로 모으고 resize 에 150ms debounce 를 걸었어요.",
+      c: "바뀐 건 값을 넘기는 경로예요. style.setProperty 는 React 를 거치지 않아서, 스크롤 중에는 브라우저가 CSS 만 다시 계산해요. 배너를 별도 컴포넌트로 분리해서, locked 가 바뀔 때도 메인 페이지 전체가 아니라 이 컴포넌트만 렌더링돼요. 한 번 끝까지 펼쳐지면 locked 로 리스너를 해제하고, 다시 줄어들지 않게 했어요. 같은 커밋에서 화면 폭을 읽는 코드를 useViewportSize 훅으로 모으고 resize 에 150ms debounce 를 걸었어요.",
     },
     { t: "h3", c: "2. 탭 표시가 스크롤을 따라오지 못했어요" },
     {
@@ -248,7 +277,7 @@ export const clinic: Episode = {
     {
       t: "diff",
       title: "src/app/clinic/page.tsx",
-      labels: ["589b74a · 8/21", "f53b0c8 · 8/22"],
+      labels: ["8월 21일", "8월 22일"],
       before: [
         { t: "const OFFSET = window.innerWidth < 769 ? 600 : 580;", m: "hit" },
         { t: "tabs.forEach(key => {" },
@@ -278,26 +307,26 @@ export const clinic: Episode = {
       t: "p",
       c: "첫 번째 시도는 숫자를 맞추는 쪽이었어요. 보정값을 키우면 지금 화면에서는 맞지만, 섹션 높이나 창 높이가 바뀌면 다시 어긋나요. 두 번째 커밋은 세 가지를 고쳤어요. 섹션 중심과 화면 중심의 거리만 비교하고, 반복문 안에서 setState 를 여러 번 부르던 걸 끝에 한 번으로 줄이고, 같은 탭이면 이전 값을 그대로 돌려줘서 렌더링을 건너뛰게 했어요. 렌더링마다 새로 만들어지던 tabs 배열은 useMemo 로 고정해서 effect 의존성에 넣을 수 있게 했어요.",
     },
-    { t: "act", n: 3, title: "오픈 직전 사흘, 처음 생각이 하나씩 틀렸어요", log: "메타데이터와 sitemap 은 오픈 직전에 몰렸어요. 처음 넣은 방식이 하루 만에 맞지 않는다는 게 드러났어요." },
-    { t: "p", c: "렌더링을 나눠 둔 덕분에 메타데이터를 넣을 자리는 있었어요. 문제는 무엇을, 어디서 가져와 넣느냐였어요. 9월 16일과 17일, 이틀 동안 다음 문제가 차례로 나왔어요." },
+    { t: "act", n: 3, title: "오픈 직전 이틀, 처음 생각이 하나씩 틀렸어요", log: "메타데이터와 sitemap 은 오픈 직전에 몰렸어요. 처음 넣은 방식이 하루 만에 맞지 않는다는 게 드러났어요." },
+    { t: "p", c: "렌더링을 나눠 둔 덕분에 메타데이터를 넣을 서버 레이아웃은 이미 있었어요. 문제는 무엇을, 어디서 가져와 넣느냐였어요. 9월 16일과 17일, 이틀 동안 다음 문제가 차례로 나왔어요." },
     {
       t: "causes",
       items: [
-        <><b>sitemap 을 손으로 다시 만들어야 했어요.</b> 처음 넣은 건 무료 생성기로 만든 정적 sitemap.xml 이었어요. 페이지 6개 주소와 날짜가 박혀 있어서, 이벤트가 하나 추가될 때마다 파일을 새로 만들어야 했어요.</>,
+        <><b>sitemap 을 손으로 다시 만들어야 했어요.</b> 처음 넣은 건 무료 생성기로 만든 정적 sitemap.xml 이었어요. 페이지 6개 주소와 날짜가 고정으로 적혀 있어서, 이벤트가 하나 추가될 때마다 파일을 새로 만들어야 했어요.</>,
         <><b>제목 하나 고치는 데 배포가 필요했어요.</b> 병원 쪽에서 검색 문구를 바꾸고 싶을 때마다 제가 코드를 고쳐 배포해야 하는 구조였어요.</>,
         <><b>OG 제목을 비워 두면 ‘null대표 이미지’가 됐어요.</b> 이미지 설명은 ogTitle 에 ‘대표 이미지’를 붙여 만들었는데, 값이 비어 있으면 null 이 그대로 붙었어요.</>,
-        <><b>메타 API 가 실패하면 무엇이 보일지 정해 두지 않았어요.</b> 메타데이터를 서버에서 가져오는 순간, 그 서버가 죽었을 때의 화면도 정해야 했어요.</>,
+        <><b>메타 API 가 실패하면 무엇이 보일지 정해 두지 않았어요.</b> 메타데이터를 서버에서 가져오는 순간, 그 서버가 응답하지 않을 때의 화면도 정해야 했어요.</>,
       ],
     },
-    { t: "act", n: 4, title: "목록과 문구를 데이터에서 만들게 했어요", log: "sitemap 은 라우트 핸들러로, 메타태그는 관리 데이터와 헬퍼 하나로. 두 번째 병원은 처음부터 이 구조로 시작했어요." },
+    { t: "act", n: 4, title: "목록과 문구를 데이터에서 만들게 했어요", log: "sitemap 은 라우트 핸들러로, 메타태그는 관리 데이터와 헬퍼 하나로 바꿨어요. 두 번째 병원은 처음부터 이 구조로 시작했어요." },
     { t: "h2", c: "9월 16일부터 17일까지 커밋 순서대로" },
     {
       t: "steps",
       items: [
-        ["9/16, 정적 sitemap 을 넣었어요.", <>무료 온라인 생성기로 만든 <code>public/sitemap.xml</code> 이었어요. 페이지 6개의 주소와 <code>lastmod 2025-09-15</code> 가 박혀 있었죠.</>],
-        ["9/17, 하루 만에 지웠어요.", <>이벤트가 추가될 때마다 이 파일을 손으로 다시 만들어야 했어요. 정적 파일 두 개를 지우고 <code>app/sitemap.xml/route.ts</code> 와 <code>robots.txt/route.ts</code> 라우트 핸들러로 바꿔, 백엔드가 데이터로 생성한 목록을 그대로 내보내게 했습니다.</>],
-        ["9/17, 페이지별 메타태그.", <>제목과 설명, OG 를 백엔드 관리 데이터(<code>/meta-tags/{"{page}"}</code>)에서 가져오는 헬퍼를 만들고, 라우트 레이아웃 4곳에 붙였어요. 메타태그를 바꾸려고 배포할 필요가 없어졌어요.</>],
-        ["9/17, ‘null대표 이미지’ 버그.", <>OG 제목을 비워 두면 <code>ogTitle + '대표 이미지'</code> 가 <code>'null대표 이미지'</code> 가 되고, OG 제목은 빈 문자열이 됐어요. 비어 있으면 페이지 제목으로 대신하도록 고쳤어요.</>],
+        ["9/16, 정적 sitemap 을 넣었어요.", <>무료 온라인 생성기로 만든 <code>public/sitemap.xml</code> 이었어요. 페이지 6개의 주소와 <code>lastmod 2025-09-15</code> 가 고정으로 적혀 있었죠.</>],
+        ["9/17, 하루 만에 지웠어요.", <>이벤트가 추가될 때마다 이 파일을 손으로 다시 만들어야 했어요. 정적 파일 두 개를 지우고 <code>app/sitemap.xml/route.ts</code> 와 <code>robots.txt/route.ts</code> 라우트 핸들러로 바꿔, 백엔드가 데이터로 생성한 목록을 그대로 내보내게 했어요.</>],
+        ["9/17, 페이지별 메타태그를 만들었어요.", <>제목과 설명, OG 를 백엔드 관리 데이터(<code>/meta-tags/{"{page}"}</code>)에서 가져오는 헬퍼를 만들고, 라우트 레이아웃 4곳에 붙였어요. 메타태그를 바꾸려고 배포할 필요가 없어졌어요.</>],
+        ["9/17, ‘null대표 이미지’ 버그를 고쳤어요.", <>OG 제목을 비워 두면 <code>ogTitle + '대표 이미지'</code> 가 <code>'null대표 이미지'</code> 가 되고, OG 제목은 빈 문자열이 됐어요. 비어 있으면 페이지 제목으로 대신하도록 고쳤어요.</>],
       ],
     },
     {
@@ -328,7 +357,7 @@ export const clinic: Episode = {
         { t: "  }" },
         { t: "}" },
       ],
-      cap: "초록 줄이 9/17 ‘메타태그 분기처리 수정’(73fd0cc)에서 바뀐 부분이에요. API 응답은 zod 로 검증하고 snake_case 를 camelCase 로 바꿉니다.",
+      cap: "초록 줄이 9/17 ‘메타태그 분기처리 수정’에서 바뀐 부분이에요. API 응답은 zod 로 검증하고 snake_case 를 camelCase 로 바꿔요.",
     },
     { t: "h3", c: "revalidate: 60 은 ‘60초마다’가 아니에요" },
     {
@@ -336,19 +365,19 @@ export const clinic: Episode = {
       c: (
         <>
           처음엔 60초마다 다시 가져오는 줄 알았어요. 실제로는 받은 응답을 60초 동안 캐시에서 쓰고, 60초가 지난 뒤 <b>첫 요청이 들어오면</b> 그 요청에는 일단 예전 값을
-          주면서 뒤에서 새로 가져와요. 새 값은 그다음 요청부터 보입니다. 그래서 관리 화면에서 제목을 고치면 ‘최대 60초’가 아니라, 60초 + 다음 방문 한 번이
-          지나야 반영돼요. 트래픽이 적은 페이지일수록 더 늦어질 수 있습니다.
+          주면서 뒤에서 새로 가져와요. 새 값은 그다음 요청부터 보여요. 그래서 관리 화면에서 제목을 고치면 ‘최대 60초’가 아니라, 60초 + 다음 방문 한 번이
+          지나야 반영돼요. 트래픽이 적은 페이지일수록 더 늦어질 수 있어요.
         </>
       ),
     },
-    { t: "h3", c: "API 가 죽으면" },
+    { t: "h3", c: "API 가 응답하지 않으면" },
     {
       t: "p",
       c: (
         <>
           헬퍼는 실패하면 빈 객체를 돌려줘요. Next.js 는 페이지 메타데이터가 비어 있으면 상위 레이아웃의 값을 물려줘서, 루트 레이아웃이 따로 갖고 있는 병원 이름과
-          대표 이미지의 고정 메타데이터가 쓰여요. 페이지는 절대 깨지지 않지만, 대신 <b>모든 페이지 제목이 똑같아집니다.</b> 장애 중에 검색엔진이 들르면 페이지별
-          제목을 잃어요. 이 트레이드오프를 알고 고른 선택이었어요.
+          대표 이미지의 고정 메타데이터가 쓰여요. 페이지는 깨지지 않지만, 대신 <b>모든 페이지 제목이 똑같아져요.</b> 장애 중에 검색엔진이 페이지를 읽으면 페이지별
+          제목 대신 같은 제목을 읽어 가요. 페이지가 깨지는 것보다 제목이 같아지는 쪽을 골랐어요.
         </>
       ),
     },
@@ -357,7 +386,7 @@ export const clinic: Episode = {
     {
       t: "diff",
       title: "src/hooks/size/useViewportSize.tsx (두 번째 병원)",
-      labels: ["수정 전", "a20b3b4 · 2025-11-16"],
+      labels: ["수정 전", "수정 뒤 (2025-11-16)"],
       before: [
         { t: "const getDevice = () => {" },
         { t: "  if (typeof window === 'undefined')" },
@@ -386,14 +415,14 @@ export const clinic: Episode = {
     },
     {
       t: "p",
-      c: "두 번째 병원의 마지막 주 커밋 중에는 LayoutContainer 에 useLayoutEffect(() => scrollTo(0, 0)) 네 줄을 넣은 것(4d63fe0)도 있어요. 페이지를 옮겨도 이전 페이지의 스크롤 위치가 남던 문제였어요.",
+      c: "두 번째 병원의 마지막 주 커밋 중에는 LayoutContainer 에 useLayoutEffect(() => scrollTo(0, 0)) 네 줄을 넣은 것도 있어요. 페이지를 옮겨도 이전 페이지의 스크롤 위치가 남던 문제였어요.",
     },
     { t: "h2", c: "두 병원, 제 커밋 98개" },
     { t: "p", c: "두 저장소의 커밋은 거의 다 제 것이에요. 첫 번째 병원 63개 중 63개, 두 번째 병원 39개 중 35개예요." },
     { t: "facts", items: [["첫 번째 병원 · 2025-08", "29"], ["첫 번째 병원 · 2025-09 (오픈)", "34"], ["두 번째 병원 · 2025-11", "21"], ["두 번째 병원 · 2025-12", "14"]] },
     {
       t: "p",
-      c: "첫 번째 병원에서 메타데이터와 sitemap 은 오픈 직전 사흘에 몰렸고, 처음 넣은 방식은 하루 만에 바꿨어요. 두 번째 병원은 그렇게 고친 헬퍼와 라우트 구조에서 시작했어요. 한 번 틀리고 고친 구조가 다음 사이트의 출발 구조가 됐어요.",
+      c: "첫 번째 병원에서 메타데이터와 sitemap 은 오픈 직전 이틀에 몰렸고, 처음 넣은 방식은 하루 만에 바꿨어요. 두 번째 병원은 그렇게 고친 헬퍼와 라우트 구조에서 시작했어요. 한 번 틀리고 고친 구조가 다음 사이트의 시작 구조가 됐어요.",
     },
     { t: "h3", c: "이 글의 근거" },
     {

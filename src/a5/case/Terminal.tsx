@@ -22,6 +22,18 @@ export default function Terminal({ trace, onDone }: { trace: Trace; onDone?: () 
   const body = useRef<HTMLDivElement>(null);
   const full = `${trace.command} ${trace.prompt}`;
 
+  // the replay runs only while the terminal is on screen: it used to start on mount and type itself out far below the
+  // fold, re-rendering every 18ms for a reader who was still at the top of the page
+  const box = useRef<HTMLDivElement>(null);
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const el = box.current;
+    if (!el || typeof IntersectionObserver === "undefined") { setOn(true); return; }
+    const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting), { threshold: 0.15 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   // restart whenever the trace or the replay counter changes
   useEffect(() => {
     if (reduce) {
@@ -36,6 +48,7 @@ export default function Terminal({ trace, onDone }: { trace: Trace; onDone?: () 
   }, [trace, run, reduce, full.length]);
 
   useEffect(() => {
+    if (!on) return;
     if (phase === "typing") {
       if (typed >= full.length) {
         const t = setTimeout(() => setPhase("running"), 350);
@@ -52,17 +65,17 @@ export default function Terminal({ trace, onDone }: { trace: Trace; onDone?: () 
       const t = setTimeout(() => setShown((n) => n + 1), STEP_MS);
       return () => clearTimeout(t);
     }
-  }, [phase, typed, shown, full.length, trace.lines.length]);
+  }, [on, phase, typed, shown, full.length, trace.lines.length]);
 
   useEffect(() => {
     if (phase === "done") onDone?.();
   }, [phase, onDone]);
 
   useEffect(() => {
-    if (phase !== "running") return;
+    if (phase !== "running" || !on) return;
     const t = setInterval(() => setTick((n) => n + 1), 80);
     return () => clearInterval(t);
-  }, [phase]);
+  }, [phase, on]);
 
   // keep the newest line in view, like a terminal scrolling up
   useEffect(() => {
@@ -77,7 +90,7 @@ export default function Terminal({ trace, onDone }: { trace: Trace; onDone?: () 
   };
 
   return (
-    <div className={s.term}>
+    <div className={s.term} ref={box}>
       <div className={s.termBar}>
         <span className={s.termTitle}>claude — admin-app</span>
         <span className={s.termActions}>

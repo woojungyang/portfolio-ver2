@@ -76,6 +76,10 @@
 
 .verdict { margin: 10px 0 0; padding: 13px 16px; border-radius: 12px; background: var(--d-soft); color: var(--d-ink); font-size: 15px; line-height: 1.5; word-break: keep-all; animation: verIn 0.42s var(--e) backwards; }
 @keyframes verIn { from { opacity: 0; transform: translateY(8px); filter: blur(3px); } }
+/* the judgement flips the moment the drag passes 10px: the new line arrives instead of replacing the old one in place */
+.state span { display: inline-block; animation: stateIn 0.28s var(--e) backwards; }
+@keyframes stateIn { from { opacity: 0; transform: translateY(5px); filter: blur(2px); } }
+@media (prefers-reduced-motion: reduce) { .state span { animation: none; } }
 .verdict b { font-weight: 800; font-variant-numeric: tabular-nums; }
 .verdict[data-tone="bad"] { background: var(--d-bad-soft2); color: var(--d-bad-strong); }
 .verdict[data-tone="ok"] { background: rgba(15, 138, 85, 0.14); color: #0b6b42; }

@@ -5,11 +5,12 @@
 // Kit names, screen counts and the ✓△✗ lines are the real board's. Previews are drawn from the board's one-line
 // description of each kit, not the kits' own images. The number of rounds in scene 1 is illustrative.
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { Held, useAutoplay, type AutoStep } from "../case/motion";
 import s from "./refcloneBoard.module.css";
 
 type Mark = "y" | "p" | "n";
 type Kit = { k: string; name: string; kind: string; shots: string; screens: string; cov: [Mark, string][]; feat: string };
-const BO: Kit[] = [
+export const BO: Kit[] = [
   { k: "A", name: "Effix", kind: "CRM Dashboard", shots: "이미지 5", screens: "제품 화면 3", feat: "3열 위젯 대시보드, 밀도 중간. 흰 바탕에 딥 틸 버튼.", cov: [["y", "홈: KPI 카드 + 할 일 + 최근 활동"], ["y", "탭 + 검색 + Export 테이블"], ["y", "사이드바, 모바일 레이아웃"], ["p", "결제 기록: 표는 직접 구성"], ["n", "마스터-디테일, 폼, 모달, 로그인"]] },
   { k: "B", name: "Vittori", kind: "Hotel Management", shots: "샷 2개", screens: "제품 화면 2", feat: "메뉴 그룹 구조가 가장 비슷함. 얇은 보더 카드, 네이비 단색.", cov: [["y", "호텔 KPI 4개"], ["y", "오늘 예약 테이블, 상태 배지"], ["y", "그룹 사이드바, 직원 화면"], ["p", "경고 칩: 알림 배지 참고용"], ["n", "마스터-디테일, 폼, 모달, 모바일"]] },
   { k: "C", name: "Innex", kind: "Hotel Guest Detail", shots: "이미지 7", screens: "제품 화면 2", feat: "목록 위로 흰 슬라이드 패널, 그 안을 2열로. 밀도 높음.", cov: [["y", "결제 상세 패널, 예약 정보"], ["y", "결제 이력 타임라인"], ["y", "청구 항목 표, 탭, 하단 CTA"], ["p", "왼쪽 목록은 일부만 보임"], ["n", "KPI, 필터 테이블, 모바일"]] },
@@ -24,9 +25,9 @@ const APP: Kit[] = [
   { k: "J", name: "Hotel & Resort", kind: "Reservation UI Kit", shots: "이미지 3", screens: "정면 화면 3", feat: "리조트 느낌은 가장 강하지만 화면이 3장뿐.", cov: [["y", "예약 요약 → 체크인 확인"], ["y", "요금 내역"], ["p", "호텔 상세 탭"], ["n", "폼, 결제 시트, 키 카드, 완료"]] },
 ];
 const MARK: Record<Mark, string> = { y: "✓", p: "△", n: "✗" };
-const AGENT = ["Nexus CRM", "Meetalo", "Nexus CRM", "Meetalo", "Nexus CRM", "Meetalo"];
-const ROOMS = ["101호", "204호", "305호", "402호", "507호", "610호"];
-const LOOK: Record<string, { bg: string; ink: string; acc: string; card: string; r: number; line?: boolean; dense?: boolean; panel?: boolean; rows?: boolean }> = {
+export const AGENT = ["Nexus CRM", "Meetalo", "Nexus CRM", "Meetalo", "Nexus CRM", "Meetalo"];
+export const ROOMS = ["101호", "204호", "305호", "402호", "507호", "610호"];
+export const LOOK: Record<string, { bg: string; ink: string; acc: string; card: string; r: number; line?: boolean; dense?: boolean; panel?: boolean; rows?: boolean }> = {
   S: { bg: "#ffffff", ink: "#6b7280", acc: "#9ca3af", card: "#eceef2", r: 2 },
   A: { bg: "#ffffff", ink: "#1b2a2f", acc: "#0f5c63", card: "#f3f6f6", r: 8 },
   B: { bg: "#f7f8fb", ink: "#1b2340", acc: "#1b2a5e", card: "#ffffff", r: 4, line: true },
@@ -170,10 +171,26 @@ export function BoardDemo() {
   const bo = pick.bo ?? "A";
   const app = pick.app ?? "F";
 
+  // plays by itself once while on screen: the rounds that kept returning the same two kits, one pick per product, then the three ways to end a turn
+  useAutoplay(root, [
+    ...Array.from({ length: Math.max(0, AGENT.length - 2) }, (): AutoStep => ["다시 골라 줘", 1300]),
+    ["에이전트는 후보만 모아 오게 하기", 2800],
+    ['[data-c="C"]', 2200],
+    ['[data-c="A"]', 1500],
+    ["A 로 정하기", 2400],
+    ["F 로 정하기", 2200],
+    ["이 두 키트로 만들기", 3800],
+    ...TRIES.map((x): AutoStep => [x.label, 3400]),
+  ], { loop: false, first: 3200 });
   const list = tab === "bo" ? BO : APP;
   const cur = kitOf(focus[tab]);
   const g = t ? GATE[t] : null;
   const kinds = Math.min(n, 2);
+  const both = !!(pick.bo && pick.app);
+  const foots = [
+    "에이전트가 묻는 건 이것 하나예요. “백오피스 하나, 웹앱 하나 골라 주세요.”",
+    `백오피스 ${bo}, 웹앱 ${app}. 실제로는 A 와 C(같은 스튜디오라 이어 붙임), F 를 골랐어요.`,
+  ];
 
   return (
     <div className={s.board} ref={root} data-seen={seen || undefined}>
@@ -214,7 +231,8 @@ export function BoardDemo() {
               <p className={s.why}>반려 사유는 매번 같았어요. ‘AI 가 만든 티가 나요.’</p>
               <div className={s.acts}>
                 <button type="button" className={s.again} disabled={n < 2 || n >= AGENT.length} onClick={() => setN(n + 1)}>{n >= AGENT.length ? "하루가 지났어요" : "다시 골라 줘"}</button>
-                {n >= 3 && <button type="button" className={s.cta} onClick={() => go(1)}>에이전트는 후보만 모아 오게 하기</button>}
+                {/* the next step keeps its room before it appears, so the scene does not grow when it does */}
+                <button type="button" key={n >= 3 ? "cta" : "wait"} className={s.cta} data-wait={n < 3 || undefined} disabled={n < 3} aria-hidden={n < 3 || undefined} onClick={() => go(1)}>에이전트는 후보만 모아 오게 하기</button>
               </div>
             </div>
           </div>
@@ -241,7 +259,7 @@ export function BoardDemo() {
               const y = c.cov.filter((x) => x[0] === "y").length;
               return (
                 <li key={c.k}>
-                  <button type="button" className={s.card} style={vars({ "--i": i })} data-focus={focus[tab] === c.k || undefined} data-on={on || undefined} aria-pressed={focus[tab] === c.k} onClick={() => setFocus({ ...focus, [tab]: c.k })}>
+                  <button type="button" className={s.card} data-c={c.k} style={vars({ "--i": i })} data-focus={focus[tab] === c.k || undefined} data-on={on || undefined} aria-pressed={focus[tab] === c.k} onClick={() => setFocus({ ...focus, [tab]: c.k })}>
                     <span className={s.pv} data-app={tab === "app" || undefined}><Mini k={c.k} app={tab === "app"} /></span>
                     <span className={s.cardTop}>
                       <span className={s.letter}>{c.k}</span>
@@ -255,23 +273,30 @@ export function BoardDemo() {
               );
             })}
           </ul>
-          <div className={s.detail} key={cur.k}>
-            <ul className={s.cov}>
-              {cur.cov.map(([m, txt], i) => <li key={txt} data-m={m} style={vars({ "--i": i })}><i>{MARK[m]}</i>{txt}</li>)}
-            </ul>
-            <div className={s.side}>
-              <h4>{cur.k}. {cur.name}<small>{cur.shots}, {cur.screens}</small></h4>
-              <p className={s.feat}>{cur.feat}</p>
-              <button type="button" className={s.pick} data-on={pick[tab] === cur.k || undefined} onClick={() => choose(cur.k)}>{pick[tab] === cur.k ? "골랐어요" : `${cur.k} 로 정하기`}</button>
-            </div>
+          {/* all ten kits' notes are laid out in one cell and only the chosen one shows: the panel keeps the height of
+              the longest, so the board does not move as kits and products are switched */}
+          <div className={s.detailHold}>
+            {[...BO, ...APP].map((c) => {
+              const on = c.k === cur.k;
+              return (
+                <div className={s.detail} key={(on ? "on" : "off") + c.k} aria-hidden={!on || undefined}>
+                  <ul className={s.cov}>
+                    {c.cov.map(([m, txt], i) => <li key={txt} data-m={m} style={vars({ "--i": i })}><i>{MARK[m]}</i>{txt}</li>)}
+                  </ul>
+                  <div className={s.side}>
+                    <h4>{c.k}. {c.name}<small>{c.shots}, {c.screens}</small></h4>
+                    <p className={s.feat}>{c.feat}</p>
+                    {on
+                      ? <button type="button" className={s.pick} data-on={pick[tab] === c.k || undefined} onClick={() => choose(c.k)}>{pick[tab] === c.k ? "골랐어요" : `${c.k} 로 정하기`}</button>
+                      : <span className={s.pick} />}
+                  </div>
+                </div>
+              );
+            })}
           </div>
           <div className={s.foot}>
-            <p>
-              {pick.bo && pick.app
-                ? `백오피스 ${pick.bo}, 웹앱 ${pick.app}. 실제로는 A 와 C(같은 스튜디오라 이어 붙임), F 를 골랐어요.`
-                : "에이전트가 묻는 건 이것 하나예요. “백오피스 하나, 웹앱 하나 골라 주세요.”"}
-            </p>
-            {pick.bo && pick.app && <button type="button" className={s.cta} onClick={() => go(2)}>이 두 키트로 만들기</button>}
+            <p><Held show={foots[both ? 1 : 0]} all={foots} /></p>
+            <button type="button" key={both ? "cta" : "wait"} className={s.cta} data-wait={!both || undefined} disabled={!both} aria-hidden={!both || undefined} onClick={() => go(2)}>이 두 키트로 만들기</button>
           </div>
         </div>
       )}
@@ -310,11 +335,18 @@ export function BoardDemo() {
               <button type="button" key={x.k} aria-pressed={t === x.k} onClick={() => setT(x.k)}>{x.label}</button>
             ))}
           </div>
-          {g && (
-            <ol className={s.gate} key={t} data-ok={g.ok || undefined} aria-live="polite">
-              {g.lines.map(([m, txt], i) => <li key={i} data-m={m} style={vars({ "--i": i })}><i>{m}</i>{txt}</li>)}
-            </ol>
-          )}
+          {/* the three verdicts are laid out in one cell: the terminal keeps the height of the longest from the start */}
+          <div className={s.gateHold} data-ok={g?.ok || undefined} data-idle={!g || undefined}>
+            {TRIES.map((x) => {
+              const on = x.k === t;
+              return (
+                <ol className={s.gate} key={(on ? "on" : "off") + x.k} aria-hidden={!on || undefined} aria-live={on ? "polite" : undefined}>
+                  {GATE[x.k].lines.map(([m, txt], i) => <li key={i} data-m={m} style={vars({ "--i": i })}><i>{m}</i>{txt}</li>)}
+                </ol>
+              );
+            })}
+            {!g && <p className={s.gateIdle} aria-hidden="true"><i>$</i><span /></p>}
+          </div>
         </div>
       )}
 

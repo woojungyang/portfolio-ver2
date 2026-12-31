@@ -34,6 +34,9 @@
 .ruleText b { font-size: 15px; font-weight: 700; line-height: 1.4; color: var(--s-ink); }
 .ruleText span { font-size: 13px; line-height: 1.45; color: var(--s-bad); word-break: keep-all; animation: swapIn 0.4s var(--e) backwards; }
 .ruleText span[data-ok] { color: var(--s-acc); }
+.ruleText .ruleMsg { display: grid; animation: none; }
+.ruleText .ruleMsg > span { grid-area: 1 / 1; align-self: start; }
+.ruleText .ruleMsg > span[aria-hidden] { visibility: hidden; animation: none; }
 @keyframes swapIn { from { opacity: 0; transform: translateY(6px); filter: blur(3px); } }
 
 .code { margin-top: 20px; padding: 14px 18px 16px; border-radius: 14px; background: var(--s-code-bg); color: var(--s-code-ink); min-height: 124px; }

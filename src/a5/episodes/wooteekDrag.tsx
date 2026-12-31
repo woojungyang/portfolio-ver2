@@ -3,6 +3,7 @@
 // with the rule of commit 19b6d83 (more than 10px of movement means a drag, so the click is ignored). After that the
 // shelf is the visitor's to drag. The products are fictional; the 10px rule is the one in ItemCard.js.
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useAutoplay } from "../case/motion";
 import e from "./episode.module.css";
 import s from "./wooteekDrag.module.css";
 
@@ -106,18 +107,10 @@ export function DragDemo() {
     at(4300, () => { setAuto(false); then?.(); });
   };
 
-  useEffect(() => {
-    const el = root.current;
-    if (!el || typeof IntersectionObserver === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const io = new IntersectionObserver((es) => {
-      if (!es.some((v) => v.isIntersecting)) return;
-      io.disconnect();
-      at(500, () => play(false, () => play(true)));
-    }, { threshold: 0.55 });
-    io.observe(el);
-    return () => { io.disconnect(); stop(); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // plays by itself while on screen: the drag before the fix, then the same drag after it, in turn. Any press takes over
+  useAutoplay(root, [[() => play(false), 4700], [() => play(true), 5400]], { first: 700 });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => () => stop(), []);
 
   const limit = () => Math.min(0, -((track.current?.scrollWidth ?? 0) - (shelf.current?.clientWidth ?? 0) + PAD));
   function down(ev: React.PointerEvent) {
@@ -149,19 +142,20 @@ export function DragDemo() {
 
   const over = live > LIMIT;
   return (
-    <div className={`${e.demo} ${s.dd}`} ref={root}>
+    <div className={`${e.demo} ${s.dd}`} ref={root} data-stage="">
       <div className={s.head}>
         <b>메인 화면의 추천 상품 슬라이더</b>
         <div className={e.seg} role="group" aria-label="버전">
           <button type="button" aria-pressed={!fixed} onClick={() => play(false)}>수정 전</button>
-          <button type="button" aria-pressed={fixed} onClick={() => play(true)}>19b6d83 이후</button>
+          <button type="button" aria-pressed={fixed} onClick={() => play(true)}>수정 뒤</button>
         </div>
       </div>
 
-      <div className={s.shelf} ref={shelf}>
+      <div className={s.shelf} ref={shelf} data-stage="">
         <div
           ref={track}
           className={s.track}
+          data-stage=""
           data-auto={auto || undefined}
           style={{ translate: `${x}px 0` }}
           onPointerDown={down}
@@ -210,7 +204,7 @@ export function DragDemo() {
           <em style={{ left: `${(LIMIT / SCALE) * 100}%` }}>10px 기준</em>
         </div>
         <p className={s.state} data-tone={over ? (fixed ? "ok" : "bad") : undefined}>
-          {over ? (fixed ? "드래그로 판정, 클릭 무시" : "드래그인데 클릭도 실행") : "클릭으로 판정"}
+          <span key={over ? (fixed ? "ok" : "bad") : "click"}>{over ? (fixed ? "드래그로 판정, 클릭 무시" : "드래그인데 클릭도 실행") : "클릭으로 판정"}</span>
         </p>
       </div>
 

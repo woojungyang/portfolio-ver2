@@ -7,12 +7,12 @@ import { useState, type ReactNode } from "react";
 import a from "../case/article.module.css";
 import c from "../case/case.module.css";
 import { useHead } from "../case/DocShell";
-import { Count, FillText, Rise, useReveal } from "../case/motion";
+import { Cap, Count, FillText, Rise, useReveal } from "../case/motion";
 import s from "../case/story.module.css";
 import e from "./episode.module.css";
 import { EPISODES } from "./registry";
 import { COVERS } from "./covers";
-import { StampNumber, useHeroParallax, type StampSpec } from "./heroMotion";
+import { Hero } from "./heroes";
 import { Act } from "./acts";
 
 /** labels in the episode data are written "a · b · c"; on the page they read as a plain comma list */
@@ -57,37 +57,6 @@ export type Episode = {
   omitted?: string[];
 };
 
-/* Three hero compositions, so the cases do not open the same way.
-   stamp: the number the story turns on, set huge and cut by the hero's edge
-   code: the episode's own code lines fill the field behind the title
-   split: the title on one field, the moving cover on a full-bleed accent field */
-const HERO: Record<string, { kind: "stamp" | "code" | "split"; stamp?: StampSpec }> = {
-  clinic: { kind: "split" },
-  together: { kind: "code" },
-  onemove: { kind: "stamp", stamp: { from: 1, to: 0.5, decimals: 1, suffix: "px" } },
-  eventplus: { kind: "code" },
-  sasurea: { kind: "code" },
-  fitdoc: { kind: "split" },
-  biza: { kind: "stamp", stamp: { from: 0, to: 18, prefix: "10", sup: true } },
-  wooteek: { kind: "stamp", stamp: { from: 0, to: 10, suffix: "px" } },
-  refclone: { kind: "code" },
-  waiting: { kind: "split" },
-  admin: { kind: "split" },
-};
-
-function codeLines(blocks: Block[]): { t: string; hit: boolean }[] {
-  const out: { t: string; hit: boolean }[] = [];
-  for (const b of blocks as any[]) {
-    const ls = b.t === "code" ? b.lines : b.t === "diff" ? [...b.before, ...b.after] : null;
-    if (!ls) continue;
-    for (const l of ls) if (l.t && l.t.trim().length > 3) out.push({ t: l.t, hit: l.m === "hit" });
-    if (out.length > 60) break;
-  }
-  return out;
-}
-
-export const PARALLAX = { stamp: "." + e.heroStamp, code: "." + e.heroCode, text: "." + e.heroText };
-
 const REVEAL = `main > *, .${a.steps} > li, .${a.facts} > div, .${e.causes} > li, .${e.lessons} > li, .${e.evidence} > li, .${e.pairs} > div, .${e.pager}`;
 
 function H2({ text }: { text: string }) {
@@ -120,7 +89,7 @@ function Fig({ children, wide, cap }: { children: ReactNode; wide?: boolean; cap
   return (
     <figure className={a.fig} data-wide={wide || undefined}>
       {children}
-      {cap && <figcaption>{cap}</figcaption>}
+      {cap && <figcaption><Cap>{cap}</Cap></figcaption>}
     </figure>
   );
 }
@@ -167,7 +136,7 @@ function Quiz({ b }: { b: Extract<Block, { t: "quiz" }> }) {
       </div>
       {shown && (
         <div className={a.quizA}>
-          <p>
+          <p key={`v${pick}`}>
             <b>{pick === b.answer ? "맞아요. " : ""}정답은 {b.options[b.answer]}.</b>
           </p>
           {b.explain.map((x, i) => (
@@ -282,7 +251,6 @@ function render(b: Block, i: number) {
 export default function EpisodeCase({ ep }: { ep: Episode }) {
   useHead();
   const ref = useReveal(REVEAL);
-  useHeroParallax(ref as any, PARALLAX);
   const idx = EPISODES.findIndex((x) => x.slug === ep.slug);
   const prev = idx > 0 ? EPISODES[idx - 1] : null;
   const next = idx < EPISODES.length - 1 ? EPISODES[idx + 1] : null;
@@ -290,13 +258,12 @@ export default function EpisodeCase({ ep }: { ep: Episode }) {
   const themeVars = (t
     ? { "--t-bg": t.bg, "--t-ink": t.ink, "--t-sub": t.sub, "--t-accent": t.accent, "--t-on": t.onAccent }
     : {}) as React.CSSProperties;
-  const Cover = COVERS[ep.slug];
   EPNO = String(idx + 1).padStart(2, "0");
   SLUG = ep.slug;
   return (
     <div ref={ref} className={`${c.root} ${s.page} ${a.article}`} style={themeVars} data-ep={ep.slug}>
       <header className={`${a.top} ${e.topThemed}`}>
-        <i className={a.progress} aria-hidden="true" />
+        <i className={a.progress} data-read="" aria-hidden="true" />
         <a className={e.word} href="/">
           양우정<span>프론트엔드 개발자</span>
         </a>
@@ -306,25 +273,7 @@ export default function EpisodeCase({ ep }: { ep: Episode }) {
         </nav>
       </header>
 
-      <div className={e.hero} data-hero={HERO[ep.slug]?.kind}>
-        {HERO[ep.slug]?.kind === "code" && (
-          <pre className={e.heroCode} aria-hidden="true">
-            {codeLines(ep.blocks).map((l, i) => (
-              <span key={i} data-hit={l.hit || undefined}>{l.t}{"\n"}</span>
-            ))}
-          </pre>
-        )}
-        {HERO[ep.slug]?.stamp && <StampNumber className={e.heroStamp} spec={HERO[ep.slug]!.stamp!} />}
-        <div className={e.heroIn}>
-          <div className={e.heroText}>
-            <p className={e.heroCo}><span className={e.heroEp}>EP.{EPNO}</span>{ep.company}, {ep.name}, {plain(ep.period)}</p>
-            <h1 className={e.heroTitle}>
-              <span>{ep.title[0]}</span> <span>{ep.title[1]}</span>
-            </h1>
-          </div>
-          {Cover && <div className={e.heroArt}><Cover /></div>}
-        </div>
-      </div>
+      <Hero slug={ep.slug} no={EPNO} company={ep.company} name={ep.name} period={plain(ep.period)} title={ep.title} cover={COVERS[ep.slug]} />
 
       <main className={a.col}>
         <div className={e.meta}>

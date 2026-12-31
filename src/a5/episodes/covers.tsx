@@ -1,6 +1,6 @@
 // Cover pictures for the case pages. Each one is the case's own moment, drawn in code and looping slowly:
 // the link preview that was empty, the import that spread, the half pixel, the stuck counter, the misspelt
-// path, the table that left the phone, the 18-digit number. Reduced motion shows the final frame.
+// path, the table that left the phone, the string '100' that sorted before '20'. Reduced motion shows the final frame.
 import { useEffect, useState } from "react";
 import k from "./covers.module.css";
 
@@ -60,7 +60,13 @@ function Together() {
       <div className={k.ideProb}>
         <p>
           문제 <b>{fixed ? 0 : shown}</b>
-          <em>{fixed ? "지점 요약을 지점 파일로 옮긴 뒤, 같은 수정에 빨간 줄 0" : typed ? "필드 하나 추가했을 뿐인데" : "회원 파일에 있던 지점 요약, 필드 하나만 추가해 볼게요"}</em>
+          {/* the three lines share one cell, so the cover (and the page under it) keeps its height when a shorter line shows */}
+          <em style={{ display: "grid", flex: 1, minWidth: 0 }}>
+            {["회원 파일에 있던 지점 요약, 필드 하나만 추가해 볼게요", "필드 하나 추가했을 뿐인데", "지점 요약을 지점 파일로 옮긴 뒤, 같은 수정에 빨간 줄 0"].map((m, i) => {
+              const on = i === (fixed ? 2 : typed ? 1 : 0);
+              return <span key={m} aria-hidden={!on || undefined} style={{ gridArea: "1 / 1", visibility: on ? undefined : "hidden" }}>{m}</span>;
+            })}
+          </em>
         </p>
         <ul>
           {PROBLEMS.map(([f, c], i) => (
@@ -150,24 +156,23 @@ function FitDoc() {
   );
 }
 
-/* biza: the number the wallet has to compare, and what Number() makes of it */
+/* biza: the withdraw check compared two strings. '1' comes before '2', so 100 passed a balance of 20 */
 function Biza() {
-  const step = useTick(900, 6);
-  const full = "1.000000000000000002";
-  const shown = full.slice(0, Math.min(full.length, 4 + step * 4));
+  const step = useTick(1500, 3);
+  const lit = (v: string) => <>{v[0]}<mark data-on={step >= 1 || undefined}>{v[1]}</mark>{v.slice(2)}</>;
   return (
     <div className={k.num}>
       <p>보낼 수량</p>
-      <b>{shown}<i /></b>
-      <p>보유</p>
-      <b className={k.numDim}>1.000000000000000001</b>
-      <div className={k.numRow} data-on={step >= 4 || undefined}>
-        <span>Number(amount) &gt; Number(balance)</span>
+      <b>{lit("'100'")}</b>
+      <p>잔액</p>
+      <b>{lit("'20.0000'")}</b>
+      <div className={k.numRow} data-on={step >= 1 || undefined}>
+        <span>amount &gt; balance</span>
         <strong>false</strong>
       </div>
-      <div className={k.numRow} data-on={step >= 5 || undefined}>
-        <span>new Decimal(amount).comparedTo(balance)</span>
-        <strong>1</strong>
+      <div className={k.numRow} data-on={step >= 2 || undefined}>
+        <span>new Decimal(amount).comparedTo(balance) &gt; 0</span>
+        <strong>true</strong>
       </div>
     </div>
   );

@@ -36,7 +36,7 @@ export function CaseIndex() {
   return (
     <div ref={ref} className={`${c.root} ${s.page} ${a.article} ${x.page}`}>
       <header className={`${a.top} ${x.top}`}>
-        <i className={a.progress} aria-hidden="true" />
+        <i className={a.progress} data-read="" aria-hidden="true" />
         <a className={e.word} href="/">
           양우정<span>프론트엔드 개발자</span>
         </a>

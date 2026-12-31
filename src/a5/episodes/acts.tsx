@@ -10,7 +10,7 @@
 // eventplus: a query row with its cache status (refetched and still stale → no name to invalidate → fresh)
 // sasurea: a markdown heading in the convention document, the log as its quote
 // fitdoc: raw HTML that gets its styles a moment after it scrolls in
-// biza: one token written out to 18 decimals, the digits drop in one after another
+// biza: the value the chapter turns on ('1' < '2', 18 decimals, a 1500ms wait, then 0ms), its characters drop in one after another
 // Motion is armed on mount (data-arm) and played once the opener is well inside the viewport (data-play).
 // Under reduced motion neither is set, so every opener rests in its final state.
 import { Fragment, useLayoutEffect, useRef } from "react";
@@ -251,21 +251,29 @@ function Html({ title, log }: P) {
   return (
     <div className={k.html}>
       <div className={k.tag} aria-hidden="true">{"<h2>"}</div>
-      <div className={k.title} role="heading" aria-level={2}>{title}</div>
+      <div className={k.title} role="heading" aria-level={2}><span>{title}</span><span className={k.rawTwin} aria-hidden="true">{title}</span></div>
       <div className={k.tag} aria-hidden="true">{"</h2>"}</div>
-      {log && <div className={k.log}>{log}</div>}
+      {log && <div className={k.log}><span>{log}</span><span className={k.rawTwin} aria-hidden="true">{log}</span></div>}
     </div>
   );
 }
 
-/* biza: one token, written out to its 18 decimals */
-function Amount({ title, log }: P) {
+/* biza: the value each chapter turns on: the first characters that decide the string comparison, a token's 18 decimals,
+   the 1.5s wait, and the wait removed */
+const AMOUNT: Record<N, [string, string, string]> = {
+  1: ["'1'", " < '2'", "첫 글자"],
+  2: ["1", ".000000000000000000", "18자리"],
+  3: ["1500", " ms", "setTimeout"],
+  4: ["0", " ms", "삭제"],
+};
+function Amount({ n, title, log }: P) {
+  const [big, rest, tag] = AMOUNT[n];
   return (
     <>
       <div className={k.amount} aria-hidden="true">
-        <b>1</b>
-        <span className={k.digits}>{Array.from(".000000000000000000").map((c, i) => <span key={i} style={v({ "--c": i })}>{c}</span>)}</span>
-        <em>18자리</em>
+        <b>{big}</b>
+        <span className={k.digits}>{Array.from(rest).map((c, i) => <span key={i} style={v({ "--c": i })}>{c === " " ? " " : c}</span>)}</span>
+        <em>{tag}</em>
       </div>
       <Head title={title} log={log} />
     </>

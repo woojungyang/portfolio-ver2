@@ -1,0 +1,78 @@
+/* Timeline of commits (timeline.tsx). Colours come from the case's demo frame (--d-*), so it takes each case's theme.
+   Entrances are keyframes with fill "backwards": the resting state is the visible one. */
+.tl { --tl-e: cubic-bezier(0.23, 1, 0.32, 1); --tl-io: cubic-bezier(0.77, 0, 0.175, 1); --tl-ok: #12805c; --tl-bad: #d63b3b; --tl-row: 46px; display: grid; gap: 18px; text-align: left; }
+.tl * { box-sizing: border-box; }
+.lead { margin: 0; max-width: 30em; font: 700 22px/1.45 var(--sans); letter-spacing: -0.02em; color: var(--d-ink); word-break: keep-all; text-wrap: balance; }
+.lead b { font: inherit; font-variant-numeric: tabular-nums; color: var(--d-btn); }
+
+/* ---- the chart: row names on the left, one column per day ---- */
+.chart { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; padding: 14px 14px 10px 16px; border-radius: 14px; background: var(--d-soft); }
+.names { display: grid; grid-auto-rows: var(--tl-row); align-items: center; font: 600 13px/1.2 var(--sans); color: var(--d-ink); white-space: nowrap; }
+.cols { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.cursor { position: absolute; left: 0; top: 0; bottom: 0; width: calc(100% / var(--n)); border-radius: 10px; background: var(--d-btn); transition: transform 0.5s var(--tl-io); }
+.day { position: relative; z-index: 1; display: grid; grid-auto-rows: var(--tl-row); justify-items: center; align-items: center; margin: 0; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--d-ink); font: inherit; cursor: pointer; transition: color 0.25s ease; animation: tlDay 0.5s var(--tl-e) backwards; animation-delay: calc(var(--i) * 35ms + 120ms); }
+.day[aria-pressed="true"] { color: var(--d-on-btn); }
+.day:focus-visible { outline: 2px solid var(--d-btn); outline-offset: 2px; }
+.day:active .cell i { transform: scale(0.8); }
+.day[data-gap] { margin-left: 10px; }
+.day[data-gap]::before { content: ""; position: absolute; left: -6px; top: 10px; bottom: 30px; border-left: 2px dotted var(--d-mute); }
+/* a day when every row was changed: the commits are joined top to bottom */
+.day[data-pair]::after { content: ""; position: absolute; left: calc(50% - 1.5px); top: calc(var(--tl-row) / 2); width: 3px; height: var(--tl-row); border-radius: 2px; background: currentColor; opacity: 0.28; transform-origin: 50% 0; animation: tlLink 0.45s var(--tl-io) backwards; animation-delay: calc(var(--i) * 35ms + 420ms); }
+.cell { position: relative; z-index: 1; display: grid; gap: 3px; justify-items: center; align-content: center; }
+.cell i { display: block; width: 9px; height: 5px; border-radius: 2px; background: currentColor; transition: transform 0.16s var(--tl-e); }
+.cell i:only-child { width: 11px; height: 11px; border-radius: 50%; }
+.date { display: flex; align-items: center; justify-content: center; height: 26px; font: 600 12px/1 var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0.72; }
+.day[aria-pressed="true"] .date { opacity: 1; }
+.date i { font-style: normal; }
+@media (hover: hover) and (pointer: fine) { .day:not([aria-pressed="true"]):hover .date { opacity: 1; } }
+@keyframes tlDay { from { opacity: 0; transform: translateY(10px); } }
+@keyframes tlLink { from { transform: scaleY(0); } }
+
+/* ---- the chosen day ---- */
+.hold { display: grid; }
+.hold > .detail { grid-area: 1 / 1; min-width: 0; }
+.hold > [aria-hidden="true"] { visibility: hidden; pointer-events: none; }
+.hold > [aria-hidden="true"] * { animation: none !important; }
+.detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px 36px; align-items: start; align-content: start; }
+.what { animation: tlIn 0.42s var(--tl-e) backwards; }
+.when { margin: 0; font: 800 34px/1.1 var(--sans); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: var(--d-ink); }
+.what h4 { margin: 10px 0 0; font: 700 19px/1.4 var(--sans); letter-spacing: -0.02em; color: var(--d-ink); word-break: keep-all; }
+.body { margin: 8px 0 0; font: 400 15px/1.65 var(--sans); color: var(--d-ink); opacity: 0.86; word-break: keep-all; text-wrap: pretty; }
+.body code, .rows code { font: 500 0.92em/1.4 var(--mono, ui-monospace, Menlo, monospace); }
+.rows { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.rows li { display: grid; grid-template-columns: 4.6em minmax(0, 1fr); gap: 6px 12px; align-items: baseline; padding: 12px 14px; border-radius: 12px; background: var(--d-soft); font: 400 14px/1.5 var(--sans); color: var(--d-ink); animation: tlIn 0.4s var(--tl-e) backwards; animation-delay: calc(var(--k) * 60ms + 80ms); }
+.rows li > b { font-weight: 700; white-space: nowrap; }
+.rows li[data-none] .msgs { opacity: 0.6; }
+.msgs { display: grid; gap: 2px; min-width: 0; word-break: keep-all; }
+.msgs q { quotes: "‘" "’"; }
+.rows code { grid-column: 2; justify-self: start; padding: 4px 9px; border-radius: 6px; background: var(--d-ink); color: var(--d-bg); font-size: 12.5px; overflow-wrap: anywhere; }
+.rows li.verdict { grid-template-columns: minmax(0, 1fr); background: var(--tl-bad); color: #fff; font-weight: 600; word-break: keep-all; }
+.rows li.verdict[data-same] { background: var(--tl-ok); }
+@keyframes tlIn { from { opacity: 0; transform: translateY(10px); } }
+
+@media (max-width: 760px) {
+  .tl { --tl-row: 40px; gap: 14px; }
+  .lead { font-size: 18px; }
+  .chart { grid-template-columns: minmax(0, 1fr); padding: 10px 8px 6px; }
+  .names { grid-auto-flow: column; grid-auto-rows: auto; justify-content: start; gap: 14px; padding: 2px 6px 6px; font-size: 12px; }
+  .chart[data-lanes="1"] .names { display: none; }
+  .chart[data-lanes="2"] .names span:nth-child(1)::before { content: "윗줄 "; opacity: 0.6; }
+  .chart[data-lanes="2"] .names span:nth-child(2)::before { content: "아랫줄 "; opacity: 0.6; }
+  .day[data-gap] { margin-left: 6px; }
+  .day[data-gap]::before { left: -4px; }
+  .cell i { width: 7px; height: 4px; }
+  .cell i:only-child { width: 9px; height: 9px; }
+  .date { flex-direction: column; justify-content: flex-start; gap: 3px; height: 34px; padding-top: 6px; font-size: 11px; letter-spacing: -0.02em; }
+  .date:not([data-mo]) i { display: none; }
+  .date i { order: 2; font-size: 0; line-height: 1; }
+  .date i::after { content: attr(data-m); font-size: 9px; opacity: 0.75; }
+  .detail { grid-template-columns: minmax(0, 1fr); }
+  .when { font-size: 28px; }
+  .what h4 { font-size: 17px; }
+  .rows li { grid-template-columns: 4.2em minmax(0, 1fr); }
+  .rows li code { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cursor { transition: none; }
+  .day, .day[data-pair]::after, .what, .rows li { animation: none; }
+}

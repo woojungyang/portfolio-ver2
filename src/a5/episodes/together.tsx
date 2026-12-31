@@ -2,6 +2,7 @@
 // before = parent of 19bc0c0, after = 19bc0c0 (2024-12-11, "model 관심사 공통 관심사 2차 분리", new src/models/common.ts).
 // 1st pass 578a497 (21 files, +669 −706) and 4f1f057 (2024-10-29, options moved from a page into models/program.ts).
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useAutoplay } from "../case/motion";
 import type { Episode } from "./EpisodeCase";
 import e from "./episode.module.css";
 import d from "./demos.module.css";
@@ -50,9 +51,9 @@ const OWNED: Graph = {
 
 // what each state shows. Every count in a note is the demo's own count for that state (spread() over the graph above).
 const VIEWS: { label: string; g: Graph; note: string }[] = [
-  { label: "분리 전", g: BEFORE, note: "커밋 19bc0c0 직전이에요. 지점 요약은 회원 파일에, 강사 요약은 일정 파일에 있는 식이라, 요약 하나를 쓰려면 그 파일을 통째로 import 해야 했어요." },
-  { label: "공통 파일로", g: AFTER, note: "커밋 19bc0c0 이에요. 요약 네 개를 common.ts 로 모아서 member.ts 를 고쳐도 번지지 않아요. 대신 common.ts 를 고치면 여덟 파일이 다 걸리고, 요일 enum 이 일정 파일에 있어서 programSchedule.ts 는 여전히 여섯 파일로 번져요." },
-  { label: "주인 파일로", g: OWNED, note: "커밋 22c3223 이에요. common.ts 를 지우고 요약마다 주인 파일로 옮겼어요. franchise.ts 를 고치면 나머지 아홉 파일이 다 걸리는 건 공통 파일 때와 같아요. 달라진 건 이름이에요. 지점 요약을 쓰는 파일이 franchise.ts 를 import 하니까 왜 가져다 쓰는지가 import 문에 나와요. 요일 enum 은 pass.ts 로 옮겨서 programSchedule.ts 를 고쳐도 번지지 않아요. program.ts 와 memberReservation.ts 처럼 enum 을 서로 가져다 쓰는 파일은 순환이 남아서 일곱 파일로 번져요." },
+  { label: "분리 전", g: BEFORE, note: "12월 11일 커밋 직전이에요. 지점 요약은 회원 파일에, 강사 요약은 일정 파일에 있는 식이라, 요약 하나를 쓰려면 그 파일을 통째로 import 해야 했어요." },
+  { label: "공통 파일로", g: AFTER, note: "12월 11일 커밋이에요. 요약 네 개를 common.ts 로 모아서 member.ts 를 고쳐도 번지지 않아요. 대신 common.ts 를 고치면 여덟 파일이 다 걸리고, 요일 enum 이 일정 파일에 있어서 programSchedule.ts 는 여전히 여섯 파일로 번져요." },
+  { label: "주인 파일로", g: OWNED, note: "12월 13일 커밋이에요. common.ts 를 지우고 요약마다 주인 파일로 옮겼어요. franchise.ts 를 고치면 나머지 아홉 파일이 다 걸리는 건 공통 파일 때와 같아요. 달라진 건 이름이에요. 지점 요약을 쓰는 파일이 franchise.ts 를 import 하니까 왜 가져다 쓰는지가 import 문에 나와요. 요일 enum 은 pass.ts 로 옮겨서 programSchedule.ts 를 고쳐도 번지지 않아요. program.ts 와 memberReservation.ts 처럼 enum 을 서로 가져다 쓰는 파일은 순환이 남아서 일곱 파일로 번져요." },
 ];
 
 /** files that must be re-checked when `src` changes, with their distance (for the stagger) */
@@ -70,6 +71,19 @@ function spread(g: Graph, src: string) {
   }
   return dist;
 }
+
+/** the line under a file name: what it defines, or what it imports */
+const sub = (n: Graph[string]) => (n.owns.length > 0 ? `요약 스키마 정의: ${n.owns.join(", ")}` : n.imports.length ? `import: ${n.imports.map((x) => x.replace(".ts", "")).join(", ")}` : "다른 모델을 import 하지 않음");
+/** each file that must be checked again after `src` changes, with the import it reaches `src` through */
+const chainOf = (g: Graph, src: string) => {
+  const dist = spread(g, src);
+  return Object.entries(dist)
+    .filter(([, k]) => k > 0)
+    .sort((x, y) => x[1] - y[1])
+    .map(([f, k]) => ({ f, k, text: k === 1 ? `${src} 를 직접 import` : `${g[f].imports.find((i) => dist[i] === k - 1)} 를 거쳐서 (${k}단계)` }));
+};
+// the list of every file in every state: laid out unseen under the shown one, so the demo is always as tall as its longest list
+const ALL_CHAINS = VIEWS.flatMap((v) => Object.keys(v.g).map((f) => chainOf(v.g, f))).filter((c) => c.length > 1);
 
 function SpreadDemo() {
   const [view, setView] = useState(0);
@@ -93,16 +107,14 @@ function SpreadDemo() {
     return () => { io.disconnect(); window.clearTimeout(t); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // plays by itself while on screen: one more file before the split, then each of the two later states with the file the others import
+  useAutoplay(root, [["programSchedule.ts", 3200], ["공통 파일로", 3200], ["common.ts", 3200], ["주인 파일로", 3200], ["franchise.ts", 3400], ["분리 전", 3400]], { first: 3400 });
   const g = VIEWS[view].g;
   const dist = useMemo<Record<string, number>>(() => (src && g[src] ? spread(g, src) : {}), [g, src]);
   const hit = Object.keys(dist).length - (src ? 1 : 0);
-  // each re-checked file, with the import it reaches the edited file through
-  const chain = Object.entries(dist)
-    .filter(([, k]) => k > 0)
-    .sort((x, y) => x[1] - y[1])
-    .map(([f, k]) => ({ f, k, via: g[f].imports.find((i) => dist[i] === k - 1) as string }));
+  const chain = src && g[src] ? chainOf(g, src) : [];
   return (
-    <div className={e.demo} ref={root}>
+    <div className={e.demo} ref={root} data-stage="">
       <div className={e.demoHead}>
         <span className={e.demoTitle}>모델 파일 하나를 고쳐 보세요</span>
         <div className={e.seg} role="group" aria-label="정리 단계">
@@ -111,7 +123,13 @@ function SpreadDemo() {
           ))}
         </div>
       </div>
-      <div className={d.files} key={view}>
+      <div className={d.hold}>
+        {VIEWS.map((v, vi) => vi !== view && (
+          <div className={d.files} key={vi} aria-hidden="true" style={{ visibility: "hidden" }}>
+            {Object.entries(v.g).map(([f, n]) => <button key={f} type="button" disabled tabIndex={-1} className={d.file} style={{ textAlign: "left", border: 0 }}>{f}<small>{sub(n)}</small></button>)}
+          </div>
+        ))}
+      <div className={d.files} key={`v${view}`} data-stage="">
         {Object.entries(g).map(([f, n], idx) => {
           const dd = dist[f];
           return (
@@ -126,33 +144,46 @@ function SpreadDemo() {
               onClick={() => { setSrc(live && src === f ? null : f); setLive(true); }}
             >
               {f}
-              <small>
-                {n.owns.length > 0 ? `요약 스키마 정의: ${n.owns.join(", ")}` : n.imports.length ? `import: ${n.imports.map((x) => x.replace(".ts", "")).join(", ")}` : "다른 모델을 import 하지 않음"}
-              </small>
+              <small>{sub(n)}</small>
             </button>
           );
         })}
       </div>
+      </div>
       <div className={d.row} style={{ marginTop: 16 }}>
         <span style={{ fontSize: 14 }}>
-          {src ? <><b>{src}</b> 를 고치면 다시 확인해야 하는 모델 파일</> : "파일을 눌러 그 파일의 타입을 바꿨다고 해 볼게요"}
+          <span key={`${view}${src}`} className={d.tx}>
+            {src ? <><b>{src}</b> 를 고치면 다시 확인해야 하는 모델 파일</> : "파일을 눌러 그 파일의 타입을 바꿨다고 해 볼게요"}
+          </span>
         </span>
         <span className={d.count} data-bad={(live && src && hit > 1) || undefined} data-ok={(live && src && hit <= 1) || undefined}>
-          {live && src ? `${hit}개` : "–"}
+          <span key={`${live}${view}${src}`} className={d.tx} style={{ ["--i" as string]: 2 }}>{live && src ? `${hit}개` : "–"}</span>
         </span>
       </div>
-      {src && (
-        <ol className={d.chain} key={`${live}${view}`} style={live ? undefined : { visibility: "hidden" }} aria-label="다시 확인해야 하는 파일과 경로">
-          {chain.length === 0 && <li>이 파일을 import 하는 모델이 없어요.</li>}
-          {chain.map((c) => (
-            <li key={c.f} style={{ ["--dl" as string]: `${c.k * 140}ms` }}>
-              <code>{c.f}</code>
-              <span>{c.k === 1 ? `${src} 를 직접 import` : `${c.via} 를 거쳐서 (${c.k}단계)`}</span>
-            </li>
-          ))}
-        </ol>
-      )}
-      <p className={`${e.note} ${d.swapIn}`} key={`n${view}`}>{VIEWS[view].note}</p>
+      {/* the list and the note keep the room of their longest state, so the page under the demo stays still while it plays */}
+      <div className={d.hold}>
+        {ALL_CHAINS.map((c, i) => (
+          <ol key={i} className={d.chain} aria-hidden="true" style={{ visibility: "hidden" }}>
+            {c.map((x) => <li key={x.f}><code>{x.f}</code><span>{x.text}</span></li>)}
+          </ol>
+        ))}
+        {src && (
+          <ol className={d.chain} key={`${live}${view}${src}`} style={live ? undefined : { visibility: "hidden" }} aria-label="다시 확인해야 하는 파일과 경로">
+            {chain.length === 0 && <li>이 파일을 import 하는 모델이 없어요.</li>}
+            {chain.map((c) => (
+              <li key={c.f} style={{ ["--dl" as string]: `${c.k * 140}ms` }}>
+                <code>{c.f}</code>
+                <span>{c.text}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
+      <div className={d.hold}>
+        {VIEWS.map((v, i) => (
+          <p key={v.label} className={`${e.note} ${i === view ? d.swapIn : ""}`} aria-hidden={i !== view || undefined} style={i === view ? undefined : { visibility: "hidden" }}>{v.note}</p>
+        ))}
+      </div>
       <p className={e.note}>
         세 상태 모두 실제 저장소의 import 관계 그대로예요. 모델 파일 가운데 서로 import 하던 파일만 그렸고, 그 안에서 직접 또는 간접으로 import 하는
         파일을 셌어요. memo.ts 처럼 요약만 가져다 쓰는 파일과 화면까지 세면 범위는 더 넓어져요.
@@ -176,14 +207,14 @@ export const together: Episode = {
     "빨간 줄이 어디까지 번질지 알 수 없으니, 타입 하나를 고칠 때마다 관련 화면을 전부 열어 봐야 했어요. 이 구조를 정리하는 데 세 번이 걸렸어요. 두 번째 정리가 새 문제를 만들었기 때문이에요.",
   ],
   blocks: [
-    { t: "act", n: 1, title: "타입 하나를 고치면 일곱 파일을 다시 봐야 했어요", log: "이어받은 코드에서는 회원 파일이 지점 정보를 들고 있었어요. 아래에서 모델 파일을 눌러 보세요." },
+    { t: "act", n: 1, title: "타입 하나를 고치면 일곱 파일을 다시 봐야 했어요", log: "이어받은 코드에서는 지점 정보가 회원 파일에 정의돼 있었어요. 아래에서 모델 파일을 눌러 보세요." },
     { t: "demo", wide: true, el: <SpreadDemo /> },
     {
       t: "p",
       c: (
         <>
           지점 요약 정보(<code>franchiseSummarySchema</code>)는 회원 모델 안에 정의돼 있었어요. 회원권, 일정, 예약, 강사 모델은 지점 정보가 필요할 때마다{" "}
-          <b>회원 모델에서</b> 그걸 가져다 썼습니다. 회원과 상관없는 강사 모델도 회원 파일에 묶여 있었던 거죠.
+          <b>회원 모델에서</b> 그걸 가져다 썼어요. 회원과 상관없는 강사 모델도 회원 파일을 import 하고 있었던 거죠.
         </>
       ),
     },
@@ -193,11 +224,11 @@ export const together: Episode = {
       items: [
         "API 요청과 응답의 공통 형식이 모델로 분리돼 있지 않아, 같은 도메인 객체가 여러 파일에서 조금씩 다르게 정의됐어요.",
         "공통 타입을 고치면 그걸 쓰는 모든 코드로 번졌고, 어디까지 영향이 갈지 예측할 수 없었어요.",
-        "복잡한 제네릭에서는 추론에 기댈 수 없어 수동으로 타입을 적어야 했고, 기존 컨벤션과 새 작업 스타일이 부딪혔어요.",
+        "복잡한 제네릭에서는 타입 추론이 되지 않아 직접 타입을 적어야 했고, 기존 컨벤션과 새 작업 스타일이 부딪혔어요.",
       ],
     },
     { t: "act", n: 2, title: "정의를 모델로 옮기고, 공통 파일을 만들었어요", log: "두 단계로 정리했어요. 두 번째 단계가 끝났을 때는 다 풀린 줄 알았어요." },
-    { t: "h2", c: "1차. 화면이 들고 있던 정의를 모델로" },
+    { t: "h2", c: "1차. 화면 안에 있던 정의를 모델로" },
     { t: "p", c: "기존 개발자는 enum 만 모델 파일로 분리해 두었어요. 저는 그 범위를 넓혀서, 화면 안에 있던 정의를 도메인 모델 파일로 옮기는 것부터 했어요. 첫 커밋은 운영 설정 화면이 직접 만들던 선택지 목록이었어요." },
     {
       t: "diff",
@@ -219,7 +250,7 @@ export const together: Episode = {
         { t: "export const reservationDatePeriod =", m: "add" },
         { t: "  generateProgramPeriodOptions(30, 0, '일', '당일');", m: "add" },
       ],
-      cap: "커밋 4f1f057 (2024-10-29) “프로그램 관심사 분리”. 화면은 이제 모델에서 import 만 해요.",
+      cap: "커밋 (2024-10-29) “프로그램 관심사 분리”. 화면은 이제 모델에서 import 만 해요.",
     },
     {
       t: "p",
@@ -227,16 +258,16 @@ export const together: Episode = {
         <>
           12월 11일 1차 정리에서는 모델 21개 파일을 손봤어요(+669 / −706). <code>history.ts</code> 는 <code>memberPassHistory.ts</code> 로,{" "}
           <code>reservation.ts</code> 는 <code>memberReservation.ts</code> 로 이름부터 도메인을 드러내게 바꾸고, 결제 모델에 섞여 있던 회원 거래는{" "}
-          <code>memberTransaction.ts</code> 로 떼어 냈습니다.
+          <code>memberTransaction.ts</code> 로 떼어 냈어요.
         </>
       ),
     },
-    { t: "h2", c: "2차. 서로 빌려 쓰던 스키마를 한 파일로" },
-    { t: "p", c: "같은 날, 여러 모델이 서로에게서 빌려 쓰던 요약 스키마 네 개를 common.ts 라는 새 파일로 모았어요. 지점 요약을 쓰려고 회원 모델을 import 하던 파일들이 이제 common.ts 만 보면 됐어요." },
+    { t: "h2", c: "2차. 서로 가져다 쓰던 스키마를 한 파일로" },
+    { t: "p", c: "같은 날, 여러 모델이 서로 가져다 쓰던 요약 스키마 네 개를 common.ts 라는 새 파일로 모았어요. 지점 요약을 쓰려고 회원 모델을 import 하던 파일들이 이제 common.ts 만 import 하면 됐어요." },
     {
       t: "code",
       title: "src/models/common.ts (새 파일)",
-      src: "커밋 19bc0c0 · 2024-12-11",
+      src: "2024-12-11 커밋",
       lines: [
         { t: "import { z } from 'zod';" },
         { t: "" },
@@ -261,7 +292,7 @@ export const together: Episode = {
         { t: "import { franchiseSummarySchema, memberPassSummarySchema,", m: "add" },
         { t: "  trainerSummarySchema } from './common';", m: "add" },
       ],
-      cap: "예약 이력 하나가 세 모델에 기대던 것이, 공통 파일 하나로 줄었어요. 위 데모의 ‘공통 파일로’가 이 상태입니다.",
+      cap: "요약 스키마 세 개를 세 파일에서 가져오던 것이 공통 파일 하나로 줄었어요. 위 데모의 ‘공통 파일로’가 이 상태예요.",
     },
     { t: "act", n: 3, title: "공통 파일이 이틀 만에 85줄이 되고, 다시 순환했어요", log: "‘어디에 둘지 애매한 것’이 전부 common.ts 로 들어오기 시작했어요." },
     { t: "h2", c: "21줄, 31줄, 85줄" },
@@ -269,15 +300,15 @@ export const together: Episode = {
     {
       t: "facts",
       items: [
-        ["12/11 · 19bc0c0 · 요약 스키마 4개", "21줄"],
-        ["12/12 · 97ebb99 · API 수정하며 추가", "31줄"],
-        ["12/13 · 251a963 · Weekday · 결제수단 · 시간 설정 등", "85줄"],
+        ["12/11 · 요약 스키마 4개", "21줄"],
+        ["12/12 · API 수정하며 추가", "31줄"],
+        ["12/13 · Weekday · 결제수단 · 시간 설정 등", "85줄"],
       ],
     },
     {
       t: "code",
       title: "src/models/common.ts · 삭제 직전 (일부)",
-      src: "커밋 22c3223 에서 삭제 · 2024-12-13",
+      src: "2024-12-13 커밋에서 삭제",
       lines: [
         { t: "import { z } from 'zod';" },
         { t: "import { PaymentMethodType } from './memberTransaction';", m: "bad" },
@@ -291,19 +322,19 @@ export const together: Episode = {
         { t: "export const timeSettingSchema = z.object({ day: z.number(), hour: z.number(), minute: z.number() });" },
         { t: "…" },
       ],
-      cap: "누구의 것도 아닌 파일이 결국 결제와 예약 모델을 import 하기 시작했어요. 모두가 common 을 import 하고, common 이 다시 그들을 import 하는 구조예요.",
+      cap: "삭제 직전의 common.ts 예요. 위쪽 import 네 줄 가운데 둘이 결제 모델과 예약 모델이에요.",
     },
     {
       t: "p",
       c: (
         <>
           85줄이 된 common.ts 는 결제 모델과 예약 모델을 import 하고 있었어요. 모든 모델이 common.ts 를 import 하고, common.ts 가 다시 그 모델들을 import 하는
-          구조예요. 1차 정리 전보다 순환이 더 넓어졌어요. zod 스키마는 타입이 아니라 <b>실행되는 값</b>이라, 이런 순환은 타입 에러로 끝나지 않아요. 모듈 초기화
+          구조예요. common.ts 를 거치는 순환이 새로 생긴 거예요. zod 스키마는 타입이 아니라 <b>실행되는 값</b>이라, 이런 순환은 타입 에러로 끝나지 않아요. 모듈 초기화
           순서에 따라 아직 만들어지지 않은 스키마를 참조할 수 있어요.
         </>
       ),
     },
-    { t: "act", n: 4, title: "스키마마다 주인을 정하고, 규칙은 도구에 맡겼어요", log: "12월 13일 common.ts 를 지우는 것부터, 1월 2일 린트 규칙까지." },
+    { t: "act", n: 4, title: "스키마마다 주인을 정하고, 규칙은 도구에 맡겼어요", log: "12월 13일에 common.ts 를 지웠고, 1월 2일에는 린트 규칙을 넣었어요." },
     { t: "h3", c: "1. common.ts 를 지우고, 주인 도메인으로 옮겼어요" },
     { t: "p", c: "12월 13일, common.ts 와 모든 모델을 다시 내보내던 models/index.ts 를 함께 지웠어요. 그리고 요약 스키마마다 그 데이터의 주인 파일을 정했어요. 지점 요약은 지점 파일이, 강사 요약은 강사 파일이 갖게 했어요." },
     {
@@ -323,7 +354,7 @@ export const together: Episode = {
         { t: "// trainer.ts         trainerSummarySchema", m: "add" },
         { t: "// memberPass.ts      memberPassSummarySchema", m: "add" },
       ],
-      cap: "커밋 22c3223 (22개 파일, +240 −275). 지점 요약은 지점 파일이, 강사 요약은 강사 파일이 갖게 했어요. 위 데모의 ‘주인 파일로’가 이 상태입니다.",
+      cap: "커밋 (22개 파일, +240 −275). 지점 요약은 지점 파일이, 강사 요약은 강사 파일이 갖게 했어요. 위 데모의 ‘주인 파일로’가 이 상태예요.",
     },
     {
       t: "p",
@@ -338,8 +369,8 @@ export const together: Episode = {
     {
       t: "steps",
       items: [
-        ["컨벤션을 합의했어요.", "타입을 어디에 두고 어떻게 지정할지 팀 안에서 정하고, 기존 코드부터 점진적으로 적용했습니다. 지키는지는 코드 리뷰로 확인했어요."],
-        ["어려운 에러는 같이 봤어요.", "해석이 어려운 타입 에러는 기존 작업자와 함께 원인을 추적하고, 결론을 컨벤션에 다시 반영했습니다."],
+        ["컨벤션을 합의했어요.", "타입을 어디에 두고 어떻게 지정할지 팀 안에서 정하고, 기존 코드부터 차례로 적용했어요. 지키는지는 코드 리뷰로 확인했어요."],
+        ["어려운 에러는 같이 봤어요.", "해석이 어려운 타입 에러는 기존 작업자와 함께 원인을 추적하고, 결론을 컨벤션에 다시 반영했어요."],
       ],
     },
     { t: "h3", c: "3. 모델을 쓰는 쪽도 고쳤어요" },
@@ -347,7 +378,7 @@ export const together: Episode = {
     {
       t: "diff",
       title: "",
-      labels: ["useFranchiseTrainerQuery.ts · 전", "후 (ffbd3a3 · 12/19, 훅 12개)"],
+      labels: ["useFranchiseTrainerQuery.ts · 전", "후 (12/19, 훅 12개)"],
       before: [
         { t: "return useAPIQuery(`/api/v1/trainers//${trainerId}`,", m: "del" },
         { t: "  {}, options);", m: "del" },
@@ -358,7 +389,7 @@ export const together: Episode = {
         { t: "  []);", m: "add" },
         { t: "return useAPIQuery(`/api/v1/trainers/${trainerId}`, {}, { ...options, select });", m: "add" },
       ],
-      cap: "react-query 의 select 는 렌더마다 새 함수면 다시 실행되고, 매번 새 객체를 돌려주면 데이터가 바뀐 것처럼 보여요. 함수를 고정하고 결과를 memoize 해서, 서버 응답이 같으면 같은 모델 객체가 나오게 했어요. 같이 보니 주소에 슬래시가 두 개(trainers//)였던 것도 이때 고쳤어요.",
+      cap: "react-query 의 select 는 렌더마다 새 함수면 다시 실행되고, 매번 새 객체를 돌려주면 데이터가 바뀐 것처럼 보여요. 함수를 고정하고 결과를 memoize 해서, 서버 응답이 같으면 같은 모델 객체가 나오게 했어요. 주소에 슬래시가 두 개(trainers//) 들어가 있던 것도 이때 같이 고쳤어요.",
     },
     { t: "h3", c: "4. import 순서는 린트가 지키게" },
     {
@@ -366,12 +397,12 @@ export const together: Episode = {
       c: (
         <>
           오픈 직전 QA 를 앞두고 <code>.eslintrc.json</code> 에 <code>import/order</code> 를 넣었어요. react, next → 외부 라이브러리 → <code>@hug/**</code>,{" "}
-          <code>@/lib</code> → <code>@/hooks</code> → <code>@/models</code> → <code>@/assets</code> 순서, 그룹 사이엔 빈 줄, 그룹 안은 알파벳 순. 자동 수정으로 파일 수십 개가
+          <code>@/lib</code> → <code>@/hooks</code> → <code>@/models</code> → <code>@/assets</code> 순서로 두고, 그룹 사이에는 빈 줄을 넣고, 그룹 안은 알파벳 순으로 정렬해요. 자동 수정으로 파일 수십 개가
           한꺼번에 바뀌었어요(2,791줄). 그다음부터는 순서가 틀리면 저장하는 순간 린트가 에러로 알려 줘요. 모델 정리 때 사람이 지킨 규칙을, 이번엔 도구가 지키게 한 거예요.
         </>
       ),
     },
-    { t: "p", c: "그 결과 다음 프로젝트인 Onemove 는 이 모델 구조를 그대로 가져가서 시작했어요. 다만 요일, 예약 상태처럼 여러 모델이 쓰는 enum 때문에 생긴 순환은 이때 다 풀지 못했어요. 위 데모의 ‘주인 파일로’에서 program.ts 를 누르면 여전히 일곱 파일로 번지는 이유예요." },
+    { t: "p", c: "다음 프로젝트인 Onemove 는 이 모델 구조를 그대로 가져가서 시작했어요. 다만 요일, 예약 상태처럼 여러 모델이 쓰는 enum 때문에 생긴 순환은 이때 다 풀지 못했어요. 위 데모의 ‘주인 파일로’에서 program.ts 를 누르면 여전히 일곱 파일로 번지는 이유예요." },
     { t: "h2", c: "정리 뒤 두 달은 오픈과 QA 였어요" },
     { t: "p", c: "이 저장소 커밋 406개 중 359개가 제 것이에요. 모델 정리는 그중 사흘이었고, 커밋 대부분은 1월과 2월 오픈 준비와 QA 에 있어요." },
     {
@@ -387,12 +418,12 @@ export const together: Episode = {
     { t: "h3", c: "홀딩 하나에 이틀, 커밋 열세 개" },
     {
       t: "p",
-      c: "회원권을 잠시 멈추는 기능이 두 가지 있었어요. 홀딩은 멈춘 만큼 만료일이 뒤로 밀리고, 정지는 밀리지 않아요. 화면은 모달 하나였지만, 1월 21 – 22일 이틀 동안 이 파일에만 커밋이 13개 쌓였습니다.",
+      c: "회원권을 잠시 멈추는 기능이 두 가지 있었어요. 홀딩은 멈춘 만큼 만료일이 뒤로 밀리고, 정지는 밀리지 않아요. 화면은 모달 하나였지만, 1월 21 – 22일 이틀 동안 이 파일에만 커밋이 13개 있어요.",
     },
     {
       t: "code",
       title: "MemberPassHoldingModal.tsx · 기간이 겹치는지",
-      src: "982144c · 2025-01-21 ‘회원권 홀딩 겹치는 유효성검사 추가’",
+      src: "2025-01-21 커밋 ‘회원권 홀딩 겹치는 유효성검사 추가’",
       lines: [
         { t: "const histories = pauseInformation?.id" },
         { t: "  ? memberPassPauseHistories.filter((e) => e.id !== pauseInformation?.id)", m: "add" },
@@ -405,22 +436,22 @@ export const together: Episode = {
         { t: "  return range1Start <= range2End && range1End >= range2Start;", m: "hit" },
         { t: "});" },
       ],
-      cap: "두 기간이 겹치는 조건은 ‘내 시작 ≤ 상대 끝’ 이면서 ‘내 끝 ≥ 상대 시작’ 하나면 돼요. 초록 줄은 같은 날 오후(643678e)에 더한 것: 수정할 때는 지금 고치는 기록 자신과 겹친다고 막지 않도록 빼고 비교해요.",
+      cap: "두 기간이 겹치는 조건은 ‘내 시작 ≤ 상대 끝’ 이면서 ‘내 끝 ≥ 상대 시작’ 하나면 돼요. 초록 줄은 같은 날 오후에 더했어요. 수정할 때는 지금 고치는 기록이 자기 자신과 겹친다고 막히지 않도록 그 기록을 빼고 비교해요.",
     },
     {
       t: "steps",
       items: [
-        ["하루짜리 홀딩이 안 됐어요 (7e4b1f9)", <>종료일이 시작일보다 ‘뒤’여야 한다는 검사(<code>isBeforeDateTime(startedAt, endedAt)</code>)는 시작과 끝이 같은 날이면 거짓이에요. 하루만 멈추려는 회원은 ‘종료날짜를 확인해주세요’를 봤어요.</>],
-        ["홀딩이 끝나면 다시 수강 신청 (6129e68)", "홀딩 뒤 ‘사용중’으로 돌아가는 기간의 회원권으로는 예약할 수 있게, 만료 예정 회원권은 막게 바꿨어요."],
+        ["하루짜리 홀딩이 안 됐어요", <>종료일이 시작일보다 ‘뒤’여야 한다는 검사(<code>isBeforeDateTime(startedAt, endedAt)</code>)는 시작과 끝이 같은 날이면 거짓이에요. 하루만 멈추려는 회원은 ‘종료날짜를 확인해주세요’를 봤어요.</>],
+        ["홀딩이 끝나면 다시 수강 신청", "홀딩 뒤 ‘사용중’으로 돌아가는 기간의 회원권으로는 예약할 수 있게, 만료 예정 회원권은 막게 바꿨어요."],
         ["토스트 문구만 다섯 번", "기간이 과거, 오늘, 미래 중 어디냐에 따라 ‘사용중 상태로 변경’ ‘홀딩이 등록’ ‘홀딩 상태로 등록’을 나눴어요. 사용자가 방금 무슨 일이 일어났는지 정확히 알게 하려는 분기예요."],
-        ["목록 새로고침 (39842f2, 2/4)", "홀딩을 걸어도 회원권 목록 배지가 그대로인 문제. 저장 후 관련 쿼리를 다시 가져오게 했어요. EventPlus 에서 배운 그 문제였죠."],
+        ["목록 새로고침 (2/4)", "홀딩을 걸어도 회원권 목록 배지가 그대로였어요. 저장 후 관련 쿼리를 다시 가져오게 했어요. EventPlus 에서 먼저 겪은 문제와 같았어요."],
       ],
     },
     { t: "h3", c: "사이드바가 새로고침하면 접혀 있었어요" },
     {
       t: "diff",
       title: "",
-      labels: ["SidebarNavList.tsx · 전", "후 (28475ab · 12/26)"],
+      labels: ["SidebarNavList.tsx · 전", "후 (12/26)"],
       before: [
         { t: "<Collapsible defaultOpen={active}>", m: "del" },
         { t: "  <CollapsibleTrigger …>", m: "del" },
@@ -431,7 +462,7 @@ export const together: Episode = {
         { t: "<Collapsible open={open}>", m: "add" },
         { t: "  <CollapsibleTrigger onClick={() => setOpen(!open)} …>", m: "add" },
       ],
-      cap: "defaultOpen 은 처음 마운트될 때 한 번만 읽혀요. 새로고침 직후엔 현재 경로를 아직 몰라 active 가 false 였고, 나중에 true 가 돼도 메뉴는 접힌 채였어요. 열림 상태를 직접 들고 active 가 바뀔 때마다 맞추게 했습니다.",
+      cap: "defaultOpen 은 처음 마운트될 때 한 번만 읽혀요. 새로고침 직후엔 현재 경로를 아직 몰라 active 가 false 였고, 나중에 true 가 돼도 메뉴는 접힌 채였어요. 열림 상태를 state 로 직접 관리하고 active 가 바뀔 때마다 맞추게 했어요.",
     },
     { t: "h2", c: "번지는 범위는 줄지 않았고, 이유를 읽을 수 있게 됐어요" },
     {
@@ -440,7 +471,7 @@ export const together: Episode = {
     },
     {
       t: "p",
-      c: "다 풀지 못한 것도 있어요. 요일과 예약 상태 enum 때문에 생긴 순환은 남았고, 이 구조를 가져간 Onemove 에서 결제 모델 두 개가 서로 import 하는 같은 모양을 다시 만났어요. 그때는 enum 을 한쪽 파일로 옮겨 import 방향을 하나로 만들었어요. 그 이야기는 다음 편에 있어요.",
+      c: "다 풀지 못한 것도 있어요. 요일과 예약 상태 enum 때문에 생긴 순환은 남았고, 이 구조를 가져간 Onemove 에서 결제 모델 두 개가 서로 import 하는 같은 순환이 다시 나왔어요. 그때는 enum 을 한쪽 파일로 옮겨 import 방향을 하나로 만들었어요. 그 이야기는 다음 편에 있어요.",
     },
     { t: "h3", c: "이 글의 근거" },
     {
@@ -451,7 +482,7 @@ export const together: Episode = {
         ["커밋 4f1f057 (2024-10-29)", "운영 설정 화면의 선택지 생성 → models/program.ts"],
         ["커밋 578a497 (2024-12-11)", "모델 1차 분리 · 21개 파일 +669 −706"],
         ["커밋 19bc0c0 (2024-12-11)", "models/common.ts 신설, 요약 스키마 4개 이동 · import 관계 (데모)"],
-        ["커밋 97ebb99 · 251a963 · 22c3223 (12-12 ~ 13)", "common.ts 21 → 31 → 85줄, 이후 삭제 · 주인 도메인으로 이동 · models/index.ts 삭제"],
+        ["커밋 97ebb99 · 251a963 · 22c3223 (12-12 – 13)", "common.ts 21 → 31 → 85줄, 이후 삭제 · 주인 도메인으로 이동 · models/index.ts 삭제"],
       ],
     },
   ],

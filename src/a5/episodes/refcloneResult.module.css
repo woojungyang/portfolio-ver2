@@ -62,6 +62,10 @@
 .chips button { height: 36px; padding: 0 14px; border: 0; border-radius: 10px; background: #fff; color: var(--r-sub); font: 600 14px/1 inherit; white-space: nowrap; cursor: pointer; animation: chipIn 0.36s var(--e) backwards; animation-delay: calc(80ms + var(--i) * 30ms); transition: background-color 0.2s ease, color 0.2s ease, transform 0.16s var(--e); }
 .chips button[aria-pressed="true"] { background: var(--r-ink); color: #fff; }
 .chips button:active { transform: scale(0.97); }
+/* while the demo plays by itself, the state that is on shows how long it has left */
+.chips button { position: relative; overflow: hidden; }
+.chips button[data-auto]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255, 255, 255, 0.55); transform-origin: 0 50%; animation: chipTick var(--ms, 2600ms) linear backwards; }
+@keyframes chipTick { from { transform: scaleX(0); } }
 @keyframes chipIn { from { opacity: 0; transform: translateY(8px); } }
 @media (hover: hover) and (pointer: fine) { .chips button[aria-pressed="false"]:hover { color: var(--r-ink); } }
 
@@ -101,5 +105,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .track { left: var(--x, 0px); }
-  .app[data-seen] .phone, .con[data-seen] .win, .capText, .cnote, .chips button { animation: none; }
+  .app[data-seen] .phone, .con[data-seen] .win, .capText, .cnote, .chips button, .chips button[data-auto]::after { animation: none; }
 }

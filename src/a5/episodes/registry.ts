@@ -56,7 +56,7 @@ export const EPISODES: EpisodeMeta[] = [
   },
   {
     slug: "biza", name: "BIZA SWAP", company: "허그소프트", period: "2022.04 – 2022.06",
-    line: "18자리 수량을 Number() 로 비교하면",
+    line: "문자열 ‘100’ 은 ‘20’ 보다 작았어요",
     theme: { bg: "#0b0d12", ink: "#ffffff", sub: "#8d96a5", accent: "#f5c400", onAccent: "#0b0d12" },
   },
 ];

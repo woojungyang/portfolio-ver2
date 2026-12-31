@@ -70,8 +70,9 @@ main > .act + h2[class] { margin-top: 40px !important; }
 
 /* ---------- clinic: the link preview card; the image loads in from the top, the first card has none ---------- */
 .act[data-kind="clinic"] { --td: 0.55s; }
-.card { width: min(580px, 100%); border-radius: 18px; overflow: hidden; background: #fff; }
-.cardImg { position: relative; display: grid; align-content: end; aspect-ratio: 1200 / 630; overflow: hidden; padding: 30px 30px 28px; background: #e2ebe6; }
+.card { width: 100%; border-radius: 18px; overflow: hidden; background: #fff; }
+/* the card spans the text column: narrower and set to the left, it looked pushed to one side */
+.cardImg { position: relative; display: grid; align-content: end; width: 100%; height: clamp(220px, 24vw, 300px); overflow: hidden; padding: 30px 30px 28px; background: #e2ebe6; }
 .cardImg[data-empty] { place-items: center; align-content: center; }
 .cardImg::before { content: ""; position: absolute; inset: 0; background: #0f9d6e; clip-path: inset(0 0 0 0); }
 .cardImg[data-empty]::before { display: none; }
@@ -190,6 +191,10 @@ main > .act + h2[class] { margin-top: 40px !important; }
 .tag { font: 500 12.5px/1.9 var(--mono); color: #c2aaa0; word-break: break-all; }
 .act[data-kind="fitdoc"] .title { margin: 2px 0; font-size: clamp(24px, 5.6vw, 30px); color: #1a0b06; }
 .act[data-kind="fitdoc"] .log { color: #6b574f; }
+/* the serif copy (hidden) shares the cell with the text, so the header keeps one height through the change of type */
+.act[data-kind="fitdoc"] .title, .act[data-kind="fitdoc"] .log { display: grid; }
+.act[data-kind="fitdoc"] .title > span, .act[data-kind="fitdoc"] .log > span { grid-area: 1 / 1; min-width: 0; }
+.act[data-kind="fitdoc"] .rawTwin { visibility: hidden; font-family: "Times New Roman", Times, serif; letter-spacing: 0; }
 .act[data-kind="fitdoc"][data-arm] .log { transition: none; }
 .act[data-kind="fitdoc"][data-arm]:not([data-play]) .title, .act[data-kind="fitdoc"][data-arm]:not([data-play]) .log { opacity: 1; transform: none; font-family: "Times New Roman", Times, serif; letter-spacing: 0; color: #000; }
 .act[data-kind="fitdoc"][data-arm]:not([data-play]) .tag { color: #000; }
@@ -209,7 +214,7 @@ main > .act + h2[class] { margin-top: 40px !important; }
 .amount b { font-size: clamp(44px, 7.4vw, 76px); font-weight: 700; line-height: 0.95; letter-spacing: -0.04em; }
 .digits { min-width: 0; overflow: hidden; white-space: nowrap; font-size: clamp(14px, 2.7vw, 27px); font-weight: 500; letter-spacing: 0.02em; }
 .digits > span { display: inline-block; }
-.amount em { margin-left: auto; padding: 8px 12px; border-radius: 8px; font-style: normal; font-family: inherit; font-size: 14px; font-weight: 700; line-height: 1; white-space: nowrap; }
+.amount em { margin-left: auto; padding: 8px 12px; border-radius: 8px; font-style: normal; font-family: var(--sans, inherit); font-size: 14px; font-weight: 700; line-height: 1; white-space: nowrap; }
 [data-ep="biza"] main > .act .amount b { color: #f5c400 !important; }
 [data-ep="biza"] main > .act .amount span { color: #4b5364 !important; }
 [data-ep="biza"] main > .act .amount em { background: #f5c400; color: #0b0d12 !important; }
@@ -232,7 +237,7 @@ main > .act + h2[class] { margin-top: 40px !important; }
   .tile { border-radius: 5px; }
   .tile b { width: 12px; height: 12px; margin: -6px 0 0 -6px; border-width: 2px; }
   .tile em { right: -7px; top: -7px; width: 22px; height: 22px; font-size: 12px; }
-  .cardImg { padding: 20px 20px 18px; }
+  .cardImg { height: auto; aspect-ratio: 1200 / 630; padding: 20px 20px 18px; }
   .card .head { padding: 16px 20px 20px; }
   .pane { grid-template-columns: 36px minmax(0, 1fr); padding: 20px 20px 26px 0; }
   .gutter { padding-right: 10px; }

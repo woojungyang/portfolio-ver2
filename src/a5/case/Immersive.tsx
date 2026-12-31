@@ -48,14 +48,14 @@ export function ViolationQuiz() {
       </div>
       {shown && (
         <div className={a.quizA}>
-          <p>
+          <p key={`v${pick}`}>
             <b>{pick === 1 ? "맞아요. " : ""}정답은 2곳이에요.</b>
           </p>
           <p>
-            <i>1</i> 원시 <code>div</code> 에 인라인 스타일과 하드코딩 색 · px. 테스트하려고 제가 일부러 심은 위반입니다.
+            <i>1</i> <code>div</code> 에 인라인 스타일로 색과 px 값을 직접 적었어요. 테스트하려고 제가 일부러 넣은 위반입니다.
           </p>
           <p>
-            <i>2</i> 표 안의 <code>EmptyState size="md"</code>. 이건 심지 않았어요. 이 화면을 만든 <b>AI 에이전트가 스스로 넣은 실수</b>였습니다. 컴포넌트
+            <i>2</i> 표 안의 <code>EmptyState size="md"</code>. 이건 제가 넣지 않았어요. 이 화면을 만든 <b>AI 에이전트가 스스로 넣은 실수</b>였습니다. 컴포넌트
             이름도, prop 이름도 맞아서 눈으로는 지나치기 쉬워요. 틀린 건 “어떤 맥락에서 어떤 크기를 쓰는가”라는 쓰임새였죠.
           </p>
           <p>

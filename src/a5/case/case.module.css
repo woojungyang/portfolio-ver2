@@ -298,6 +298,13 @@
 .root .tryInput .fine { margin-top: 0; color: #6b7684; }
 .root .out { margin-top: 16px; display: grid; gap: 12px; justify-items: start; }
 .root .out > :not(.seg) { width: 100%; }
+/* the result arrives when the terminal has finished; another tab brings its view in, and the contract lines follow one another */
+.root .out { animation: outIn 0.5s cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+.root .out > :not(.seg) { animation: outIn 0.36s cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+.root .contract li { animation: lineIn 0.3s ease-out backwards; animation-delay: calc(var(--i, 0) * 40ms); }
+.root .presets button[aria-pressed="true"] { border-color: #ffee00; color: #fff; }
+@keyframes outIn { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { .root .out, .root .out > :not(.seg), .root .contract li { animation: none; } }
 .root .code { max-height: 480px; overflow: auto; margin: 0; padding: 16px; border-radius: 16px; background: #141518; font: 400 12.5px/1.7 var(--mono); }
 .root .code * { font: inherit; }
 .root .contract { border-top: 1px solid var(--line); }
