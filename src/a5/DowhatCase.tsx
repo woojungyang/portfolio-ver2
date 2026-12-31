@@ -376,7 +376,7 @@ export default function DowhatCase() {
         </p>
 
         <h3 className={a.h3}>/ds-make: 요구 한 줄이 화면이 되기까지 45분</h3>
-        <p className={a.p}>왼쪽이 실제로 넣은 요구와 에이전트가 밟은 단계, 오른쪽이 그 결과 화면이에요. 오른쪽 화면은 실제로 동작합니다.</p>
+        <p className={a.p}>터미널에는 실제로 넣은 요구와 에이전트가 밟은 단계가 나오고, 브라우저 화면에는 그 결과가 나와요. 결과 화면은 실제로 동작합니다.</p>
         <Fig wide>
           <MakeDemo />
         </Fig>
@@ -554,7 +554,7 @@ export default function DowhatCase() {
             {SHOWCASE.map(([id, name]) => (
               <a key={id} href={`${DS}#/components`}>
                 <div>
-                  <iframe src={`/ds-live/index.html?id=${id}`} title={name} tabIndex={-1} loading="lazy" />
+                  <iframe src={`/ds-live/index.html?id=${id}&center`} title={name} tabIndex={-1} loading="lazy" />
                 </div>
                 <span>{name}</span>
               </a>

@@ -50,9 +50,25 @@ function Metrics({ rows }: { rows: [string, string, string, string][] }) {
 }
 function QueueDemo() {
   const [pick, setPick] = useState<Stage>("grant");
+  // autoplay: each stage in turn, once, when the demo scrolls into view. Ends on the stage the redesign added.
+  const root = useRef<HTMLDivElement>(null);
+  const timers = useRef<number[]>([]);
+  const stop = () => { timers.current.forEach((t) => window.clearTimeout(t)); timers.current = []; };
+  useEffect(() => {
+    const el = root.current;
+    if (!el || typeof IntersectionObserver === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const io = new IntersectionObserver((es) => {
+      if (!es.some((x) => x.isIntersecting)) return;
+      io.disconnect();
+      (["pay", "ready", "done", "grant"] as Stage[]).forEach((k, i) => timers.current.push(window.setTimeout(() => setPick(k), 900 + i * 1800)));
+    }, { threshold: 0.3 });
+    io.observe(el);
+    return () => { io.disconnect(); stop(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
-    <div className={d.fs}>
-      <p className={d.pbHint}>오른쪽에서 단계를 골라 보세요. 왼쪽 화면에서 같은 계약이 어디에 있었는지 함께 표시돼요.</p>
+    <div className={d.fs} ref={root} onPointerDownCapture={stop} onKeyDownCapture={stop}>
+      <p className={d.pbHint}>재설계 후 화면에서 단계를 골라 보세요. 재설계 전 화면에 같은 계약이 어디에 있었는지 함께 표시돼요.</p>
       <div className={d.pbGrid}>
         <section>
           <p className={d.pbTag}>재설계 전</p>
@@ -72,7 +88,7 @@ function QueueDemo() {
             </ul>
           </div>
           <p className={d.pbNote} data-bad="">
-            {pick === "grant" ? "숙박권을 아직 못 준 계약이 ‘대기 없음’에 섞여 있었어요. 할 일이 남았는데 끝난 것처럼 보였죠." : pick === "done" ? "같은 39건이 통계 두 줄과 롤업 탭에서 이름만 바꿔 세 번 나와요. 그래서 ‘숫자가 안 맞는다’고 읽혔어요." : "왼쪽에서도 같은 계약은 찾을 수 있어요. 다만 39건을 세는 곳이 세 군데라 어느 숫자를 믿을지 정해야 했어요."}
+            {pick === "grant" ? "숙박권을 아직 못 준 계약이 ‘대기 없음’에 섞여 있었어요. 할 일이 남았는데 끝난 것처럼 보였죠." : pick === "done" ? "같은 39건이 통계 두 줄과 롤업 탭에서 이름만 바꿔 세 번 나와요. 그래서 ‘숫자가 안 맞는다’고 읽혔어요." : "재설계 전 화면에서도 같은 계약은 찾을 수 있어요. 다만 39건을 세는 곳이 세 군데라 어느 숫자를 믿을지 정해야 했어요."}
           </p>
         </section>
         <section>
@@ -94,7 +110,7 @@ function QueueDemo() {
               ))}
             </ul>
           </div>
-          <p className={d.pbNote}>네 단계에 한 번씩만 세고, 탭은 없앴어요. 단계를 누르면 그 단계의 계약만 보여요. ‘처리 완료’를 누르면 왼쪽에서 39건이 세 번 나오던 곳이 표시돼요.</p>
+          <p className={d.pbNote}>네 단계에 한 번씩만 세고, 탭은 없앴어요. 단계를 누르면 그 단계의 계약만 보여요. ‘처리 완료’를 누르면 재설계 전 화면에서 39건이 세 번 나오던 곳이 표시돼요.</p>
         </section>
       </div>
       <Metrics

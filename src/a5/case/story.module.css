@@ -365,7 +365,9 @@
 .page .makeMain { display: grid; gap: 10px; min-width: 0; }
 
 /* ---- /ds-fix (before/after + detector) ---- */
-.page .fix { display: grid; gap: 14px; }
+/* minmax(0, …) and min-width: 0: the 900px preview inside must scroll in its own frame, not widen the column */
+.page .fix { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.page .fix > * { min-width: 0; }
 .page .fixBar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .page .seg { display: inline-flex; padding: 3px; border-radius: 8px; background: #eef0f3; }
 .page .seg button { height: 34px; padding: 0 16px; border: 0; border-radius: 6px; background: transparent; font-size: 14px; font-weight: 600; color: var(--ink-2); transition: background 0.15s, color 0.15s; }

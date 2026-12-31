@@ -29,15 +29,30 @@ export const LOST_FOUND: Spec = {
   create: false,
 };
 
+// The preview is a desktop screen. When the frame is narrower than FRAME_W the whole screen is zoomed down to fit,
+// so the parts the demo is about (the marked violations) stay on screen instead of off to the right.
+const FRAME_W = 900;
 export function BrowserFrame({ src, title, path, height = 600 }: { src: string; title: string; path: string; height?: number }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState(1);
+  useEffect(() => {
+    const el = box.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => {
+      const w = el.clientWidth;
+      setZoom(w > 0 && w < FRAME_W ? w / FRAME_W : 1);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   return (
     <div className={s.browser}>
       <div className={s.browserBar}>
         <i /><i /><i />
         <span>{path}</span>
       </div>
-      <div className={s.heroScroll}>
-        <iframe src={src} title={title} style={{ height }} />
+      <div className={s.heroScroll} ref={box}>
+        <iframe src={src} title={title} style={zoom < 1 ? { width: FRAME_W, height, zoom } : { height }} />
       </div>
     </div>
   );

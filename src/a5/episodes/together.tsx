@@ -1,7 +1,7 @@
 // 같이운동 (경력기술서 v3.1). Import graph is the real one from together-training-reservation-admin-client:
 // before = parent of 19bc0c0, after = 19bc0c0 (2024-12-11, "model 관심사 공통 관심사 2차 분리", new src/models/common.ts).
 // 1st pass 578a497 (21 files, +669 −706) and 4f1f057 (2024-10-29, options moved from a page into models/program.ts).
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Episode } from "./EpisodeCase";
 import e from "./episode.module.css";
 import d from "./demos.module.css";
@@ -32,6 +32,29 @@ const AFTER: Graph = {
   "program.ts": { owns: [], imports: ["programSchedule.ts"] },
 };
 
+// 22c3223 (2024-12-13, 22 files, +240 −275): common.ts deleted, each summary schema moved into the file of the domain that owns it.
+// Weekday moved to pass.ts, so nothing imports programSchedule.ts any more. The enum cycle among program, memberReservation,
+// programCategory, pass and memberPass is still there.
+const OWNED: Graph = {
+  "franchise.ts": { owns: ["franchiseSummary"], imports: [] },
+  "programCategory.ts": { owns: ["categoriesSummary"], imports: ["program.ts"] },
+  "trainer.ts": { owns: ["trainerSummary"], imports: ["franchise.ts"] },
+  "memberPass.ts": { owns: ["memberPassSummary"], imports: ["pass.ts", "programCategory.ts", "franchise.ts"] },
+  "member.ts": { owns: [], imports: ["memberPass.ts", "franchise.ts"] },
+  "programSchedule.ts": { owns: [], imports: ["program.ts", "programCategory.ts", "franchise.ts", "trainer.ts", "pass.ts", "memberPass.ts"] },
+  "memberReservation.ts": { owns: [], imports: ["program.ts", "franchise.ts", "trainer.ts", "memberPass.ts", "programCategory.ts"] },
+  "reservationHistory.ts": { owns: [], imports: ["program.ts", "memberReservation.ts", "franchise.ts", "trainer.ts", "memberPass.ts"] },
+  "pass.ts": { owns: [], imports: ["franchise.ts", "programCategory.ts"] },
+  "program.ts": { owns: [], imports: ["memberReservation.ts", "pass.ts"] },
+};
+
+// what each state shows. Every count in a note is the demo's own count for that state (spread() over the graph above).
+const VIEWS: { label: string; g: Graph; note: string }[] = [
+  { label: "분리 전", g: BEFORE, note: "커밋 19bc0c0 직전이에요. 지점 요약은 회원 파일에, 강사 요약은 일정 파일에 있는 식이라, 요약 하나를 쓰려면 그 파일을 통째로 import 해야 했어요." },
+  { label: "공통 파일로", g: AFTER, note: "커밋 19bc0c0 이에요. 요약 네 개를 common.ts 로 모아서 member.ts 를 고쳐도 번지지 않아요. 대신 common.ts 를 고치면 여덟 파일이 다 걸리고, 요일 enum 이 일정 파일에 있어서 programSchedule.ts 는 여전히 여섯 파일로 번져요." },
+  { label: "주인 파일로", g: OWNED, note: "커밋 22c3223 이에요. common.ts 를 지우고 요약마다 주인 파일로 옮겼어요. franchise.ts 를 고치면 나머지 아홉 파일이 다 걸리는 건 공통 파일 때와 같아요. 달라진 건 이름이에요. 지점 요약을 쓰는 파일이 franchise.ts 를 import 하니까 왜 가져다 쓰는지가 import 문에 나와요. 요일 enum 은 pass.ts 로 옮겨서 programSchedule.ts 를 고쳐도 번지지 않아요. program.ts 와 memberReservation.ts 처럼 enum 을 서로 가져다 쓰는 파일은 순환이 남아서 일곱 파일로 번져요." },
+];
+
 /** files that must be re-checked when `src` changes, with their distance (for the stagger) */
 function spread(g: Graph, src: string) {
   const dist: Record<string, number> = { [src]: 0 };
@@ -49,9 +72,28 @@ function spread(g: Graph, src: string) {
 }
 
 function SpreadDemo() {
-  const [after, setAfter] = useState(false);
+  const [view, setView] = useState(0);
   const [src, setSrc] = useState<string | null>("member.ts");
-  const g = after ? AFTER : BEFORE;
+  // the red spread waits until the demo scrolls into view, so it is seen from its start. The rows keep their place
+  // meanwhile (hidden, not absent), so nothing below the demo moves when it starts.
+  const [live, setLive] = useState(
+    () => typeof IntersectionObserver === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = root.current;
+    if (!el || live) return;
+    let t = 0;
+    const io = new IntersectionObserver((es) => {
+      if (!es.some((x) => x.isIntersecting)) return;
+      io.disconnect();
+      t = window.setTimeout(() => setLive(true), 500);
+    }, { threshold: 0.4 });
+    io.observe(el);
+    return () => { io.disconnect(); window.clearTimeout(t); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const g = VIEWS[view].g;
   const dist = useMemo<Record<string, number>>(() => (src && g[src] ? spread(g, src) : {}), [g, src]);
   const hit = Object.keys(dist).length - (src ? 1 : 0);
   // each re-checked file, with the import it reaches the edited file through
@@ -60,27 +102,28 @@ function SpreadDemo() {
     .sort((x, y) => x[1] - y[1])
     .map(([f, k]) => ({ f, k, via: g[f].imports.find((i) => dist[i] === k - 1) as string }));
   return (
-    <div className={e.demo}>
+    <div className={e.demo} ref={root}>
       <div className={e.demoHead}>
         <span className={e.demoTitle}>모델 파일 하나를 고쳐 보세요</span>
-        <div className={e.seg} role="group" aria-label="분리 전후">
-          <button type="button" aria-pressed={!after} onClick={() => { setAfter(false); setSrc("member.ts"); }}>분리 전</button>
-          <button type="button" aria-pressed={after} onClick={() => { setAfter(true); setSrc("member.ts"); }}>common.ts 분리 후</button>
+        <div className={e.seg} role="group" aria-label="정리 단계">
+          {VIEWS.map((v, i) => (
+            <button key={v.label} type="button" aria-pressed={view === i} onClick={() => { setView(i); setSrc("member.ts"); setLive(true); }}>{v.label}</button>
+          ))}
         </div>
       </div>
-      <div className={d.files}>
-        {Object.entries(g).map(([f, n]) => {
+      <div className={d.files} key={view}>
+        {Object.entries(g).map(([f, n], idx) => {
           const dd = dist[f];
           return (
             <button
               key={f}
               type="button"
               className={d.file}
-              data-src={src === f || undefined}
-              data-err={(dd !== undefined && dd > 0) || undefined}
+              data-src={(live && src === f) || undefined}
+              data-err={(live && dd !== undefined && dd > 0) || undefined}
               data-model={n.owns.length > 0 || undefined}
-              style={{ ["--dl" as string]: `${(dd ?? 0) * 140}ms`, textAlign: "left", border: 0, cursor: "pointer" }}
-              onClick={() => setSrc(src === f ? null : f)}
+              style={{ ["--dl" as string]: `${(dd ?? 0) * 140}ms`, ["--i" as string]: idx, textAlign: "left", border: 0, cursor: "pointer" }}
+              onClick={() => { setSrc(live && src === f ? null : f); setLive(true); }}
             >
               {f}
               <small>
@@ -94,12 +137,12 @@ function SpreadDemo() {
         <span style={{ fontSize: 14 }}>
           {src ? <><b>{src}</b> 를 고치면 다시 확인해야 하는 모델 파일</> : "파일을 눌러 그 파일의 타입을 바꿨다고 해 볼게요"}
         </span>
-        <span className={d.count} data-bad={(src && hit > 1) || undefined} data-ok={(src && hit <= 1) || undefined}>
-          {src ? `${hit}개` : "–"}
+        <span className={d.count} data-bad={(live && src && hit > 1) || undefined} data-ok={(live && src && hit <= 1) || undefined}>
+          {live && src ? `${hit}개` : "–"}
         </span>
       </div>
       {src && (
-        <ol className={d.chain} aria-label="다시 확인해야 하는 파일과 경로">
+        <ol className={d.chain} key={`${live}${view}`} style={live ? undefined : { visibility: "hidden" }} aria-label="다시 확인해야 하는 파일과 경로">
           {chain.length === 0 && <li>이 파일을 import 하는 모델이 없어요.</li>}
           {chain.map((c) => (
             <li key={c.f} style={{ ["--dl" as string]: `${c.k * 140}ms` }}>
@@ -109,10 +152,10 @@ function SpreadDemo() {
           ))}
         </ol>
       )}
+      <p className={`${e.note} ${d.swapIn}`} key={`n${view}`}>{VIEWS[view].note}</p>
       <p className={e.note}>
-        실제 저장소의 import 관계 그대로예요 (분리 전은 커밋 19bc0c0 직전, 분리 후는 19bc0c0). 직접 또는 간접으로 import 하는 모델 파일을
-        셌어요. Weekday, ReservationState 같은 enum 때문에 생긴 순환 import 는 이 커밋 뒤에도 남아 있어서, programSchedule 처럼 여전히 넓게 번지는 파일도
-        있습니다. 화면까지 세면 범위는 더 넓어져요.
+        세 상태 모두 실제 저장소의 import 관계 그대로예요. 모델 파일 가운데 서로 import 하던 파일만 그렸고, 그 안에서 직접 또는 간접으로 import 하는
+        파일을 셌어요. memo.ts 처럼 요약만 가져다 쓰는 파일과 화면까지 세면 범위는 더 넓어져요.
       </p>
     </div>
   );
@@ -218,7 +261,7 @@ export const together: Episode = {
         { t: "import { franchiseSummarySchema, memberPassSummarySchema,", m: "add" },
         { t: "  trainerSummarySchema } from './common';", m: "add" },
       ],
-      cap: "예약 이력 하나가 세 모델에 기대던 것이, 공통 파일 하나로 줄었어요. 위 데모의 ‘분리 후’가 이 상태입니다.",
+      cap: "예약 이력 하나가 세 모델에 기대던 것이, 공통 파일 하나로 줄었어요. 위 데모의 ‘공통 파일로’가 이 상태입니다.",
     },
     { t: "act", n: 3, title: "공통 파일이 이틀 만에 85줄이 되고, 다시 순환했어요", log: "‘어디에 둘지 애매한 것’이 전부 common.ts 로 들어오기 시작했어요." },
     { t: "h2", c: "21줄, 31줄, 85줄" },
@@ -280,7 +323,7 @@ export const together: Episode = {
         { t: "// trainer.ts         trainerSummarySchema", m: "add" },
         { t: "// memberPass.ts      memberPassSummarySchema", m: "add" },
       ],
-      cap: "커밋 22c3223 (22개 파일, +240 −275). 지점 요약은 지점 파일이, 강사 요약은 강사 파일이 갖게 했어요.",
+      cap: "커밋 22c3223 (22개 파일, +240 −275). 지점 요약은 지점 파일이, 강사 요약은 강사 파일이 갖게 했어요. 위 데모의 ‘주인 파일로’가 이 상태입니다.",
     },
     {
       t: "p",
@@ -328,7 +371,7 @@ export const together: Episode = {
         </>
       ),
     },
-    { t: "p", c: "그 결과 다음 프로젝트인 Onemove 는 이 모델 구조를 그대로 가져가서 시작했어요. 다만 요일, 예약 상태처럼 여러 모델이 쓰는 enum 때문에 생긴 순환은 이때 다 풀지 못했어요. 위 데모의 programSchedule 이 여전히 넓게 번지는 이유예요." },
+    { t: "p", c: "그 결과 다음 프로젝트인 Onemove 는 이 모델 구조를 그대로 가져가서 시작했어요. 다만 요일, 예약 상태처럼 여러 모델이 쓰는 enum 때문에 생긴 순환은 이때 다 풀지 못했어요. 위 데모의 ‘주인 파일로’에서 program.ts 를 누르면 여전히 일곱 파일로 번지는 이유예요." },
     { t: "h2", c: "정리 뒤 두 달은 오픈과 QA 였어요" },
     { t: "p", c: "이 저장소 커밋 406개 중 359개가 제 것이에요. 모델 정리는 그중 사흘이었고, 커밋 대부분은 1월과 2월 오픈 준비와 QA 에 있어요." },
     {
@@ -389,6 +432,15 @@ export const together: Episode = {
         { t: "  <CollapsibleTrigger onClick={() => setOpen(!open)} …>", m: "add" },
       ],
       cap: "defaultOpen 은 처음 마운트될 때 한 번만 읽혀요. 새로고침 직후엔 현재 경로를 아직 몰라 active 가 false 였고, 나중에 true 가 돼도 메뉴는 접힌 채였어요. 열림 상태를 직접 들고 active 가 바뀔 때마다 맞추게 했습니다.",
+    },
+    { t: "h2", c: "번지는 범위는 줄지 않았고, 이유를 읽을 수 있게 됐어요" },
+    {
+      t: "p",
+      c: "모델 정리는 사흘이었어요. common.ts 를 만든 날에는 member.ts 를 고쳐도 다시 볼 파일이 없어졌어요. 그 전에는 일곱 개였어요. 이틀 뒤 그 common.ts 는 85줄이 되어 결제 모델과 예약 모델을 import 하고 있었고요. 파일을 지우고 요약마다 주인을 정한 뒤에도 franchise.ts 를 고치면 아홉 파일이 다 걸려요. 달라진 건 그 아홉 파일이 왜 걸리는지를 import 문에서 읽을 수 있다는 점이에요. ‘어디에 둘지 애매한 것’을 넣을 파일은 없어졌고, 어디에 둘지는 팀 규칙이 정해요.",
+    },
+    {
+      t: "p",
+      c: "다 풀지 못한 것도 있어요. 요일과 예약 상태 enum 때문에 생긴 순환은 남았고, 이 구조를 가져간 Onemove 에서 결제 모델 두 개가 서로 import 하는 같은 모양을 다시 만났어요. 그때는 enum 을 한쪽 파일로 옮겨 import 방향을 하나로 만들었어요. 그 이야기는 다음 편에 있어요.",
     },
     { t: "h3", c: "이 글의 근거" },
     {
