@@ -1,0 +1,46 @@
+/* FitDoc videoConvert demo. Colours come from the demo theme (.fs in demos.module.css).
+   Entrances are keyframes with fill "backwards", so the resting state is always the visible one. */
+.vc { --e: cubic-bezier(0.23, 1, 0.32, 1); padding: 26px 28px 24px; text-align: left; }
+.hint { margin: 0; max-width: 62ch; font-size: 15px; line-height: 1.6; color: var(--s-text); word-break: keep-all; }
+
+.pick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.pick button { min-height: 40px; padding: 0 14px; border: 1px solid var(--s-line); border-radius: 10px; background: none; color: var(--s-text); font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1; cursor: pointer; transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.16s var(--e); }
+.pick button[aria-pressed="true"] { border-color: var(--s-acc); background: var(--s-acc-soft); color: var(--s-acc); }
+.pick button:active { transform: scale(0.97); }
+.pick button:focus-visible { outline: 2px solid var(--s-acc); outline-offset: 2px; }
+
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 28px; align-items: start; margin-top: 18px; }
+.runs { min-width: 0; }
+.steps { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.steps:not([data-on]) { visibility: hidden; }
+.steps li { display: grid; gap: 4px; padding: 11px 14px 12px; border-radius: 12px; background: var(--s-code-bg); }
+.steps[data-on] li { animation: stepIn 0.45s var(--e) backwards; animation-delay: calc(var(--i) * 110ms); }
+.steps small { font-size: 12px; line-height: 1.4; color: var(--s-code-mute); }
+.steps code { font: 500 12.5px/1.65 var(--mono); font-variant-ligatures: none; color: var(--s-code-ink); white-space: pre-wrap; word-break: break-all; }
+.steps em { font: inherit; font-weight: 700; color: var(--s-code-ok); }
+.steps em[data-bad] { color: var(--s-code-bad); }
+@keyframes stepIn { from { opacity: 0; transform: translateY(6px); } }
+
+.player { display: grid; gap: 12px; justify-items: center; margin: 0; }
+.frame { display: grid; place-items: center; align-content: center; gap: 10px; width: 100%; max-width: 200px; aspect-ratio: 330 / 400; padding: 0 8px; border-radius: 6px; background: #F8F9FB; animation: frameIn 0.4s var(--e) backwards; }
+.frame[data-plays] { background: #000; }
+.frame small { font: 500 11px/1.4 var(--mono); color: #868e96; text-align: center; word-break: break-all; }
+.frame[data-plays] small { color: #adb5bd; }
+.video { display: grid; place-items: center; width: calc(100% + 16px); aspect-ratio: 16 / 9; background: #2b2d31; }
+.video i { width: 0; height: 0; border-style: solid; border-width: 11px 0 11px 19px; border-color: transparent transparent transparent #fff; }
+@keyframes frameIn { from { opacity: 0; transform: scale(0.97); } }
+.why { width: 100%; margin: 0; font-size: 14px; line-height: 1.55; color: var(--s-text); text-align: left; word-break: keep-all; }
+
+.credit { margin: 16px 0 0; font-size: 13px; line-height: 1.6; color: var(--s-mute); word-break: keep-all; }
+
+@media (max-width: 640px) {
+  .vc { padding: 18px 16px 18px; }
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  /* the result goes above the steps, so the change is seen without scrolling */
+  .player { order: -1; grid-template-columns: 96px minmax(0, 1fr); align-items: center; justify-items: stretch; gap: 14px; }
+  .frame { max-width: none; }
+  .frame small { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .steps[data-on] li, .frame { animation: none; }
+}

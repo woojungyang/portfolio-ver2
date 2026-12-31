@@ -1,0 +1,118 @@
+/* FitDoc editor demo. The demo frame takes the case's .fs colours (demos.module.css); the editor inside is an interface
+   fragment (data-ui) and keeps CKEditor 5's own look: grey toolbar, hairline borders, blue widget outline.
+   Entrances are keyframes with fill "backwards", so the resting state is always the visible one. */
+.ed { --e: cubic-bezier(0.23, 1, 0.32, 1); padding: 26px 28px 24px; text-align: left; }
+.hint { margin: 0; max-width: 62ch; font-size: 15px; line-height: 1.6; color: var(--s-text); word-break: keep-all; }
+
+.grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 20px; margin-top: 18px; }
+.pane { display: grid; grid-template-rows: auto 1fr; gap: 8px; min-width: 0; }
+.tag { display: flex; align-items: baseline; gap: 8px; margin: 0; font-size: 13px; color: var(--s-mute); }
+.tag b { font-size: 15px; font-weight: 700; color: var(--s-ink); }
+
+/* the editor */
+.editor { position: relative; display: grid; grid-template-rows: auto 1fr; min-width: 0; border: 1px solid #ccced1; border-radius: 4px; background: #fff; color: #333; }
+.bar { position: relative; display: flex; flex-wrap: wrap; gap: 2px; padding: 4px; border-bottom: 1px solid #ccced1; border-radius: 4px 4px 0 0; background: #fafafa; }
+.tool { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 9px; border-radius: 3px; color: #333; font-size: 13px; font-weight: 500; line-height: 1; cursor: pointer; transition: background-color 0.15s ease, transform 0.16s var(--e); }
+.tool svg { flex: none; width: 16px; height: 16px; }
+.split { display: inline-flex; }
+.split .tool:first-child { border-radius: 3px 0 0 3px; }
+.tool.arrow { padding: 0 5px; border-radius: 0 3px 3px 0; }
+.tool.arrow svg { width: 10px; height: 10px; }
+.tool[aria-pressed="true"], .tool[aria-expanded="true"] { background: #e6e6e6; }
+.tool:active { transform: scale(0.97); }
+.tool:focus-visible { outline: 2px solid hsl(208, 90%, 61%); outline-offset: -2px; }
+@media (hover: hover) and (pointer: fine) {
+  .tool:hover { background: #e6e6e6; }
+}
+
+/* the highlight dropdown and the media balloon float, so they are the only things here with a shadow */
+.menu { position: absolute; z-index: 3; top: 42px; display: grid; gap: 2px; min-width: 132px; padding: 4px; border: 1px solid #ccced1; border-radius: 4px; background: #fff; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14); transform-origin: top left; animation: popIn 0.18s var(--e) backwards; }
+.menu[data-at="mark"] { left: 4px; }
+.menu[data-at="media"] { left: 4px; right: 4px; max-width: 360px; gap: 8px; padding: 10px; }
+@keyframes popIn { from { opacity: 0; transform: scale(0.97) translateY(-4px); } }
+.item { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 10px; border-radius: 3px; color: #333; font-size: 13px; font-weight: 500; line-height: 1; cursor: pointer; }
+.item:disabled { color: #a0a0a0; cursor: default; }
+.item i { width: 18px; height: 14px; border-radius: 2px; }
+.item:focus-visible { outline: 2px solid hsl(208, 90%, 61%); outline-offset: -2px; }
+@media (hover: hover) and (pointer: fine) {
+  .item:hover { background: #f0f0f0; }
+}
+.menu small { font-size: 12px; color: #707070; }
+.url { display: block; min-width: 0; padding: 8px 10px; border: 1px solid #ccced1; border-radius: 3px; font: 500 12px/1.4 var(--mono); color: #333; word-break: break-all; }
+.ok { all: unset; box-sizing: border-box; justify-self: end; height: 30px; padding: 0 14px; border-radius: 3px; background: hsl(208, 90%, 48%); color: #fff; font-size: 13px; font-weight: 600; line-height: 30px; cursor: pointer; transition: transform 0.16s var(--e); }
+.ok:active { transform: scale(0.97); }
+.ok:focus-visible { outline: 2px solid hsl(208, 90%, 30%); outline-offset: 2px; }
+
+/* the editing area, with CKEditor 5's content styles (ckeditor5-highlight, -table, -image themes) */
+.area { height: 372px; overflow-y: auto; overscroll-behavior: contain; padding: 4px 16px 16px; font-size: 14px; line-height: 1.6; word-break: keep-all; }
+.area p { margin: 12px 0; }
+.area mark { color: inherit; }
+.area mark[data-c="yellow"] { background: hsl(60, 97%, 73%); }
+.area mark[data-c="green"] { background: hsl(120, 93%, 68%); }
+.area mark[data-c="pink"] { background: hsl(345, 96%, 73%); }
+.area mark[data-c="blue"] { background: hsl(201, 97%, 72%); }
+.sel { background: rgba(31, 133, 237, 0.24); border-radius: 1px; }
+
+.block { animation: blockIn 0.42s var(--e) backwards; }
+@keyframes blockIn { from { opacity: 0; transform: translateY(8px); } }
+/* a widget the writer just put in is selected, the way CKEditor marks it */
+.widget { position: relative; margin: 14px 0; outline: 3px solid transparent; transition: outline-color 0.3s ease; }
+.widget[data-sel] { outline-color: hsl(208, 90%, 61%); }
+
+.table { margin: 0; }
+.table table { width: 100%; border-collapse: collapse; border-spacing: 0; border: 1px double hsl(0, 0%, 70%); table-layout: fixed; }
+.table td { min-width: 2em; padding: 0.4em; border: 1px solid hsl(0, 0%, 75%); vertical-align: top; overflow-wrap: anywhere; }
+.grip { position: absolute; top: 0; bottom: 0; z-index: 2; width: 14px; margin-left: -7px; cursor: col-resize; touch-action: none; outline: none; }
+.grip::after { content: ""; position: absolute; top: 0; bottom: 0; left: 6px; width: 2px; background: hsl(208, 90%, 61%); opacity: 0; transition: opacity 0.15s ease; }
+.grip[data-active]::after, .grip:focus-visible::after { opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .grip:hover::after { opacity: 1; }
+}
+
+.image { margin: 0 auto; }
+.image img { display: block; max-width: 100%; min-width: 100%; height: auto; }
+
+.media { margin: 0; }
+.preview { position: relative; display: grid; place-items: center; align-content: center; gap: 10px; aspect-ratio: 16 / 9; background: #1d1d1f; }
+.preview i { width: 0; height: 0; border-style: solid; border-width: 12px 0 12px 21px; border-color: transparent transparent transparent #fff; }
+.preview small { font: 500 11px/1.3 var(--mono); color: #a1a1a6; }
+
+/* the saved HTML: laid over its box, so its length never sets the height of the row (the editor does) */
+.htmlBox { position: relative; min-height: 0; }
+.html { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0; padding: 14px 0; border-radius: 12px; background: var(--s-code-bg); color: var(--s-code-ink); font: 500 12.5px/1.7 var(--mono); font-variant-ligatures: none; }
+.html code { display: block; padding: 0 16px; font: inherit; white-space: pre-wrap; word-break: break-all; transition: background-color 1.2s ease; }
+.html code[data-new] { background: rgba(95, 212, 154, 0.14); animation: lineIn 0.4s var(--e) backwards; animation-delay: calc(var(--i, 0) * 45ms); }
+.html em { font: inherit; font-weight: 700; color: var(--s-code-ok); }
+@keyframes lineIn { from { opacity: 0; transform: translateX(-8px); } }
+
+/* what the HTML keeps, what it drops, and the app's rule for it */
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr); gap: 10px; margin: 16px 0 0; }
+.cell { display: grid; align-content: start; gap: 6px; min-width: 0; padding: 14px 16px; border-radius: 12px; background: var(--s-field); }
+.cell dt { font-size: 13px; color: var(--s-mute); }
+.cell dd { margin: 0; font-size: 14px; line-height: 1.55; color: var(--s-text); word-break: keep-all; }
+.cell dd code { font: 600 12.5px/1.6 var(--mono); color: var(--s-ink); overflow-wrap: anywhere; }
+.cell[data-app] { background: var(--s-code-bg); }
+.cell[data-app] dt { color: var(--s-code-mute); }
+.cell[data-app] pre { margin: 0; font: 500 12.5px/1.65 var(--mono); color: var(--s-code-ink); white-space: pre-wrap; word-break: break-all; }
+.cell[data-app] pre[data-bad] { color: var(--s-code-bad); }
+.cell[data-app] p { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: var(--s-code-mute); word-break: keep-all; }
+.swap { animation: swapIn 0.36s var(--e) backwards; animation-delay: calc(var(--i, 0) * 60ms); }
+@keyframes swapIn { from { opacity: 0; transform: translateY(6px); } }
+
+.credit { margin: 14px 0 0; font-size: 13px; line-height: 1.6; color: var(--s-mute); word-break: keep-all; }
+
+@media (max-width: 860px) {
+  .pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .cell[data-app] { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .ed { padding: 18px 16px 18px; }
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .area { height: 236px; padding: 2px 12px 12px; font-size: 13px; }
+  .htmlBox { height: 210px; }
+  .tool { padding: 0 8px; }
+  .pair { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .block, .menu, .html code[data-new], .swap { animation: none; }
+}
