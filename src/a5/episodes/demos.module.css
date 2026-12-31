@@ -7,7 +7,7 @@
 .hairLabel b { display: block; color: #191f28; font-size: 14px; }
 .hairLabel code { font: 500 11.5px/1.6 var(--mono); color: #6b7684; }
 .hairStage { height: 56px; display: grid; place-items: center; overflow: hidden; border-radius: 8px; background: #fff; }
-.hairZoom { width: 120px; height: 12px; transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1); }
+.hairZoom { width: 120px; height: 12px; transition: scale 0.7s cubic-bezier(0.77, 0, 0.175, 1); }
 .hairLine { width: 100%; height: 6px; }
 .hairMeasure { font: 600 12px/1.4 var(--mono); color: #3182f6; text-align: right; }
 
@@ -427,10 +427,10 @@
 .wRows dd span { color: #9097a6; font-variant-numeric: tabular-nums; }
 .wSub { margin: 4px 0 0; font-size: 12px; font-weight: 600; color: #5b6070; }
 .wEmpty { display: grid; place-items: center; min-height: 64px; border-radius: 8px; background: #f5f6f8; font-size: 13px; color: #5b6070; }
-.wTerm { padding: 0 2px; border: 0; border-radius: 4px; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline; text-decoration-color: #ff8a8a; text-decoration-thickness: 2px; text-underline-offset: 3px; cursor: pointer; transition: background-color .2s ease; }
+.wTerm { padding: 0 2px; border: 0; border-radius: 4px; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline; text-decoration-color: #ff8a8a; text-decoration-thickness: 2px; text-underline-offset: 3px; cursor: pointer; box-shadow: 0 0 0 0 transparent; transition: background-color .25s ease, box-shadow .3s cubic-bezier(0.23, 1, 0.32, 1); }
 .wTerm[data-after] { text-decoration-color: var(--k-mark); }
-.wTerm[data-on] { background: #fde7e7; }
-.wTerm[data-after][data-on] { background: var(--k-mark-soft); }
+.wTerm[data-on] { background: #fde7e7; box-shadow: 0 0 0 4px #fde7e7; }
+.wTerm[data-after][data-on] { background: var(--k-mark-soft); box-shadow: 0 0 0 4px var(--k-mark-soft); }
 /* admin demo v3: blocked field, the owner screen, and the way back */
 .pbStage { position: relative; display: grid; }
 .pbStage > * { grid-area: 1 / 1; }
@@ -572,7 +572,9 @@
 .fs .wExplain small { font-size: 12px; color: var(--s-mute); }
 .fs .wExplain b { font-size: 16px; color: var(--s-ink); word-break: keep-all; }
 .fs .wExplain p { margin: 0; font-size: 14px; line-height: 1.55; word-break: keep-all; }
-@media (max-width: 640px) { .fs .wExplain { grid-template-columns: 1fr; } .fs .wExplain > span { justify-self: center; transform: rotate(90deg); } }
+/* the panel keeps one height while the terms change, so the text below does not move during the autoplay */
+.fs .wExplain > div { min-height: 128px; }
+@media (max-width: 640px) { .fs .wExplain { grid-template-columns: 1fr; } .fs .wExplain > span { justify-self: center; transform: rotate(90deg); } .fs .wExplain > div { min-height: 172px; } }
 @media (prefers-reduced-motion: reduce) { .fs .wExplain { animation: none; } }
 
 .fs .mx { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 16px 0 0; }

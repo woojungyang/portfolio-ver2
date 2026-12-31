@@ -13,7 +13,7 @@
 // a64ff3c1b0 · 5818266e27 · 00e339effd (the proxy-booking blocker guidance, rebuilt in adminProxy.tsx),
 // ff9f2de4ec … d9a82f7301 + 136523a0c3 (UX review and the partial rollback).
 // The product/client name, hotel names, contract and reservation ids, hosts, API codes and people are left out. Demo room numbers are illustrative.
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Episode } from "./EpisodeCase";
 import d from "./demos.module.css";
 import { ProxyBookingDemo } from "./adminProxy";
@@ -141,8 +141,24 @@ function WordScreen({ after, pick, setPick }: { after: boolean; pick: number; se
 function WordsDemo() {
   const [pick, setPick] = useState(1);
   const w = TERMS[pick];
+  // autoplay: each term in turn, once, when the demo scrolls into view
+  const root = useRef<HTMLDivElement>(null);
+  const timers = useRef<number[]>([]);
+  const stop = () => { timers.current.forEach((t) => window.clearTimeout(t)); timers.current = []; };
+  useEffect(() => {
+    const el = root.current;
+    if (!el || typeof IntersectionObserver === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const io = new IntersectionObserver((es) => {
+      if (!es.some((x) => x.isIntersecting)) return;
+      io.disconnect();
+      TERMS.forEach((_, i) => timers.current.push(window.setTimeout(() => setPick(i), 700 + i * 2100)));
+    }, { threshold: 0.4 });
+    io.observe(el);
+    return () => { io.disconnect(); stop(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
-    <div className={d.fs}>
+    <div className={d.fs} ref={root} onPointerDownCapture={stop} onKeyDownCapture={stop}>
       <p className={d.pbHint}>같은 수분양자 상세 화면이에요. 말을 하나씩 눌러, 직원이 그 말을 읽으려면 무엇을 알아야 했는지와 바꾼 말이 무엇을 알려 주는지 비교해 보세요.</p>
       <div className={d.pbGrid}>
         <section>
@@ -233,7 +249,7 @@ export const admin: Episode = {
     { t: "h2", c: "개발자 말을 운영자 말로" },
     {
       t: "p",
-      c: "위자드를 바꾼 같은 날, 화면에 남아 있던 개발 말도 걷어 냈어요. 빌키, PG, 스냅샷, 원장, 서버, 503 같은 말이 운영자 화면에 그대로 나오고 있었어요. 같은 사람을 명의자, 당사자로 섞어 부르던 것도 수분양자 하나로 맞췄고요. 4개 언어 문구를 함께 고쳤고, 다른 메뉴로 안내하는 말은 그 메뉴의 실제 이름을 그대로 쓰게 했어요. 아래에서 바꾸기 전 말을 눌러 보세요.",
+      c: "위자드를 바꾼 같은 날, 화면에 남아 있던 개발 말도 걷어 냈어요. 빌키, PG, 스냅샷, 원장, 서버, 503 같은 말이 운영자 화면에 그대로 나오고 있었어요. 같은 사람을 명의자, 당사자로 섞어 부르던 것도 수분양자 하나로 맞췄고요. 4개 언어 문구를 함께 고쳤고, 다른 메뉴로 안내하는 말은 그 메뉴의 실제 이름을 그대로 쓰게 했어요.",
     },
     { t: "demo", wide: true, el: <WordsDemo /> },
     { t: "h2", c: "검증 목록은 번호 그대로, 다음 날엔 같은 틀로" },

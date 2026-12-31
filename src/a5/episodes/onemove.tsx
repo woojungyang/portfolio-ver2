@@ -42,8 +42,24 @@ function HairlineDemo() {
       mq.removeEventListener?.("change", read);
     };
   }, []);
+  // autoplay: at 1x the four lines look alike, so the zoom runs once by itself to show where they differ
+  const rows = useRef<HTMLDivElement>(null);
+  const timers = useRef<number[]>([]);
+  const stop = () => { timers.current.forEach((t) => window.clearTimeout(t)); timers.current = []; };
+  useEffect(() => {
+    const el = rows.current;
+    if (!el || typeof IntersectionObserver === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const io = new IntersectionObserver((es) => {
+      if (!es.some((x) => x.isIntersecting)) return;
+      io.disconnect();
+      timers.current.push(window.setTimeout(() => setZoom(4), 900), window.setTimeout(() => setZoom(8), 2500));
+    }, { threshold: 0.6 });
+    io.observe(el);
+    return () => { io.disconnect(); stop(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
-    <div className={e.demoLight}>
+    <div className={e.demoLight} onPointerDownCapture={stop} onKeyDownCapture={stop}>
       <div className={e.demoHead}>
         <span className={e.demoTitle}>지금 이 화면에서 그려지는 선, 기기 픽셀 비율 {dpr}</span>
         <div className={e.seg} role="group" aria-label="확대">
@@ -69,7 +85,7 @@ function HairlineDemo() {
           ))}
         </div>
       </div>
-      <div className={d.hairRows}>
+      <div className={d.hairRows} ref={rows}>
         {WAYS.map((w, i) => (
           <div key={w.key} className={d.hairRow}>
             <div className={d.hairLabel}>
@@ -77,7 +93,7 @@ function HairlineDemo() {
               <code>{w.code}</code>
             </div>
             <div className={d.hairStage}>
-              <div className={d.hairZoom} style={{ transform: `scale(${zoom})` }}>
+              <div className={d.hairZoom} style={{ scale: String(zoom) }}>
                 <div ref={(el) => { refs.current[i] = el; }} className={`${d.hairLine} ${w.pseudo ? d.hairScale : ""}`} style={w.style} />
               </div>
             </div>
