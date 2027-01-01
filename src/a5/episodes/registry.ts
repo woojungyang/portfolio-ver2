@@ -41,7 +41,7 @@ export const EPISODES: EpisodeMeta[] = [
   },
   {
     slug: "eventplus", name: "EventPlus", company: "허그소프트", period: "2023.12.13 – 2024.02.22",
-    line: "resetQueries 32곳이 찾은 캐시는 0개였다",
+    line: "두 벌이던 행사 블록을 합쳐 상세 화면 18개가 같이 쓴다",
     theme: { bg: "#06281f", ink: "#ffffff", sub: "#9cc5b6", accent: "#3ddc97", onAccent: "#06281f" },
   },
   {
@@ -56,7 +56,7 @@ export const EPISODES: EpisodeMeta[] = [
   },
   {
     slug: "biza", name: "BIZA SWAP", company: "허그소프트", period: "2022.04.07 – 2022.06.29",
-    line: "문자열 ‘100’ 은 ‘20’ 보다 작다",
+    line: "토큰이 두 배가 되어도 화면 파일은 늘지 않았다",
     theme: { bg: "#0b0d12", ink: "#ffffff", sub: "#8d96a5", accent: "#f5c400", onAccent: "#0b0d12" },
   },
 ];

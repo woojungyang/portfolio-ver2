@@ -1,0 +1,112 @@
+/* EventPlus demos: the stage board (EventplusBoard) and the settlement block seen by two roles (EventplusSettlement).
+   Frame colours come from [data-ep="eventplus"] .demo in episode.module.css. Motion is transform and opacity only. */
+
+/* ---------- stage board ---------- */
+/* both roles' stage rows sit in one cell, so switching roles never changes the height */
+.stages { display: grid; margin-bottom: 14px; }
+.stages > div { grid-area: 1 / 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-content: start; gap: 6px; transition: opacity 0.22s cubic-bezier(0.23, 1, 0.32, 1); }
+.stages > div[aria-hidden="true"] { opacity: 0; pointer-events: none; }
+.stage {
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; min-width: 0; height: 52px; padding: 0 12px;
+  border: 0; border-radius: 10px; background: var(--d-soft); color: var(--d-text); font-family: inherit; text-align: left; cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.stage b { font-size: 13px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.stage small { font: 500 11px/1 var(--mono); color: var(--d-mute); }
+.stage[aria-pressed="true"] { background: var(--d-seg-on); color: var(--d-seg-ink); }
+.stage[aria-pressed="true"] small { color: var(--d-seg-ink); opacity: 0.7; }
+.stage:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) { .stage:not([aria-pressed="true"]):hover { background: var(--d-panel-on); } }
+
+.where { display: grid; gap: 4px; padding: 12px 14px; border-radius: 10px; background: var(--d-panel2); font: 500 12.5px/1.5 var(--mono); }
+.where code { font-family: var(--mono); font-size: inherit; color: var(--d-mute); overflow-wrap: anywhere; }
+.where code.state { color: var(--d-strong); }
+/* the page gives every span its sans face; the spans Held lays out inside a code line keep the mono one */
+.where span, .run span { font-family: var(--mono); }
+
+.groups { display: grid; gap: 14px; margin-top: 16px; }
+.total { margin: 0; font-size: 14px; font-weight: 700; color: var(--d-strong); }
+.group { transition: opacity 0.3s cubic-bezier(0.23, 1, 0.32, 1); }
+.group[data-off] { opacity: 0.5; }
+.group > p { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 8px; font-size: 12.5px; color: var(--d-mute); }
+.group > p span:last-child { font-family: var(--mono); font-size: 12px; white-space: nowrap; }
+.tiles { display: flex; flex-wrap: wrap; gap: 6px; }
+/* a tile lights up with an overlay that fades in, so only opacity and transform move */
+.tile {
+  position: relative; isolation: isolate; padding: 7px 10px; border-radius: 8px; background: var(--d-soft); color: var(--d-text);
+  font-size: 12.5px; line-height: 1.3; opacity: 0.4; transform: scale(0.97);
+  transition: opacity 0.32s cubic-bezier(0.23, 1, 0.32, 1), transform 0.32s cubic-bezier(0.23, 1, 0.32, 1);
+  transition-delay: calc(var(--i, 0) * 10ms);
+}
+.tile::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--d-acc); opacity: 0; transition: opacity 0.32s cubic-bezier(0.23, 1, 0.32, 1); transition-delay: inherit; }
+.tile[data-on] { opacity: 1; transform: none; color: var(--d-on-btn); font-weight: 600; }
+.tile[data-on]::before { opacity: 1; }
+
+/* ---------- settlement block ---------- */
+.headTools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.headTools > button { height: 38px; font-size: 13px; }
+.card { position: relative; overflow: hidden; padding: 20px; border-radius: 12px; background: var(--d-panel2); }
+.cardHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.cardHead b { font-size: 15px; color: var(--d-strong); }
+/* the status keeps the width of its longest label; only the shown label carries the tag */
+.status { font-size: 12px; font-weight: 600; line-height: 1.2; }
+.status > span > span { padding: 5px 8px; }
+.statusTag { justify-self: end; border-radius: 6px; background: rgba(255, 138, 120, 0.16); color: #ffb4a8; }
+.status[data-k="request"] .statusTag, .status[data-k="done"] .statusTag { background: var(--d-acc-soft); color: var(--d-acc); }
+.rows { display: grid; gap: 10px; margin: 0; }
+.rows > div { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: baseline; }
+.rows dt { font-size: 13px; color: var(--d-mute); }
+.rows dd { margin: 0; min-height: 20px; font-size: 14px; color: var(--d-text); font-variant-numeric: tabular-nums; }
+.file { display: inline-block; font-family: var(--mono); font-size: 13px; color: var(--d-strong); opacity: 0; transform: translateY(4px); transition: opacity 0.28s cubic-bezier(0.23, 1, 0.32, 1), transform 0.28s cubic-bezier(0.23, 1, 0.32, 1); }
+.file[data-on] { opacity: 1; transform: none; }
+/* both roles' button rows share one cell: the block keeps its height whoever is looking */
+.acts { display: grid; margin-top: 16px; }
+.acts > div { grid-area: 1 / 1; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; transition: opacity 0.22s cubic-bezier(0.23, 1, 0.32, 1); }
+.acts > div[aria-hidden="true"] { opacity: 0; pointer-events: none; }
+.btn {
+  height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: var(--d-soft); color: var(--d-ink);
+  font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.btn[data-main] { background: var(--d-btn); color: var(--d-on-btn); }
+.btn:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) { .btn:not([data-main]):hover { background: var(--d-panel-on); } }
+
+.ask { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; padding: 16px; background: rgba(4, 26, 20, 0.78); animation: fadeIn 0.2s cubic-bezier(0.23, 1, 0.32, 1) both; }
+.askBox { width: min(100%, 320px); padding: 20px; border-radius: 12px; background: var(--d-panel-on); animation: popIn 0.24s cubic-bezier(0.23, 1, 0.32, 1) both; }
+.askBox p { margin: 0 0 18px; font-size: 14px; font-weight: 600; line-height: 1.5; color: var(--d-strong); word-break: keep-all; }
+.askBox div { display: flex; justify-content: flex-end; gap: 8px; }
+.toast {
+  position: absolute; left: 50%; bottom: 14px; z-index: 3; margin: 0; padding: 10px 14px; border-radius: 10px; background: #e6f4ee; color: #06281f;
+  font-size: 13px; font-weight: 600; white-space: nowrap; pointer-events: none; transform: translateX(-50%);
+  animation: toast 1.9s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+.run { margin: 14px 0 0; font: 500 12.5px/1.5 var(--mono); color: var(--d-text); overflow-wrap: anywhere; }
+
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes popIn { from { opacity: 0; transform: scale(0.96); } }
+@keyframes toast {
+  0% { opacity: 0; transform: translate(-50%, 8px); }
+  14% { opacity: 1; transform: translate(-50%, 0); }
+  86% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, 0); }
+}
+
+@media (max-width: 560px) {
+  .stages > div { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .stage { height: 48px; padding: 0 8px; }
+  .stage b { font-size: 12px; }
+  .where { font-size: 11.5px; padding: 10px 12px; }
+  .tile { font-size: 12px; padding: 6px 8px; }
+  .card { padding: 16px; }
+  .rows > div { grid-template-columns: 72px minmax(0, 1fr); }
+  .acts > div { gap: 6px; }
+  .btn { height: 34px; padding: 0 11px; font-size: 12.5px; }
+  .toast { white-space: normal; width: max-content; max-width: calc(100% - 32px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stages > div, .stage, .group, .tile, .tile::before, .file, .acts > div, .btn { transition: none; }
+  .ask, .askBox { animation: none; }
+  .toast { animation: none; }
+}

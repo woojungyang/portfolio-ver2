@@ -147,21 +147,26 @@
 .dot[data-show] { opacity: 1; }
 .bubCap { margin: 12px 0 0; font-size: 12.5px; color: #5c5c57; }
 
-/* ---------- eventplus: 32 calls light up; what they found stays 0 ---------- */
+/* ---------- eventplus: two block folders, the 11 pairs that differ, then one folder of 27 files ---------- */
 .tally { max-width: 440px; padding: 18px; border-radius: 16px; background: rgba(0, 0, 0, 0.28); color: #e6f4ee; }
-.tallyNums { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-.tallyNums p { display: grid; gap: 2px; margin: 0; padding: 10px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.06); }
-.tallyNums span { font-size: 12px; color: var(--t-sub); }
+.tallyNums { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.tallyNums p { display: grid; align-content: start; gap: 2px; margin: 0; padding: 10px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.06); }
+.tallyNums span { font-size: 12px; line-height: 1.4; color: var(--t-sub); word-break: keep-all; }
 .tallyNums b { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.tallyNums p[data-zero] b { color: #ff7b72; }
-.tallyRow { display: grid; grid-template-columns: 92px minmax(0, 1fr) 22px; align-items: center; gap: 10px; padding: 5px 0; }
-.tallyRow code { font-family: var(--m); font-size: 12px; color: #bfe6d6; }
-.tallyRow > span { display: flex; flex-wrap: wrap; gap: 3px; }
+.tallyNums b span { font-size: inherit; color: inherit; }
+/* a folder: its path and file count on one line, one square per file under them */
+.tallyRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; padding: 8px 0; transition: opacity 0.35s var(--e); }
+.tallyRow[data-off] { opacity: 0.32; }
+.tallyRow code { font-family: var(--m); font-size: 12px; color: #bfe6d6; overflow-wrap: anywhere; }
+.tallyRow[data-new] code { color: var(--t-ink); }
+.tallyRow > span { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 3px; }
 .tallyRow i { width: 9px; height: 9px; border-radius: 2px; background: rgba(255, 255, 255, 0.12); }
-.tallyRow i::before { content: ""; display: block; width: 100%; height: 100%; border-radius: 2px; background: var(--t-accent); opacity: 0; transform: scale(0.5); transition: opacity 0.2s ease, transform 0.3s var(--e); }
+.tallyRow i::before { content: ""; display: block; width: 100%; height: 100%; border-radius: 2px; background: var(--t-accent); opacity: 0; transform: scale(0.5); transition: opacity 0.2s ease, transform 0.3s var(--e); transition-delay: calc(var(--j, 0) * 18ms); }
 .tallyRow i[data-on]::before { opacity: 1; transform: none; }
+.tallyRow i[data-bad]::before { background: #ff7b72; }
 .tallyRow small { font-family: var(--m); font-size: 11.5px; text-align: right; color: var(--t-sub); }
-.tallyCap { margin: 10px 0 0; font-size: 12.5px; color: var(--t-sub); }
+.tallyCap { display: grid; margin: 8px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--t-sub); }
+.tallyCap > span { display: grid; }
 
 /* ---------- sasurea ---------- */
 .paths { display: grid; gap: 8px; max-width: 460px; margin-left: auto; }
@@ -187,19 +192,22 @@
 .selCount b > span { justify-self: end; }
 .selCount[data-zero] b { color: #d4380d; }
 
-/* ---------- biza ---------- */
+/* ---------- biza: one [token] file, the token name in the address changing under it ---------- */
 .num { max-width: 480px; margin-left: auto; }
 .num p { font-size: 13px; color: var(--t-sub); }
 .num b { display: block; margin: 4px 0 14px; font: 600 clamp(20px, 2.6vw, 32px)/1.2 var(--m); letter-spacing: -0.02em; color: var(--t-ink); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-.num b mark { padding: 0 0.04em; border-radius: 4px; background: transparent; color: inherit; font-family: inherit; }
-.num b mark[data-on] { background: var(--t-accent); color: var(--t-on); }
+.num b mark { padding: 0 0.12em; border-radius: 6px; background: rgba(255, 255, 255, 0.1); color: inherit; font-family: inherit; }
+.num b .swap { vertical-align: bottom; }
+.num b .swap > mark { justify-self: start; }
+.num .numFile { font-size: clamp(15px, 1.7vw, 22px); }
 .numRow { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; padding: 12px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); font: 500 12.5px/1.4 var(--m); color: var(--t-sub); opacity: 0.35; transform: translateY(6px); transition: opacity 0.4s var(--e), transform 0.4s var(--e); }
 .numRow span, .numRow strong { font-family: inherit; }
-.numRow span { min-width: 0; overflow-wrap: break-word; }
+.numRow { flex-wrap: wrap; row-gap: 4px; }
+.numRow span { white-space: nowrap; }
+.numRow .numKo { font-family: var(--sans, "Pretendard Variable", Pretendard, -apple-system, system-ui, sans-serif); letter-spacing: 0; }
 .numRow strong { flex: none; }
 .numRow[data-on] { opacity: 1; transform: none; }
-.numRow strong { color: var(--t-accent); }
-.numRow:first-of-type strong { color: #ff6b6b; }
+.numRow strong { color: var(--t-ink); }
 
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
 
@@ -224,7 +232,6 @@
   .layers > div[data-d="1"] { margin-left: 10px; }
   .layers > div[data-d="2"] { margin-left: 20px; }
   .dot { right: 12px; }
-  .tallyRow { grid-template-columns: 86px minmax(0, 1fr) 18px; gap: 8px; }
   .tallyRow code { font-size: 11px; }
   .selRule { flex-wrap: wrap; }
   .selRule code, .dom li { font-size: 11px; }

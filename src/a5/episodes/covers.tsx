@@ -1,8 +1,8 @@
 // Cover pictures for the case list (/case). Each one is a small scene from the case's own facts, drawn in code, and a
 // different scene of the same story from the case's hero: the two commands on a real app, the notice bar that points at the
 // screen to go to, a day of rejected references, the file that made each address's head, the import pairs around common.ts,
-// page 1's members picked from page 2, the click that reaches the card before the slider, 32 resetQueries finding nothing,
-// the same route in four repositories, a selector with a space that matches nothing, the string '100' before '20'.
+// page 1's members picked from page 2, the click that reaches the card before the slider, two block folders becoming one,
+// the same route in four repositories, a selector with a space that matches nothing, one [token] file taking each token's name.
 // The newer covers run only while they are on screen (useRun). Reduced motion shows the final frame.
 import { useEffect, useRef, useState } from "react";
 import k from "./covers.module.css";
@@ -342,27 +342,45 @@ function Wooteek() {
   );
 }
 
-/* eventplus: the resetQueries calls in the customer app's src, all of them the author's lines by blame:
-   'event' 22, 'events' 8, 'reference' 1, 'references' 1. Run against react-query 3.39.3, each finds no query:
-   the filter compares from slot 0 of the key, and slot 0 is always the URL */
-const RESETS: [string, number, number][] = [["'event'", 22, 0], ["'events'", 8, 22], ["'reference'", 1, 30], ["'references'", 1, 31]];
+/* eventplus: the event detail blocks in the customer app (eventplus.tsx). Just before 698c9e6f components/admin/events
+   held 25 files and components/company/events 18, with 16 same-name pairs of which 11 differed; at the author's last
+   commit 4db51050 one folder, components/events/event, holds 27 files and the 18 stage detail pages import it */
+const EP_ROWS: [string, number][] = [["components/admin/events", 25], ["components/company/events", 18]];
+const EP_CAP = ["관리자 앱은 파트너사 앱의 블록을 복사해서 시작했어요", "이름이 같은 16쌍 가운데 11쌍은 내용이 달랐어요", "역할 차이는 블록 안의 isAdmin 으로 나눠요"];
 function EventPlus() {
-  const [i, ref] = useRun(110, 56);
-  const n = Math.min(i + 1, 32);
+  const [i, ref] = useRun(1300, 7);
+  const bad = i >= 1 && i < 3;
+  const one = i >= 3;
+  const cap = one ? 2 : bad ? 1 : 0;
   return (
     <div ref={ref} className={k.tally}>
       <div className={k.tallyNums}>
-        <p><span>resetQueries 호출</span><b>{n}곳</b></p>
-        <p data-zero=""><span>찾은 query</span><b>0개</b></p>
+        <p>
+          <span>블록 폴더</span>
+          <b className={k.swap}><span data-on={!one || undefined}>2개</span><span data-on={one || undefined}>1개</span></b>
+        </p>
+        <p>
+          <span>공용 폴더를 쓰는 상세{" "}화면</span>
+          <b className={k.swap}><span data-on={!one || undefined}>0개</span><span data-on={one || undefined}>18개</span></b>
+        </p>
       </div>
-      {RESETS.map(([name, count, from]) => (
-        <div key={name} className={k.tallyRow}>
-          <code>{name}</code>
-          <span>{Array.from({ length: count }, (_, j) => <i key={j} data-on={from + j < n || undefined} />)}</span>
+      {EP_ROWS.map(([path, count]) => (
+        <div key={path} className={k.tallyRow} data-off={one || undefined}>
+          <code>{path}</code>
           <small>{count}</small>
+          <span>{Array.from({ length: count }, (_, j) => <i key={j} data-on={!one || undefined} data-bad={(bad && j < 11) || undefined} />)}</span>
         </div>
       ))}
-      <p className={k.tallyCap}>key 의 0번 칸은 언제나 URL 이었어요</p>
+      <div className={k.tallyRow} data-new="" data-off={!one || undefined}>
+        <code>components/events/event</code>
+        <small>27</small>
+        <span>{Array.from({ length: 27 }, (_, j) => <i key={j} data-on={one || undefined} style={{ ["--j" as string]: j }} />)}</span>
+      </div>
+      <p className={k.tallyCap}>
+        <span className={k.swap}>
+          {EP_CAP.map((t, j) => <span key={t} data-on={cap === j || undefined}>{t}</span>)}
+        </span>
+      </p>
     </div>
   );
 }
@@ -424,23 +442,31 @@ function FitDoc() {
   );
 }
 
-/* biza: the withdraw check compared two strings. '1' comes before '2', so 100 passed a balance of 20 */
+/* biza: one file, pages/token/[token]/index.js, draws every token; the name in the address changes and router.query.token
+   with it, through the tokens in the order they came (three at the merge, BizAutoPolygon in 46ab292, BIZAMHK in 6cea41f) */
+const BZ_TOKENS = ["BizAuto", "polygon", "Observer", "BizAutoPolygon", "BIZAMHK"];
 function Biza() {
-  const step = useTick(1500, 3);
-  const lit = (v: string) => <>{v[0]}<mark data-on={step >= 1 || undefined}>{v[1]}</mark>{v.slice(2)}</>;
+  const [i, ref] = useRun(1500, BZ_TOKENS.length);
   return (
-    <div className={k.num}>
-      <p>보낼 수량</p>
-      <b>{lit("'100'")}</b>
-      <p>잔액</p>
-      <b>{lit("'20.0000'")}</b>
-      <div className={k.numRow} data-on={step >= 1 || undefined}>
-        <span>amount &gt; balance</span>
-        <strong>false</strong>
+    <div ref={ref} className={k.num}>
+      <p>주소</p>
+      <b>
+        /token/
+        <span className={k.swap}>
+          {BZ_TOKENS.map((t, j) => <mark key={t} data-on={i === j || undefined}>{t}</mark>)}
+        </span>
+      </b>
+      <p>화면을 그리는 파일</p>
+      <b className={k.numFile}>pages/token/<mark data-on="">[token]</mark>/index.js</b>
+      <div className={k.numRow} data-on="">
+        <span>router.query.token</span>
+        <strong className={k.swap}>
+          {BZ_TOKENS.map((t, j) => <span key={t} data-on={i === j || undefined}>&apos;{t}&apos;</span>)}
+        </strong>
       </div>
-      <div className={k.numRow} data-on={step >= 2 || undefined}>
-        <span>new Decimal(amount)<wbr />.comparedTo(balance) &gt; 0</span>
-        <strong>true</strong>
+      <div className={k.numRow} data-on={i >= 3 || undefined}>
+        <span className={k.numKo}>새 화면 파일</span>
+        <strong>0개</strong>
       </div>
     </div>
   );

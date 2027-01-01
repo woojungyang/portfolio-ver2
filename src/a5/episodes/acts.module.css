@@ -162,24 +162,19 @@ main > .act + h2[class] { margin-top: 40px !important; }
 .act[data-arm]:not([data-play]) .dragList::after, .act[data-arm]:not([data-play]) .dragTrack i::before, .act[data-arm]:not([data-play]) .dragTrack i::after { opacity: 0; }
 .act[data-kind="wooteek"] .title { font-size: clamp(27px, 3.6vw, 42px); color: #1c1c1c; }
 
-/* ---------- eventplus: a query and its cache status; the status rolls through its states ---------- */
-.act[data-kind="eventplus"] { --td: 0.45s; }
-.query { --sa: 0.9s; --sd: 2.6s; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 26px; padding: 13px 16px; border-radius: 10px; background: #06281f; font: 500 13px/1.5 var(--mono); }
-.query code { color: #bfe6d6; }
-.st { display: inline-flex; }
-.query span[data-s] { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; color: #fff; }
-.query span[data-s] i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-.query span[data-s="stale"] { color: #f5b83d; }
-.query span[data-s="fetching"] { color: #6fb3ff; }
-.query span[data-s="fetching"] i { animation: actPulse 0.9s ease-in-out infinite; }
-.query span[data-s="fresh"] { color: #3ddc97; }
-.query span[data-s="miss"] { color: #ff7b72; }
-@keyframes actPulse { 50% { opacity: 0.25; } }
-.act[data-arm] .query code, .act[data-arm] .st { transition: opacity 0.4s ease 0.1s, transform 0.6s var(--out) 0.1s; }
-.act[data-arm] .st { transition-delay: 0.3s; }
-.act[data-arm]:not([data-play]) .query code, .act[data-arm]:not([data-play]) .st { opacity: 0; transform: translateY(6px); }
-.act[data-play] .st[data-miss] { animation: actMiss 0.5s var(--move) 1.2s 1; }
-@keyframes actMiss { 25% { transform: translateX(-5px); } 55% { transform: translateX(4px); } 80% { transform: translateX(-2px); } }
+/* ---------- eventplus: the folder paths the chapter turns on; in the last one they are struck through ---------- */
+.act[data-kind="eventplus"] { --td: 0.5s; }
+.folder { display: grid; gap: 6px; margin-bottom: 26px; padding: 14px 16px; border-radius: 10px; background: #06281f; }
+.folder p { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; margin: 0; }
+.folder code { position: relative; min-width: 0; font: 500 13px/1.5 var(--mono); color: #bfe6d6; overflow-wrap: anywhere; }
+.folder small { flex: none; font: 500 12px/1.5 var(--mono); color: #7fa898; }
+.folder em { margin-top: 4px; font-style: normal; font-size: 13.5px; font-weight: 600; line-height: 1.4; color: #9cc5b6; }
+.folder[data-gone] code::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; background: #ff7b72; transform-origin: left; }
+.act[data-arm] .folder p { transition: opacity 0.4s ease calc(var(--i) * 120ms + 0.1s), transform 0.6s var(--out) calc(var(--i) * 120ms + 0.1s); }
+.act[data-arm] .folder em { transition: opacity 0.4s ease 0.55s, transform 0.6s var(--out) 0.55s; }
+.act[data-arm] .folder[data-gone] code::after { transition: transform 0.6s var(--move) calc(var(--i, 0) * 120ms + 0.75s); }
+.act[data-arm]:not([data-play]) .folder p, .act[data-arm]:not([data-play]) .folder em { opacity: 0; transform: translateY(6px); }
+.act[data-arm]:not([data-play]) .folder[data-gone] code::after { transform: scaleX(0); }
 
 /* ---------- sasurea: a heading in the convention document; the mark, the heading, then the quote ---------- */
 .act[data-kind="sasurea"] { --td: 0.3s; }
@@ -216,7 +211,7 @@ main > .act + h2[class] { margin-top: 40px !important; }
 @keyframes actRawSheet { 0%, 100% { border-radius: 0; } }
 @keyframes actStyled { from { opacity: 0; transform: translateY(10px); } }
 
-/* ---------- biza: an amount with 18 decimals; the digits drop into place one after another ---------- */
+/* ---------- biza: a path or value in large type; the characters after it drop into place one after another ---------- */
 .act[data-kind="biza"] { --td: 0.55s; }
 .amount { display: flex; align-items: baseline; margin-bottom: 26px; font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .amount b { font-size: clamp(44px, 7.4vw, 76px); font-weight: 700; line-height: 0.95; letter-spacing: -0.04em; }
@@ -225,7 +220,7 @@ main > .act + h2[class] { margin-top: 40px !important; }
 .amount em { margin-left: auto; padding: 8px 12px; border-radius: 8px; font-style: normal; font-family: var(--sans, inherit); font-size: 14px; font-weight: 700; line-height: 1; white-space: nowrap; }
 [data-ep="biza"] main > .act .amount b { color: #f5c400 !important; }
 [data-ep="biza"] main > .act .amount span { color: #4b5364 !important; }
-[data-ep="biza"] main > .act .amount em { background: #f5c400; color: #0b0d12 !important; }
+[data-ep="biza"] main > .act .amount em { padding-right: 0; background: none; color: #8d96a5 !important; }
 [data-ep="biza"] main > .act .title, [data-ep="biza"] main > .act .title span { color: #fff !important; }
 [data-ep="biza"] main > .act .log { color: #9aa3b2 !important; }
 .act[data-arm] .amount b { transition: opacity 0.4s ease 0.05s, transform 0.8s var(--out) 0.05s; }
@@ -256,5 +251,5 @@ main > .act + h2[class] { margin-top: 40px !important; }
   .html { padding: 22px 20px 26px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .query span[data-s="fetching"] i { animation: none; }
+  .folder p, .folder em, .folder code::after { transition: none; }
 }

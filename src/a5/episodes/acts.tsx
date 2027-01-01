@@ -9,11 +9,11 @@
 // onemove: the header checkbox beside the value the chapter turns on (page 2 picked, the four page.tsx commits of 02-24,
 //   the [isPageSelected] dependency, then [isPageSelected, members])
 // wooteek: the product slider dragged and let go on one card; the code that decides about the click (card, .slick-list, card's own 10px check)
-// eventplus: a query key with its cache status (the sidebar stays stale → the refetched detail → resetQueries('event') finds 0
-//   → ['headerNotifications'] refetched)
+// eventplus: the block folder or line the chapter turns on (two folders → the shared folder → the isAdmin stage line
+//   → the old folders struck through)
 // sasurea: a markdown heading in the convention document, the log as its quote
 // fitdoc: raw HTML that gets its styles a moment after it scrolls in
-// biza: the value the chapter turns on ('1' < '2', 18 decimals, '1e3' through the unescaped dot, 3 * 0.1 in Number),
+// biza: the path or value the chapter turns on (wallet/bizauto/, [token]=BizAuto, else → OBSR, +22 lines for BIZAMHK),
 //   its characters drop in one after another
 // Motion is armed on mount (data-arm) and played once the opener is well inside the viewport (data-play).
 // Under reduced motion neither is set, so every opener rests in its final state.
@@ -245,24 +245,28 @@ function Drag({ n, title, log }: P) {
   );
 }
 
-/* eventplus: a query key and its cache status, in the story's own order (keys as eventplus.tsx quotes them).
-   1 the sidebar's key, built from the URL, stays stale after the assignment; 2 the detail's key is refetched;
-   3 resetQueries('event') compares from slot 0, which is always the URL, and finds nothing; 4 the badge key with the name in
-   slot 0, refetched when the alarm list loads. */
-const QUERY: Record<N, [string, string[]]> = {
-  1: ["['/api/v1/admin/events', { params }]", ["stale"]],
-  2: ["[url, config, 'event']", ["stale", "fetching", "fresh"]],
-  3: ["resetQueries('event')", ["0개 찾음"]],
-  4: ["['headerNotifications']", ["stale", "fetching", "fresh"]],
+/* eventplus: the folder or line each chapter turns on (eventplus.tsx). 1 the two block folders just before 698c9e6f, 25 and
+   18 files with 16 same-name pairs; 2 the shared folder the 25 admin files were copied into; 3 the line in
+   EventEstimateConsultation that reads one stage by role (매칭 완료 is 50 for the admin, 6 for the partner); 4 the two old
+   folders deleted in 0cc029a0 and e00645cb, struck through as they go. */
+const FOLDER: Record<N, [[string, string][], string]> = {
+  1: [[["components/admin/events", "25개"], ["components/company/events", "18개"]], "이름이 같은 파일 16쌍"],
+  2: [[["components/events/event", "25개"]], "상세 화면 18개가 가져다 씀"],
+  3: [[["isAdmin ? EventState.CompletedMatching : CompanyEventStates.Matching", ""]], "같은 매칭 완료가 50과 6"],
+  4: [[["components/admin/events", "-2,423줄"], ["components/company/events", "-2,148줄"]], "옛 폴더 삭제"],
 };
-function Query({ n, title, log }: P) {
-  const [key, states] = QUERY[n];
-  const seq = states.map((s, i) => <span key={i} data-s={n === 3 ? "miss" : s}><i />{s}</span>);
+function Folder({ n, title, log }: P) {
+  const [rows, tag] = FOLDER[n];
   return (
     <>
-      <div className={k.query} aria-hidden="true">
-        <code>{key}</code>
-        <span className={k.st} data-miss={n === 3 || undefined}>{seq.length > 1 ? <Roll items={seq} /> : seq}</span>
+      <div className={k.folder} data-gone={n === 4 || undefined} aria-hidden="true">
+        {rows.map(([path, count], i) => (
+          <p key={path} style={v({ "--i": i })}>
+            <code>{path}</code>
+            {count && <small>{count}</small>}
+          </p>
+        ))}
+        <em>{tag}</em>
       </div>
       <Head title={title} log={log} />
     </>
@@ -292,14 +296,14 @@ function Html({ title, log }: P) {
   );
 }
 
-/* biza: the value each chapter turns on: the first characters that decide the string comparison, a token's 18 decimals
-   (BIZAPLG in the tokenLength table), '1e3' passing the 05-26 regex whose dot had no backslash, and 3 * 0.1 computed as a
-   Number before it reaches Decimal (what is left in the last code) */
+/* biza: what each chapter turns on: a coin's own folder (pages/wallet/bizauto/ at 3fab72e), the [token] segment that takes
+   the name (375ede5), the ternary's last else that answered with Observer's label before 46ab292, and the 22 lines naming
+   BIZAMHK in 6cea41f with no new screen file */
 const AMOUNT: Record<N, [string, string, string]> = {
-  1: ["'1'", " < '2'", "첫 글자"],
-  2: ["1", ".000000000000000000", "18자리"],
-  3: ["'1e3'", " → 통과", "역슬래시 없는 점"],
-  4: ["0.3", "0000000000000004", "Number 곱셈"],
+  1: ["wallet/", "bizauto/", "폴더 셋"],
+  2: ["[token]", "=BizAuto", "주소의 이름"],
+  3: ["else", " → OBSR", "네 번째 토큰"],
+  4: ["+22", "줄", "새 파일 0개"],
 };
 function Amount({ n, title, log }: P) {
   const [big, rest, tag] = AMOUNT[n];
@@ -317,7 +321,7 @@ function Amount({ n, title, log }: P) {
 
 const KIND: Record<string, (p: P) => JSX.Element> = {
   dowhat: Panel, admin: PageHead, refclone: Board, clinic: Preview, together: Editor, onemove: Pick,
-  wooteek: Drag, eventplus: Query, sasurea: Markdown, fitdoc: Html, biza: Amount,
+  wooteek: Drag, eventplus: Folder, sasurea: Markdown, fitdoc: Html, biza: Amount,
 };
 
 export function Act({ slug, n, title, log }: P & { slug: string }) {

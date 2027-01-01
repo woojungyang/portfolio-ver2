@@ -1,481 +1,274 @@
-// BIZA SWAP (경력기술서 v3.1). One topic: amounts arrived as strings (the input field and the API balance) and every
-// place that used them as numbers. Sources, all in biza-swap-front: withdraw comparison 7b47919 (05-06), 88c244b (05-16),
-// Decimal by another developer ca109bc (05-22); decimals b00dda6, 1e80dc4, fc51038 (05-26), 1438557, 0ed9ee3, 3587dbd,
-// 827f387 (06-21 to 06-28); regex 4843869, b00dda6, c77acf0, 1685317; check order 1685317, 876d45a (05-27), d70b2d0 (06-07);
-// leftovers in pages/token/index.js at HEAD and 30b38e5 (07-22). Validation order, regex, decimal table and Decimal
-// comparison in the demo are quoted from components/swap.js; the alert texts are the original strings in languages/ko.json
-// and en.json. Numbers in the text were recomputed with the project's decimal.js 10.3.1. The wallet in the demo is fictional.
-import { useMemo, useRef, useState } from "react";
-import { Held, useAutoplay } from "../case/motion";
+// BIZA SWAP (경력기술서 v3.1). One topic: the wallet's per-coin folders merged into one dynamic route, and the values that
+// differ per coin moved into tables looked up by the token's name, so later tokens came in without a new screen file.
+// Sources, all own commits in biza-swap-front: the tree before at 3fab72e (pages/wallet/{bizauto,polygon,observer}/*, four
+// files each); 581d0b6 and ce0d2e2 (list page, components out of pages); dfc2ca7 and 375ede5 (pages/token/[token]);
+// 98afd5f (the twelve per-coin files deleted, 835 lines); 46ab292 (fourth token, the withdraw and swap ternaries to the
+// infoText table); 7ca13e6 (header background by name); 1783541, 6cea41f, 3ed69b1 (BIZAMHK); 30b38e5 (QTCON).
+// Line counts from git show --numstat and a script that counts the added lines holding the token's name.
 import type { Episode } from "./EpisodeCase";
-import e from "./episode.module.css";
-import d from "./demos.module.css";
-import { CompareDemo, RegexDemo } from "./bizaPrecision";
-
-const onlyNumber = /^(\d+(\.\d+)?)$/;
-
-type Tok = { sym: string; label: string; dec: number; bal: string; ko: { zero: string; lack: string; dec: string }; en: { zero: string; lack: string; dec: string } };
-const TOKENS: Tok[] = [
-  {
-    sym: "BIZA", label: "BizAuto", dec: 4, bal: "120.5",
-    ko: { zero: "현재 보유하신 BizAuto가 없습니다.", lack: "보유하신 BizAuto 수량이 부족합니다. BizAuto 수량을 확인해주세요.", dec: "입력수량은 최소한 0.0001 이어야합니다." },
-    en: { zero: "You do not currently have BizAuto.", lack: "The amount of BizAuto you have is insufficient. Please check the amount of BizAuto.", dec: "The input quantity must be at least 0.0001" },
-  },
-  {
-    sym: "BIZAPLG", label: "BIZAPLG", dec: 18, bal: "1.000000000000000001",
-    ko: { zero: "현재 보유하신 BIZAPLG가 없습니다.", lack: "보유하신 BIZAPLG 수량이 부족합니다. BIZAPLG 수량을 확인해주세요.", dec: "입력수량은 최소한 0.000000000000000001 이어야합니다." },
-    en: { zero: "You do not currently have BIZAPLG.", lack: "The amount of BIZAPLG you have is insufficient. Please check the amount of BIZAPLG.", dec: "The input quantity must be at least 0.000000000000000001" },
-  },
-  {
-    sym: "BIZAMHK", label: "BIZAMHK", dec: 8, bal: "0",
-    ko: { zero: "현재 보유하신 BIZAMHK가 없습니다.", lack: "보유하신 BIZAMHK 수량이 부족합니다. BIZAMHK 수량을 확인해주세요.", dec: "입력수량은 최소한 0.00000001 이어야합니다." },
-    en: { zero: "You do not currently have BIZAMHK.", lack: "The amount of BIZAMHK you have is insufficient. Please check the amount of BIZAMHK.", dec: "The input quantity must be at least 0.00000001" },
-  },
-];
-const COMMON = {
-  ko: { empty: "버튼 비활성 (입력 전)", num: "수량은 숫자만 기입 가능합니다.", ok: "스왑하시겠습니까?" },
-  en: { empty: "Button disabled (no input)", num: "Amount can only be entered in numbers.", ok: "Do you want to swap?" },
-};
-
-/* the quantities offered under the field, by token (the 18-decimal token has its own) */
-const SAMPLES = [["12.3456", "12.34567", "1e3", ".5", "500"], ["1.000000000000000001", "1.000000000000000002", "0.5"]];
-/* everything the line under the checks can say, by language (laid out together so the line keeps one height) */
-const saidAll = (lang: "ko" | "en") => [
-  COMMON[lang].empty,
-  `확인 모달 → “${COMMON[lang].ok}”`,
-  ...[COMMON[lang].num, ...TOKENS.flatMap((t) => [t[lang].zero, t[lang].lack, t[lang].dec])].map((x) => `알림 모달 → “${x}”`),
-];
-const SAID = { ko: saidAll("ko"), en: saidAll("en") };
-
-/** exact decimal compare on strings (what decimal.js did), so the demo never goes through Number */
-function cmp(a: string, b: string) {
-  const [ai, af = ""] = a.split(".");
-  const [bi, bf = ""] = b.split(".");
-  const n = Math.max(af.length, bf.length);
-  const A = BigInt(ai + af.padEnd(n, "0"));
-  const B = BigInt(bi + bf.padEnd(n, "0"));
-  return A === B ? 0 : A > B ? 1 : -1;
-}
-
-type St = "pass" | "fail" | "skip" | "wait";
-
-function SwapDemo() {
-  const [amount, setAmount] = useState("");
-  const [ti, setTi] = useState(0);
-  const [lang, setLang] = useState<"ko" | "en">("ko");
-  const [modal, setModal] = useState(false);
-  const tok = TOKENS[ti];
-  const m = { ...COMMON[lang], ...tok[lang] };
-
-  const { steps, verdict, ok } = useMemo(() => {
-    const checks: { label: string; code: string; test: () => boolean; msg: string }[] = [
-      { label: "입력이 비어 있지 않은가", code: "formValues.amount == ''", test: () => amount !== "", msg: m.empty },
-      { label: "숫자 형식인가", code: "onlyNumber.test(amount)", test: () => onlyNumber.test(amount), msg: m.num },
-      { label: "보유 수량이 0이 아닌가", code: "balance == 0", test: () => cmp(tok.bal, "0") !== 0, msg: m.zero },
-      { label: "보유 수량을 넘지 않는가", code: "new Decimal(amount).comparedTo(balance) > 0", test: () => cmp(amount, tok.bal) <= 0, msg: m.lack },
-      {
-        label: `소수점이 ${tok.dec}자리 이하인가`,
-        code: "amount.split('.')[1].length <= amountLength",
-        test: () => !amount.includes(".") || amount.split(".")[1].length <= tok.dec,
-        msg: m.dec,
-      },
-    ];
-    const out: { label: string; code: string; s: St }[] = [];
-    let failed: string | null = null;
-    for (const c of checks) {
-      if (failed !== null) { out.push({ label: c.label, code: c.code, s: "skip" }); continue; }
-      const pass = c.test();
-      out.push({ label: c.label, code: c.code, s: pass ? "pass" : "fail" });
-      if (!pass) failed = c.msg;
-    }
-    return { steps: out, verdict: failed ?? m.ok, ok: failed === null };
-  }, [amount, tok, m.empty, m.num, m.zero, m.lack, m.dec, m.ok]);
-
-  const numeric = onlyNumber.test(amount);
-  const asNumber = numeric ? Number(amount) : NaN;
-  const lossy = numeric && String(asNumber) !== amount.replace(/\.?0+$/, "") && amount.includes(".");
-  const invalid = amount !== "" && !ok;
-  const failAt = steps.findIndex((x) => x.s === "fail");
-  const said = amount === "" ? m.empty : ok ? `확인 모달 → “${verdict}”` : `알림 모달 → “${verdict}”`;
-  // plays by itself while on screen, one failure per check in the order the code asks:
-  // the format, a balance of 0, more than the balance (by one unit at the 18th decimal), too many decimals, then a pass
-  const root = useRef<HTMLDivElement>(null);
-  useAutoplay(root, [
-    ["1e3", 1900], ["스왑", 2500], ["[data-primary]", 900],
-    ["BIZAMHK", 1400], ["500", 1700], ["스왑", 2500], ["[data-primary]", 900],
-    ["BIZAPLG", 1400], ["1.000000000000000002", 2600], ["스왑", 2700], ["[data-primary]", 900],
-    ["BIZA", 1400], ["12.34567", 1900], ["스왑", 2500], ["[data-primary]", 900],
-    ["12.3456", 1900], ["스왑", 2500], ["[data-primary]", 900],
-  ]);
-  const samples = SAMPLES[ti === 1 ? 1 : 0], otherSamples = SAMPLES[ti === 1 ? 0 : 1];
-
-  return (
-    <div className={e.demo} ref={root} data-stage="">
-      <div className={e.demoHead}>
-        <span className={e.demoTitle}>수량을 넣고 [스왑]을 눌러 보세요</span>
-        <div className={e.seg} role="group" aria-label="언어">
-          <button type="button" aria-pressed={lang === "ko"} onClick={() => setLang("ko")}>한국어</button>
-          <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>English</button>
-        </div>
-      </div>
-      <div className={d.swap} data-stage="">
-        <div className={d.wallet} style={{ position: "relative" }}>
-          <p className={d.bzTitle}><span key={lang} className={d.tx}>{lang === "ko" ? "토큰 스왑" : "Token swap"}</span></p>
-          <label>보낼 토큰</label>
-          <div className={d.tokens} role="group" aria-label="토큰">
-            {TOKENS.map((t, i) => (
-              <button key={t.sym} type="button" aria-pressed={ti === i} onClick={() => { setTi(i); setAmount(""); setModal(false); }}>{t.sym}</button>
-            ))}
-          </div>
-          <label htmlFor="biza-amount">수량</label>
-          <input id="biza-amount" inputMode="decimal" autoComplete="off" placeholder="0" value={amount} aria-invalid={invalid} onChange={(ev) => { setAmount(ev.target.value.trim()); setModal(false); }} />
-          <div className={d.bal}><span>보유</span><b key={tok.sym} className={`${d.mono} ${d.tx}`}>{tok.bal}</b></div>
-          <div className={d.bal}><span>소수점 (decimals)</span><b key={tok.sym} className={`${d.mono} ${d.tx}`} style={{ ["--i" as string]: 1 }}>{tok.dec}자리</b></div>
-          {/* always there, so the card keeps its height while quantities come and go */}
-          <div className={d.bal}>
-            <span>Number 로 읽으면</span>
-            <b key={numeric ? String(asNumber) : "none"} className={`${d.mono} ${d.tx}`} style={{ color: lossy ? "#f04452" : undefined }}>{numeric ? String(asNumber) : "–"}</b>
-          </div>
-          {/* the other token's quantities are laid out under these, hidden, so the card keeps its height when the token changes */}
-          <div className={d.hold} style={{ marginTop: 14 }}>
-          <div aria-hidden="true" style={{ display: "flex", gap: 6, flexWrap: "wrap", visibility: "hidden" }}>
-            {otherSamples.map((v) => <button key={v} type="button" tabIndex={-1} disabled className={e.btnGhost} style={{ height: 30, padding: "0 10px", fontSize: 12 }}>{v}</button>)}
-          </div>
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-            {samples.map((v, i) => (
-              <button key={v} type="button" className={`${e.btnGhost} ${d.txb}`} style={{ height: 30, padding: "0 10px", fontSize: 12, color: "#4e5968", ["--i" as string]: i }} onClick={() => { setAmount(v); setModal(false); }}>
-                {v}
-              </button>
-            ))}
-          </div>
-          </div>
-          <button type="button" className={d.bzGo} disabled={amount === ""} onClick={() => setModal(true)}><span key={lang} className={d.tx}>{lang === "ko" ? "스왑" : "Swap"}</span></button>
-          {modal && (
-            <div className={d.bzScrim} role="dialog" aria-modal="true" aria-label={ok ? "확인" : "알림"}>
-              <div className={d.bzModal}>
-                <p>{verdict}</p>
-                <div>
-                  {ok && <button type="button" onClick={() => setModal(false)}>{lang === "ko" ? "취소" : "Cancel"}</button>}
-                  <button type="button" data-primary="" onClick={() => setModal(false)}>{lang === "ko" ? "확인" : "OK"}</button>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-        <div data-stage="">
-          <p className={d.bzSide}>[스왑]을 누르면 도는 검사, components/swap.js</p>
-          <ol className={d.checks} data-stage="">
-            {steps.map((x, i) => {
-              const mark = amount !== "" && x.s === "pass" ? "✓" : amount !== "" && x.s === "fail" ? "!" : String(i + 1);
-              return (
-              <li key={i} data-s={amount === "" ? (i === 0 ? "wait" : "skip") : x.s} style={{ ["--i" as string]: i }}>
-                <i key={mark}>{mark}</i>
-                <div>
-                  {x.label}
-                  <br />
-                  <code>{x.code}</code>
-                </div>
-              </li>
-              );
-            })}
-          </ol>
-          <div className={d.verdict} data-ok={(ok && amount !== "") || undefined} data-bad={(!ok && amount !== "") || undefined} aria-live="polite">
-            <Held show={said} all={SAID[lang]} className={d.tx} style={{ ["--i" as string]: amount === "" ? 0 : failAt < 0 ? steps.length : failAt + 1 }} />
-          </div>
-        </div>
-      </div>
-      <p className={e.note}>
-        지갑과 잔액은 가상이에요. 검사 순서와 정규식, 토큰별 소수점, 알림 문구는 원래 코드와 번역 파일 그대로예요. 토큰 조합 제한 검사만 뺐어요.
-      </p>
-    </div>
-  );
-}
+import { BeforeAfter, LabelDemo, RouteDemo } from "./bizaRoutes";
 
 export const biza: Episode = {
   slug: "biza",
   company: "허그소프트",
   name: "BIZA SWAP",
   period: "2022.04.07 – 2022.06.29",
-  title: ["문자열 ‘100’ 은", "‘20’ 보다 작다"],
+  title: ["토큰이 두 배가 되어도", "화면 파일은 늘지 않았다"],
   crew: "프론트엔드 1명, 백엔드 1명",
   share: "80%",
   stack: ["Next.js 12", "axios", "SCSS", "react-i18next", "decimal.js"],
   intro: [
-    "잔액이 20 인 지갑에서 100 을 보내려는 입력이 잔액 검사를 통과하는 코드였어요. 제가 출금 화면에 쓴 비교였어요.",
+    "BIZA 지갑이 다루는 토큰은 코인 셋으로 시작해서 제 마지막 커밋에서 여섯이 됐어요. 그동안 토큰 화면의 파일은 늘지 않았어요. 다섯 번째 토큰 BIZAMHK 는 새 파일 없이 이미지 두 장과 토큰 이름이 든 22줄로 붙었어요.",
     "BIZA 는 독자 암호화폐를 보관하고 다른 화폐로 바꾸거나 보낼 수 있는 개인 지갑 웹앱이에요. 저는 프론트엔드 개발을 맡았고, 이 저장소 커밋 195개 가운데 161개가 제 것이에요.",
-    "이 지갑의 수량은 입력 칸에서도, API 응답에서도 문자열로 왔어요. 문자열을 숫자처럼 쓴 곳은 크기 비교 말고도 자릿수와 형식 검사에 있었고, 마지막 코드에도 두 곳이 남아 있어요.",
+    "처음 퍼블리싱한 지갑은 코인마다 폴더를 두고 화면 파일을 복사했어요. 그 폴더들을 Next.js 동적 라우트 하나로 합친 일과, 코인마다 달라지는 값을 토큰 이름으로 찾는 표로 옮긴 일을 차례로 적었어요.",
   ],
   blocks: [
-    { t: "act", n: 1, title: "출금 화면의 문자열 비교", log: "출금 화면은 보낼 수량과 잔액을 문자열 그대로 > 로 비교했어요." },
+    { t: "act", n: 1, title: "코인마다 복사한 폴더 셋", log: "퍼블리싱한 지갑은 코인 셋에 화면 넷, 파일 열두 개였어요." },
     {
       t: "p",
-      c: (
-        <>
-          입력 칸의 값은 <code>type="number"</code> 칸이어도 문자열이고, API 가 준 잔액도 문자열이었어요. 제가 쓴 출금 화면의 잔액 검사는 이 두 문자열을{" "}
-          <code>&gt;</code> 로 바로 비교했어요. 오른쪽 값을 주소의 query 에서 API 잔액으로 바꾼 뒤에도 문자열끼리의 비교였어요.
-        </>
-      ),
+      c: "퍼블리싱 단계의 지갑은 코인마다 폴더가 있었어요. pages/wallet 아래 bizauto, polygon, observer 폴더에 잔액 화면, 입금, 출금, 스왑 파일이 하나씩 들어 있었고, 주소도 /wallet/bizauto/withdraw 처럼 폴더 이름을 따랐어요.",
     },
     {
-      t: "code",
-      title: "pages/token/[token]/withdraw.js",
-      src: "biza-swap-front",
-      lines: [
-        { t: "// 제 커밋, 주소의 잔액과 비교" },
-        { t: "if (formValues.amount", m: "bad" },
-        { t: "    > router.query.balance) {", m: "bad" },
-        { t: "" },
-        { t: "// 제 커밋, API 잔액과 비교" },
-        { t: "if (formValues.amount > balance) {", m: "bad" },
-        { t: "" },
-        { t: "// 다른 개발자의 커밋, Decimal 로 교체" },
-        { t: "if ((new Decimal(formValues.amount))", m: "add" },
-        { t: "      .comparedTo(balance) > 0) {", m: "add" },
+      t: "diff",
+      title: "잔액 화면",
+      labels: ["bizauto/index.js", "polygon/index.js"],
+      before: [
+        { t: "…" },
+        { t: "<h1>BizAuto</h1>", m: "del" },
+        { t: "…" },
+        { t: "<WalletIcons", m: "del" },
+        { t: "  title=\"bizauto\" value=\"0.2000\"", m: "del" },
+        { t: "  unit=\"BIZA\" tokenid=\"1\" />", m: "del" },
+        { t: "…" },
       ],
-      cap: "세 줄 모두 보낼 수량이 잔액보다 큰지 묻는 조건이에요. 주석은 이 글에서 붙였고, 긴 조건은 두 줄로 나눴어요.",
-    },
-    { t: "demo", wide: true, el: <CompareDemo /> },
-    {
-      t: "p",
-      c: (
-        <>
-          문자열끼리 <code>&gt;</code> 로 비교하면 숫자의 크기가 아니라 앞 글자부터 차례로 비교해요. ‘100’ 과 ‘20.0000’ 은 첫 글자 ‘1’ 과 ‘2’ 에서 결과가
-          정해져서, <b>잔액보다 많은 100 이 검사를 통과</b>해요. 잔액이 120.5 인데 9 를 보내면 반대로 ‘9’ 가 ‘1’ 보다 커서 막혀요.
-        </>
-      ),
-    },
-    {
-      t: "p",
-      c: (
-        <>
-          문자열 비교가 남아 있는 동안 출금 메뉴는 화면에 보이지 않았어요. 다른 개발자가 입금과 출금 메뉴를 화면에 보이게 하면서 이 비교를 <code>decimal.js</code> 의{" "}
-          <code>Decimal</code> 로 바꿨어요. Decimal 은 문자열을 받아 자릿수를 잃지 않고 숫자로 비교해요. 저는 스왑 화면의 잔액 검사를 같은 비교로
-          만들었어요.
-        </>
-      ),
-    },
-    {
-      t: "p",
-      c: (
-        <>
-          두 값을 <code>Number</code> 로 감싸도 위의 두 경우는 맞게 나와요. 틀리는 건 소수 18자리인 BIZAPLG 예요. Number 는 유효숫자를 15자리에서 17자리까지만
-          담아서, 끝자리만 다른 1.000000000000000001 과 1.000000000000000002 를 둘 다 1 로 읽어요.
-        </>
-      ),
-    },
-    { t: "p", c: "크기를 맞게 비교해도 질문이 하나 남았어요. 소수 0자리 토큰과 18자리 토큰이 한 지갑에 있으면, 몇 자리까지가 보낼 수 있는 수량일까요?" },
-
-    { t: "act", n: 2, title: "토큰마다 다른 소수 자릿수", log: "받을 수량을 몇 자리로 자를지 여섯 가지 식으로 정했어요." },
-    {
-      t: "p",
-      c: "코드의 자릿수 표 기준으로 MATIC 과 OBSR 은 소수 0자리, BIZA 는 4자리, BIZAMHK 는 8자리, BIZAPLG 는 18자리예요. 스왑 화면은 두 군데에서 자릿수를 써요. 입력한 수량이 몇 자리를 넘는지 검사할 때와, 받을 수량을 몇 자리로 보여 줄 때예요. 입력 검사는 API 가 주는 decimals 값을 썼어요. 받을 수량 쪽은 자릿수를 정하는 식이 여섯 번 바뀌었어요.",
-    },
-    {
-      t: "code",
-      title: "받을 수량의 toFixed( ) 에 넣은 자릿수",
-      src: "biza-swap-front",
-      lines: [
-        { t: "// 1. 보낼 토큰의 잔액 문자열" },
-        { t: "response.data.balance", m: "bad" },
-        { t: "  .split('.')[1].length", m: "bad" },
-        { t: "// 2. 표에서 받을 토큰" },
-        { t: "tokenLength[", m: "add" },
-        { t: "  options[selectedOpionIndex]?.symbol]", m: "add" },
-        { t: "// 3. 새 화면. 보낼 토큰" },
-        { t: "tokenLength[selectValue]", m: "bad" },
-        { t: "// 4. 늘 undefined" },
-        { t: "tokenLength[formValues.symbol]", m: "bad" },
-        { t: "// 5. 보낼 토큰" },
-        { t: "tokenLength[fromToken.symbol]", m: "bad" },
-        { t: "// 6. 받을 토큰" },
-        { t: "tokenLength[toToken.symbol]", m: "add" },
+      after: [
+        { t: "…" },
+        { t: "<h1>Polygon</h1>", m: "add" },
+        { t: "…" },
+        { t: "<WalletIcons", m: "add" },
+        { t: "  title=\"polygon\" value=\"100.2000\"", m: "add" },
+        { t: "  unit=\"MATIC\" tokenid=\"2\" />", m: "add" },
+        { t: "…" },
       ],
-      cap: "초록 줄은 받을 토큰의 자릿수, 빨간 줄은 그 밖의 값으로 자르는 식이에요. 주석은 이 글에서 붙였고, 긴 식은 두 줄로 나눴어요.",
+      cap: "두 파일은 71줄과 72줄이에요. 공백 차이를 빼면 다른 줄은 이 두 줄이고, 긴 줄은 나눠 적었어요.",
     },
     {
       t: "p",
-      c: (
-        <>
-          첫 식은 보낼 토큰의 잔액 문자열에서 자릿수를 거꾸로 알아냈어요. 잔액이 ‘120.5000’ 이면 점 뒤가 네 글자니까 4자리라는 식이에요. 받을 토큰이
-          아니라 보낼 토큰의 자릿수가 나오고, 잔액이 ‘120’ 처럼 점 없이 오면 <code>split('.')[1]</code> 이 undefined 라 예외가 나요. 처음에는 이 줄을{" "}
-          <code>if (balance)</code> 안에 넣었는데, 바로 위의 <code>setBalance</code> 가 넣은 값은 다음 렌더링에서야 balance 에 들어와요. 첫 응답 때는 자릿수가
-          정해지지 않아서 받을 수량이 <code>toFixed(0)</code> 으로 정수처럼 보였고, 이 조건을 지워 고쳤어요.
-        </>
-      ),
+      c: "두 파일은 코인 이름, 잔액, 단위, 토큰 번호 네 값만 달라요. 출금 파일 세 벌은 컴포넌트 이름 한 줄만 달랐어요.",
     },
     {
       t: "p",
-      c: "두 번째 식을 쓰면서 토큰마다 자릿수를 표 하나에 적었어요. 커밋 메시지는 ‘스왑 자리수 변경’이고, 받을 수량을 그리는 toFixed 여섯 곳이 전부 이 표에서 받을 토큰의 값을 찾게 바뀌었어요.",
+      c: "복사본은 이미 어긋나 있었어요. 출금 파일 세 벌이 모두 MATIC 의 문구 키를 써서, BIZA 출금 화면에도 ‘보유 MATIC 수량’이 떴어요. 입금 파일 세 벌은 컴포넌트 이름이 모두 BizautoDeposit 이었어요. 같은 수정을 폴더 수만큼 해야 했고, 한 폴더를 빠뜨려도 오류 없이 다른 코인의 문구가 떴어요.",
     },
     {
       t: "p",
-      c: (
-        <>
-          이 규칙은 새로 만든 스왑 화면에 옮겨지지 않았어요. 보낼 토큰과 받을 토큰을 둘 다 고르는 /token 화면에서, 저는 받을 수량을 보낼 토큰의
-          자릿수로 자르는 식부터 다시 썼어요. 네 번째 식 <code>tokenLength[formValues.symbol]</code> 은 폼에 amount 하나뿐이라 늘 undefined 였고,
-          decimal.js 의 toFixed 는 자릿수를 받지 못하면 곱한 값을 자르지 않고 그대로 보여 줘요. 다섯 번째 식에서 보낼 토큰으로 돌아갔다가, 여섯 번째 식에서 받을 토큰의
-          자릿수로 고쳤어요. 이제 BIZA 를 보내고 BIZAMHK 를 받으면 받을 수량이 4자리가 아니라 8자리로 보여요.
-        </>
-      ),
-    },
-    {
-      t: "p",
-      c: (
-        <>
-          입력 자릿수 검사는 <code>amount.split('.')[1].length</code> 처럼 입력 문자열을 점에서 잘라 글자 수를 봐요. 그러려면 그 문자열이 먼저 숫자 모양이어야
-          했어요.
-        </>
-      ),
+      c: "서버는 토큰 목록을 배열로 줬어요. 배열의 칸마다 토큰 번호, 이름, 심볼, 잔액, 카드 색, 이미지 주소가 들어 있었어요. 토큰이 늘면 서버 응답은 칸이 하나 늘 뿐인데, 화면은 폴더째 복사해야 했어요.",
     },
 
-    { t: "act", n: 3, title: "‘숫자인가’를 묻는 정규식 네 벌", log: "스왑 화면의 정규식은 네 벌을 거쳤고, 앞의 세 벌은 서로 다른 입력에서 틀렸어요." },
+    { t: "act", n: 2, title: "토큰 이름을 받는 주소", log: "폴더 이름을 대괄호로 감싸면, 주소의 그 칸이 router.query.token 으로 들어와요." },
     {
       t: "p",
-      c: (
-        <>
-          스왑 화면의 수량 칸은 <code>type="number"</code> 였어요. 이 칸은 쉼표처럼 숫자가 아닌 글자가 들면 값을 빈 문자열로 바꿔서 넘겨요. 그런데
-          HTML 이 숫자로 인정하는 1e3, .5, -1 은 그대로 넘겨요. 정규식은 칸이 넘긴 값 가운데 지갑 수량으로 받을 것을 골라야 했어요.
-        </>
-      ),
-    },
-    { t: "demo", wide: true, el: <RegexDemo /> },
-    {
-      t: "p",
-      c: (
-        <>
-          첫 식은 정수만 받아서 12.5 를 거절했어요. 소수를 받으려고 바꾼 두 번째 식은 점을 필수로 만들어서, 이번에는 500 을 거절했어요. 다시
-          고친 세 번째 식은 점 앞에 역슬래시가 없었어요. 정규식에서 <code>.</code> 은 아무 글자 하나라서, 1e3 의 e 를 소수점처럼 받고 통과시켜요.
-        </>
-      ),
+      c: "Next.js 는 pages 폴더의 파일 경로를 그대로 주소로 써요. 폴더 이름을 [token] 처럼 대괄호로 감싸면, 주소의 그 칸에 어떤 이름이 와도 같은 파일이 화면을 그리고 그 이름은 router.query.token 으로 들어와요.",
     },
     {
-      t: "p",
-      c: (
-        <>
-          네 번째 식 <code>{"/^(\\d+(\\.\\d+)?)$/"}</code> 는 숫자, 그리고 있을 때만 점과 숫자를 받아요. 500 과 12.5 는 통과하고 1e3, .5, -1 은
-          거절해요. 정규식을 통과한 문자열은 고치지 않고 서버로 가요. 요청 본문이 <code>amount: formValues.amount.trim()</code> 이라서, 1e3 이 통과하면 서버는
-          1000 이 아니라 ‘1e3’ 이라는 글자를 받아요.
-        </>
-      ),
-    },
-    { t: "p", c: "네 번째 식과 함께 형식, 크기, 자릿수 검사가 모두 스왑 화면에 들어왔어요. 남은 일은 셋 가운데 무엇을 먼저 물을지였어요." },
-
-    { t: "act", n: 4, title: "검사 순서와 남은 코드", log: "보유 0 검사를 크기 비교 앞에 넣으면서 순서가 정해졌어요. 마지막 코드에는 문자열과 Number 를 숫자 대신 쓴 곳이 두 군데 남았어요." },
-    {
-      t: "p",
-      c: "[스왑] 버튼은 숫자 형식, 아직 지원하지 않는 토큰 조합, 보유 0, 보유 초과, 소수 자릿수 순서로 검사해요. 하나라도 걸리면 그 이유 하나만 알림으로 띄우고 멈춰요.",
-    },
-    {
-      t: "code",
-      title: "components/swap.js",
-      src: "biza-swap-front",
-      lines: [
-        { t: "const onlyNumber = /^(\\d+(\\.\\d+)?)$/;", m: "hit" },
-        { t: "" },
-        { t: "if (!onlyNumber.test(amount)) {" },
-        { t: "  setModal3(!modal3);     // 숫자만" },
-        { t: "} else if (/* 지원 전 조합 */) {" },
-        { t: "  setModal5(!modal5);     // 추후 공지" },
-        { t: "} else if (balance == 0) {" },
-        { t: "  setZeroModal(true);     // 보유 없음" },
-        { t: "} else if (new Decimal(amount)", m: "hit" },
-        { t: "    .comparedTo(balance) > 0) {", m: "hit" },
-        { t: "  setLackModal(!lackModal);" },
-        { t: "} else if (amount.includes('.')) {" },
-        { t: "  if (amount.split('.')[1].length" },
-        { t: "      <= amountLength)" },
-        { t: "    setModal2(!modal2);   // 확인" },
-        { t: "  else setModal6(!modal6); // 자릿수" },
-        { t: "} else {" },
-        { t: "  setModal2(!modal2);     // 확인" },
-        { t: "}" },
+      t: "diff",
+      title: "pages 폴더",
+      labels: ["합치기 전", "합친 뒤"],
+      before: [
+        { t: "pages/components/Header.js …", m: "del" },
+        { t: "pages/wallet/index.js", m: "del" },
+        { t: "pages/wallet/bizauto/index.js", m: "del" },
+        { t: "pages/wallet/bizauto/deposit.js", m: "del" },
+        { t: "pages/wallet/bizauto/swap.js", m: "del" },
+        { t: "pages/wallet/bizauto/withdraw.js", m: "del" },
+        { t: "pages/wallet/polygon/ 파일 4개", m: "del" },
+        { t: "pages/wallet/observer/ 파일 4개", m: "del" },
       ],
-      cap: "[스왑] 버튼의 onClick 이에요. formValues.amount 는 amount 로, (amountLength && amountLength) 는 amountLength 로 줄였고, 입력을 비우는 줄과 토큰 조합 조건은 뺐어요. 긴 조건은 나눠 적었고 주석은 이 글에서 붙였어요.",
+      after: [
+        { t: "components/Header.js …", m: "add" },
+        { t: "pages/token/index.js", m: "add" },
+        { t: "pages/token/[token]/index.js", m: "hit" },
+        { t: "pages/token/[token]/deposit.js", m: "hit" },
+        { t: "pages/token/[token]/swap.js", m: "hit" },
+        { t: "pages/token/[token]/withdraw.js", m: "hit" },
+      ],
+      cap: "코인별 파일 열두 개가 [token] 폴더의 파일 네 개가 됐어요. polygon 과 observer 폴더는 한 줄로 줄여 적었어요.",
     },
     {
       t: "p",
-      c: (
-        <>
-          이 순서는 두 번에 나눠 생겼어요. 처음 들어온 자릿수 검사는 점이 없는 500 에서 <code>split('.')[1]</code> 이 undefined 라 예외가 나서,
-          점이 있을 때만 자릿수를 보게 고쳤어요. 이때 잔액을 넘긴 수량에 뜨던 알림은 ‘해당거래의 수수료가 BizAuto의 최소단위보다 작아 실행할 수
-          없습니다.’ 였어요. 서버가 거래를 거절할 때 띄우던 알림을 잔액 검사에도 그대로 썼어요.
-        </>
-      ),
+      c: "[token] 폴더를 만들기 전에 pages/components 폴더를 pages 밖으로 옮겼어요. pages 안에 두면 Header.js 같은 컴포넌트 파일도 주소를 하나씩 받아요. 파일 열다섯 개를 옮기고 페이지들의 import 경로를 고쳤어요.",
     },
     {
       t: "p",
-      c: "그다음 보유 0 검사를 크기 비교 앞에 넣고, 잔액을 넘기면 ‘보유하신 BizAuto 수량이 부족합니다.’ 를 띄우게 바꿨어요. 잔액이 0 인 사람은 ‘현재 보유하신 BizAuto가 없습니다.’ 를 먼저 봐요. 새로 만든 /token 화면에도 같은 순서를 옮겼어요. 아래 데모가 이 순서대로 형식, 보유 0, 보유 초과, 자릿수에서 한 번씩 걸린 뒤 마지막에 통과해요.",
-    },
-    { t: "demo", wide: true, el: <SwapDemo /> },
-    { t: "h3", c: "끝까지 남은 두 곳" },
-    {
-      t: "p",
-      c: "두 곳 모두 /token 화면에서 받을 수량을 그리는 코드예요. 1막의 비교와 같은 종류로, 문자열과 Number 를 숫자 대신 썼어요.",
+      c: "목록 화면은 서버가 준 배열을 map 으로 돌며 카드를 그리고, 카드마다 /token/ 뒤에 토큰 이름을 붙인 주소로 보내요. 상세, 입금, 출금 화면은 router.query.token 으로 어느 토큰인지 알아요.",
     },
     {
       t: "code",
       title: "pages/token/index.js",
-      src: "biza-swap-front",
+      src: "마지막 코드",
       lines: [
-        { t: "new Decimal(" },
-        { t: "  // Number 곱셈" },
-        { t: "  formValues.amount *", m: "bad" },
-        { t: "    // 문자열 비교" },
-        { t: "    (swapInfo?.ratio?.split(':')[0] >=", m: "bad" },
-        { t: "      swapInfo?.ratio?.split(':')[1]", m: "bad" },
-        { t: "      ? swapInfo?.ratio?.split(':')[0]" },
-        { t: "      : … exchangeRate[swapInfo.ratio])" },
-        { t: ").toFixed(tokenLength[toToken.symbol])" },
+        { t: "tokenList.map(function (v, i) {" },
+        { t: "  return (" },
+        { t: "    <Link" },
+        { t: "      href={{" },
+        { t: "        pathname: `/token/${v.name}`,", m: "hit" },
+        { t: "        query: { token: v.name, id: v.id, … }," },
+        { t: "      }}" },
+        { t: "      key={i}>" },
+        { t: "      <div style={{ backgroundColor: `#${v.color}` }}>" },
+        { t: "        <img src={v.background_img} />" },
+        { t: "        <h2>{v.name}</h2>" },
+        { t: "        …" },
       ],
-      cap: "받을 수량 칸의 value 예요. 비율이 빈 값일 때의 분기는 … 로 줄였고, 주석은 이 글에서 붙였어요.",
+      cap: "목록 카드예요. 쿼리의 나머지 값과 class 이름은 줄였어요.",
+    },
+    { t: "demo", wide: true, el: <RouteDemo /> },
+    {
+      t: "p",
+      c: "합치는 동안 코인별 폴더는 그대로 두고, 새 폴더로 화면을 하나씩 옮겼어요. 옮기기를 마친 커밋에서 코인별 파일 열두 개, 835줄을 지웠어요.",
+    },
+    { t: "p", c: "파일은 하나가 됐지만 코인마다 다른 값은 아직 화면 코드 안에 있었어요. 토큰 이름을 비교하는 삼항 연산자였어요." },
+
+    { t: "act", n: 3, title: "삼항 연산자의 마지막 else", log: "토큰이 셋일 때 마지막 else 는 Observer 의 값이었어요." },
+    {
+      t: "code",
+      title: "pages/token/[token]/withdraw.js",
+      src: "네 번째 토큰 전",
+      lines: [
+        { t: "<label>" },
+        { t: "  {router.query.token == 'BizAuto'" },
+        { t: "    ? t('wallet.withdrawplaceholder5')" },
+        { t: "    : router.query.token == 'polygon'" },
+        { t: "      ? t('wallet.withdrawplaceholder1')" },
+        { t: "      : t('wallet.withdrawplaceholder6')}", m: "bad" },
+        { t: "  {balance}" },
+        { t: "</label>" },
+      ],
+      cap: "출금 화면에서 잔액 앞에 붙는 라벨이에요. placeholder5 는 BIZA, placeholder1 은 MATIC, placeholder6 은 OBSR 의 문구예요.",
     },
     {
       t: "p",
-      c: (
-        <>
-          첫째는 곱셈이에요. <code>formValues.amount * 비율</code> 은 Decimal 에 들어가기 전에 Number 로 계산돼요. 3 × 0.1 은 0.30000000000000004 가 되고, 이
-          값을 18자리로 자르면 0.300000000000000040 이 보여요. <code>new Decimal(formValues.amount).times(비율)</code> 처럼 Decimal 안에서 곱해야
-          0.300000000000000000 이 나와요. 서버로 보내는 수량은 입력한 문자열 그대로라서, 이 오차는 화면의 받을 수량 칸에만 나타나요. 잔액은
-          서버에서 다시 받아 썼는데, 받을 수량은 끝까지 브라우저가 Number 로 곱했어요.
-        </>
-      ),
+      c: "이름이 BizAuto 도 polygon 도 아니면 마지막 else 로 가요. 토큰이 셋일 때 남는 이름은 Observer 하나라서 맞는 문구가 나왔어요. 같은 모양의 삼항 연산자가 출금 화면에 둘, 스왑 화면에 하나 있었고, 상세 화면의 헤더 배경과 목록 카드의 밑줄 색은 같은 모양으로 토큰 번호를 비교했어요.",
     },
     {
       t: "p",
-      c: "둘째는 비율 비교예요. ‘1:10’ 같은 비율을 : 로 나눈 두 문자열을 >= 로 비교해요. 코드의 비율 표에 있는 ‘1:10’, ‘1:100’, ‘1:1000’, ‘1:1’, ‘0:0’ 에서는 숫자로 비교한 결과와 같아요. ‘2:10’ 같은 비율이 오면 ‘2’ >= ‘10’ 이 true 가 돼요.",
+      c: "네 번째 토큰 BIZAPLG 가 들어왔어요. 주소에 쓰는 이름은 BizAutoPolygon 이에요. 화면마다 허용 목록에 이 이름만 더했다면, 출금 화면은 BIZAPLG 잔액 앞에 ‘보유 OBSR 수량’을 띄웠을 거예요. 이때 오류는 나지 않아요.",
+    },
+    {
+      t: "diff",
+      title: "pages/token/[token]/withdraw.js",
+      labels: ["네 번째 토큰 전", "네 번째 토큰 커밋"],
+      before: [
+        { t: "const swapAlert = {", m: "del" },
+        { t: "  BizAuto: t('wallet.swapalertbiza'),", m: "del" },
+        { t: "  polygon: t('wallet.swapalertpoly'),", m: "del" },
+        { t: "  Observer: t('wallet.swapalertobsr'),", m: "del" },
+        { t: "}", m: "del" },
+        { t: "…" },
+        { t: "{router.query.token == 'BizAuto'", m: "del" },
+        { t: "  ? t('wallet.withdrawplaceholder5')", m: "del" },
+        { t: "  : router.query.token == 'polygon'", m: "del" },
+        { t: "    ? t('wallet.withdrawplaceholder1')", m: "del" },
+        { t: "    : t('wallet.withdrawplaceholder6')}", m: "del" },
+      ],
+      after: [
+        { t: "const infoText = [", m: "add" },
+        { t: "  { name: 'BizAuto',", m: "add" },
+        { t: "    alert: t('wallet.swapalertbiza'),", m: "add" },
+        { t: "    amount: t('wallet.withdrawplaceholder5'),", m: "add" },
+        { t: "    transfer: t('wallet.withdrawplaceholder7') },", m: "add" },
+        { t: "  …" },
+        { t: "  { name: 'BizAutoPolygon',", m: "add" },
+        { t: "    alert: t('wallet.swapalertbizaplg'),", m: "add" },
+        { t: "    amount: t('wallet.withdrawbizaplg'),", m: "add" },
+        { t: "    transfer: t('wallet.withdrawbizaplg2') },", m: "add" },
+        { t: "]", m: "add" },
+        { t: "infoText.forEach(object => {", m: "add" },
+        { t: "  if (object.name === router.query.token)", m: "add" },
+        { t: "    setInfo({ … })", m: "add" },
+        { t: "})", m: "add" },
+        { t: "…" },
+        { t: "{info.amount}", m: "hit" },
+      ],
+      cap: "알림 문구 객체와 라벨의 삼항 연산자 두 개가 토큰마다 칸 하나인 배열로 바뀌었어요. 두 번째 삼항 연산자, 배열의 가운데 두 칸, setInfo 의 인자는 줄여 적었어요.",
     },
     {
       t: "p",
-      c: "자릿수도 세 곳에 따로 적혀 있어요. 받을 수량은 코드의 표를, 입력 검사는 API 의 decimals 를, 최소 수량 알림은 번역 파일의 문장을 봐요. QTCON 을 추가하면서 표에는 4자리를 적었는데, 최소 수량 알림은 한국어가 0.0001, 영어가 0.00000001 이에요.",
+      c: "바꾼 코드는 주소의 이름으로 배열에서 칸을 찾고, 그 칸의 문구를 써요. 배열에 없는 이름이면 라벨 문구가 비어 있을 뿐 다른 토큰의 문구는 나오지 않아요. 같은 커밋에서 스왑 화면도 이 배열로 바꿨어요.",
     },
     {
       t: "p",
-      c: "이 화면에 남은 건 수량 문자열 하나를 형식, 보유, 크기, 자릿수 순서로 묻는 검사예요. 사용자는 걸린 이유를 토큰 이름이 든 문장 하나로 들어요. 위의 세 가지는 고치지 못한 채 끝났어요. 제 투입이 끝난 뒤 이 화면을 고친 커밋은 QTCON 을 추가한 커밋 하나예요.",
+      c: "상세 화면의 헤더 배경은 그다음 커밋에서 토큰 이름을 키로 쓰는 객체로 바꿨어요. 목록 카드의 밑줄 색은 다섯 번째 토큰을 붙일 때 같은 모양의 객체로 바꿨어요.",
+    },
+    { t: "demo", wide: true, el: <LabelDemo /> },
+    { t: "p", c: "이제 토큰 하나를 더하는 일은 표마다 칸을 하나씩 더하는 일이 됐어요." },
+
+    { t: "act", n: 4, title: "새 화면 파일 없이 붙인 토큰", log: "BIZAMHK 를 붙인 커밋은 화면 파일을 만들지 않고 여덟 파일에 줄을 더했어요." },
+    {
+      t: "code",
+      title: "BIZAMHK 를 붙인 커밋",
+      src: "토큰 이름이 든 줄",
+      lines: [
+        { t: "// pages/token/[token]/index.js" },
+        { t: "BIZAMHK: styles.mhk_header_wrapper,", m: "add" },
+        { t: "router.query.token == 'BIZAMHK' ||", m: "add" },
+        { t: "" },
+        { t: "// pages/token/[token]/withdraw.js" },
+        { t: "{ name: 'BIZAMHK',", m: "add" },
+        { t: "  alert: t('wallet.swapalertbizamhk'),", m: "add" },
+        { t: "  amount: t('wallet.withdrawbizamhk'),", m: "add" },
+        { t: "  transfer: t('wallet.withdrawbizamhk2') },", m: "add" },
+        { t: "router.query.token == 'BIZAMHK' ||", m: "add" },
+        { t: "" },
+        { t: "// pages/token/index.js" },
+        { t: "BIZAMHK: '#C8BF6E',", m: "add" },
+        { t: "" },
+        { t: "// languages/ko.json" },
+        { t: "\"withdrawbizamhk\": \"보유 BIZAMHK 수량 :\",", m: "add" },
+        { t: "" },
+        { t: "// sass/Wallet.module.scss" },
+        { t: ".mhk_header_wrapper {", m: "add" },
+        { t: "  background-image: url('…/bg_bizamhk.png');", m: "add" },
+        { t: "}" },
+      ],
+      cap: "여덟 파일 가운데 다섯 파일의 줄을 골랐어요. 주석은 이 글에서 붙였고, 출금 문구 키는 다음 커밋에서 오타를 고친 값으로 적었어요.",
+    },
+    {
+      t: "p",
+      c: "이 커밋이 만든 화면 파일은 없어요. 바로 앞 커밋에서 이미지 두 장을 올렸고, 이 커밋에서 한국어와 영어 문구 세 개씩, 헤더 배경 class 하나, 표의 칸, 허용 목록의 이름을 더했어요. 토큰 이름이 든 줄은 여덟 파일에 22줄이에요.",
+    },
+    {
+      t: "p",
+      c: "여섯 번째 토큰 QTCON 도 같은 방식으로 붙였어요. 토큰 이름이 든 줄은 일곱 파일에 25줄이고, 소수 자릿수 표에는 4자리를 적었어요. QTCON 은 입금과 출금을 열지 않는 토큰이라, 두 화면의 허용 목록에는 이름을 주석으로만 적었어요.",
+    },
+    { t: "demo", el: <BeforeAfter /> },
+    {
+      t: "p",
+      c: "마지막 코드에서 토큰마다 다른 값은 두 곳에 있어요. 잔액, 카드 색, 이미지 주소는 서버가 주고, 헤더 배경, 밑줄 색, 아이콘, 소수 자릿수, 문구 키는 프론트의 표에 토큰 이름이나 심볼로 적혀 있어요. 화면 코드에 토큰 이름이 남은 곳은 주소로 들어온 이름을 확인하는 허용 목록이고, 목록에 없는 이름은 404 화면을 받아요.",
     },
     { t: "h3", c: "이 글의 근거" },
     {
       t: "evidence",
       items: [
-        ["pages/token/[token]/withdraw.js 이력", "5-06 문자열 비교 (7b47919), 5-16 API 잔액과 비교 (88c244b), 5-22 Decimal 로 교체 (다른 개발자의 커밋 ca109bc)"],
-        ["커밋 8faa904, 2548c4e (5-22, 다른 개발자)", "입금, 출금 메뉴 노출"],
-        ["커밋 b00dda6, 1e80dc4, fc51038 (5-26)", "잔액 문자열에서 자릿수, if (balance) 삭제, 토큰별 자릿수 표"],
-        ["커밋 1438557, 0ed9ee3, 3587dbd, 827f387 (6-21, 22, 23, 28)", "새 스왑 화면의 받을 수량 자릿수: selectValue, formValues.symbol, fromToken, toToken"],
-        ["커밋 4843869 (5-09), b00dda6, c77acf0 (5-26), 1685317 (5-27)", "정규식 네 벌"],
-        ["커밋 1685317, 876d45a (5-27)", "스왑 화면 Decimal 비교, API decimals 로 자릿수 검사, 점 없는 수량의 예외 수정"],
-        ["커밋 d70b2d0 (6-07)", "보유 0 검사, 수량 부족 알림"],
-        ["커밋 0b6e592 (4-28), 4843869 (5-09)", "잔액 Number 뺄셈, 서버 잔액 다시 받기"],
-        ["커밋 30b38e5 (7-22)", "QTCON 자릿수 표, 번역 문구 swaperroramout4"],
-        ["components/swap.js, pages/token/index.js", "검사 순서, 받을 수량 계산, 비율 비교 (마지막 코드)"],
-        ["languages/ko.json, en.json", "amounterror, swaperroralert, swaperroramout1-4, zeroswap*, lackswap*"],
-        ["package.json, node_modules/decimal.js", "decimal.js 10.3.1, 본문의 계산값은 이 버전으로 다시 계산"],
         ["git log --all, biza-swap-front", "커밋 195개 가운데 본인 161개 (병합 커밋 포함)"],
-        ["경력기술서 v3.1, BIZA SWAP", "개요, 기간, 투입인원, 주요업무 (민감 데이터 입력의 유효성 검사)"],
+        ["3fab72e (2022-04-21)", "합치기 전 트리, pages/wallet 의 코인별 폴더 셋과 파일 열두 개"],
+        ["581d0b6, ce0d2e2 (2022-04-22)", "pages/token 목록 화면, components 폴더를 pages 밖으로 옮김"],
+        ["dfc2ca7, 375ede5 (2022-04-22)", "pages/token/[token] 동적 라우트, 허용 목록과 404"],
+        ["98afd5f (2022-04-25)", "코인별 파일 열두 개 삭제, 835줄"],
+        ["46ab292 (2022-05-18)", "네 번째 토큰 BIZAPLG, 출금과 스왑의 삼항 연산자를 infoText 배열로"],
+        ["7ca13e6 (2022-05-19)", "헤더 배경을 토큰 이름 객체로, TokenButton 컴포넌트"],
+        ["1783541, 6cea41f, 3ed69b1 (2022-05-23)", "BIZAMHK, 이미지 두 장과 토큰 이름이 든 줄 22개, 출금 문구 키 오타 수정"],
+        ["30b38e5 (2022-07-22)", "QTCON, 토큰 이름이 든 줄 25개"],
+        ["languages/ko.json", "출금 라벨 문구 withdrawplaceholder1, 5, 6, withdrawbizaplg, withdrawbizamhk"],
+        ["경력기술서 v3.1, BIZA SWAP", "개요, 기간, 투입 인원, 기여도, 스택"],
+        ["이 페이지의 데모", "코인별 폴더의 값은 그 파일 그대로, [token] 폴더의 잔액은 예시"],
       ],
     },
   ],
   omitted: [
-    "실시간 환율 SSR: 저장소에 getServerSideProps 가 없고 환율은 비율 표로 계산돼, 코드로는 보여 주지 않음",
-    "Next.js 전환과 언어 쿠키: 이 편의 주제(수량을 숫자로 읽기)와 달라 뺌. 언어 쿠키 수정은 다른 개발자의 커밋",
-    "교환 비율 state 수정 (6-22부터 6-29까지 커밋 열한 개): setState 직후 state 읽기와 중복 요청 이야기라 이 편에서 뺌",
+    "실시간 환율 SSR: 저장소에 getServerSideProps 가 없어 쓰지 않음",
+    "출금과 스왑의 수량 검사: 출금 비교를 Decimal 로 바꾼 건 다른 개발자의 커밋이고, 이 편의 주제(토큰 구조)와 달라 뺌",
+    "BIZAMHK 입출금 임시 제거와 상세 화면의 BIZAMHK 분기: 다른 개발자의 커밋이라 본인 작업으로 쓰지 않음",
+    "교환 비율 state 수정, 429 오류 처리, 입금 QR: 이 편의 주제와 달라 뺌",
   ],
 };
