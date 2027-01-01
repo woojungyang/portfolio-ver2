@@ -1,0 +1,34 @@
+/* clinic hero: one messenger screen. On a wide screen the phone stands in a neutral field narrower than the page and runs
+   past the field's bottom edge, cropped; on a phone the chat screen stands alone. The chat is the case's theme colour
+   (--t-bg); the one colour that changes is each preview's bar, when the card becomes its own page's. */
+.field { position: relative; display: flex; justify-content: center; height: 440px; overflow: hidden; border-radius: 20px; background: var(--panel); }
+.phone { position: relative; flex: 0 0 320px; height: 480px; margin-top: 20px; padding: 8px; border-radius: 46px; background: var(--hp-ink, #191f28); }
+.island { position: absolute; left: 50%; top: 17px; z-index: 1; width: 84px; height: 22px; margin-left: -42px; border-radius: 11px; background: var(--hp-ink, #191f28); }
+.chat { display: flex; flex-direction: column; gap: 5px; height: 100%; padding: 40px 10px 10px; border-radius: 38px; background: var(--t-bg, #e3f4ec); }
+
+/* one sent address and the preview the messenger made from that page's head */
+.chat > li {
+  align-self: flex-end; width: 92%; min-width: 0; padding: 7px 11px 8px; border-radius: 14px 14px 4px 14px; background: #fff;
+  opacity: 0; transform: translateY(8px); transition: opacity 240ms ease, transform 420ms var(--out);
+}
+.chat > li[data-on] { opacity: 1; transform: none; }
+.chat .url { overflow: hidden; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--hp-sub, #6b7684); white-space: nowrap; text-overflow: ellipsis; }
+.url b { font-weight: 700; color: var(--t-ink, #0b3b2e); }
+.card { position: relative; margin-top: 4px; padding-left: 9px; }
+.card::before { content: ""; position: absolute; left: 0; top: 1px; bottom: 1px; width: 3px; border-radius: 2px; background: color-mix(in srgb, var(--hp-ink, #191f28) 18%, transparent); transition: background-color 300ms ease; }
+.chat > li[data-own] .card::before { background: var(--t-accent, #0f9d6e); }
+.card .t { display: block; font-size: 13px; line-height: 17px; font-weight: 700; color: var(--hp-ink, #191f28); }
+.card .d { display: block; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--hp-sub, #6b7684); }
+.one { width: 100%; }
+.one > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+@media (max-width: 860px) {
+  .field { height: auto; overflow: visible; border-radius: 0; background: none; }
+  .phone { flex: 1 1 auto; height: auto; margin: 0; padding: 0; border-radius: 0; background: none; }
+  .island { display: none; }
+  .chat { height: auto; gap: 6px; padding: 12px 10px; border-radius: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat > li, .card::before { transition: none; }
+}

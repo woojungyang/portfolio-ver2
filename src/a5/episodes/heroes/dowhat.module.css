@@ -1,0 +1,61 @@
+/* dowhat hero: two rows of phase cells on the page colour, no frame. The one moving thing is the yellow mark; the
+   cells stay grey. The mark, the cells and their labels share one grid cell, so the mark slides under the labels. */
+.lanes { display: grid; gap: 44px; --gap: 5px; --cellh: 76px; --ground: color-mix(in srgb, var(--hp-ink, #191f28) 6%, var(--hp-bg, #fff)); }
+.lane { display: grid; gap: 14px; }
+.lanes .head { display: flex; align-items: baseline; gap: 10px; font-size: 15px; line-height: 22px; }
+.head b { font-weight: 700; color: var(--hp-ink, #191f28); }
+.head span { font-weight: 500; color: var(--hp-sub, #6b7684); font-variant-numeric: tabular-nums; }
+
+.body { display: grid; grid-template-columns: minmax(0, 1fr) 184px; gap: 14px; }
+.lane:not([data-many]) { --gap: 8px; }
+
+.track { display: grid; min-width: 0; }
+.track > * { grid-area: 1 / 1; }
+/* the mark has a transform, which paints it above plain blocks: lift the labels over it */
+.ids { position: relative; z-index: 1; }
+.boxes, .ids { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--gap); height: var(--cellh); }
+.boxes i { display: block; border-radius: 6px; background: var(--ground); }
+.mark {
+  display: block; align-self: stretch; justify-self: start; border-radius: 6px; background: var(--t-accent, #ffee00);
+  width: calc((100% - (var(--n) - 1) * var(--gap)) / var(--n));
+  transform: translateX(calc(var(--k) * (100% + var(--gap))));
+  opacity: 0; transition: transform 240ms var(--io), opacity 200ms ease;
+}
+.mark[data-on] { opacity: 1; }
+.lanes .ids li {
+  display: grid; place-items: center; min-width: 0; padding: 0 6px; text-align: center;
+  font-size: 13px; line-height: 1.3; font-weight: 600; color: var(--hp-sub, #6b7684); font-variant-numeric: tabular-nums;
+  word-break: keep-all; transition: color 160ms ease;
+}
+.lane:not([data-many]) .ids li { font-size: 15px; color: color-mix(in srgb, var(--hp-ink, #191f28) 78%, var(--hp-bg, #fff)); }
+.lanes .ids li[data-at] { color: var(--t-on, #191f28); }
+
+.lanes .result {
+  display: grid; align-content: center; gap: 2px; height: var(--cellh); padding: 0 16px; border-radius: 8px;
+  background: var(--ground); transition: background-color 280ms ease;
+}
+.result > * { opacity: 0; transform: translateY(4px); transition: opacity 200ms ease, transform 420ms var(--out); }
+.result[data-on] > * { opacity: 1; transform: none; }
+.result[data-on] > strong { transition-delay: 60ms; }
+.lanes .result small { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--hp-sub, #6b7684); }
+.lanes .result strong { font-size: 19px; line-height: 26px; font-weight: 700; letter-spacing: -0.01em; color: var(--hp-ink, #191f28); }
+.lanes .result strong code { font-size: 18px; font-weight: 600; letter-spacing: 0; }
+.lanes .result[data-lit] { background: var(--t-accent, #ffee00); }
+.lanes .result[data-lit] small { color: color-mix(in srgb, var(--t-on, #191f28) 72%, transparent); }
+.lanes .result[data-lit] strong { color: var(--t-on, #191f28); }
+
+@media (max-width: 720px) {
+  .lanes { gap: 28px; --gap: 3px; }
+  .body { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .lane[data-many] { --cellh: 32px; }
+  .lane[data-many] .ids { visibility: hidden; }
+  .lane:not([data-many]) { --gap: 4px; --cellh: 52px; }
+  .lane:not([data-many]) .ids li { font-size: 12px; padding: 0 4px; }
+  .lanes .result { height: 44px; grid-auto-flow: column; justify-content: start; align-content: center; align-items: baseline; gap: 8px; padding: 0 14px; }
+  .lanes .result strong { font-size: 17px; }
+  .lanes .result strong code { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark, .result, .result > *, .lanes .ids li { transition: none; }
+}

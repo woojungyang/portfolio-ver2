@@ -1,0 +1,47 @@
+/* together hero: dots and lines on the page colour, no frame. Grey for every file and edge; the case's orange only for
+   the loop that common.ts closes at the end, and for the dot going round it. */
+.scene { display: grid; --edge: color-mix(in srgb, var(--hp-ink, #191f28) 46%, transparent); --thin: color-mix(in srgb, var(--hp-ink, #191f28) 30%, transparent); }
+.svg { display: block; width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+.svg text { font-family: var(--monof); font-variant-ligatures: none; }
+
+.rest { transition: opacity 500ms ease; }
+.scene[data-step="4"] .rest { opacity: 0.32; }
+
+.pair { fill: none; stroke: var(--edge); stroke-width: 1.6; transition: opacity 450ms ease; }
+.spoke { stroke: var(--thin); stroke-width: 1.4; transition: opacity 450ms ease; }
+.head { fill: var(--thin); }
+.pair[data-off], .spoke[data-off] { opacity: 0; }
+
+.file circle { fill: color-mix(in srgb, var(--hp-ink, #191f28) 55%, var(--hp-bg, #fff)); transition: fill 300ms ease; }
+/* a halo of the page colour, so an edge that passes a name goes behind it */
+.file text { fill: var(--hp-sub, #6b7684); font-weight: 500; paint-order: stroke; stroke: var(--hp-bg, #fff); stroke-width: 5px; stroke-linejoin: round; transition: fill 300ms ease; }
+.file[data-hot] circle { fill: var(--hp-ink, #191f28); }
+.file[data-hot] text { fill: var(--hp-ink, #191f28); }
+
+.common { opacity: 0; transform: scale(0.9); transform-box: fill-box; transform-origin: center; transition: opacity 300ms ease, transform 520ms var(--out); }
+.common[data-on] { opacity: 1; transform: none; }
+.common rect { fill: var(--hp-bg, #fff); stroke: color-mix(in srgb, var(--hp-ink, #191f28) 45%, transparent); stroke-width: 1.5; transition: stroke 300ms ease; }
+.common[data-hot] rect { stroke: var(--t-accent, #ff7a1a); stroke-width: 2; }
+.common text { fill: var(--hp-ink, #191f28); font-weight: 600; }
+.svg .common text.lines { fill: var(--hp-sub, #6b7684); font-family: var(--sans, "Pretendard Variable", Pretendard, -apple-system, system-ui, sans-serif); font-weight: 600; animation: tgIn 420ms var(--out) both; }
+
+.loop { fill: none; stroke: var(--t-accent, #ff7a1a); stroke-width: 2.25; opacity: 0; transition: opacity 360ms ease; }
+.loop[data-on] { opacity: 1; }
+.dot { fill: var(--t-accent, #ff7a1a); stroke: var(--hp-bg, #fff); stroke-width: 2; opacity: 0; transition: opacity 240ms ease; }
+.dot[data-on] { opacity: 1; transition-delay: 200ms; }
+
+.scene .path { min-height: 20px; margin-top: 16px; font-size: 14px; line-height: 20px; color: var(--hp-ink, #191f28); opacity: 0; transform: translateY(4px); transition: opacity 240ms ease, transform 420ms var(--out); }
+.scene .path[data-on] { opacity: 1; transform: none; transition-delay: 240ms; }
+/* the case page shrinks every code to 0.88em; the caption keeps its own size */
+.scene .path code { font-size: inherit; font-weight: 600; }
+
+@keyframes tgIn { from { opacity: 0; } }
+
+@media (max-width: 720px) {
+  .scene .path { font-size: 12px; margin-top: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rest, .pair, .spoke, .file circle, .file text, .common, .common rect, .loop, .dot, .scene .path { transition: none; }
+  .svg .common text.lines { animation: none; }
+}

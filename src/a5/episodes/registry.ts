@@ -56,7 +56,7 @@ export const EPISODES: EpisodeMeta[] = [
   },
   {
     slug: "biza", name: "BIZA SWAP", company: "허그소프트", period: "2022.04.07 – 2022.06.29",
-    line: "토큰이 두 배가 되어도 화면 파일은 늘지 않았다",
+    line: "토큰이 여섯이 되는 동안 화면은 한 벌이었다",
     theme: { bg: "#0b0d12", ink: "#ffffff", sub: "#8d96a5", accent: "#f5c400", onAccent: "#0b0d12" },
   },
 ];

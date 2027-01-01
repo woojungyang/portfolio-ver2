@@ -120,12 +120,30 @@
   .code code { transition: none; }
 }
 
-/* themed header + cover (each case has its own field colour from registry.ts) */
-.topThemed { background: var(--t-bg, #fff) !important; color: var(--t-ink, #191f28); border-bottom: 0 !important; }
-.topThemed nav a { color: var(--t-ink, #191f28); }
+/* page colour, ink and secondary ink of each case page. The header and the hero sit on the page colour
+   (hero research 2027-01-01: the first screen has no colour field of its own; colour goes to the one thing that moves) */
+[data-ep] { --hp-bg: #fff; --hp-ink: #191f28; --hp-sub: #6b7684; }
+[data-ep][data-ep="clinic"] { --hp-bg: #f3faf6; }
+[data-ep][data-ep="together"] { --hp-bg: #f5f7fb; }
+[data-ep][data-ep="onemove"] { --hp-bg: #fafafa; }
+[data-ep][data-ep="sasurea"] { --hp-bg: #f7faff; }
+[data-ep][data-ep="fitdoc"] { --hp-bg: #fff6f2; }
+[data-ep][data-ep="wooteek"] { --hp-bg: #f7f7f4; }
+[data-ep][data-ep="biza"] { --hp-bg: #0b0d12; --hp-ink: #ffffff; --hp-sub: #8d96a5; }
+
+/* the hero sits on the page colour and ends with its own bottom padding, so the article starts closer under it */
+[data-ep] main[class] { padding-top: 24px; }
+[data-ep] main[class] > :first-child { margin-top: 0; }
+@media (max-width: 860px) {
+  [data-ep] main[class] { padding-top: 12px; }
+}
+
+/* header on the page colour; its one button carries the case's accent */
+.topThemed { background: var(--hp-bg, #fff) !important; color: var(--hp-ink, #191f28); border-bottom: 0 !important; }
+.topThemed nav a { color: var(--hp-ink, #191f28); }
 .topThemed nav a[class] { background: var(--t-accent, #191f28); color: var(--t-on, #fff); }
-.word { display: inline-flex; align-items: baseline; gap: 10px; color: var(--t-ink, #191f28); font-size: 17px; font-weight: 700; letter-spacing: -0.02em; text-decoration: none; }
-.word span { font-size: 13px; font-weight: 500; color: var(--t-sub, #6b7684); letter-spacing: 0; }
+.word { display: inline-flex; align-items: baseline; gap: 10px; color: var(--hp-ink, #191f28); font-size: 17px; font-weight: 700; letter-spacing: -0.02em; text-decoration: none; }
+.word span { font-size: 13px; font-weight: 500; color: var(--hp-sub, #6b7684); letter-spacing: 0; }
 @media (max-width: 860px) {
   .word span { display: none; }
 }
@@ -154,7 +172,7 @@
 /* headings carry the case's accent */
 [data-ep] main h2::before { content: ""; display: block; width: 28px; height: 4px; margin-bottom: 14px; border-radius: 2px; background: var(--t-accent); }
 [data-ep="fitdoc"] main h2::before { background: var(--t-bg); }
-.topThemed nav a:not([class]) { color: var(--t-sub, #6b7684); }
+.topThemed nav a:not([class]) { color: var(--hp-sub, #6b7684); }
 
 @media (prefers-reduced-motion: reduce) {
   [data-ep][data-anim] [data-r]:not([data-in]) { opacity: 1; transform: none; filter: none; clip-path: none; }
@@ -235,7 +253,7 @@
 [data-ep] { overflow-x: clip; }
 
 [data-ep="dowhat"] .topThemed, [data-ep="dowhat"] header { }
-[data-ep="dowhat"] .topThemed a:first-of-type { color: var(--t-ink); }
+[data-ep="dowhat"] .topThemed a:first-of-type { color: var(--hp-ink); }
 
 /* highlighted code lines are painted like a marker, after the line arrives */
 .code code[data-m] { background-repeat: no-repeat; background-size: 100% 100%;

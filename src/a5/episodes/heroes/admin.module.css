@@ -1,0 +1,56 @@
+/* admin hero: the proxy-booking drawer on the neutral panel. The drawer keeps the product's light look; colour goes to
+   the docked guide bar (the case's accent, filled) and to the error border of the field the reason points at. The bar
+   docks over the bottom of the form, as a docked bar does, so the drawer never changes height. */
+.stage { display: grid; justify-items: center; padding: 28px 24px; border-radius: 16px; background: var(--panel); }
+.win { position: relative; width: min(640px, 100%); border: 1px solid var(--line); border-radius: 14px; background: #fff; color: #1c1c1e; font-size: 14px; line-height: 1.4; text-align: left; }
+
+.head { display: flex; align-items: center; justify-content: space-between; height: 52px; padding: 0 20px; border-bottom: 1px solid var(--line); }
+.head b { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+.head span { color: #8b909c; font-size: 14px; }
+
+.body { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 12px; padding: 16px 20px 20px; }
+.f { display: grid; gap: 5px; min-width: 0; }
+.lab { font-size: 13px; font-weight: 600; color: #4e5562; }
+.ctl { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; height: 38px; padding: 0 12px; border: 1px solid rgba(0, 0, 0, 0.14); border-radius: 8px; background: #fff; transition: border-color 200ms ease, background-color 200ms ease; }
+.ctl > i, .stepper > i { flex: none; color: #8b909c; font-size: 12px; font-style: normal; }
+.val { min-width: 0; }
+.val > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ctl[data-off] { background: #f5f6f8; border-color: rgba(0, 0, 0, 0.08); color: #9aa0ab; }
+.ctl[data-bad] { border-color: #e5484d; }
+.ctl[data-ph] .val { color: #9aa0ab; }
+.stepper { display: grid; grid-template-columns: 30px 1fr 30px; align-items: center; height: 38px; border: 1px solid rgba(0, 0, 0, 0.14); border-radius: 8px; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* the docked guide bar: reason on the left, the button to the screen that fixes it on the right */
+/* min-height: the bar covers the whole row of counts, labels included (row 61 + bottom padding 20 - offset 10 + 4) */
+.bar { position: absolute; left: 12px; right: 12px; bottom: 10px; z-index: 2; box-sizing: border-box; min-height: 75px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; align-content: center; gap: 12px; padding: 11px 12px 11px 14px; border: 1px solid color-mix(in srgb, var(--t-accent, #c8f031) 70%, #16141f); border-radius: 10px; background: color-mix(in srgb, var(--t-accent, #c8f031) 18%, #fff); opacity: 0; transform: translateY(14px); transition: opacity 200ms ease, transform 460ms var(--out); pointer-events: none; }
+.bar[data-on] { opacity: 1; transform: none; transition-delay: 90ms; }
+.bar > i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--t-on, #16141f); color: #fff; font-size: 13px; font-weight: 700; font-style: normal; line-height: 1; }
+.say { display: grid; gap: 2px; min-width: 0; word-break: keep-all; }
+.say b { font-size: 14px; font-weight: 600; line-height: 1.4; color: #1c1c1e; }
+.say small { font-size: 12px; line-height: 1.45; color: #4e5562; }
+.go { display: inline-flex; align-items: center; justify-content: center; height: 34px; padding: 0 12px; border-radius: 8px; background: var(--t-accent, #c8f031); color: var(--t-on, #16141f); font-size: 13px; font-weight: 700; white-space: nowrap; }
+
+.foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--line); }
+.ghost, .primary { display: inline-flex; align-items: center; height: 38px; padding: 0 18px; border-radius: 8px; font-size: 14px; font-weight: 600; }
+.ghost { border: 1px solid rgba(0, 0, 0, 0.14); color: #383e4a; }
+.primary { padding: 0 22px; background: var(--hp-ink, #191f28); color: #fff; font-weight: 700; }
+
+/* where the pointer waits between loops: low in the drawer, left of the buttons */
+.rest { position: absolute; left: 30%; bottom: 30px; width: 1px; height: 1px; pointer-events: none; }
+
+@media (max-width: 860px) {
+  .stage { padding: 0; background: none; }
+  .win { width: 100%; }
+  .head { height: 48px; padding: 0 16px; }
+  .body { gap: 12px 10px; padding: 14px 14px 20px; }
+  .f[data-wide] { grid-column: 1 / -1; }
+  .ctl { font-size: 13.5px; }
+  /* two rows of counts on a phone: 61 + 12 + 61 + 20 - 10 + 4 */
+  .bar { left: 10px; right: 10px; min-height: 148px; grid-template-columns: auto minmax(0, 1fr); gap: 8px 10px; padding: 12px; }
+  .go { grid-column: 2; justify-self: start; height: 32px; }
+  .foot { padding: 12px 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar, .ctl { transition: none; }
+}

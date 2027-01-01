@@ -1,0 +1,50 @@
+/* eventplus hero: a diagram of grey folders and screen cells. The one thing that moves is the new folder, drawn in
+   the case's theme colour; the screens take the accent when they read from it. Three rows of one height each (--R):
+   admin folder and admin screens, the new folder, partner folder and partner screens. */
+.stage { --R: 92px; position: relative; display: grid; grid-template-columns: 336px minmax(48px, 1fr) 278px; grid-template-rows: repeat(3, var(--R)); width: 100%; text-align: left; }
+.cell, .side { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; min-width: 0; }
+.cell { grid-column: 1; }
+.side { grid-column: 3; }
+.stage > [data-row="1"] { grid-row: 1; }
+.stage > [data-row="2"] { grid-row: 2; }
+.stage > [data-row="3"] { grid-row: 3; }
+
+.folder { display: flex; align-items: center; justify-content: space-between; gap: 12px; box-sizing: border-box; height: 56px; padding: 0 14px 0 16px; border-radius: 10px; background: var(--panel); color: var(--hp-ink, #191f28); transition: opacity 320ms ease; }
+.path { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.dir { color: var(--hp-sub, #6b7684); }
+.n { flex: none; font-size: 13px; font-weight: 600; color: var(--hp-sub, #6b7684); font-variant-numeric: tabular-nums; }
+.folder[data-gone] { opacity: 0.35; }
+.folder[data-gone] .path { text-decoration: line-through; }
+
+/* the new folder starts on top of the admin folder and slides into its own row: the copy */
+.new { background: var(--t-bg, #06281f); color: var(--t-ink, #fff); opacity: 0; transform: translateY(calc(-1 * var(--R))); transition: opacity 280ms ease, transform 0s linear 280ms; }
+.new .dir { color: color-mix(in srgb, var(--t-ink, #fff) 62%, transparent); }
+.new .n { color: var(--t-ink, #fff); }
+.new[data-live] { opacity: 1; transform: none; transition: opacity 220ms ease, transform 900ms var(--io); }
+
+.group { position: relative; display: grid; justify-items: start; }
+.glab { position: absolute; left: 0; bottom: 100%; margin-bottom: 8px; font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--hp-sub, #6b7684); white-space: nowrap; }
+.cells { display: grid; grid-template-columns: repeat(10, 22px); gap: 6px; }
+.cells i { display: block; width: 22px; height: 22px; border-radius: 5px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); transition: background-color 280ms ease, box-shadow 280ms ease; }
+.cells[data-on] i { background: var(--t-accent, #3ddc97); box-shadow: inset 0 0 0 1px transparent; }
+
+.wires { position: absolute; left: 0; top: 0; z-index: 0; overflow: visible; pointer-events: none; }
+.wires path { fill: none; stroke: color-mix(in srgb, var(--hp-ink, #191f28) 24%, transparent); stroke-width: 1.5; opacity: 0; transition: opacity 320ms ease; }
+.wires path[data-new] { stroke: var(--t-bg, #06281f); stroke-width: 2; }
+.wires path[data-on] { opacity: 1; }
+
+@media (max-width: 860px) {
+  .stage { --R: 100px; grid-template-columns: minmax(0, 1fr) 56px 110px; }
+  .folder { height: 60px; gap: 8px; padding: 0 10px 0 12px; }
+  .path { font-size: 12.5px; line-height: 1.35; }
+  .dir { display: block; font-size: 12px; }
+  .leaf { display: block; }
+  .n { font-size: 12.5px; }
+  .glab { margin-bottom: 6px; font-size: 12px; }
+  .cells { grid-template-columns: repeat(5, 18px); gap: 5px; }
+  .cells i { width: 18px; height: 18px; border-radius: 4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .folder, .new, .new[data-live], .cells i, .wires path { transition: none; }
+}

@@ -1,0 +1,72 @@
+/* Shared frame of the case heroes (heroes/core.tsx). The hero has no colour field of its own: it sits on the page's
+   colour (--hp-bg, set per case in episode.module.css) in the page's ink. Surfaces a scene may use:
+     --panel  one step off the page colour, neutral
+     --soft   the case's accent, faint, on the page colour
+     --t-bg with --t-ink  the case's theme colour, for a product screen drawn in its own look
+   Colour at full strength goes to the one thing that moves. The portfolio's global CSS sets a font on every element,
+   so rules that need another face name their own element. */
+.hero {
+  position: relative; isolation: isolate;
+  color: var(--hp-ink, #191f28);
+  --out: cubic-bezier(0.23, 1, 0.32, 1);
+  --io: cubic-bezier(0.77, 0, 0.175, 1);
+  --panel: color-mix(in srgb, var(--hp-ink, #191f28) 5%, var(--hp-bg, #fff));
+  --soft: color-mix(in srgb, var(--t-accent, #3182f6) 10%, var(--hp-bg, #fff));
+  --line: color-mix(in srgb, var(--hp-ink, #191f28) 12%, transparent);
+  --monof: var(--mono, ui-monospace, "SF Mono", Menlo, monospace);
+}
+.hero, .hero * { font-family: var(--sans, "Pretendard Variable", Pretendard, -apple-system, system-ui, sans-serif); }
+.hero code, .hero code *, .hero pre, .hero pre *, .hero kbd, .hero samp { font-family: var(--monof); font-variant-ligatures: none; }
+.hero :where(p, ul, ol, pre, h1, dl, dd, figure) { margin: 0; }
+.hero :where(ul, ol) { padding: 0; list-style: none; }
+.hero :where(i, em, u, mark, b, strong, small, code, s) { font-style: normal; font-weight: inherit; font-size: inherit; text-decoration: none; background: none; color: inherit; }
+
+.wrap { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; width: min(960px, calc(100% - 48px)); margin: 0 auto; padding: clamp(40px, 5vw, 72px) 0 clamp(28px, 3vw, 44px); }
+/* the title starts at the scene's left edge, so the first screen has one left edge */
+.head { width: min(760px, 100%); }
+.hero[data-size="wide"] .head { width: min(960px, 100%); }
+.hero .h1 { font-size: clamp(30px, 3.4vw, 48px); line-height: 1.16; letter-spacing: -0.035em; font-weight: 700; word-break: keep-all; color: inherit; }
+.hero .h1 span { display: block; animation: fRise 0.8s var(--out) backwards; }
+.hero .h1 span + span { animation-delay: 70ms; }
+.hero .meta { margin-top: 16px; font-size: 14px; line-height: 1.5; font-weight: 500; color: var(--hp-sub, #6b7684); animation: fRise 0.8s 0.12s var(--out) backwards; }
+.hero .meta b { margin-right: 10px; font-weight: 700; color: var(--hp-ink, #191f28); font-variant-numeric: tabular-nums; }
+
+.scene { position: relative; width: 100%; margin-top: clamp(32px, 3.6vw, 48px); animation: fRise 0.9s 0.2s var(--out) backwards; }
+.scene[data-size="narrow"] { max-width: 760px; }
+.scene[data-size="wide"] { max-width: 960px; }
+[data-first] .scene { margin: 0 0 clamp(32px, 3.6vw, 48px); animation-delay: 0s; }
+.hero .note { margin-top: 12px; font-size: 13.5px; line-height: 1.5; font-weight: 500; color: var(--hp-sub, #6b7684); word-break: keep-all; }
+
+/* one text, several states in one cell */
+.hero span.stack { display: grid; }
+.hero .stack > span { grid-area: 1 / 1; min-width: 0; opacity: 0; transform: translateY(6px); transition: opacity 200ms ease, transform 420ms var(--out); }
+.hero .stack > span[data-on] { opacity: 1; transform: none; transition-delay: 120ms; }
+
+/* the pointer that presses things */
+.cursor { position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; transform: translate(var(--cx), var(--cy)); transition: transform 700ms var(--io), opacity 200ms ease; }
+.cursor[data-hidden] { opacity: 0; }
+.cursor[data-jump] { transition: opacity 200ms ease; }
+.cursor svg { display: block; width: 16px; height: 22px; fill: var(--hp-ink, #191f28); stroke: var(--hp-bg, #fff); stroke-width: 1.3; stroke-linejoin: round; transform-origin: 2px 2px; transition: transform 140ms var(--out); }
+.cursor[data-down] svg { transform: scale(0.86); }
+.cursor i { display: block; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; border: 2px solid #fff; background: rgba(17, 17, 17, 0.24); transition: transform 160ms var(--out), background-color 160ms ease; }
+.cursor[data-down] i { transform: scale(0.84); background: color-mix(in srgb, var(--t-accent, #3182f6) 70%, transparent); }
+.cursor b { position: absolute; left: -12px; top: -12px; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--t-accent, #3182f6); animation: fRing 650ms var(--out) forwards; }
+.cursor[data-kind="touch"] b { left: -22px; top: -22px; width: 44px; height: 44px; }
+
+@keyframes fRise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes fRing { from { opacity: 0.9; transform: scale(0.5); } to { opacity: 0; transform: scale(1.5); } }
+
+@media (max-width: 860px) {
+  .wrap { width: calc(100% - 48px); padding: 32px 0 24px; }
+  /* 6.9vw keeps the longest title line (fitdoc's) on one row down to a 360px screen */
+  .hero .h1 { font-size: clamp(24px, 6.9vw, 30px); line-height: 1.22; }
+  .hero .meta { margin-top: 12px; font-size: 13px; }
+  .scene { margin-top: 28px; }
+  [data-first] .scene { margin: 0 0 28px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero .h1 span, .hero .meta, .scene { animation: none; }
+  .cursor, .cursor svg, .cursor i, .hero .stack > span { transition: none; }
+  .cursor b { display: none; }
+}

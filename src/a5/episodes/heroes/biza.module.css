@@ -1,0 +1,60 @@
+/* biza hero: a folder tree on one panel a step off the dark page. Rows of screen cells fold up into one set; token
+   names join one at a time. The case's yellow only fills the one set at the end. Every state shares one grid, so the
+   panel keeps its height. */
+.panel { --chip: color-mix(in srgb, var(--hp-ink, #fff) 10%, var(--hp-bg, #0b0d12)); border-radius: 16px; background: var(--panel); padding: 34px 40px 30px; }
+.tree {
+  --lab: 112px; --rowh: 40px; --pitch: 52px;
+  display: grid; grid-template-columns: var(--lab) minmax(0, 1fr); grid-template-rows: auto repeat(3, var(--rowh));
+  column-gap: 16px; row-gap: 12px; align-items: center;
+}
+/* the case page shrinks every code to 0.88em; here code takes the size of its row */
+.panel .tree code { font-size: inherit; }
+.panel .path { grid-column: 1 / -1; grid-row: 1; margin-bottom: 6px; font-size: 14px; line-height: 20px; }
+.path code { font-weight: 600; color: var(--hp-ink, #fff); }
+
+.row {
+  grid-column: 1 / -1; display: grid; grid-template-columns: var(--lab) minmax(0, 1fr); column-gap: 16px; align-items: center;
+  transition: transform 620ms var(--io), opacity 380ms ease 180ms;
+}
+.row[data-gone] { opacity: 0; transform: translateY(calc(var(--i) * var(--pitch) * -1)); }
+.lab { padding-left: 16px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--hp-sub, #8d96a5); }
+
+.set { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; height: var(--rowh); }
+.set i {
+  display: grid; place-items: center; border-radius: 8px; background: var(--chip);
+  font-size: 14px; font-weight: 600; color: var(--hp-ink, #fff); transition: background-color 320ms ease, color 320ms ease;
+}
+.set[data-lit] i { background: var(--t-accent, #f5c400); color: var(--t-on, #0b0d12); }
+
+.panel .tokLab { grid-column: 1; grid-row: 3; padding-left: 16px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--hp-sub, #8d96a5); opacity: 0; transition: opacity 300ms ease; }
+.panel .tokLab[data-on] { opacity: 1; transition-delay: 420ms; }
+.toks { grid-column: 2; grid-row: 3; display: flex; flex-wrap: wrap; align-content: center; gap: 8px; min-width: 0; }
+.panel .toks code {
+  display: inline-flex; align-items: center; height: 36px; padding: 0 11px; border-radius: 8px; background: var(--chip);
+  font-size: 13px; font-weight: 500; color: var(--hp-ink, #fff); white-space: nowrap;
+  opacity: 0; transform: scale(0.86); transition: opacity 240ms ease, transform 460ms var(--out);
+}
+.panel .toks code[data-on] { opacity: 1; transform: none; transition-delay: var(--d, 0ms); }
+
+/* the sum takes the row the third folder leaves */
+.panel .sum { grid-column: 1 / -1; grid-row: 4; padding-left: 16px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--hp-ink, #fff); opacity: 0; transform: translateY(4px); transition: opacity 240ms ease, transform 420ms var(--out); }
+.panel .sum[data-on] { opacity: 1; transform: none; transition-delay: 900ms; }
+
+@media (max-width: 720px) {
+  .panel { padding: 22px 16px 20px; border-radius: 14px; }
+  .tree { --lab: 76px; --rowh: 62px; --pitch: 72px; column-gap: 8px; row-gap: 10px; }
+  .panel .path, .lab, .panel .tokLab, .panel .sum { font-size: 12px; }
+  .lab, .panel .tokLab, .panel .sum { padding-left: 8px; }
+  .set { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .set i { font-size: 13px; border-radius: 7px; }
+  .panel .tokLab { align-self: start; padding-top: 6px; }
+  .toks { grid-row: 3 / span 2; align-content: start; align-self: start; gap: 6px; }
+  /* at the foot of the two rows the names may fill: three lines of names end 10px above it */
+  .panel .sum { align-self: end; }
+  .panel .toks code { height: 28px; padding: 0 8px; font-size: 12px; border-radius: 7px; }
+  .row { column-gap: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row, .set i, .panel .tokLab, .panel .toks code, .panel .sum { transition: none; }
+}

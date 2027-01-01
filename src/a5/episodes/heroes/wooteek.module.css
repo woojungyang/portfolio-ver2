@@ -1,0 +1,72 @@
+/* The wooteek hero (heroes/wooteek.tsx): one shelf of product cards on the neutral panel, cut by the panel's own edge.
+   The row moves (transform), the product page fades over it, the finger rides on the held card. */
+/* a grid of one minmax(0, 1fr) column: the row is wider than the scene and must not widen the frame's column */
+.wt { --cw: 188px; --gap: 20px; --pad: 32px; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
+
+.shelf { position: relative; overflow: hidden; border-radius: 20px; background: var(--panel); padding: 28px 0 26px var(--pad); }
+.row { display: flex; gap: var(--gap); width: max-content; transition: transform 800ms var(--io), opacity 300ms ease; }
+.row[data-far] { transform: translateX(-64px); }
+/* the page covers the row by now: it goes back to its place under the page, at once */
+.wt[data-step="3"] .row { transition: transform 0s 450ms; }
+.wt[data-step="9"] .row { opacity: 0; }
+.wt[data-step="0"] .row { transition: opacity 300ms ease; }
+
+.card { position: relative; display: grid; gap: 3px; width: var(--cw); }
+.card > b { margin-top: 9px; font-size: 14px; font-weight: 600; line-height: 1.35; color: var(--hp-ink, #191f28); }
+.card > span { font-size: 14px; font-weight: 700; line-height: 1.35; font-variant-numeric: tabular-nums; color: var(--hp-ink, #191f28); }
+/* i.tile: the frame resets i (background, colour) at one class of weight */
+i.tile { display: grid; place-items: center; aspect-ratio: 4 / 5; border-radius: 12px; background: hsl(var(--h) 34% 90%); color: hsl(var(--h) 26% 62%); }
+.tile svg { width: 68%; fill: currentColor; }
+
+/* the product page the release opened, before the fix */
+.page {
+  position: absolute; inset: 0; display: grid; grid-template-columns: auto minmax(0, 300px); justify-content: center; gap: 48px; align-items: center;
+  padding: 28px var(--pad) 26px; background: var(--t-bg, #f2f2ee); color: var(--t-ink, #111);
+  opacity: 0; transform: translateY(10px); transition: opacity 200ms ease, transform 360ms var(--out);
+}
+.page[data-on] { opacity: 1; transform: none; }
+.big { width: calc(var(--cw) * 1.15); }
+.page > div { display: grid; gap: 6px; justify-items: start; }
+.page code { font-size: 12.5px; line-height: 1.4; color: var(--hp-sub, #6b7684); }
+.page b { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; }
+.page span { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.page p { display: flex; gap: 8px; }
+.page p i { display: inline-grid; place-items: center; border-radius: 8px; border: 1px solid var(--line); font-size: 14px; font-weight: 600; }
+.sizes { margin-top: 10px; }
+.sizes i { width: 40px; height: 34px; font-size: 13px; color: var(--hp-sub, #6b7684); }
+.page .sizes i[data-on] { border-color: var(--t-ink, #111); color: var(--t-ink, #111); }
+.buy { margin-top: 6px; }
+.buy i { height: 40px; padding: 0 18px; }
+.page .buy i[data-main] { border-color: transparent; background: var(--t-ink, #111); color: var(--t-bg, #f2f2ee); }
+
+/* which code runs, and the drag against the 10px rule */
+.bar { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-top: 14px; padding: 0 4px; font-size: 13.5px; line-height: 1.4; }
+.ver { display: flex; gap: 14px; }
+.ver span { font-weight: 600; color: var(--hp-sub, #6b7684); opacity: 0.5; transition: opacity 200ms ease, color 200ms ease; }
+.ver span[data-on] { color: var(--hp-ink, #191f28); opacity: 1; }
+.dist { display: flex; align-items: baseline; color: var(--hp-sub, #6b7684); font-variant-numeric: tabular-nums; white-space: pre; }
+.dist b { font-weight: 700; color: var(--hp-ink, #191f28); }
+.num > span { justify-self: end; }
+
+@media (max-width: 600px) {
+  .wt { --cw: 119px; --gap: 12px; --pad: 20px; }
+  .shelf { border-radius: 16px; padding: 20px 0 18px var(--pad); }
+  .card > b { margin-top: 7px; font-size: 13px; }
+  .card > span { font-size: 13px; }
+  i.tile { border-radius: 10px; }
+  .page { gap: 16px; padding: 20px var(--pad) 18px; }
+  .big { width: 108px; }
+  .page b { font-size: 18px; }
+  .page span { font-size: 14px; }
+  .page code { font-size: 12px; }
+  .page { grid-template-columns: auto minmax(0, 1fr); justify-content: stretch; }
+  .page p { gap: 6px; }
+  .page .sizes { display: none; }
+  .buy { margin-top: 8px; }
+  .buy i { height: 34px; padding: 0 10px; font-size: 13px; }
+  .bar { font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row, .wt[data-step] .row, .page, .ver span { transition: none; }
+}

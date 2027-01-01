@@ -13,7 +13,7 @@
 //   → the old folders struck through)
 // sasurea: a markdown heading in the convention document, the log as its quote
 // fitdoc: raw HTML that gets its styles a moment after it scrolls in
-// biza: the path or value the chapter turns on (wallet/bizauto/, [token]=BizAuto, else → OBSR, +22 lines for BIZAMHK),
+// biza: the path or value each of its three chapters turns on (wallet/bizauto/, [token]=BizAuto, +22 lines for BIZAMHK),
 //   its characters drop in one after another
 // Motion is armed on mount (data-arm) and played once the opener is well inside the viewport (data-play).
 // Under reduced motion neither is set, so every opener rests in its final state.
@@ -296,17 +296,16 @@ function Html({ title, log }: P) {
   );
 }
 
-/* biza: what each chapter turns on: a coin's own folder (pages/wallet/bizauto/ at 3fab72e), the [token] segment that takes
-   the name (375ede5), the ternary's last else that answered with Observer's label before 46ab292, and the 22 lines naming
-   BIZAMHK in 6cea41f with no new screen file */
-const AMOUNT: Record<N, [string, string, string]> = {
-  1: ["wallet/", "bizauto/", "폴더 셋"],
-  2: ["[token]", "=BizAuto", "주소의 이름"],
-  3: ["else", " → OBSR", "네 번째 토큰"],
-  4: ["+22", "줄", "새 파일 0개"],
+/* biza has three chapters: a coin's own copied folder (pages/wallet/bizauto/ at 3fab72e), the [token] segment that takes
+   the name for the one set of screens (375ede5, the name table of 46ab292), and the 22 lines naming BIZAMHK in 6cea41f
+   with no new screen file */
+const AMOUNT: Partial<Record<N, [string, string, string]>> = {
+  1: ["wallet/", "bizauto/", "코인마다 복사"],
+  2: ["[token]", "=BizAuto", "화면 한 벌"],
+  3: ["+22", "줄", "새 화면 0개"],
 };
 function Amount({ n, title, log }: P) {
-  const [big, rest, tag] = AMOUNT[n];
+  const [big, rest, tag] = AMOUNT[n] ?? ["", "", ""];
   return (
     <>
       <div className={k.amount} aria-hidden="true">

@@ -1,9 +1,12 @@
-// BIZA SWAP (경력기술서 v3.1). One topic: the wallet's per-coin folders merged into one dynamic route, and the values that
-// differ per coin moved into tables looked up by the token's name, so later tokens came in without a new screen file.
+// BIZA SWAP (경력기술서 v3.1). One topic: a wallet that copied four screens per coin became one set of screens plus tables
+// looked up by the token's name, and the tokens after that came in as new rows, not new screens.
+// Story: the opening scene is the BIZA withdraw screen showing the MATIC label (all three copied withdraw.js used the MATIC
+// key); act 1 the copies, act 2 the [token] route and the ternary's last else turned into a table, act 3 BIZAMHK and QTCON.
 // Sources, all own commits in biza-swap-front: the tree before at 3fab72e (pages/wallet/{bizauto,polygon,observer}/*, four
-// files each); 581d0b6 and ce0d2e2 (list page, components out of pages); dfc2ca7 and 375ede5 (pages/token/[token]);
-// 98afd5f (the twelve per-coin files deleted, 835 lines); 46ab292 (fourth token, the withdraw and swap ternaries to the
-// infoText table); 7ca13e6 (header background by name); 1783541, 6cea41f, 3ed69b1 (BIZAMHK); 30b38e5 (QTCON).
+// files each, created in e3847ad, 0318e2c, 40f0096, d3ad257); 581d0b6 (list page); dfc2ca7, 375ede5, b525232
+// (pages/token/[token]); 98afd5f (the twelve per-coin files deleted, 835 lines); 46ab292 (fourth token, the withdraw and
+// swap ternaries to the infoText table, no new file); 7ca13e6 (header background by name); 1783541, 6cea41f, 3ed69b1
+// (BIZAMHK); 30b38e5 (QTCON, no new screen file; the rest of its withdraw.js diff is semicolons and arrow parens).
 // Line counts from git show --numstat and a script that counts the added lines holding the token's name.
 import type { Episode } from "./EpisodeCase";
 import { BeforeAfter, LabelDemo, RouteDemo } from "./bizaRoutes";
@@ -13,20 +16,20 @@ export const biza: Episode = {
   company: "허그소프트",
   name: "BIZA SWAP",
   period: "2022.04.07 – 2022.06.29",
-  title: ["토큰이 두 배가 되어도", "화면 파일은 늘지 않았다"],
+  title: ["토큰이 여섯이 되는 동안", "화면은 한 벌이었다"],
   crew: "프론트엔드 1명, 백엔드 1명",
   share: "80%",
   stack: ["Next.js 12", "axios", "SCSS", "react-i18next", "decimal.js"],
   intro: [
-    "BIZA 지갑이 다루는 토큰은 코인 셋으로 시작해서 제 마지막 커밋에서 여섯이 됐어요. 그동안 토큰 화면의 파일은 늘지 않았어요. 다섯 번째 토큰 BIZAMHK 는 새 파일 없이 이미지 두 장과 토큰 이름이 든 22줄로 붙었어요.",
-    "BIZA 는 독자 암호화폐를 보관하고 다른 화폐로 바꾸거나 보낼 수 있는 개인 지갑 웹앱이에요. 저는 프론트엔드 개발을 맡았고, 이 저장소 커밋 195개 가운데 161개가 제 것이에요.",
-    "처음 퍼블리싱한 지갑은 코인마다 폴더를 두고 화면 파일을 복사했어요. 그 폴더들을 Next.js 동적 라우트 하나로 합친 일과, 코인마다 달라지는 값을 토큰 이름으로 찾는 표로 옮긴 일을 차례로 적었어요.",
+    "처음 퍼블리싱한 BIZA 지갑은 코인마다 화면 네 개를 복사해 두었고, 복사한 출금 화면이 모두 MATIC 문구를 써서 BIZA 출금 화면에도 ‘보유 MATIC 수량’이 떴어요.",
+    "저는 화면을 한 벌만 두고 코인마다 다른 문구와 색은 토큰 이름으로 찾는 표에 모았고, 그 뒤 토큰 세 개가 더 붙는 동안 화면은 하나도 늘지 않았어요. 새 토큰은 화면을 만들지 않고 표에 칸을 더해서 붙였어요.",
+    "BIZA 는 독자 암호화폐를 보관하고 다른 화폐로 바꾸거나 보낼 수 있는 개인 지갑 웹앱이에요. 프론트엔드 개발은 제가 맡았고, 이 저장소 커밋 195개 가운데 161개가 제 것이에요.",
   ],
   blocks: [
-    { t: "act", n: 1, title: "코인마다 복사한 폴더 셋", log: "퍼블리싱한 지갑은 코인 셋에 화면 넷, 파일 열두 개였어요." },
+    { t: "act", n: 1, title: "코인마다 복사한 화면", log: "같은 화면 네 개를 코인 수만큼 복사해 두었어요." },
     {
       t: "p",
-      c: "퍼블리싱 단계의 지갑은 코인마다 폴더가 있었어요. pages/wallet 아래 bizauto, polygon, observer 폴더에 잔액 화면, 입금, 출금, 스왑 파일이 하나씩 들어 있었고, 주소도 /wallet/bizauto/withdraw 처럼 폴더 이름을 따랐어요.",
+      c: "퍼블리싱 단계의 지갑은 코인마다 폴더를 두고, 그 안에 잔액, 입금, 출금, 스왑 화면 파일을 하나씩 복사해 두었어요. 코인이 셋이라 같은 화면이 세 벌 있었어요.",
     },
     {
       t: "diff",
@@ -54,28 +57,32 @@ export const biza: Episode = {
     },
     {
       t: "p",
-      c: "두 파일은 코인 이름, 잔액, 단위, 토큰 번호 네 값만 달라요. 출금 파일 세 벌은 컴포넌트 이름 한 줄만 달랐어요.",
+      c: "잔액 화면과 출금 화면의 복사본은 값 몇 개만 달랐어요. 잔액 화면 두 벌은 코인 이름, 잔액, 단위, 토큰 번호 네 값만 다르고, 출금 파일 세 벌은 컴포넌트 이름 한 줄만 달랐어요.",
     },
     {
       t: "p",
-      c: "복사본은 이미 어긋나 있었어요. 출금 파일 세 벌이 모두 MATIC 의 문구 키를 써서, BIZA 출금 화면에도 ‘보유 MATIC 수량’이 떴어요. 입금 파일 세 벌은 컴포넌트 이름이 모두 BizautoDeposit 이었어요. 같은 수정을 폴더 수만큼 해야 했고, 한 폴더를 빠뜨려도 오류 없이 다른 코인의 문구가 떴어요.",
+      c: "달라야 할 값이 그대로 남은 곳도 있었어요. 출금 파일 세 벌이 모두 MATIC 의 문구 키를 써서, BIZA 와 OBSR 출금 화면에도 ‘보유 MATIC 수량’이 떴어요. 그 키는 번역 파일에 있는 값이라 어디에서도 오류가 나지 않았어요.",
     },
     {
       t: "p",
-      c: "서버는 토큰 목록을 배열로 줬어요. 배열의 칸마다 토큰 번호, 이름, 심볼, 잔액, 카드 색, 이미지 주소가 들어 있었어요. 토큰이 늘면 서버 응답은 칸이 하나 늘 뿐인데, 화면은 폴더째 복사해야 했어요.",
+      c: "컴포넌트 이름도 복사한 그대로였어요. 입금 파일 세 벌의 컴포넌트 이름이 모두 BizautoDeposit 이었고, polygon 폴더의 스왑 파일은 ObserverSwap 이었어요.",
     },
+    {
+      t: "p",
+      c: "서버는 토큰 목록을 배열로 줬어요. 배열의 칸마다 토큰 번호, 이름, 심볼, 잔액, 카드 색, 이미지 주소가 들어 있었어요. 토큰이 하나 늘면 서버 응답은 칸이 하나 늘 뿐인데, 화면은 폴더째 복사해야 했어요.",
+    },
+    { t: "p", c: "화면 한 벌로 코인 셋을 모두 그리려면, 화면이 지금 어느 코인을 그리는지 어딘가에서 받아야 했어요." },
 
-    { t: "act", n: 2, title: "토큰 이름을 받는 주소", log: "폴더 이름을 대괄호로 감싸면, 주소의 그 칸이 router.query.token 으로 들어와요." },
+    { t: "act", n: 2, title: "화면은 한 벌, 다른 값은 표에", log: "주소에 든 토큰 이름으로 화면을 그리고, 문구는 그 이름으로 표에서 찾았어요." },
     {
       t: "p",
-      c: "Next.js 는 pages 폴더의 파일 경로를 그대로 주소로 써요. 폴더 이름을 [token] 처럼 대괄호로 감싸면, 주소의 그 칸에 어떤 이름이 와도 같은 파일이 화면을 그리고 그 이름은 router.query.token 으로 들어와요.",
+      c: "코인별 폴더 셋을 Next.js 동적 라우트인 [token] 폴더 하나로 합쳤어요. 폴더 이름을 대괄호로 감싸면 주소의 그 칸에 어떤 이름이 와도 같은 파일이 화면을 그리고, 그 이름은 router.query.token 으로 들어와요.",
     },
     {
       t: "diff",
       title: "pages 폴더",
       labels: ["합치기 전", "합친 뒤"],
       before: [
-        { t: "pages/components/Header.js …", m: "del" },
         { t: "pages/wallet/index.js", m: "del" },
         { t: "pages/wallet/bizauto/index.js", m: "del" },
         { t: "pages/wallet/bizauto/deposit.js", m: "del" },
@@ -85,51 +92,23 @@ export const biza: Episode = {
         { t: "pages/wallet/observer/ 파일 4개", m: "del" },
       ],
       after: [
-        { t: "components/Header.js …", m: "add" },
         { t: "pages/token/index.js", m: "add" },
         { t: "pages/token/[token]/index.js", m: "hit" },
         { t: "pages/token/[token]/deposit.js", m: "hit" },
         { t: "pages/token/[token]/swap.js", m: "hit" },
         { t: "pages/token/[token]/withdraw.js", m: "hit" },
       ],
-      cap: "코인별 파일 열두 개가 [token] 폴더의 파일 네 개가 됐어요. polygon 과 observer 폴더는 한 줄로 줄여 적었어요.",
+      cap: "코인별 파일 열두 개, 835줄을 지우고 [token] 폴더의 파일 네 개만 남겼어요. polygon 과 observer 폴더는 한 줄로 줄여 적었어요.",
     },
     {
       t: "p",
-      c: "[token] 폴더를 만들기 전에 pages/components 폴더를 pages 밖으로 옮겼어요. pages 안에 두면 Header.js 같은 컴포넌트 파일도 주소를 하나씩 받아요. 파일 열다섯 개를 옮기고 페이지들의 import 경로를 고쳤어요.",
-    },
-    {
-      t: "p",
-      c: "목록 화면은 서버가 준 배열을 map 으로 돌며 카드를 그리고, 카드마다 /token/ 뒤에 토큰 이름을 붙인 주소로 보내요. 상세, 입금, 출금 화면은 router.query.token 으로 어느 토큰인지 알아요.",
-    },
-    {
-      t: "code",
-      title: "pages/token/index.js",
-      src: "마지막 코드",
-      lines: [
-        { t: "tokenList.map(function (v, i) {" },
-        { t: "  return (" },
-        { t: "    <Link" },
-        { t: "      href={{" },
-        { t: "        pathname: `/token/${v.name}`,", m: "hit" },
-        { t: "        query: { token: v.name, id: v.id, … }," },
-        { t: "      }}" },
-        { t: "      key={i}>" },
-        { t: "      <div style={{ backgroundColor: `#${v.color}` }}>" },
-        { t: "        <img src={v.background_img} />" },
-        { t: "        <h2>{v.name}</h2>" },
-        { t: "        …" },
-      ],
-      cap: "목록 카드예요. 쿼리의 나머지 값과 class 이름은 줄였어요.",
+      c: "주소의 토큰 이름은 목록 화면이 붙여요. 목록 화면은 서버가 준 배열로 카드를 그리고, 카드를 누르면 /token/ 뒤에 토큰 이름을 붙인 주소로 가요.",
     },
     { t: "demo", wide: true, el: <RouteDemo /> },
     {
       t: "p",
-      c: "합치는 동안 코인별 폴더는 그대로 두고, 새 폴더로 화면을 하나씩 옮겼어요. 옮기기를 마친 커밋에서 코인별 파일 열두 개, 835줄을 지웠어요.",
+      c: "화면 파일은 한 벌이 됐지만 코인마다 다른 값은 아직 화면 코드 안에 있었어요. 출금 화면은 주소의 이름을 삼항 연산자로 비교해서 라벨 문구를 골랐어요.",
     },
-    { t: "p", c: "파일은 하나가 됐지만 코인마다 다른 값은 아직 화면 코드 안에 있었어요. 토큰 이름을 비교하는 삼항 연산자였어요." },
-
-    { t: "act", n: 3, title: "삼항 연산자의 마지막 else", log: "토큰이 셋일 때 마지막 else 는 Observer 의 값이었어요." },
     {
       t: "code",
       title: "pages/token/[token]/withdraw.js",
@@ -148,62 +127,24 @@ export const biza: Episode = {
     },
     {
       t: "p",
-      c: "이름이 BizAuto 도 polygon 도 아니면 마지막 else 로 가요. 토큰이 셋일 때 남는 이름은 Observer 하나라서 맞는 문구가 나왔어요. 같은 모양의 삼항 연산자가 출금 화면에 둘, 스왑 화면에 하나 있었고, 상세 화면의 헤더 배경과 목록 카드의 밑줄 색은 같은 모양으로 토큰 번호를 비교했어요.",
+      c: "이 코드는 모르는 토큰이 와도 OBSR 문구를 오류 없이 띄워요. 이름이 BizAuto 도 polygon 도 아니면 모두 마지막 else 로 가기 때문이에요. 토큰이 셋일 때는 남는 이름이 Observer 하나라 맞는 문구가 나왔어요. 네 번째 토큰 BizAutoPolygon 을 허용 목록에만 더했다면, 출금 화면은 BIZAPLG 잔액 앞에 ‘보유 OBSR 수량’을 띄웠을 거예요.",
     },
     {
       t: "p",
-      c: "네 번째 토큰 BIZAPLG 가 들어왔어요. 주소에 쓰는 이름은 BizAutoPolygon 이에요. 화면마다 허용 목록에 이 이름만 더했다면, 출금 화면은 BIZAPLG 잔액 앞에 ‘보유 OBSR 수량’을 띄웠을 거예요. 이때 오류는 나지 않아요.",
-    },
-    {
-      t: "diff",
-      title: "pages/token/[token]/withdraw.js",
-      labels: ["네 번째 토큰 전", "네 번째 토큰 커밋"],
-      before: [
-        { t: "const swapAlert = {", m: "del" },
-        { t: "  BizAuto: t('wallet.swapalertbiza'),", m: "del" },
-        { t: "  polygon: t('wallet.swapalertpoly'),", m: "del" },
-        { t: "  Observer: t('wallet.swapalertobsr'),", m: "del" },
-        { t: "}", m: "del" },
-        { t: "…" },
-        { t: "{router.query.token == 'BizAuto'", m: "del" },
-        { t: "  ? t('wallet.withdrawplaceholder5')", m: "del" },
-        { t: "  : router.query.token == 'polygon'", m: "del" },
-        { t: "    ? t('wallet.withdrawplaceholder1')", m: "del" },
-        { t: "    : t('wallet.withdrawplaceholder6')}", m: "del" },
-      ],
-      after: [
-        { t: "const infoText = [", m: "add" },
-        { t: "  { name: 'BizAuto',", m: "add" },
-        { t: "    alert: t('wallet.swapalertbiza'),", m: "add" },
-        { t: "    amount: t('wallet.withdrawplaceholder5'),", m: "add" },
-        { t: "    transfer: t('wallet.withdrawplaceholder7') },", m: "add" },
-        { t: "  …" },
-        { t: "  { name: 'BizAutoPolygon',", m: "add" },
-        { t: "    alert: t('wallet.swapalertbizaplg'),", m: "add" },
-        { t: "    amount: t('wallet.withdrawbizaplg'),", m: "add" },
-        { t: "    transfer: t('wallet.withdrawbizaplg2') },", m: "add" },
-        { t: "]", m: "add" },
-        { t: "infoText.forEach(object => {", m: "add" },
-        { t: "  if (object.name === router.query.token)", m: "add" },
-        { t: "    setInfo({ … })", m: "add" },
-        { t: "})", m: "add" },
-        { t: "…" },
-        { t: "{info.amount}", m: "hit" },
-      ],
-      cap: "알림 문구 객체와 라벨의 삼항 연산자 두 개가 토큰마다 칸 하나인 배열로 바뀌었어요. 두 번째 삼항 연산자, 배열의 가운데 두 칸, setInfo 의 인자는 줄여 적었어요.",
+      c: "그래서 네 번째 토큰을 붙이는 커밋에서 이 삼항 연산자를 토큰 이름으로 찾는 표로 바꿨어요. 표에는 토큰마다 칸 하나에 문구 키를 적고, 화면은 주소의 이름과 같은 칸을 찾아 그 문구를 써요. 표에 없는 이름이 오면 라벨이 비어 있을 뿐 다른 토큰의 문구는 나오지 않아요. 출금 화면의 삼항 연산자 둘과 스왑 화면의 하나를 이 커밋에서 모두 표로 바꿨어요.",
     },
     {
       t: "p",
-      c: "바꾼 코드는 주소의 이름으로 배열에서 칸을 찾고, 그 칸의 문구를 써요. 배열에 없는 이름이면 라벨 문구가 비어 있을 뿐 다른 토큰의 문구는 나오지 않아요. 같은 커밋에서 스왑 화면도 이 배열로 바꿨어요.",
-    },
-    {
-      t: "p",
-      c: "상세 화면의 헤더 배경은 그다음 커밋에서 토큰 이름을 키로 쓰는 객체로 바꿨어요. 목록 카드의 밑줄 색은 다섯 번째 토큰을 붙일 때 같은 모양의 객체로 바꿨어요.",
+      c: "색도 같은 표로 옮겼어요. 토큰 번호를 비교해 색을 고르던 상세 화면의 헤더 배경은 그다음 커밋에서, 목록 카드의 밑줄 색은 다섯 번째 토큰을 붙일 때 토큰 이름을 키로 쓰는 표로 바꿨어요.",
     },
     { t: "demo", wide: true, el: <LabelDemo /> },
-    { t: "p", c: "이제 토큰 하나를 더하는 일은 표마다 칸을 하나씩 더하는 일이 됐어요." },
+    { t: "p", c: "표는 생겼지만, 새 토큰을 붙일 때 정말 새 화면 없이 표에 칸만 더하면 되는지는 다음 토큰이 들어와야 알 수 있었어요." },
 
-    { t: "act", n: 4, title: "새 화면 파일 없이 붙인 토큰", log: "BIZAMHK 를 붙인 커밋은 화면 파일을 만들지 않고 여덟 파일에 줄을 더했어요." },
+    { t: "act", n: 3, title: "표에 칸을 더해 붙인 새 토큰", log: "다섯 번째와 여섯 번째 토큰은 새 화면 없이 줄만 더해서 붙였어요." },
+    {
+      t: "p",
+      c: "다섯 번째 토큰 BIZAMHK 를 붙인 커밋은 화면 파일을 하나도 만들지 않았어요. 토큰 이름이 든 줄 22줄을 여덟 파일에 나눠 더했어요.",
+    },
     {
       t: "code",
       title: "BIZAMHK 를 붙인 커밋",
@@ -235,16 +176,16 @@ export const biza: Episode = {
     },
     {
       t: "p",
-      c: "이 커밋이 만든 화면 파일은 없어요. 바로 앞 커밋에서 이미지 두 장을 올렸고, 이 커밋에서 한국어와 영어 문구 세 개씩, 헤더 배경 class 하나, 표의 칸, 허용 목록의 이름을 더했어요. 토큰 이름이 든 줄은 여덟 파일에 22줄이에요.",
+      c: "더한 줄은 표의 칸, 허용 목록의 이름, 한국어와 영어 문구 세 개씩, 헤더 배경 class 하나예요. 토큰 이미지 두 장은 바로 앞 커밋에서 올렸어요.",
     },
     {
       t: "p",
-      c: "여섯 번째 토큰 QTCON 도 같은 방식으로 붙였어요. 토큰 이름이 든 줄은 일곱 파일에 25줄이고, 소수 자릿수 표에는 4자리를 적었어요. QTCON 은 입금과 출금을 열지 않는 토큰이라, 두 화면의 허용 목록에는 이름을 주석으로만 적었어요.",
+      c: "여섯 번째 토큰 QTCON 도 같은 방식으로 일곱 파일에 토큰 이름이 든 줄 25줄을 더해 붙였어요. 소수 자릿수 표에도 칸을 하나 더해 4자리를 적었어요. QTCON 은 입금과 출금을 열지 않는 토큰이라, 두 화면의 허용 목록에는 이름을 주석으로만 적었어요.",
     },
     { t: "demo", el: <BeforeAfter /> },
     {
       t: "p",
-      c: "마지막 코드에서 토큰마다 다른 값은 두 곳에 있어요. 잔액, 카드 색, 이미지 주소는 서버가 주고, 헤더 배경, 밑줄 색, 아이콘, 소수 자릿수, 문구 키는 프론트의 표에 토큰 이름이나 심볼로 적혀 있어요. 화면 코드에 토큰 이름이 남은 곳은 주소로 들어온 이름을 확인하는 허용 목록이고, 목록에 없는 이름은 404 화면을 받아요.",
+      c: "QTCON 까지 붙인 코드에서 토큰마다 다른 값은 두 곳에 있어요. 이름, 잔액, 카드 색, 이미지 주소는 서버가 주고, 헤더 배경, 밑줄 색, 아이콘, 소수 자릿수, 문구 키는 프론트의 표에 토큰 이름이나 심볼로 적혀 있어요. 화면 코드에 토큰 이름이 남은 곳은 주소로 들어온 이름을 확인하는 허용 목록이고, 목록에 없는 이름은 404 화면을 받아요.",
     },
     { t: "h3", c: "이 글의 근거" },
     {
@@ -255,10 +196,10 @@ export const biza: Episode = {
         ["581d0b6, ce0d2e2 (2022-04-22)", "pages/token 목록 화면, components 폴더를 pages 밖으로 옮김"],
         ["dfc2ca7, 375ede5 (2022-04-22)", "pages/token/[token] 동적 라우트, 허용 목록과 404"],
         ["98afd5f (2022-04-25)", "코인별 파일 열두 개 삭제, 835줄"],
-        ["46ab292 (2022-05-18)", "네 번째 토큰 BIZAPLG, 출금과 스왑의 삼항 연산자를 infoText 배열로"],
-        ["7ca13e6 (2022-05-19)", "헤더 배경을 토큰 이름 객체로, TokenButton 컴포넌트"],
+        ["46ab292 (2022-05-18)", "네 번째 토큰 BIZAPLG, 출금과 스왑의 삼항 연산자를 infoText 표로, 새 파일 없음"],
+        ["7ca13e6 (2022-05-19)", "헤더 배경을 토큰 이름 표로"],
         ["1783541, 6cea41f, 3ed69b1 (2022-05-23)", "BIZAMHK, 이미지 두 장과 토큰 이름이 든 줄 22개, 출금 문구 키 오타 수정"],
-        ["30b38e5 (2022-07-22)", "QTCON, 토큰 이름이 든 줄 25개"],
+        ["30b38e5 (2022-07-22)", "QTCON, 토큰 이름이 든 줄 25개, 새 화면 파일 없음"],
         ["languages/ko.json", "출금 라벨 문구 withdrawplaceholder1, 5, 6, withdrawbizaplg, withdrawbizamhk"],
         ["경력기술서 v3.1, BIZA SWAP", "개요, 기간, 투입 인원, 기여도, 스택"],
         ["이 페이지의 데모", "코인별 폴더의 값은 그 파일 그대로, [token] 폴더의 잔액은 예시"],

@@ -1,0 +1,66 @@
+/* The fitdoc hero (heroes/fitdoc.tsx). Two screens in one grid cell on the neutral panel: the editor below, the WebView
+   above it inside a mask. The mask slides in and its content slides the other way by the same amount, so the WebView
+   stays put and only its edge travels (transform only). The orange of the theme goes to that edge and nowhere else. */
+.fd { position: relative; display: grid; overflow: hidden; border-radius: 20px; background: var(--panel); }
+.fd > * { grid-area: 1 / 1; min-width: 0; }
+
+.mask { position: relative; overflow: hidden; background: var(--panel); transform: translateX(100%); transition: transform 1400ms var(--io), opacity 300ms ease; }
+.inner { transform: translateX(-100%); transition: transform 1400ms var(--io); }
+.fd[data-cut] .mask { transform: translateX(50%); }
+.fd[data-cut] .inner { transform: translateX(-50%); }
+.mask::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--t-bg, #ff5a36); }
+.fd[data-step="3"] .mask { opacity: 0; }
+.fd[data-step="0"] .mask, .fd[data-step="0"] .inner { transition: none; }
+
+/* one screen: labels and rules on either side of the middle, the editor box across both */
+.screen { display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: "el al" "box box" "er ar"; row-gap: 14px; padding: 22px 24px; }
+.lab { font-size: 13.5px; line-height: 1.4; font-weight: 700; color: var(--hp-ink, #191f28); }
+.rule { font-size: 12.5px; line-height: 1.5; color: var(--hp-sub, #6b7684); }
+/* the page's own code style shrinks code; the scene keeps 12px at least */
+.fd .rule code { font-size: 12.5px; }
+.lab[data-for="ed"] { grid-area: el; }
+.rule[data-for="ed"] { grid-area: er; }
+.lab[data-for="app"] { grid-area: al; padding-left: 24px; }
+.rule[data-for="app"] { grid-area: ar; padding-left: 24px; }
+.screen[data-k="ed"] [data-for="app"], .screen[data-k="app"] [data-for="ed"] { visibility: hidden; }
+.rule[data-for="app"] > span { display: inline-block; font-weight: 600; color: var(--hp-ink, #191f28); opacity: 0; transition: opacity 300ms ease; }
+.fd[data-step="2"] .rule[data-for="app"] > span { opacity: 1; }
+
+.box { grid-area: box; display: grid; grid-template-rows: 40px auto; overflow: hidden; border: 1px solid #ccced1; border-radius: 4px; background: #fff; color: #333; }
+.top { display: flex; align-items: center; gap: 2px; padding: 0 4px; border-bottom: 1px solid #ccced1; background: #fafafa; }
+.top span { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 9px; font-size: 13px; font-weight: 500; line-height: 1; color: #333; white-space: nowrap; }
+.top svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.doc { padding: 20px 20px 22px; }
+/* CKEditor 5's content styles for a table, under .ck-content */
+.doc table { width: 100%; table-layout: fixed; border-collapse: collapse; border-spacing: 0; border: 1px double hsl(0, 0%, 70%); font-size: 14px; line-height: 1.5; }
+.doc td { padding: 0.5em 0.75em; border: 1px solid hsl(0, 0%, 75%); vertical-align: top; text-align: left; font-weight: 400; overflow-wrap: anywhere; word-break: keep-all; }
+
+/* the WebView: the same HTML with no content stylesheet, so no toolbar and no borders */
+.screen[data-k="app"] .box { border-color: transparent; color: #222; }
+.screen[data-k="app"] .top { border-bottom-color: transparent; background: #fff; }
+.screen[data-k="app"] .top span { visibility: hidden; }
+.screen[data-k="app"] .doc table, .screen[data-k="app"] .doc td { border-color: transparent; }
+
+@media (max-width: 600px) {
+  .fd { border-radius: 16px; }
+  .mask { transform: translateY(100%); }
+  .inner { transform: translateY(-100%); }
+  .fd[data-cut] .mask { transform: translateY(var(--cut, 50%)); }
+  .fd[data-cut] .inner { transform: translateY(calc(var(--cut, 50%) * -1)); }
+  .mask::after { right: 0; bottom: auto; width: auto; height: 2px; }
+  .screen { grid-template-columns: minmax(0, 1fr); grid-template-areas: "el" "er" "box" "al" "ar"; row-gap: 0; padding: 16px; }
+  .rule[data-for="ed"] { margin-top: 4px; }
+  .box { margin: 14px 0; grid-template-rows: 38px auto; }
+  .lab[data-for="app"], .rule[data-for="app"] { padding-left: 0; }
+  .rule[data-for="app"] { margin-top: 4px; }
+  .lab { font-size: 13px; }
+  .rule, .fd .rule code { font-size: 12px; }
+  .top span { gap: 5px; padding: 0 7px; font-size: 12.5px; }
+  .doc { padding: 14px 12px 16px; }
+  .doc table { font-size: 13px; }
+  .doc td { padding: 0.45em 0.55em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mask, .inner, .rule[data-for="app"] > span { transition: none; }
+}
