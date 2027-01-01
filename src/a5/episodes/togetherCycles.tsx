@@ -12,16 +12,17 @@ import e from "./episode.module.css";
 import s from "./togetherCycles.module.css";
 
 type Pair = [string, string, string, string]; // file a, what a takes from b, file b, what b takes from a
-type State = { day: string; time: string; when: string; msg?: string; inCycle: number; common: string; note: string; pairs: Pair[] };
+// what / did: the two short lines on each rail button (what the commit touched, what it did); when: the panel heading
+type State = { what: string; did: string; when: string; msg?: string; inCycle: number; common: string; note: string; pairs: Pair[] };
 
 const STATES: State[] = [
   {
-    day: "12/11", time: "전", when: "12월 11일, 1차 정리 전", inCycle: 0, common: "없음",
+    what: "정리", did: "전", when: "1차 정리 전", inCycle: 0, common: "없음",
     note: "지점 {id, name} 타입이 다섯 파일에 따로 적혀 있었고, 서로를 import 하는 모델 파일은 없었어요.",
     pairs: [],
   },
   {
-    day: "12/11", time: "23:36", when: "12월 11일 23:36", msg: "model 관심사 분리 1차 수정", inCycle: 6, common: "없음",
+    what: "스키마", did: "합침", when: "1차 정리, 타입을 zod 스키마로", msg: "model 관심사 분리 1차 수정", inCycle: 6, common: "없음",
     note: "요약 타입을 zod 스키마 하나로 합쳐 그때 고치던 파일에 두자 다섯 쌍이 생겼어요.",
     pairs: [
       ["member.ts", "MemberPassState", "memberPass.ts", "franchiseSummarySchema, MemberDetailSchema"],
@@ -32,7 +33,7 @@ const STATES: State[] = [
     ],
   },
   {
-    day: "12/11", time: "23:49", when: "12월 11일 23:49", msg: "model 관심사 공통 관심사 2차 분리", inCycle: 5, common: "21줄",
+    what: "common", did: "생성", when: "요약 스키마를 common.ts 로", msg: "model 관심사 공통 관심사 2차 분리", inCycle: 5, common: "21줄",
     note: "요약 스키마 네 개를 common.ts 로 옮기자 세 쌍이 없어졌어요. programSchedule.ts 의 요일 enum 을 쓰는 두 쌍이 남았어요.",
     pairs: [
       ["memberPass.ts", "Weekday", "programSchedule.ts", "franchiseDetailSchema"],
@@ -40,12 +41,12 @@ const STATES: State[] = [
     ],
   },
   {
-    day: "12/12", time: "16:55", when: "12월 12일 16:55", msg: "model 관심사 공통 관심사 작업으로 인한 api 수정", inCycle: 3, common: "30줄",
+    what: "결제", did: "추가", when: "결제 수단 스키마 추가", msg: "model 관심사 공통 관심사 작업으로 인한 api 수정", inCycle: 3, common: "30줄",
     note: "common.ts 가 처음으로 다른 모델 파일 memberTransaction.ts 를 import 했어요. programSchedule.ts 가 memberPass.ts 를 더는 import 하지 않아 한 쌍이 없어졌어요.",
     pairs: [["program.ts", "Weekday", "programSchedule.ts", "programImageSchema, ProgramType"]],
   },
   {
-    day: "12/13", time: "18:52", when: "12월 13일 18:52", msg: "일정 상세, 예약 회원 추가 작업", inCycle: 5, common: "85줄",
+    what: "일정", did: "추가", when: "요일 enum 과 일정 스키마 추가", msg: "일정 상세, 예약 회원 추가 작업", inCycle: 5, common: "85줄",
     note: "예약 상태 enum 을 가져온 common.ts 가 memberReservation.ts 와 한 쌍이 됐어요. 같은 커밋에서 만든 index.ts 도 member.ts 와 한 쌍이에요.",
     pairs: [
       ["common.ts", "ReservationState", "memberReservation.ts", "categoriesSummarySchema, franchiseSummarySchema, memberPassSummarySchema, trainerSummarySchema"],
@@ -53,13 +54,13 @@ const STATES: State[] = [
     ],
   },
   {
-    day: "12/13", time: "20:54", when: "12월 13일 20:54", msg: "model schema 재분리, 일정 상세 페이지 작업진행중", inCycle: 5, common: "삭제",
+    what: "common", did: "삭제", when: "common.ts 삭제, 주인 파일로 이동", msg: "model schema 재분리, 일정 상세 페이지 작업진행중", inCycle: 5, common: "삭제",
     note: "common.ts 와 index.ts 를 지우고 스키마를 주인 파일로 옮겼어요. 옛 위치를 가리키는 import 한 줄과, 세 파일을 거치는 순환이 남았어요.",
     pairs: [["program.ts", "ReservationState", "memberReservation.ts", "ProgramType"]],
   },
   {
-    day: "12/16", time: "20:18", when: "12월 16일 20:18", msg: "커뮤니티, 수강권 페이지 작업, 설정페이지 작업중", inCycle: 0, common: "없음",
-    note: "program.ts 의 import 를 memberPass.ts 로 고치고, 카테고리 상태 enum 을 programCategory.ts 로 옮기자 0이 됐어요. 2월 17일 마지막 모델 커밋까지 그대로였어요.",
+    what: "import", did: "수정", when: "program.ts 의 import 수정", msg: "커뮤니티, 수강권 페이지 작업, 설정페이지 작업중", inCycle: 0, common: "없음",
+    note: "program.ts 의 import 를 memberPass.ts 로 고치고, 카테고리 상태 enum 을 programCategory.ts 로 옮기자 0이 됐어요. 마지막 모델 커밋까지 그대로였어요.",
     pairs: [],
   },
 ];
@@ -117,8 +118,8 @@ export function CycleTrail() {
         {STATES.map((x, i) => (
           <button key={i} type="button" data-k={i} aria-pressed={at === i} aria-label={x.when} onClick={() => setAt(i)}>
             <i style={{ height: `${6 + x.pairs.length * 8}px` }} />
-            <small>{x.day}</small>
-            <span>{x.time}</span>
+            <small>{x.what}</small>
+            <span>{x.did}</span>
           </button>
         ))}
       </div>

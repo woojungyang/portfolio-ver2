@@ -44,18 +44,21 @@ export const LOOK: Record<string, { bg: string; ink: string; acc: string; card: 
 };
 
 /* ---------- act 1: the day's rounds (transcript, 2026-11-12, KST) ---------- */
-type Round = { at: string; picks: string[]; note?: string; saidAt: string; said: string; agent?: string };
+// The page shows each round's number, not the clock. Round set → my answer (KST): 08:24 → 08:49, 09:30 → 09:46,
+// 09:51 → 10:15, 10:35 → 10:41, 11:44 → 11:55, 12:11 → 12:27, 18:05 → 18:07, 21:41 → 21:49 (the agent's reply too),
+// 22:36 → 22:49, 23:07 → 08:24 on 11-13.
+type Round = { picks: string[]; note?: string; said: string; agent?: string };
 const ROUNDS: Round[] = [
-  { at: "08:24", picks: ["Linear", "Stripe"], saidAt: "08:49", said: "지금 레퍼런스 그대로 따라간 거 맞아? … 시안 두 개라는데 다른 거 색상밖에 모르겠는데" },
-  { at: "09:30", picks: ["Mews", "Cloudbeds"], saidAt: "09:46", said: "두 개 다 색감이랑 다 따온 거 맞아?? 레퍼런스에서 저걸 저렇게 쓴다고???" },
-  { at: "09:51", picks: ["shadcn", "Linear", "Stripe"], saidAt: "10:15", said: "…지금 제대로 레퍼 따라간 거 맞아? 너 레퍼 검색은 한 거 맞아?" },
-  { at: "10:35", picks: ["핀터레스트의 예약, 청구 표"], saidAt: "10:41", said: "레퍼런스는 멀쩡한데 니가 이상한 거야. 나는 베끼길 바랐던 거잖아" },
-  { at: "11:44", picks: ["Kamra PMS"], saidAt: "11:55", said: "…버튼의 높이, 인풋의 삭제 스타일, 에러 이런 거 싹 다 긁어온 거 맞아?" },
-  { at: "12:11", picks: ["갤러리의 객실 대시보드"], saidAt: "12:27", said: "누구 맘대로 제3의 따뜻한 방향으로 가래? 내가 그대로 가져오라고 한 것 같은데" },
-  { at: "18:05", picks: ["Kamra PMS"], saidAt: "18:07", said: "야 키워드는 백오피스야. 근데 왜 수백 개의 백오피스가 있는데 왜 매번 레퍼런스가 똑같아?" },
-  { at: "21:41", picks: ["shadcn", "Ant Design Pro", "TailAdmin"], saidAt: "21:49", said: "아니 지금 레퍼런스가 왜 매번 같아? 백오피스 종류가 그거밖에 없어?", agent: "로그인 없이 헤드리스로 바로 뜨는 것만 골라서 shadcn, AntPro, TailAdmin 같은 ‘범용 SaaS 템플릿’만 돌려 막았습니다." },
-  { at: "22:36", picks: ["Meetalo", "앱 키트 하나"], note: "부품을 가장 많이 갖춘 화면이라 고름", saidAt: "22:49", said: "아니 스킬의 구멍을 메워야 할 것 같아. 지금 그럼 문제가 계속 반복되는 거잖아" },
-  { at: "23:07", picks: ["Nexus CRM"], note: "ref-clone 첫 버전이 후보 68개를 점수로 줄 세워 고름", saidAt: "다음 날 08:24", said: "사이드바 필수, 안에 들어가는 컴포넌트들 모두 싹 다 다시 디자인해. 카드, 셀렉트, 테이블 싹 다" },
+  { picks: ["Linear", "Stripe"], said: "지금 레퍼런스 그대로 따라간 거 맞아? … 시안 두 개라는데 다른 거 색상밖에 모르겠는데" },
+  { picks: ["Mews", "Cloudbeds"], said: "두 개 다 색감이랑 다 따온 거 맞아?? 레퍼런스에서 저걸 저렇게 쓴다고???" },
+  { picks: ["shadcn", "Linear", "Stripe"], said: "…지금 제대로 레퍼 따라간 거 맞아? 너 레퍼 검색은 한 거 맞아?" },
+  { picks: ["핀터레스트의 예약, 청구 표"], said: "레퍼런스는 멀쩡한데 니가 이상한 거야. 나는 베끼길 바랐던 거잖아" },
+  { picks: ["Kamra PMS"], said: "…버튼의 높이, 인풋의 삭제 스타일, 에러 이런 거 싹 다 긁어온 거 맞아?" },
+  { picks: ["갤러리의 객실 대시보드"], said: "누구 맘대로 제3의 따뜻한 방향으로 가래? 내가 그대로 가져오라고 한 것 같은데" },
+  { picks: ["Kamra PMS"], said: "야 키워드는 백오피스야. 근데 왜 수백 개의 백오피스가 있는데 왜 매번 레퍼런스가 똑같아?" },
+  { picks: ["shadcn", "Ant Design Pro", "TailAdmin"], said: "아니 지금 레퍼런스가 왜 매번 같아? 백오피스 종류가 그거밖에 없어?", agent: "로그인 없이 헤드리스로 바로 뜨는 것만 골라서 shadcn, AntPro, TailAdmin 같은 ‘범용 SaaS 템플릿’만 돌려 막았습니다." },
+  { picks: ["Meetalo", "앱 키트 하나"], note: "부품을 가장 많이 갖춘 화면이라 고름", said: "아니 스킬의 구멍을 메워야 할 것 같아. 지금 그럼 문제가 계속 반복되는 거잖아" },
+  { picks: ["Nexus CRM"], note: "ref-clone 첫 버전이 후보 68개를 점수로 줄 세워 고름", said: "사이드바 필수, 안에 들어가는 컴포넌트들 모두 싹 다 다시 디자인해. 카드, 셀렉트, 테이블 싹 다" },
 ];
 const timesBefore = (i: number, name: string) => ROUNDS.slice(0, i).filter((r) => r.picks.includes(name)).length;
 
@@ -77,13 +80,13 @@ export function DayLog() {
   return (
     <div className={s.board} ref={root}>
       <div className={s.logHead}>
-        <p className={s.lead}>11월 12일, 에이전트가 레퍼런스를 새로 정한 회차와 그 시안을 보고 제가 한 말이에요. 이미 나왔던 이름에는 몇 번째인지 붙였어요.</p>
+        <p className={s.lead}>에이전트가 레퍼런스를 새로 정한 회차와 그 시안을 보고 제가 한 말이에요. 이미 나왔던 이름에는 몇 번째인지 붙였어요.</p>
         <p className={s.logCount} aria-live="polite"><b key={n}>{n}</b> / {ROUNDS.length} 회차</p>
       </div>
       <ol className={s.log} ref={list} tabIndex={0} aria-label="회차별 레퍼런스와 답">
         {ROUNDS.slice(0, n).map((r, i) => (
-          <li className={s.round} key={r.at} style={vars({ "--d": i < 3 ? i * 90 + "ms" : "0ms" })}>
-            <span className={s.at}>{r.at}</span>
+          <li className={s.round} key={i} style={vars({ "--d": i < 3 ? i * 90 + "ms" : "0ms" })}>
+            <span className={s.at}>{i + 1}회차</span>
             <div className={s.roundBody}>
               <p className={s.picks}>
                 {r.picks.map((p) => {
@@ -92,8 +95,8 @@ export function DayLog() {
                 })}
                 {r.note && <small>{r.note}</small>}
               </p>
-              <p className={s.said}><span>{r.saidAt} 제 답</span>“{r.said}”</p>
-              {r.agent && <p className={s.said} data-agent=""><span>{r.saidAt} 에이전트</span>“{r.agent}”</p>}
+              <p className={s.said}><span>제 답</span>“{r.said}”</p>
+              {r.agent && <p className={s.said} data-agent=""><span>에이전트</span>“{r.agent}”</p>}
             </div>
           </li>
         ))}
@@ -101,7 +104,7 @@ export function DayLog() {
       <div className={s.logFoot}>
         <button type="button" className={s.again} onClick={() => setN(done ? 3 : n + 1)}>{done ? "처음부터" : "다음 회차"}</button>
       </div>
-      <p className={s.credit}>그날 대화 기록에서 에이전트가 레퍼런스를 새로 정한 회차만 골랐고, 시각은 한국 시각이에요. 말은 오타와 띄어쓰기만 고쳤고, 긴 말은 앞을 줄여 …로 표시했어요. 에이전트 말의 가운뎃점은 쉼표로 바꿨어요. 레퍼런스를 만든 디자이너와 고객사 이름은 뺐어요.</p>
+      <p className={s.credit}>대화 기록에서 에이전트가 레퍼런스를 새로 정한 회차만 골랐어요. 말은 오타와 띄어쓰기만 고쳤고, 긴 말은 앞을 줄여 …로 표시했어요. 에이전트 말의 가운뎃점은 쉼표로 바꿨어요. 레퍼런스를 만든 디자이너와 고객사 이름은 뺐어요.</p>
     </div>
   );
 }

@@ -23,7 +23,7 @@ const EVENTS_URL = "'/api/v1/admin/events'";
 const LIST: CacheKey = { id: "list", label: "의뢰 접수 목록", slots: [EVENTS_URL, "{ params }", "'events'"] };
 const KEYS: Record<Mode, CacheKey[]> = {
   feb: [{ id: "side", label: "사이드바 개수", slots: [EVENTS_URL, "{ params }"] }, LIST],
-  mar: [{ id: "side", label: "사이드바 개수 (3월 5일부터)", slots: ["'adminEventCount'", "state"] }, LIST],
+  mar: [{ id: "side", label: "사이드바 개수 (바뀐 key)", slots: ["'adminEventCount'", "state"] }, LIST],
 };
 // (queryClient. is left off the log lines so they fit a phone; the code figures below the demo show it)
 const RESET: Call = { code: "resetQueries('events')", filter: ["'events'"] };
@@ -151,17 +151,17 @@ export function EventplusCache() {
   const root = useRef<HTMLDivElement>(null);
   useAutoplay(root, [
     ["담당자 배정", 3600], ["담당자 배정", 3600], ["새로고침", 2600],
-    ["3월 6일 코드", 1600], ["담당자 배정", 4000], ["담당자 배정", 4000],
-    ["2월 27일 코드", 1800],
+    ["한 줄 더한 코드", 1600], ["담당자 배정", 4000], ["담당자 배정", 4000],
+    ["처음 코드", 1800],
   ], { first: 1200 });
 
   return (
     <div className={e.demo} ref={root} data-stage="">
       <div className={e.demoHead}>
         <span className={e.demoTitle}>행사 관리: 의뢰 접수에서 담당자 배정</span>
-        <div className={e.seg} role="group" aria-label="어느 날의 코드로 실행할지">
-          <button type="button" aria-pressed={mode === "feb"} onClick={() => reset("feb")}>2월 27일 코드</button>
-          <button type="button" aria-pressed={mode === "mar"} onClick={() => reset("mar")}>3월 6일 코드</button>
+        <div className={e.seg} role="group" aria-label="어느 코드로 실행할지">
+          <button type="button" aria-pressed={mode === "feb"} onClick={() => reset("feb")}>처음 코드</button>
+          <button type="button" aria-pressed={mode === "mar"} onClick={() => reset("mar")}>한 줄 더한 코드</button>
         </div>
       </div>
 
@@ -199,7 +199,7 @@ export function EventplusCache() {
           </div>
           <div className={s.tools}>
             <button type="button" className={e.btnGhost} onClick={() => reset(mode)}>처음으로</button>
-            {/* stays in the row (hidden) under the 3/6 code, so the row never rewraps */}
+            {/* stays in the row (hidden) under the "mar" code, so the row never rewraps */}
             <button
               type="button"
               className={e.btnGhost}
@@ -265,7 +265,7 @@ export function EventplusCache() {
       </div>
 
       <p className={e.note}>
-        재구성한 화면이에요. 행사와 숫자는 가상이에요. key 와 호출은 2월 27일과 3월 6일 코드 그대로이고, params 객체와 호출 앞의 queryClient 는 줄여 적었어요. 3월 5일에 바뀐 사이드바 key 는 다른 개발자의 코드예요. 호출 사이의 간격은 보기 쉽게 늘렸어요. 점선은 필터와 같은 글자가 다른 칸에 있다는 표시예요.
+        재구성한 화면이에요. 행사와 숫자는 가상이에요. key 와 호출은 두 코드 모두 당시 그대로이고, params 객체와 호출 앞의 queryClient 는 줄여 적었어요. 한 줄 더한 코드의 사이드바 key 는 다른 개발자가 바꾼 코드예요. 호출 사이의 간격은 보기 쉽게 늘렸어요. 점선은 필터와 같은 글자가 다른 칸에 있다는 표시예요.
       </p>
     </div>
   );

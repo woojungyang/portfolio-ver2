@@ -6,10 +6,12 @@
 // the app's 330 × 400 proportion, so the demo makes no request. The report itself is fictional CKEditor 5 output.
 // The document inside each phone is never reloaded: only the text of one <style> changes, and both phones scroll their
 // own document (never the page) to the part the last switch touched.
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useAutoplay, type AutoStep } from "../case/motion";
 import d from "./demos.module.css";
+import e from "./episode.module.css";
 import s from "./fitdocDemo.module.css";
+import t from "./timeline.module.css";
 
 export const IMG = `data:image/svg+xml,${encodeURIComponent(
   // three poses spread across the width, so a crop shows at once
@@ -136,7 +138,7 @@ export function WebViewDemo() {
       <p className={s.hint}>같은 리포트 HTML 을 회원 앱 WebView 에 띄웠어요. 스위치를 켜면 ‘고친 뒤’ 화면에 그 코드가 들어가요.</p>
       <div className={s.stage} data-stage="">
         <section className={s.side} data-first="">
-          <p className={s.tag}><b>처음</b>12월 26일의 앱 CSS</p>
+          <p className={s.tag}><b>처음</b>table 규칙 하나만 있던 CSS</p>
           <Phone css={START} label="처음 WebView" focus={focus} />
         </section>
 
@@ -191,6 +193,82 @@ export function WebViewDemo() {
         </div>
       </div>
       <p className={s.credit}>리포트 내용은 예시예요. 스위치로 들어가는 코드는 실제 앱 코드(commonEditorStyle, 리포트 화면의 style 블록, videoConvert)에서 가져왔어요. 기기 너비로 계산하는 값만 100% 로 바꿨고, 영상은 유튜브에 연결하지 않고 앱의 iframe 과 같은 비율의 회색 상자로 그렸어요.</p>
+    </div>
+  );
+}
+
+// The copies in two screens moving into one shared file. Drawn in the timeline's frame (timeline.module.css), with the
+// step's order on the axis where timeline.tsx puts a date: the case follows the order, not the days.
+export type Step = {
+  /** commits in this step, per row */
+  n: number[];
+  title: string;
+  body?: ReactNode;
+  /** commit subjects in this step, per row (as written in the repository) */
+  msgs?: (string[] | null)[];
+  /** the expression each row held after this step */
+  vals?: (string | null)[];
+  verdict?: { same: boolean; text: string };
+  /** part of the tour the demo plays by itself */
+  play?: boolean;
+};
+
+export function StepTimeline({ lanes, steps, note }: { lanes: string[]; steps: Step[]; note?: ReactNode }) {
+  const root = useRef<HTMLDivElement>(null);
+  const [sel, setSel] = useState(0);
+  const tour: AutoStep[] = steps.flatMap((x, i): AutoStep[] => (x.play ? [[`[data-step="${i}"]`, x.vals ? 4200 : 3400]] : []));
+  useAutoplay(root, tour, { first: 1600 });
+  const paired = (x: Step) => lanes.length > 1 && x.n.every((c) => c > 0);
+
+  return (
+    <div className={`${e.demo} ${t.tl}`} ref={root} data-stage="">
+      <div className={t.chart} data-lanes={lanes.length}>
+        <div className={t.names} aria-hidden="true">
+          {lanes.map((l) => <span key={l}>{l}</span>)}
+        </div>
+        <div className={t.cols} style={vars({ "--n": steps.length })}>
+          <i className={t.cursor} style={{ transform: `translateX(${sel * 100}%)` }} aria-hidden="true" />
+          {steps.map((x, i) => (
+            <button type="button" key={i} className={t.day} data-step={i} data-pair={paired(x) || undefined} aria-pressed={sel === i} aria-label={`${i + 1}단계, ${x.title}`} style={vars({ "--i": i })} onClick={() => setSel(i)}>
+              {lanes.map((l, k) => (
+                <span className={t.cell} key={l}>
+                  {Array.from({ length: Math.min(x.n[k], 5) }, (_, j) => <i key={j} />)}
+                </span>
+              ))}
+              <span className={t.date}>{i + 1}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* every step's note is laid out in one cell and only the chosen one shows, so the frame keeps the height of the longest */}
+      <div className={t.hold}>
+        {steps.map((x, i) => {
+          const on = i === sel;
+          return (
+            <div className={t.detail} key={(on ? "on" : "off") + i} aria-hidden={!on || undefined}>
+              <div className={t.what}>
+                <p className={t.when}>{i + 1}단계</p>
+                <h4>{x.title}</h4>
+                {x.body && <p className={t.body}>{x.body}</p>}
+              </div>
+              <ul className={t.rows}>
+                {lanes.map((l, k) => (
+                  <li key={l} data-none={!x.n[k] || undefined} style={vars({ "--k": k })}>
+                    <b>{l}</b>
+                    <span className={t.msgs}>
+                      {!x.n[k] ? "이 단계에서는 고치지 않았어요." : x.msgs?.[k] ? x.msgs[k]!.map((m, j) => <q key={j}>{m}</q>) : `커밋 ${x.n[k]}개`}
+                    </span>
+                    {x.vals && x.vals[k] && <code>{x.vals[k]}</code>}
+                  </li>
+                ))}
+                {x.verdict && <li className={t.verdict} data-same={x.verdict.same || undefined} style={vars({ "--k": lanes.length })}>{x.verdict.text}</li>}
+              </ul>
+            </div>
+          );
+        })}
+      </div>
+      {note && <p className={e.note}>{note}</p>}
     </div>
   );
 }

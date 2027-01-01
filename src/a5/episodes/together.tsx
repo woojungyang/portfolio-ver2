@@ -23,14 +23,14 @@ export const together: Episode = {
   company: "아멕스지 코리아",
   name: "같이운동",
   period: "2024.10.15 – 2025.02.28",
-  title: ["순환을 줄인 공통 파일이", "이틀 뒤 순환을 만들었다"],
+  title: ["순환을 줄인 공통 파일이", "새 순환을 만들었다"],
   crew: "프론트엔드 2명, 백엔드 1명",
   share: "40%",
   stack: ["Next.js", "TypeScript", "zod", "Tailwind CSS", "react-query", "shadcn/ui", "ApexCharts", "react-big-calendar"],
   intro: [
-    "2024년 12월 11일 밤 11시 36분, 파일 21개를 바꾼 커밋 하나로 서로를 import 하는 모델 파일이 0쌍에서 5쌍이 됐어요. 13분 뒤에 만든 common.ts 가 그중 세 쌍을 없앴지만, 이틀 뒤에는 common.ts 자신이 memberReservation.ts 와 서로를 import 하고 있었어요.",
+    "파일 21개를 바꾼 커밋 하나로 서로를 import 하는 모델 파일이 0쌍에서 5쌍이 됐어요. 그 쌍을 줄이려고 만든 common.ts 가 세 쌍을 없앴지만, 스키마를 더 받은 뒤에는 common.ts 자신이 memberReservation.ts 와 서로를 import 하고 있었어요.",
     "같이운동 어드민은 피트니스 센터 관리자가 수업 예약과 회원권을 관리하는 웹이에요. 다른 개발자가 Next.js 와 TypeScript 로 시작한 코드를 이어받았고, 모델 파일은 처음 6개에서 21개가 됐어요. 첫 커밋 뒤로 모델 파일을 고친 커밋은 모두 제 것이에요.",
-    "이 글은 지점 {id, name} 같은 작은 요약 스키마를 어느 파일에 둘지를 두고 세 번 옮긴 기록이에요. 순환은 12월 16일에 0이 됐고, 그 뒤로 다시 생기지 않았어요.",
+    "이 글은 지점 {id, name} 같은 작은 요약 스키마를 어느 파일에 둘지를 두고 세 번 옮긴 기록이에요. 순환은 세 번째로 옮기고 남은 import 를 고친 뒤 0이 됐고, 다시 생기지 않았어요.",
   ],
   blocks: [
     { t: "act", n: 1, title: "지점 타입 다섯 개를 스키마 하나로 합쳤어요", log: "합친 스키마는 그때 고치던 파일에 두었어요." },
@@ -38,7 +38,7 @@ export const together: Episode = {
     {
       t: "code",
       title: "지점 타입, 1차 정리 직전",
-      src: "2024-12-11",
+      src: "src/models",
       lines: [
         { t: "member.ts        MemberFranchise" },
         { t: "memberPass.ts    MemberPassItemFranchise" },
@@ -53,7 +53,7 @@ export const together: Episode = {
       c: (
         <>
           이 타입은 getter 가 응답 값에 <code>as</code> 로 붙이는 이름일 뿐이라, 서버가 다른 모양을 보내도 실행 중에는 알 수 없었어요. 모델 기반 클래스는 객체를 만들 때{" "}
-          <code>static schema</code> 로 응답을 parse 하는데, 이 모델들에는 스키마가 없었어요. 12월 11일 밤 1차 정리에서 이 타입들을 zod 스키마로 바꾸고, 타입은 스키마에서{" "}
+          <code>static schema</code> 로 응답을 parse 하는데, 이 모델들에는 스키마가 없었어요. 1차 정리에서 이 타입들을 zod 스키마로 바꾸고, 타입은 스키마에서{" "}
           <code>z.infer</code> 로 뽑게 했어요. zod 를 쓰는 모델 파일이 3개에서 16개가 됐어요.
         </>
       ),
@@ -61,7 +61,7 @@ export const together: Episode = {
     {
       t: "diff",
       title: "",
-      labels: ["member.ts, 1차 정리 전", "12월 11일 23:36"],
+      labels: ["member.ts, 1차 정리 전", "1차 정리 뒤"],
       before: [
         { t: "export interface MemberFranchise {", m: "del" },
         { t: "  id: number;", m: "del" },
@@ -115,14 +115,14 @@ export const together: Episode = {
       el: <CycleTrail />,
       cap: "커밋마다 src/models 파일의 import 문을 읽어 셌어요. 주석으로 막아 둔 import 는 세지 않았어요. ← 오른쪽은 왼쪽 파일이 상대 파일에서 가져다 쓰는 이름이에요. 순환에 걸린 파일은 세 파일 이상을 거쳐 돌아오는 import 까지 센 수예요.",
     },
-    { t: "p", c: "다섯 쌍을 줄이려고 13분 뒤에 꺼낸 답이 공통 파일이었어요." },
+    { t: "p", c: "다섯 쌍을 줄이려고 꺼낸 답이 공통 파일이었어요." },
 
-    { t: "act", n: 2, title: "13분 뒤, 요약 스키마만 담은 common.ts 를 만들었어요", log: "12월 11일 23:49, 21줄짜리 파일이었어요." },
-    { t: "p", c: "23시 49분, 지점, 카테고리, 회원권, 강사 요약 스키마를 새 파일 common.ts 로 옮겼어요. 네 개 모두 id 와 name 만 있었어요. 요약 스키마를 쓰던 파일은 이제 common.ts 하나만 import 하면 됐어요." },
+    { t: "act", n: 2, title: "요약 스키마만 담은 common.ts 를 만들었어요", log: "21줄짜리 파일이었어요." },
+    { t: "p", c: "지점, 카테고리, 회원권, 강사 요약 스키마를 새 파일 common.ts 로 옮겼어요. 네 개 모두 id 와 name 만 있었어요. 요약 스키마를 쓰던 파일은 이제 common.ts 하나만 import 하면 됐어요." },
     {
       t: "diff",
       title: "",
-      labels: ["reservationHistory.ts, 23:36", "23:49"],
+      labels: ["reservationHistory.ts, 1차 정리 뒤", "common.ts 를 만든 뒤"],
       before: [
         { t: "import { memberPassSummarySchema,", m: "del" },
         { t: "  ReservationState }", m: "del" },
@@ -142,26 +142,26 @@ export const together: Episode = {
       ],
       cap: "요약 스키마 세 개를 세 파일에서 가져오던 import 가 common.ts 하나로 줄었어요. 줄을 나눠 적었어요.",
     },
-    { t: "p", c: "요약 스키마로만 이어져 있던 세 쌍이 이 커밋으로 없어졌어요. 남은 두 쌍은 programSchedule.ts 에 있던 요일 enum(Weekday)을 가져다 쓰는 memberPass.ts 와 program.ts 였어요. 위 그림의 23:49 예요." },
+    { t: "p", c: "요약 스키마로만 이어져 있던 세 쌍이 이 커밋으로 없어졌어요. 남은 두 쌍은 programSchedule.ts 에 있던 요일 enum(Weekday)을 가져다 쓰는 memberPass.ts 와 program.ts 였어요. 위 그림의 ‘common 생성’ 단계예요." },
     {
       t: "p",
-      c: "다음 날 오후 API 를 고치면서 결제 수단 스키마도 common.ts 에 들어와 30줄이 됐어요. 이 스키마는 결제 수단 enum 이 필요해서, common.ts 가 처음으로 다른 모델 파일(memberTransaction.ts)을 import 했어요. 그 파일은 common.ts 를 import 하지 않아서 순환은 생기지 않았어요. 하지만 common.ts 가 도메인 파일의 값을 가져오기 시작한 건 이때부터예요.",
+      c: "API 를 고치면서 결제 수단 스키마도 common.ts 에 들어와 30줄이 됐어요. 이 스키마는 결제 수단 enum 이 필요해서, common.ts 가 처음으로 다른 모델 파일(memberTransaction.ts)을 import 했어요. 그 파일은 common.ts 를 import 하지 않아서 순환은 생기지 않았어요. 하지만 common.ts 가 도메인 파일의 값을 가져오기 시작한 건 이 커밋부터예요.",
     },
 
-    { t: "act", n: 3, title: "85줄이 된 common.ts 가 순환의 한쪽이 됐어요", log: "12월 13일 18:52, 요일 enum 과 일정 스키마가 들어왔어요." },
+    { t: "act", n: 3, title: "85줄이 된 common.ts 가 순환의 한쪽이 됐어요", log: "새로 받은 일정 스키마 때문에 common.ts 가 memberReservation.ts 를 import 했어요." },
     {
       t: "facts",
       items: [
-        ["12월 11일 23:49, 요약 스키마 4개", "21줄"],
-        ["12월 12일 16:55, 결제 수단 스키마", "30줄"],
-        ["12월 13일 18:52, 요일 enum 과 일정 스키마 5개", "85줄"],
+        ["요약 스키마 4개로 시작", "21줄"],
+        ["결제 수단 스키마 추가", "30줄"],
+        ["요일 enum 과 일정 스키마 5개 추가", "85줄"],
       ],
     },
-    { t: "p", c: "18시 52분 커밋에서 요일 enum 과 일정 스키마 다섯 개가 common.ts 로 들어왔어요. program.ts 가 요일을 common.ts 에서 가져오게 되면서 programSchedule.ts 와의 마지막 쌍은 없어졌어요. 그런데 같이 들어온 일정 스키마 하나가 예약 상태 enum 을 써야 했어요." },
+    { t: "p", c: "요일 enum 과 일정 스키마 다섯 개가 common.ts 로 들어왔어요. program.ts 가 요일을 common.ts 에서 가져오게 되면서 programSchedule.ts 와의 마지막 쌍은 없어졌어요. 그런데 같이 들어온 일정 스키마 하나가 예약 상태 enum 을 써야 했어요." },
     {
       t: "code",
       title: "common.ts 와 memberReservation.ts",
-      src: "2024-12-13",
+      src: "src/models",
       lines: [
         { t: "// common.ts (85줄)" },
         { t: "import { ReservationState }", m: "bad" },
@@ -205,15 +205,15 @@ export const together: Episode = {
       c: "common.ts 에는 무엇을 넣고 무엇을 넣지 않을지 기준이 없었어요. 두 파일 이상이 쓰는 것이면 무엇이든 들어갈 수 있었고, 들어온 스키마가 도메인 enum 을 쓰는 순간 common.ts 도 그 도메인 파일을 import 해야 했어요. 요약 스키마를 모아 순환을 줄인 파일이, 스키마를 더 받으면서 순환의 한쪽이 된 거예요.",
     },
 
-    { t: "act", n: 4, title: "스키마마다 주인 파일을 정하자 순환이 0이 됐어요", log: "두 시간 뒤 common.ts 를 지웠고, 사흘 뒤 남은 순환을 고쳤어요." },
+    { t: "act", n: 4, title: "스키마마다 주인 파일을 정하자 순환이 0이 됐어요", log: "common.ts 를 지우고 스키마를 주인 파일로 옮긴 뒤, 남은 순환 두 군데를 고쳤어요." },
     {
       t: "p",
-      c: "그래서 두 시간 뒤에는 공통 파일을 두지 않기로 했어요. 20시 54분, common.ts 와 models/index.ts 를 지우고, 스키마마다 그 데이터를 정의하는 파일을 주인으로 정해 옮겼어요. 지점 요약은 franchise.ts, 카테고리 요약은 programCategory.ts, 강사 요약은 trainer.ts, 회원권 요약은 memberPass.ts 로 갔어요. 결제 수단 스키마는 memberTransaction.ts, 요일 enum 은 pass.ts, 일정 스키마 다섯 개는 program.ts 로 옮겼어요.",
+      c: "그래서 공통 파일을 두지 않기로 했어요. common.ts 와 models/index.ts 를 지우고, 스키마마다 그 데이터를 정의하는 파일을 주인으로 정해 옮겼어요. 지점 요약은 franchise.ts, 카테고리 요약은 programCategory.ts, 강사 요약은 trainer.ts, 회원권 요약은 memberPass.ts 로 갔어요. 결제 수단 스키마는 memberTransaction.ts, 요일 enum 은 pass.ts, 일정 스키마 다섯 개는 program.ts 로 옮겼어요.",
     },
     {
       t: "diff",
       title: "",
-      labels: ["reservationHistory.ts, 18:52", "20:54"],
+      labels: ["reservationHistory.ts, 수정 전", "주인 파일로 옮긴 뒤"],
       before: [
         { t: "import { franchiseSummarySchema,", m: "del" },
         { t: "  memberPassSummarySchema,", m: "del" },
@@ -240,12 +240,12 @@ export const together: Episode = {
     },
     {
       t: "p",
-      c: "다른 하나는 카테고리 상태 enum 이에요. 이 enum 이 아직 program.ts 에 있어서 programCategory.ts 가 program.ts 를 import 했어요. program.ts 는 요일 enum 때문에 pass.ts 를, pass.ts 는 카테고리 요약 때문에 programCategory.ts 를 import 했어요. 세 파일이 차례로 서로를 import 하는 순환이었어요. 12월 16일에 import 줄을 고치고, 카테고리 상태 enum 을 주인인 programCategory.ts 로 옮겼어요.",
+      c: "다른 하나는 카테고리 상태 enum 이에요. 이 enum 이 아직 program.ts 에 있어서 programCategory.ts 가 program.ts 를 import 했어요. program.ts 는 요일 enum 때문에 pass.ts 를, pass.ts 는 카테고리 요약 때문에 programCategory.ts 를 import 했어요. 세 파일이 차례로 서로를 import 하는 순환이었어요. program.ts 의 import 줄을 고치고, 카테고리 상태 enum 을 주인인 programCategory.ts 로 옮겼어요.",
     },
     {
       t: "diff",
       title: "",
-      labels: ["program.ts, 12월 13일", "12월 16일"],
+      labels: ["program.ts, 수정 전", "수정 뒤"],
       before: [
         { t: "import { ReservationState }", m: "del" },
         { t: "  from './memberReservation';", m: "del" },
@@ -270,20 +270,20 @@ export const together: Episode = {
       ],
       cap: "카테고리 상태 enum 은 programCategory.ts 로 옮기면서 Enum.enumerate 로 바꿨어요. 줄을 나눠 적었어요.",
     },
-    { t: "p", c: "이 커밋부터 순환에 걸린 모델 파일은 0개였어요. 2월 17일 마지막 모델 커밋까지, 모델 파일을 고친 커밋 37개에서 다시 생기지 않았어요." },
+    { t: "p", c: "이 커밋부터 순환에 걸린 모델 파일은 0개였어요. 마지막 모델 커밋까지, 모델 파일을 고친 커밋 37개에서 다시 생기지 않았어요." },
 
     { t: "h2", c: "남은 것과 약점" },
     {
       t: "p",
-      c: "남은 건 기준 하나예요. 요약 스키마는 그 데이터를 정의하는 도메인 파일이 갖고, 쓰는 쪽이 그 파일을 import 해요. 같은 회사의 다음 어드민인 Onemove 는 1월 14일 제 첫 커밋부터 지점 요약을 franchise.ts 에 두고 시작했고, 그때 서로를 import 하는 모델 파일은 없었어요.",
+      c: "남은 건 기준 하나예요. 요약 스키마는 그 데이터를 정의하는 도메인 파일이 갖고, 쓰는 쪽이 그 파일을 import 해요. 같은 회사의 다음 어드민인 Onemove 는 제 첫 커밋부터 지점 요약을 franchise.ts 에 두고 시작했고, 그때 서로를 import 하는 모델 파일은 없었어요.",
     },
     { t: "p", c: "약점도 남았어요. 먼저, 다섯 쌍은 이어받은 코드에서 온 게 아니에요. 제가 파일 21개를 한 커밋에서 바꾸면서 생겼어요." },
     {
       t: "p",
       c: (
         <>
-          기준을 지킨 건 사람이었어요. 두 저장소 모두 순환을 검사하는 린트 규칙(<code>import/no-cycle</code>)이 없었고, 1월 2일에 넣은 린트 규칙은 import 순서만 정하면서 src/models
-          는 대상에 넣지 않았어요. Onemove 에서는 1월 31일에 결제 모델 두 파일이 서로를 import 하기 시작했고, 2월 4일에 고쳤어요.
+          기준을 지킨 건 사람이었어요. 두 저장소 모두 순환을 검사하는 린트 규칙(<code>import/no-cycle</code>)이 없었고, 같이운동에 넣은 린트 규칙은 import 순서만 정하면서 src/models
+          는 대상에 넣지 않았어요. Onemove 에서도 결제 모델 두 파일이 서로를 import 한 적이 있고, 그 순환도 고쳐서 없앴어요.
         </>
       ),
     },

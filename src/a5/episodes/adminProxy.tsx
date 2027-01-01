@@ -14,10 +14,10 @@ import p from "./adminProxy.module.css";
 type Phase = "go" | "refresh" | "checking" | "notYet" | "done";
 
 const STEPS = [
-  { sha: "a64ff3c1b0", date: "11월 20일", name: "빈 칸", add: "예약 계정 칸이 꺼지고 ‘연결된 회원 없음’만 보여요. 왜 없는지, 어디서 연결하는지는 화면에 없어요." },
-  { sha: "5818266e27", date: "11월 20일", name: "사유와 이동 단추", add: "칸 아래에 사유 한 줄, 칸 옆에 그 수분양자의 회원 연결 화면을 여는 단추, 같은 내용의 토스트를 붙였어요." },
-  { sha: "00e339effd", date: "11월 21일", name: "안내 바 하나로", add: "같은 말이 세 군데에 나와서, 토스트와 칸 옆 단추와 빨간 줄을 지우고 등록 단추 위의 안내 바 하나로 모았어요. 이동, 새로고침, 반영 확인을 이 바에서 해요." },
-  { sha: "be08388469", date: "12월 9일", name: "객실 칸의 이유", add: "페르소나 리뷰 뒤, 꺼진 객실 칸 아래에 무엇을 먼저 해야 열리는지 한 줄을 적었어요. 그사이 ‘회원 연결’은 ‘계정 발급’이라는 말로 바뀌었고, 다녀온 뒤에도 이동 단추가 남아요." },
+  { sha: "a64ff3c1b0", name: "빈 칸", add: "예약 계정 칸이 꺼지고 ‘연결된 회원 없음’만 보여요. 왜 없는지, 어디서 연결하는지는 화면에 없어요." },
+  { sha: "5818266e27", name: "사유와 이동 단추", add: "칸 아래에 사유 한 줄, 칸 옆에 그 수분양자의 회원 연결 화면을 여는 단추, 같은 내용의 토스트를 붙였어요." },
+  { sha: "00e339effd", name: "안내 바 하나로", add: "같은 말이 세 군데에 나와서, 토스트와 칸 옆 단추와 빨간 줄을 지우고 등록 단추 위의 안내 바 하나로 모았어요. 이동, 새로고침, 반영 확인을 이 바에서 해요." },
+  { sha: "be08388469", name: "객실 칸의 이유", add: "페르소나 리뷰 뒤, 꺼진 객실 칸 아래에 무엇을 먼저 해야 열리는지 한 줄을 적었어요. ‘회원 연결’은 ‘계정 발급’이라는 말로 바뀌었고, 다녀온 뒤에도 이동 단추가 남아요." },
 ] as const;
 
 /* shipped strings per commit */
@@ -156,7 +156,7 @@ export function ProxyBookingDemo() {
         {STEPS.map((s, i) => (
           <li key={s.sha}>
             <button type="button" data-c={i} aria-pressed={step === i} data-auto={auto === i || undefined} style={{ ["--ms" as string]: `${AUTO_MS}ms` }} onClick={() => reset(i)}>
-              <small>{s.date}</small>
+              <small>{i + 1}단계</small>
               <b>{s.name}</b>
             </button>
           </li>
@@ -332,7 +332,7 @@ export function ProxyBookingDemo() {
         <div>
           <dt>막힌 이유를 읽을 수 있는 곳</dt>
           <dd data-bad="">0곳</dd><span aria-hidden="true">→</span><dd>2곳</dd>
-          <p>안내 바와 객실 칸 아래예요. 중간에 토스트, 칸 아래, 단추 세 군데로 늘었던 것은 하루 만에 안내 바 하나로 줄였어요.</p>
+          <p>안내 바와 객실 칸 아래예요. 중간에 토스트, 칸 아래, 단추 세 군데로 늘었던 것은 안내 바 하나로 줄였어요.</p>
         </div>
         <div>
           <dt>막힘을 풀러 가는 단추</dt>

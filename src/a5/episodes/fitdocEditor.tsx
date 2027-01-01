@@ -68,18 +68,18 @@ function attrs(line: string): ReactNode {
 
 type Pair = { k: string; keep: ReactNode; lose: string; app: string; when: string; bad?: boolean };
 const PAIRS: Pair[] = [
-  { k: "start", keep: <><code>&lt;p&gt;</code> 태그와 글자</>, lose: "없어요. 문단은 글자 그대로 저장돼요.", app: "p { word-wrap: break-word; }", when: "1월 2일. 긴 단어를 줄 끝에서 끊어요." },
+  { k: "start", keep: <><code>&lt;p&gt;</code> 태그와 글자</>, lose: "없어요. 문단은 글자 그대로 저장돼요.", app: "p { word-wrap: break-word; }", when: "긴 단어를 줄 끝에서 끊어요." },
   ...COLORS.map((c) => ({
     k: `mark-${c.k}`,
     keep: <><code>class="marker-{c.k}"</code>, 색의 이름만 남아요.</>,
     lose: `${c.name} 배경색이에요. 에디터는 콘텐츠 스타일시트에서 ${c.ck} 로 칠해요.`,
     app: `.marker-${c.k} {\n  background-color:${c.app};\n}`,
-    when: "2월 2일. 에디터의 기본 색과 같은 값이에요.",
+    when: "에디터의 기본 색과 같은 값이에요.",
   })),
-  { k: "table", keep: <><code>figure class="table"</code> 안의 표와 칸의 글자</>, lose: "칸 테두리예요. 에디터는 1px solid hsl(0, 0%, 75%) 로 그려요.", app: "table, th,\ntd:not(.label , .user-info, .content) {\n  border: 1px solid #F2F2F2;\n}", when: "1월 16일. 회원 정보 표의 칸은 빼고 테두리를 줘요." },
-  { k: "resize", keep: <><code>class="ck-table-resized"</code> 와 열마다 <code>style="width:…%"</code></>, lose: "없어요. 끌어서 바꾼 비율은 style 속성으로 저장돼요.", app: "table .ck-table-resized {\n  max-width:100%;\n}", when: "1월 12일부터 마지막 커밋까지 있었지만, 가운데 공백 때문에 어떤 요소에도 걸리지 않아요.", bad: true },
-  { k: "image", keep: <><code>figure class="image"</code> 와 원래 크기의 사진</>, lose: "화면 너비를 넘지 않게 하는 max-width:100% 예요. 에디터의 콘텐츠 스타일시트에 있어요.", app: "img {\n  max-width:${MAX_WIDTH}\n  width:100%;\n  object-fit: contain;\n}", when: "2월 3일. 네 번 고친 끝의 규칙이에요." },
-  { k: "media", keep: <><code>oembed url="…"</code> 에 담긴 주소 하나</>, lose: "영상 플레이어예요. 미리보기는 편집 화면에서만 그려요.", app: "videoConvert(match, body)", when: "1월 30일에 처음 넣고, 2월 17일에 두 화면의 코드를 이 함수로 모았어요." },
+  { k: "table", keep: <><code>figure class="table"</code> 안의 표와 칸의 글자</>, lose: "칸 테두리예요. 에디터는 1px solid hsl(0, 0%, 75%) 로 그려요.", app: "table, th,\ntd:not(.label , .user-info, .content) {\n  border: 1px solid #F2F2F2;\n}", when: "회원 정보 표의 칸은 빼고 테두리를 줘요." },
+  { k: "resize", keep: <><code>class="ck-table-resized"</code> 와 열마다 <code>style="width:…%"</code></>, lose: "없어요. 끌어서 바꾼 비율은 style 속성으로 저장돼요.", app: "table .ck-table-resized {\n  max-width:100%;\n}", when: "마지막 커밋까지 남았지만, 가운데 공백 때문에 어떤 요소에도 걸리지 않아요.", bad: true },
+  { k: "image", keep: <><code>figure class="image"</code> 와 원래 크기의 사진</>, lose: "화면 너비를 넘지 않게 하는 max-width:100% 예요. 에디터의 콘텐츠 스타일시트에 있어요.", app: "img {\n  max-width:${MAX_WIDTH}\n  width:100%;\n  object-fit: contain;\n}", when: "네 번 고친 끝의 규칙이에요." },
+  { k: "media", keep: <><code>oembed url="…"</code> 에 담긴 주소 하나</>, lose: "영상 플레이어예요. 미리보기는 편집 화면에서만 그려요.", app: "videoConvert(match, body)", when: "두 화면에 따로 있던 변환 코드를 이 함수로 모았어요." },
 ];
 
 const at = (i: number) => ({ "--i": i }) as CSSProperties;

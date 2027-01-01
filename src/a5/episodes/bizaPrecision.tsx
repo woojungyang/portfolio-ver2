@@ -33,7 +33,7 @@ type Method = { code: string; when: string; run: (a: string, b: string) => boole
 const METHODS: Method[] = [
   {
     code: "amount > balance",
-    when: "5월 6일부터 22일까지 출금 화면의 비교",
+    when: "출금 화면에 처음 있던 비교",
     run: (a, b) => a > b,
     how: (a, b) => {
       const i = firstDiff(a, b);
@@ -48,7 +48,7 @@ const METHODS: Method[] = [
   },
   {
     code: "new Decimal(amount)\n  .comparedTo(balance) > 0",
-    when: "5월 22일에 바뀐 비교",
+    when: "다른 개발자가 바꾼 비교",
     run: larger,
     how: () => "자릿수를 잃지 않고 숫자로 비교해요.",
   },
@@ -100,19 +100,19 @@ export function CompareDemo() {
 /* ---------- four regular expressions ---------- */
 
 const RX = [
-  { date: "5월 9일", name: "5월 9일 식", src: "/^[0-9]+$/", re: /^[0-9]+$/ },
-  { date: "5월 26일", name: "5월 26일 첫 식", src: "/^\\d*[.]\\d*$/", re: /^\d*[.]\d*$/ },
-  { date: "5월 26일 (2)", name: "5월 26일 두 번째 식", src: "/^[0-9]+(.[0-9]+)?$/", re: /^[0-9]+(.[0-9]+)?$/ },
-  { date: "5월 27일", name: "5월 27일 식", src: "/^(\\d+(\\.\\d+)?)$/", re: /^(\d+(\.\d+)?)$/ },
+  { label: "첫 번째", name: "첫 식", src: "/^[0-9]+$/", re: /^[0-9]+$/ },
+  { label: "두 번째", name: "두 번째 식", src: "/^\\d*[.]\\d*$/", re: /^\d*[.]\d*$/ },
+  { label: "세 번째", name: "세 번째 식", src: "/^[0-9]+(.[0-9]+)?$/", re: /^[0-9]+(.[0-9]+)?$/ },
+  { label: "네 번째", name: "네 번째 식", src: "/^(\\d+(\\.\\d+)?)$/", re: /^(\d+(\.\d+)?)$/ },
 ];
 const LAST = RX.length - 1;
 const TRY = ["12.5", "500", "1e3", "1,000", ".5", "-1"];
 const WHY: Record<string, string> = {
-  "12.5": "5월 9일 식은 정수만 받아서 12.5 를 거절해요.",
-  "500": "5월 26일 첫 식은 점이 꼭 있어야 해서 500 을 거절해요.",
-  "1e3": "칸은 1e3 을 숫자로 보고 그대로 넘겨요. 5월 26일 두 번째 식은 점에 역슬래시가 없어 e 를 아무 글자 하나로 받고 통과시켜요.",
+  "12.5": "첫 식은 정수만 받아서 12.5 를 거절해요.",
+  "500": "두 번째 식은 점이 꼭 있어야 해서 500 을 거절해요.",
+  "1e3": "칸은 1e3 을 숫자로 보고 그대로 넘겨요. 세 번째 식은 점에 역슬래시가 없어 e 를 아무 글자 하나로 받고 통과시켜요.",
   "1,000": "쉼표가 든 글자는 칸이 빈 문자열로 바꿔요. 마지막 코드는 빈 값이면 [스왑] 버튼을 꺼 두어서 정규식까지 가지 않아요.",
-  ".5": "5월 26일 첫 식만 .5 를 받아요. 5월 27일 식은 점 앞에 숫자가 하나 이상 있어야 해요.",
+  ".5": "두 번째 식만 .5 를 받아요. 네 번째 식은 점 앞에 숫자가 하나 이상 있어야 해요.",
   "-1": "칸은 -1 도 숫자로 넘겨요. 네 식 모두 거절해요.",
 };
 const EMPTY = "칸이 빈 값을 넘겼어요. 마지막 코드는 빈 값이면 [스왑] 버튼을 꺼 두어서 정규식까지 가지 않아요.";
@@ -167,7 +167,7 @@ export function RegexDemo() {
             const v = given === "" ? "검사 전" : verdicts[i] ? "받음" : "거절";
             return (
               <li key={r.src} data-wrong={wrong[i] || undefined} data-yes={(given !== "" && verdicts[i]) || undefined}>
-                <span>{r.date}{i === LAST && <small>남은 식</small>}</span>
+                <span>{r.label}{i === LAST && <small>남은 식</small>}</span>
                 <code>{r.src}</code>
                 <b key={v + given}>{v}</b>
               </li>

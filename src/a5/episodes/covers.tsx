@@ -1,7 +1,10 @@
-// Cover pictures for the case pages. Each one is the case's own moment, drawn in code and looping slowly:
-// the link preview that was empty, the import that spread, the half pixel, the stuck counter, the misspelt
-// path, the table that left the phone, the string '100' that sorted before '20'. Reduced motion shows the final frame.
-import { useEffect, useState } from "react";
+// Cover pictures for the case list (/case). Each one is a small scene from the case's own facts, drawn in code, and a
+// different scene of the same story from the case's hero: the two commands on a real app, the notice bar that points at the
+// screen to go to, a day of rejected references, the file that made each address's head, the import pairs around common.ts,
+// page 1's members picked from page 2, the click that reaches the card before the slider, 32 resetQueries finding nothing,
+// the same route in four repositories, a selector with a space that matches nothing, the string '100' before '20'.
+// The newer covers run only while they are on screen (useRun). Reduced motion shows the final frame.
+import { useEffect, useRef, useState } from "react";
 import k from "./covers.module.css";
 
 function useTick(ms: number, steps: number) {
@@ -17,141 +20,406 @@ function useTick(ms: number, steps: number) {
   return i;
 }
 
-/* clinic: a messenger link preview, empty (client-rendered) → filled (server metadata) */
-function Clinic() {
-  const on = useTick(2600, 2) === 1;
+/** Steps 0..steps-1 every ms while the cover is at least a quarter on screen, and stops while it is not. */
+function useRun(ms: number, steps: number) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setI(steps - 1);
+      return;
+    }
+    let t: ReturnType<typeof setInterval> | undefined;
+    const stop = () => {
+      if (t) clearInterval(t);
+      t = undefined;
+    };
+    const start = () => {
+      if (!t) t = setInterval(() => setI((x) => (x + 1) % steps), ms);
+    };
+    const el = ref.current;
+    if (!el || !("IntersectionObserver" in window)) {
+      start();
+      return stop;
+    }
+    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop()), { threshold: 0.25 });
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      stop();
+    };
+  }, [ms, steps]);
+  return [i, ref] as const;
+}
+
+/* dowhat: the two commands put back on 9.17, run on a throwaway worktree of a real admin app on 12.16
+   (DowhatCase.tsx act 3: /ds-make 45 min with every gate passed; the first /ds-fix stopped before editing, scan.mjs ended
+   with 'ast-grep not found'; the second audited 12 locked files and fixed the 2 with violations, 0 lines outside the scope) */
+const RUNS: [string, string, string, "ok" | "stop"][] = [
+  ["/ds-make", "요구 한 줄로 새 화면", "게이트 모두 통과", "ok"],
+  ["/ds-fix", "편집 전에 중단", "ast-grep not found", "stop"],
+  ["/ds-fix", "파일 12개 중 2개 수정", "범위 밖 변경 0줄", "ok"],
+];
+function Dowhat() {
+  const [i, ref] = useRun(1300, 7);
   return (
-    <div className={k.chat} data-on={on || undefined}>
-      <div className={k.msg}>여기 성장클리닉 괜찮대요</div>
-      <div className={k.card}>
-        <div className={k.cardImg}><span>1200 × 630</span></div>
-        <b>{on ? "성장클리닉 | 우리 아이 키 성장 상담" : "‎"}</b>
-        <p>{on ? "성장 검사부터 상담까지, 성장 단계에 맞춘 진료" : "‎"}</p>
-        <small>{on ? "og:title, og:description, og:image" : "<title></title>, 미리보기 없음"}</small>
+    <div ref={ref} className={k.term}>
+      <p className={k.termHead}>실제 어드민 앱의 일회용 작업 트리</p>
+      <ol>
+        {RUNS.map(([cmd, res, sub, st], j) => (
+          <li key={j} data-on={i >= j || undefined} data-st={st}>
+            <code>{cmd}</code>
+            <p>
+              <b>{res}</b>
+              <small>{sub}</small>
+            </p>
+          </li>
+        ))}
+      </ol>
+      <p className={k.termFoot}>다시 배포한 명령 두 개, 지시문 210줄</p>
+    </div>
+  );
+}
+
+/* admin: the proxy booking form's notice bar, in its 12.9 wording (adminProxy.tsx step 3): it names the reason and the
+   screen to open; after the visit the open button stays beside 새로고침, and the refresh turns it into 반영 완료 */
+function Admin() {
+  const [i, ref] = useRun(1300, 7);
+  const back = i >= 2;
+  const checking = i === 3;
+  const done = i >= 4;
+  return (
+    <div ref={ref} className={k.dlg} data-done={done || undefined}>
+      <p className={k.dlgHead}>예약 등록</p>
+      <div className={k.dlgRows}>
+        <div><span>계약</span><i>별장형, 1203호</i></div>
+        <div>
+          <span>예약 계정</span>
+          <i className={k.swap} data-off={!done || undefined}>
+            <span data-on={!done || undefined}>연결된 회원 없음</span>
+            <span data-on={done || undefined}>수분양자 A (본인)</span>
+          </i>
+        </div>
+      </div>
+      <div className={`${k.bar} ${k.swap}`}>
+        <div data-on={!done || undefined}>
+          <em>!</em>
+          <b>계정 미발급 (수분양자 상세에서 계정 발급 필요)</b>
+          <p className={k.barBtns}>
+            <span data-tap={i === 1 || undefined}>수분양자 상세 열기</span>
+            <span data-on={back || undefined} data-tap={checking || undefined}>{checking ? "확인 중" : "새로고침"}</span>
+          </p>
+        </div>
+        <div data-on={done || undefined} data-done="">
+          <em>✓</em>
+          <b>반영 완료</b>
+        </div>
+      </div>
+      <div className={k.dlgFoot}>
+        <span>취소</span>
+        <span data-on={done || undefined}>등록</span>
       </div>
     </div>
   );
 }
 
-/* together: change one field in member.ts, and the Problems panel fills with files that have nothing to do with members */
-const PROBLEMS: [string, string][] = [
-  ["memberPass.ts", "회원권이니까… 그럴 수 있죠"],
-  ["memberReservation.ts", "예약도 회원이 하니까, 네"],
-  ["programSchedule.ts", "수업 일정이 왜요?"],
-  ["reservationHistory.ts", "이력은 또 왜요?"],
-  ["trainer.ts", "강사는 회원이 아닌데요"],
-  ["pass.ts", "…"],
-  ["program.ts", "저 그냥 퇴근해도 될까요"],
+/* refclone: the ten rounds of 2026-11-12 in which the agent set a new reference (refcloneBoard.tsx ROUNDS), in order and
+   every one answered with a rejection; a name already seen carries its count. Then the kits picked on the board
+   ('백오피스에서 A, C, 고객용은 F') and the answer to what was built from them ('제일 잘 나온 것 같은데') */
+const ROUNDS: string[][] = [
+  ["Linear", "Stripe"],
+  ["Mews", "Cloudbeds"],
+  ["shadcn", "Linear", "Stripe"],
+  ["핀터레스트의 예약, 청구 표"],
+  ["Kamra PMS"],
+  ["갤러리의 객실 대시보드"],
+  ["Kamra PMS"],
+  ["shadcn", "Ant Design Pro", "TailAdmin"],
+  ["Meetalo", "앱 키트 하나"],
+  ["Nexus CRM"],
+];
+const ROUND_TEXT = ROUNDS.map((r, j) =>
+  r.map((p) => {
+    const seen = ROUNDS.slice(0, j).filter((x) => x.includes(p)).length;
+    return seen ? `${p} (${seen + 1}번째)` : p;
+  }).join(", "),
+);
+function RefClone() {
+  const [i, ref] = useRun(700, 17);
+  const n = Math.min(i + 1, ROUNDS.length);
+  return (
+    <div ref={ref} className={k.day}>
+      <div className={k.lane}>
+        <p className={k.laneHead}><span>에이전트가 고른 레퍼런스</span><b>반려 {n}번</b></p>
+        <div className={k.slots}>
+          {ROUNDS.map((_, j) => <i key={j} data-on={j < n || undefined} data-now={j === n - 1 || undefined} />)}
+        </div>
+        <p className={k.laneNow}>{i < ROUNDS.length ? `${n}회차 ${ROUND_TEXT[n - 1]}` : "열 번 모두 반려"}</p>
+      </div>
+      <div className={k.lane}>
+        <p className={k.laneHead}><span>후보 보드에서 제가 고른 뒤</span></p>
+        <div className={k.slots} data-two="">
+          <i data-kind="pick" data-on={i >= 10 || undefined} />
+          <i data-kind="ok" data-on={i >= 11 || undefined} />
+        </div>
+        <div className={`${k.laneNow} ${k.swap}`}>
+          <span data-on={i < 10 || undefined}>&nbsp;</span>
+          <span data-on={(i >= 10 && i < 11) || undefined}>‘백오피스에서 A, C, 고객용은 F’</span>
+          <span data-on={i >= 11 || undefined}>‘제일 잘 나온 것 같은데’</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* clinic: the file under src/app that made each address's head. Until the morning of 9.17 every address took the root
+   layout's; that day the home page got its own page.tsx (HomeClient split) and four folders a layout.tsx.
+   app/event/[id] has no metadata file and still takes event/layout.tsx, the list's card (clinic.tsx act 4) */
+const HEADS: [string, string, boolean?][] = [
+  ["/", "page.tsx"],
+  ["/introduce", "introduce/layout.tsx"],
+  ["/clinic", "clinic/layout.tsx"],
+  ["/questionnaire", "questionnaire/layout.tsx"],
+  ["/event", "event/layout.tsx"],
+  ["/event/[id]", "event/layout.tsx", true],
+];
+function Clinic() {
+  const [i, ref] = useRun(800, 12);
+  const after = i >= 3;
+  return (
+    <div ref={ref} className={k.heads}>
+      <div className={k.headsTop}>
+        <span>head 를 만든 파일 (src/app)</span>
+        <b className={k.swap}>
+          <span data-on={!after || undefined}>나누기 전</span>
+          <span data-on={after || undefined}>나눈 뒤</span>
+        </b>
+      </div>
+      <ul>
+        {HEADS.map(([path, file, inherit], j) => {
+          const on = i >= 3 + j;
+          return (
+            <li key={path} data-on={on || undefined}>
+              <code>{path}</code>
+              <span className={k.swap}>
+                <code data-on={!on || undefined}>layout.tsx (루트)</code>
+                <code data-on={on || undefined}>{file}{inherit && <em>목록 카드</em>}</code>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/* together: model files that import each other, commit by commit (togetherCycles.tsx STATES, 2024-12-11 to 12-16).
+   The pairs fell to 2 when common.ts came in and went back to 2 when it reached 85 lines and took the reservation enum */
+const PAIRS: [string, number, string][] = [
+  ["처음", 0, "지점 타입이 다섯 파일에 따로, 쌍 없음"],
+  ["합침", 5, "합친 스키마를 고치던 파일에 둠"],
+  ["21줄", 2, "스키마 네 개를 common.ts 로"],
+  ["30줄", 1, "common.ts 가 모델 파일을 import"],
+  ["85줄", 2, "common.ts ⇄ memberReservation.ts"],
+  ["삭제", 1, "스키마를 주인 파일로 옮김"],
+  ["끝", 0, "남은 import 를 고쳐 0"],
 ];
 function Together() {
-  const step = useTick(650, PROBLEMS.length + 5);
-  const typed = step >= 1;
-  const shown = Math.max(0, Math.min(PROBLEMS.length, step - 1));
-  const fixed = step >= PROBLEMS.length + 3;
+  const [i, ref] = useRun(1100, 11);
+  const at = Math.min(i, PAIRS.length - 1);
   return (
-    <div className={k.ide} data-fixed={fixed || undefined}>
-      <div className={k.ideTab}><i />member.ts</div>
-      <pre className={k.ideCode}>
-        <span>export const franchiseSummarySchema = z.object({"{"}</span>
-        <span>  id: z.number(),</span>
-        <span data-edit={typed || undefined}>  name: z.string(),{typed && <b>  region: z.string(), </b>}</span>
-        <span>{"});"}</span>
-      </pre>
-      <div className={k.ideProb}>
-        <p>
-          문제 <b>{fixed ? 0 : shown}</b>
-          {/* the three lines share one cell, so the cover (and the page under it) keeps its height when a shorter line shows */}
-          <em style={{ display: "grid", flex: 1, minWidth: 0 }}>
-            {["회원 파일에 있던 지점 요약, 필드 하나만 추가해 볼게요", "필드 하나 추가했을 뿐인데", "지점 요약을 지점 파일로 옮긴 뒤, 같은 수정에 빨간 줄 0"].map((m, i) => {
-              const on = i === (fixed ? 2 : typed ? 1 : 0);
-              return <span key={m} aria-hidden={!on || undefined} style={{ gridArea: "1 / 1", visibility: on ? undefined : "hidden" }}>{m}</span>;
-            })}
-          </em>
-        </p>
-        <ul>
-          {PROBLEMS.map(([f, c], i) => (
-            <li key={f} data-on={(!fixed && i < shown) || undefined}>
-              <span>{f}</span>
-              <small>{c}</small>
-            </li>
-          ))}
-        </ul>
+    <div ref={ref} className={k.pairs}>
+      <p className={k.pairsTop}>
+        <span>서로를 import 하는 모델 파일</span>
+        <b key={at}>{PAIRS[at][1]}쌍</b>
+      </p>
+      <div className={k.chart}>
+        {PAIRS.map(([label, n], j) => (
+          <div key={j} data-on={j <= at || undefined} data-now={j === at || undefined} data-common={(j >= 2 && j <= 4) || undefined}>
+            <i style={{ height: `${4 + n * 17}px` }} />
+            <span>{label}</span>
+          </div>
+        ))}
+      </div>
+      <div className={`${k.pairsNote} ${k.swap}`}>
+        {PAIRS.map(([, , note], j) => <span key={j} data-on={j === at || undefined}>{note}</span>)}
       </div>
     </div>
   );
 }
 
-/* onemove: the same 0.5px line at 1× and under a loupe, where it is one whole device pixel */
+/* onemove: the member table before d369ad3 (the names are the demo's made-up ones). The header box is switched on and
+   off on page 1, the page moves to 2, and the header box there runs the handler made while page 1 was shown:
+   page 1's four members go into the selection that the push modal receives, isPageSelected turns true, and not one
+   page 2 row is checked (onemove.tsx act 3) */
+const PAGE1 = [["김다온", "강남점"], ["이한결", "강남점"], ["박소율", "역삼점"], ["최윤후", "역삼점"]];
+const PAGE2 = [["정하린", "강남점"], ["한서진", "역삼점"], ["오지안", "강남점"], ["윤도경", "역삼점"]];
 function Onemove() {
-  const z = useTick(2400, 2) === 1;
+  const [i, ref] = useRun(1150, 9);
+  const page = i >= 3 ? 2 : 1;
+  const picked = i === 1 || i >= 4;
+  const rows = page === 1 ? PAGE1 : PAGE2;
+  const rowOn = i === 1;
+  const wrong = i >= 4;
   return (
-    <div className={k.hair} data-z={z || undefined}>
-      <div className={k.hairLine} />
-      <div className={k.loupe}>
-        <div className={k.pixels}>
-          {Array.from({ length: 48 }).map((_, i) => (
-            <i key={i} data-on={(i >= 24 && i < 32) || undefined} />
-          ))}
+    <div ref={ref} className={k.mt}>
+      <div className={k.mtCard}>
+        <div className={k.mtTop}>
+          <b>전체 회원 8명</b>
+          <span className={k.pager}>
+            <i data-on={page === 1 || undefined}>1</i>
+            <i data-on={page === 2 || undefined} data-tap={i === 3 || undefined}>2</i>
+          </span>
+        </div>
+        <div className={k.mtHead}>
+          <i className={k.cb} data-on={i === 1 || i >= 4 || undefined} data-tap={i === 1 || i === 2 || i === 4 || undefined} />
+          <span>이름</span>
+          <span>지점</span>
+        </div>
+        {rows.map(([name, branch]) => (
+          <div key={name} className={k.mtRow}>
+            <i className={k.cb} data-on={rowOn || undefined} />
+            <span>{name}</span>
+            <span>{branch}</span>
+          </div>
+        ))}
+        <div className={k.mtSel} data-wrong={wrong || undefined}>
+          <p>
+            <b>선택 {picked ? 4 : 0}명</b>
+            <span data-on={picked || undefined}>푸시 알림 보내기</span>
+          </p>
+          <small data-on={picked || undefined}>김다온, 이한결, 박소율, 최윤후</small>
         </div>
       </div>
-      <p className={k.hairCap}>border-b-[0.5px] → 계산값 <b>1px</b>, 기기 픽셀 비율 1</p>
+      <div className={`${k.mtCap} ${k.swap}`}>
+        <span data-on={i < 3 || undefined}>1페이지에서 전체 선택을 켰다 껐어요</span>
+        <span data-on={i === 3 || undefined}>2페이지로 넘겼어요</span>
+        <span data-on={i >= 4 || undefined}>2페이지에서 눌렀는데 1페이지 회원이 선택됐어요</span>
+      </div>
     </div>
   );
 }
 
-/* eventplus: the sidebar keeps its number after the PATCH */
-function EventPlus() {
-  const step = useTick(1500, 4);
+/* wooteek: where the click goes after a drag that ends on the same card. It starts on the ItemCard div, whose onClick
+   navigates, and only then reaches .slick-list, where react-slick's clickHandler calls stopPropagation (bubble phase).
+   From 9.4 the card checks the drag itself: past 10px, !isDragging is false and the click does nothing */
+function Wooteek() {
+  const [i, ref] = useRun(1250, 8);
+  const fixed = i >= 4;
+  const at = fixed ? 2 : i >= 2 ? 0 : 2;
   return (
-    <div className={k.side}>
-      {[["구체화 진행", 2, 1], ["입찰 진행", 4, 5]].map(([n, a, b]) => (
-        <div key={n as string}>
-          <span>{n}</span>
-          <b data-stale={step >= 2 || undefined}>{a}</b>
-          <em data-on={step >= 2 || undefined}>서버 {step >= 2 ? b : a}</em>
+    <div ref={ref} className={k.bub}>
+      <p className={k.bubTop}>
+        <span>끌었다가 같은 카드 위에서 손을 뗐을 때</span>
+        <b className={k.swap}>
+          <span data-on={!fixed || undefined}>고치기 전</span>
+          <span data-on={fixed || undefined}>고친 뒤</span>
+        </b>
+      </p>
+      <div className={k.layers}>
+        <div data-d="0" data-hit={(!fixed && i >= 2) || undefined}>
+          <code>.slick-list</code>
+          <span className={k.swap}>
+            <small data-on={(fixed || i < 2) || undefined}><code>clickHandler</code></small>
+            <small data-on={(!fixed && i >= 2) || undefined}><code>stopPropagation()</code>, 이미 이동한 뒤</small>
+          </span>
+        </div>
+        <div data-d="1">
+          <code>.slick-track</code>
+        </div>
+        <div data-d="2" data-hit={(!fixed && i === 1) || undefined} data-ok={(fixed && i >= 5) || undefined}>
+          <code>ItemCard</code>
+          <span className={k.swap}>
+            <small data-on={(i === 0 || (fixed && i < 5)) || undefined}><code>onClick</code></small>
+            <small data-on={(!fixed && i >= 1) || undefined}><code>navigation(`/items/3`)</code></small>
+            <small data-on={(fixed && i >= 5) || undefined}>10px 넘게 움직였으니 무시</small>
+          </span>
+        </div>
+        <i className={k.dot} data-at={at} data-show={(i >= 1 && !(fixed && i < 5)) || undefined} />
+      </div>
+      <p className={k.bubCap}>click 은 안쪽 카드에서 바깥 .slick-list 로 올라가요</p>
+    </div>
+  );
+}
+
+/* eventplus: the resetQueries calls in the customer app's src, all of them the author's lines by blame:
+   'event' 22, 'events' 8, 'reference' 1, 'references' 1. Run against react-query 3.39.3, each finds no query:
+   the filter compares from slot 0 of the key, and slot 0 is always the URL */
+const RESETS: [string, number, number][] = [["'event'", 22, 0], ["'events'", 8, 22], ["'reference'", 1, 30], ["'references'", 1, 31]];
+function EventPlus() {
+  const [i, ref] = useRun(110, 56);
+  const n = Math.min(i + 1, 32);
+  return (
+    <div ref={ref} className={k.tally}>
+      <div className={k.tallyNums}>
+        <p><span>resetQueries 호출</span><b>{n}곳</b></p>
+        <p data-zero=""><span>찾은 query</span><b>0개</b></p>
+      </div>
+      {RESETS.map(([name, count, from]) => (
+        <div key={name} className={k.tallyRow}>
+          <code>{name}</code>
+          <span>{Array.from({ length: count }, (_, j) => <i key={j} data-on={from + j < n || undefined} />)}</span>
+          <small>{count}</small>
         </div>
       ))}
-      <p>
-        {step === 0 && "PATCH /admin/events/12 …"}
-        {step === 1 && "refetch() → 상세 key 만 다시 요청"}
-        {step >= 2 && "사이드바 key 는 stale, 다시 가져올 계기 없음"}
-      </p>
+      <p className={k.tallyCap}>key 의 0번 칸은 언제나 URL 이었어요</p>
     </div>
   );
 }
 
-/* sasurea: the same route in four repositories; one of them lost a letter */
+/* sasurea: the same menu's route in four repositories (sasurea.tsx ROLES); the mentor repository lost a letter and the
+   super admin one has no /dashboard */
+const ROUTES: [string, string][] = [
+  ["sasureaMentee", "/dashboard/mentoringmanagement/…"],
+  ["sasureaMentor", "/dashboard/mentoingmanagement/…"],
+  ["sasureaEnterprise", "/dashboard/mentoringmanagement/…"],
+  ["sasureaSuper", "/mentoringmanagement/…"],
+];
 function Sasurea() {
   const i = useTick(1400, 4);
-  const repos = ["mentee", "mentor", "enterprise", "super"];
   return (
     <div className={k.paths}>
-      {repos.map((r, j) => (
-        <div key={r} data-on={i === j || undefined}>
-          <span>sasurea{r[0].toUpperCase() + r.slice(1)}</span>
-          <code>
-            /dashboard/{r === "mentor" ? <>mento<mark>‸</mark>ingmanagement</> : r === "super" ? "mentoringmanagement" : "mentoringmanagement"}
-          </code>
+      {ROUTES.map(([repo, path], j) => (
+        <div key={repo} data-on={i === j || undefined}>
+          <span>{repo}</span>
+          <code>{path.includes("mentoing") ? <>/dashboard/mento<mark>‸</mark>ingmanagement/…</> : path}</code>
         </div>
       ))}
     </div>
   );
 }
 
-/* fitdoc: a resized editor table leaves the phone, then the editor-only style pulls it back */
+/* fitdoc: CKEditor puts ck-table-resized on the <table> itself. 1.6 `.ck-table-resized{width:100%}` matched it;
+   1.12 `table .ck-table-resized{…}` looks inside the table instead and matches nothing, to the app's last commit */
+const DOM = ['<table class="ck-table-resized">', "  <tbody>", "    <tr><td>…</td></tr>", "    <tr><td>…</td></tr>", "  </tbody>", "</table>"];
 function FitDoc() {
-  const fixed = useTick(2400, 2) === 1;
+  const [i, ref] = useRun(850, 10);
+  const late = i >= 3;
+  const scan = late && i <= 5 ? i - 2 : -1;
+  const zero = i >= 6;
   return (
-    <div className={k.phone}>
-      <div className={k.screen} data-fixed={fixed || undefined}>
-        <i className={k.island} />
-        <b>주간 운동 처방</b>
-        <p>이번 주는 <mark>하체 가동성</mark>을 먼저 회복합니다.</p>
-        <div className={k.table}>
-          {["운동 · 세트 · 횟수 · 메모", "힙 브릿지 · 3 · 15 · 허리 고정", "스쿼트 · 3 · 12 · 무릎 정렬"].map((r) => <span key={r}>{r}</span>)}
-        </div>
-        <small>{fixed ? "table .ck-table-resized { max-width: 100% }" : "style=\"width:520px\""}</small>
+    <div ref={ref} className={k.sel}>
+      <div className={k.selRule}>
+        <span className={k.swap}>
+          <code data-on={!late || undefined}>.ck-table-resized {"{ width:100% }"}</code>
+          <code data-on={late || undefined}>table .ck-table-resized {"{ … }"}</code>
+        </span>
+        <span className={k.swap}>
+          <small data-on={!late || undefined}>처음 버전</small>
+          <small data-on={late || undefined}>바꾼 버전</small>
+        </span>
       </div>
+      <ol className={k.dom}>
+        {DOM.map((l, j) => <li key={j} data-hit={(!late && j === 0) || undefined} data-scan={j === scan || undefined}>{l}</li>)}
+      </ol>
+      <p className={k.selCount} data-zero={zero || undefined}>
+        <span>걸린 요소</span>
+        <b className={k.swap}>
+          <span data-on={!late || undefined}>1개</span>
+          <span data-on={(late && !zero) || undefined}>찾는 중</span>
+          <span data-on={zero || undefined}>0개</span>
+        </b>
+      </p>
     </div>
   );
 }
@@ -171,52 +439,9 @@ function Biza() {
         <strong>false</strong>
       </div>
       <div className={k.numRow} data-on={step >= 2 || undefined}>
-        <span>new Decimal(amount).comparedTo(balance) &gt; 0</span>
+        <span>new Decimal(amount)<wbr />.comparedTo(balance) &gt; 0</span>
         <strong>true</strong>
       </div>
-    </div>
-  );
-}
-
-/* wooteek: a product shelf being dragged; before the fix the drag ends on a product page */
-function Wooteek() {
-  const step = useTick(1100, 4);
-  const shift = [0, -60, -120, -120][step];
-  return (
-    <div className={k.shelf}>
-      <div className={k.shelfRow} style={{ transform: `translateX(${shift}px)` }}>
-        {["린넨 셔츠", "와이드 데님", "니트 베스트", "캔버스 토트", "레더 로퍼"].map((n, i) => (
-          <div key={n} className={k.shelfCard} data-hit={(step === 2 && i === 2) || undefined}>
-            <i style={{ background: `hsl(${(i * 47) % 360} 30% 82%)` }} />
-            <b>{n}</b>
-          </div>
-        ))}
-      </div>
-      <span className={k.cursor} data-down={(step === 1 || step === 2) || undefined} />
-      <p className={k.shelfCap} data-bad={step === 2 || undefined}>
-        {step === 0 && "끌어서 넘기는 중…"}
-        {step === 1 && "mousedown → mousemove 120px"}
-        {step === 2 && "mouseup → click → /items/3 로 이동"}
-        {step === 3 && "10px 넘게 움직였으면 클릭 무시"}
-      </p>
-    </div>
-  );
-}
-
-/* refclone: five candidates on a board; the agent keeps landing on the same one, then a person picks */
-function RefClone() {
-  const step = useTick(900, 7);
-  const on = step < 4 ? (step % 2 === 0 ? 0 : 1) : 2;
-  return (
-    <div className={k.board}>
-      <div className={k.boardRow}>
-        {["A", "B", "C", "D", "E"].map((n, i) => (
-          <div key={n} className={k.boardKit} data-on={on === i || undefined} data-me={step >= 4 && on === i ? "" : undefined}>
-            <i /><i /><b>{n}</b>
-          </div>
-        ))}
-      </div>
-      <p className={k.boardCap}>{step < 4 ? "에이전트: " + ["A", "B", "A", "B"][step] + ", 또 같은 후보" : "사람: C 로 정했어요 → 그대로 따라 만들기"}</p>
     </div>
   );
 }
@@ -239,40 +464,8 @@ function Waiting() {
   );
 }
 
-/* admin: the work queue showed the same 39 contracts three times under different names; it folds into one 4-stage bar
-   (real counts from commit 4170f679fa: 15 / 1 / 5 / 18, the 5 were hidden inside "nothing pending") */
-const QUEUE: [string, number, boolean?][] = [["납부 확인", 15], ["이용 준비", 1], ["권리 부여", 5, true], ["처리 완료", 18]];
-function Admin() {
-  const step = useTick(1500, 4);
-  const after = step >= 2;
-  return (
-    <div className={k.q} data-after={after || undefined}>
-      <p className={k.qHead}><span>처리 현황</span><b>{after ? "4단계, 39건" : "통계 3줄, 탭 1개"}</b></p>
-      <div className={k.qBody}>
-        <ul className={k.qBefore} aria-hidden={after || undefined}>
-          <li><span>계약 상태</span><i>등록 16 · 활성 23</i></li>
-          <li><span>대기 단계</span><i>납부 15 · 준비 1 · 대기 없음 23</i></li>
-          <li><span>상태 롤업</span><i>7행</i></li>
-          <li className={k.qChip} data-on={step === 1 || undefined}>같은 39건, 세 번</li>
-        </ul>
-        <div className={k.qAfter} aria-hidden={!after || undefined}>
-          <div className={k.qBar}>
-            {QUEUE.map(([n, v, hot], i) => (
-              <i key={n} style={{ flexGrow: v, transitionDelay: `${after ? i * 60 : 0}ms` }} data-hot={hot || undefined} />
-            ))}
-          </div>
-          <ul className={k.qLegend}>
-            {QUEUE.map(([n, v, hot]) => (
-              <li key={n} data-hot={hot || undefined}><span>{n}</span><b>{v}</b></li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export const COVERS: Record<string, () => JSX.Element> = {
+  dowhat: Dowhat,
   admin: Admin,
   waiting: Waiting,
   refclone: RefClone,

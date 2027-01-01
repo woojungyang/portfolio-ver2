@@ -54,8 +54,8 @@ function Col({ n, title, rows, last }: { n: number; title: string; rows: Row[]; 
 export function DowhatPhases() {
   return (
     <div className={p.phases}>
-      <Col n={12} title="/dd 단계 표, 8월 20일 마지막 버전" rows={DD} />
-      <Col n={4} title="/ds-fix 단계, 9월 17일" rows={FIX} last />
+      <Col n={12} title="/dd 단계 표, 마지막 버전" rows={DD} />
+      <Col n={4} title="/ds-fix 단계" rows={FIX} last />
     </div>
   );
 }
@@ -65,7 +65,7 @@ const AXES: [string, string, string][] = [
   ["에이전트가 읽는 양", "화면마다 위 자료를 다시 찾았어요", "그 화면이 쓰는 컴포넌트의 계약 packet 만 받아요"],
   ["수정 범위", "고칠 심볼을 도메인 전체 grep 으로 찾아 범위를 넓혔어요", "페이지의 정적 import 를 따라간 파일만 잠그고, 0건이면 실패해요"],
   ["완료 판정", "단계마다 에이전트가 쓴 yaml 과 서버의 applied 응답을 봤어요", "결과 코드에 대한 명령 출력 네 개가 통과해야 끝나요"],
-  ["에이전트", "8개 (6월 5일 기준)", "파일마다 1개"],
+  ["에이전트", "8개", "파일마다 1개"],
   ["외부 스킬", "7종", "0"],
   ["서버", "소비 앱 dev 서버의 devtools", "없어요. 터미널 명령으로 돌아요"],
 ];
@@ -75,8 +75,8 @@ export function DowhatCompare() {
     <div className={p.compare} role="table" aria-label="1차 도구와 /ds-fix 비교">
       <div className={p.cHead} role="row">
         <span role="columnheader" />
-        <span role="columnheader">1차 도구 (5월부터 8월)</span>
-        <span role="columnheader">/ds-fix (9월 17일부터)</span>
+        <span role="columnheader">1차 도구 /dd</span>
+        <span role="columnheader">/ds-fix</span>
       </div>
       {AXES.map(([k, before, after]) => (
         <div key={k} className={p.row} role="row">

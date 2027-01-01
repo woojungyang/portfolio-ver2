@@ -2,15 +2,19 @@
 // None of them names the chapter (no 발단/전개/위기/결말 on the page): what they show is the story's own material.
 // dowhat: a dark panel, the accent bar draws in before the title
 // admin: an admin page head on the page canvas, the route's loading bar runs once
-// refclone: the candidate board the skill shows (same two layouts → five candidates, one picked → defects → checks passed)
-// clinic: the link preview card the story is about; the first card has no image, the later ones carry the title in it
-// together: an editor tab on the model file each chapter turns on (new file → 21, 31, 85 lines → struck out)
-// onemove: a dimension line drawn at a true 0.5px, from its label outwards
-// wooteek: the August to September days of the commits quoted, the chapter's days rise
-// eventplus: a query row with its cache status (refetched and still stale → no name to invalidate → fresh)
+// refclone: a board of five (the agent's few layouts again and again → A and C picked, as on 2026-11-13 → defects → checks passed)
+// clinic: the link preview card the story is about, its image carrying the title; the line under it is the address.
+//   Chapter 1 rolls through the five addresses under one unchanged card (every address shared the root layout's head)
+// together: an editor tab on the model file each chapter turns on (member.ts → new common.ts → 21, 30, 85 lines → deleted)
+// onemove: the header checkbox beside the value the chapter turns on (page 2 picked, the four page.tsx commits of 02-24,
+//   the [isPageSelected] dependency, then [isPageSelected, members])
+// wooteek: the product slider dragged and let go on one card; the code that decides about the click (card, .slick-list, card's own 10px check)
+// eventplus: a query key with its cache status (the sidebar stays stale → the refetched detail → resetQueries('event') finds 0
+//   → ['headerNotifications'] refetched)
 // sasurea: a markdown heading in the convention document, the log as its quote
 // fitdoc: raw HTML that gets its styles a moment after it scrolls in
-// biza: the value the chapter turns on ('1' < '2', 18 decimals, a 1500ms wait, then 0ms), its characters drop in one after another
+// biza: the value the chapter turns on ('1' < '2', 18 decimals, '1e3' through the unescaped dot, 3 * 0.1 in Number),
+//   its characters drop in one after another
 // Motion is armed on mount (data-arm) and played once the opener is well inside the viewport (data-play).
 // Under reduced motion neither is set, so every opener rests in its final state.
 import { Fragment, useLayoutEffect, useRef } from "react";
@@ -60,12 +64,12 @@ export function Words({ text }: { text: string }) {
   );
 }
 
-/** Values that roll upwards through one slot; the last one stays. */
-function Roll({ items }: { items: ReactNode[] }) {
+/** Values that roll upwards through one slot; the last one stays. Three, four or five values (one keyframe each). */
+function Roll({ items, ms }: { items: ReactNode[]; ms?: number }) {
   return (
-    <span className={k.roll} style={v({ "--len": items.length })}>
+    <span className={k.roll} style={v(ms ? { "--len": items.length, "--sd": `${ms}ms` } : { "--len": items.length })}>
       <span className={k.rollSize}>{items.map((x, i) => <span key={i}>{x}</span>)}</span>
-      <span className={k.rollStrip}>{items.map((x, i) => <span key={i}>{x}</span>)}</span>
+      <span className={k.rollStrip} data-len={items.length}>{items.map((x, i) => <span key={i}>{x}</span>)}</span>
     </span>
   );
 }
@@ -114,11 +118,13 @@ function Tile({ kind, mark, i }: { kind: string; mark?: Mark; i: number }) {
   );
 }
 function Board({ n, title, log }: P) {
+  // 1: on 11-12 the agent set a new reference ten times and kept coming back to a few general templates (layouts repeat).
+  // 2-4: the back-office board of 11-13; the answer was 'A, C' (BO in refcloneBoard.tsx), so both carry the marks.
   const row: [string, Mark?][] =
-    n === 1 ? [["a"], ["b"], ["a"], ["b"], ["a"]]
-    : n === 2 ? [["a"], ["b"], ["c", "pick"], ["d"], ["e"]]
-    : n === 3 ? [["a", "dim"], ["b", "dim"], ["c", "bad"], ["d", "dim"], ["e", "dim"]]
-    : [["a", "dim"], ["b", "dim"], ["c", "ok"], ["d", "dim"], ["e", "dim"]];
+    n === 1 ? [["a"], ["b"], ["a"], ["e"], ["b"]]
+    : n === 2 ? [["a", "pick"], ["b"], ["c", "pick"], ["d"], ["e"]]
+    : n === 3 ? [["a", "bad"], ["b", "dim"], ["c", "bad"], ["d", "dim"], ["e", "dim"]]
+    : [["a", "ok"], ["b", "dim"], ["c", "ok"], ["d", "dim"], ["e", "dim"]];
   return (
     <>
       <div className={k.board} aria-hidden="true">
@@ -129,17 +135,29 @@ function Board({ n, title, log }: P) {
   );
 }
 
-/* clinic: link preview. The first chapter's card has no image, which is the problem the case opens on;
-   from the second on, the image is there and carries the title, the way a generated og:image does. */
+/* clinic: link preview. The image carries the title, the way a generated og:image does; the last line is the address.
+   1 the card stays the same while the address rolls through all five (every route took the root layout's metadata),
+   2 the root address, whose layout now asks the meta-tag API, 3 /clinic, one of the four folders given a layout.tsx,
+   4 an event detail, which still takes the event list's card (the routes are the ones in clinic.tsx). */
+const PATHS: Record<N, string[]> = {
+  1: ["/", "/introduce", "/clinic", "/questionnaire", "/event"],
+  2: ["/"],
+  3: ["/clinic"],
+  4: ["/event/[id]"],
+};
 function Preview({ n, title, log }: P) {
+  const p = PATHS[n];
   return (
     <div className={k.card}>
-      <div className={k.cardImg} data-empty={n === 1 || undefined}>
-        {n === 1 ? <span aria-hidden="true">og:image 없음</span> : <Title text={title} />}
+      <div className={k.cardImg}>
+        <Title text={title} />
       </div>
       <div className={k.head}>
-        {n === 1 && <Title text={title} />}
         {log && <div className={k.log}>{log}</div>}
+        <div className={k.url} aria-hidden="true">
+          <span>https://병원-주소</span>
+          {p.length > 1 ? <Roll items={p} ms={3400} /> : <span>{p[0]}</span>}
+        </div>
       </div>
     </div>
   );
@@ -160,7 +178,7 @@ function Editor({ n, title, log }: P) {
         <span className={k.tab} data-state={state}>
           <span className={k.tabName}><i>src/models/</i>{file}</span>
           {state === "new" && <em>새 파일</em>}
-          {state === "big" && <em><Roll items={["21줄", "31줄", "85줄"]} /></em>}
+          {state === "big" && <em><Roll items={["21줄", "30줄", "85줄"]} /></em>}
           {state === "gone" && <em>삭제</em>}
         </span>
       </div>
@@ -174,60 +192,76 @@ function Editor({ n, title, log }: P) {
   );
 }
 
-/* onemove: dimension line. Its label is the measure the case turns on. */
-function Dimension({ title, log }: P) {
+/* onemove: the member table's header checkbox, beside what the chapter turns on.
+   1 the header box pressed on page 2, whose selection held page 1's members; 2 the four commits of 2025-02-24, all on
+   members/page.tsx while MemberTable.tsx stayed as it was until the fifth; 3 the dependency array in MemberTable.tsx before d369ad3; 4 the array after it. */
+const PICK: Record<N, [ReactNode, string]> = {
+  1: ["2페이지 전체 선택", "선택 목록에는 1페이지 회원"],
+  2: [<>page.tsx <Roll items={["×1", "×2", "×3", "×4"]} ms={2600} /></>, "MemberTable.tsx 는 그대로"],
+  3: ["[isPageSelected]", "MemberTable.tsx, 고치기 전"],
+  4: ["[isPageSelected, members]", "MemberTable.tsx, 고친 뒤"],
+};
+function Pick({ n, title, log }: P) {
+  const [val, tag] = PICK[n];
   return (
     <>
-      <div className={k.dim} aria-hidden="true"><i /><span>0.5px</span><i /></div>
-      <Head title={title} log={log} />
-    </>
-  );
-}
-
-/* wooteek: the days the case quotes, 2024-08-01 to 2024-09-16 */
-const DAYS: { d: string; act?: N; label?: string }[] = (() => {
-  const marks: Record<string, [N, string]> = { "8-7": [2, "8.7 mocking 시작"], "9-4": [3, "9.4"], "9-12": [3, "9.12"], "9-16": [4, "9.16 배포"] };
-  const out: { d: string; act?: N; label?: string }[] = [];
-  for (let i = 0; i < 47; i++) {
-    const day = i < 31 ? i + 1 : i - 30;
-    const key = `${i < 31 ? 8 : 9}-${day}`;
-    out.push({ d: String(day), act: marks[key]?.[0], label: marks[key]?.[1] });
-  }
-  return out;
-})();
-function Calendar({ n, title, log }: P) {
-  return (
-    <>
-      <div className={k.calRow} aria-hidden="true">
-        <div className={k.cal}>
-          {DAYS.map((x, i) => (
-            <i key={i} style={v({ "--i": i })} data-first={x.d === "1" || undefined} data-mark={x.act ? (x.act === n ? "on" : x.act < n ? "past" : "next") : undefined}>
-              {x.act === n && x.label && <span>{x.label}</span>}
-            </i>
-          ))}
-        </div>
-        <small>2024년 8월 1일 – 9월 16일</small>
+      <div className={k.pick} aria-hidden="true">
+        <i className={k.box}><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" /></svg></i>
+        <code>{val}</code>
+        <em>{tag}</em>
       </div>
       <Head title={title} log={log} />
     </>
   );
 }
 
-/* eventplus: a query and its cache status, in the story's own order.
-   1 the number is stale, 2 refetch was called and it stayed stale, 3 nothing to invalidate by, 4 invalidated, refetched, fresh.
-   The key is the shape the case quotes: built from the URL until the last chapter, a domain name after it. */
-const STATUS: Record<number, string[]> = {
-  1: ["stale"],
-  2: ["stale", "fetching", "stale"],
-  3: ["stale"],
-  4: ["stale", "fetching", "fresh"],
+/* wooteek: the main page's product slider, dragged and let go on the same card, and the code that decides about the
+   click that follows. 1 the card's onClick navigates to /items/:id; 2 react-slick's guard lives on .slick-list, outside
+   the card, so the card has already navigated; 3 the card remembers where the press began and ignores a click past 10px;
+   4 that check now lives in every card. The second card is the one under the pointer. */
+const DRAG: Record<N, [string, string]> = {
+  1: ["onClick → /items/:id", "끌기만 했는데 열림"],
+  2: [".slick-list", "카드 바깥에서 막음"],
+  3: ["ItemCard", "10px 넘게 움직이면 click 무시"],
+  4: ["ItemCard × 카드 수", "판정도 카드마다"],
+};
+function Drag({ n, title, log }: P) {
+  const [code, tag] = DRAG[n];
+  return (
+    <>
+      <div className={k.drag} data-n={n} aria-hidden="true">
+        <div className={k.dragList}>
+          <div className={k.dragTrack}>
+            {[0, 1, 2, 3, 4, 5].map((i) => <i key={i} />)}
+          </div>
+        </div>
+        <p>
+          <code>{code}</code>
+          <em>{tag}</em>
+        </p>
+      </div>
+      <Head title={title} log={log} />
+    </>
+  );
+}
+
+/* eventplus: a query key and its cache status, in the story's own order (keys as eventplus.tsx quotes them).
+   1 the sidebar's key, built from the URL, stays stale after the assignment; 2 the detail's key is refetched;
+   3 resetQueries('event') compares from slot 0, which is always the URL, and finds nothing; 4 the badge key with the name in
+   slot 0, refetched when the alarm list loads. */
+const QUERY: Record<N, [string, string[]]> = {
+  1: ["['/api/v1/admin/events', { params }]", ["stale"]],
+  2: ["[url, config, 'event']", ["stale", "fetching", "fresh"]],
+  3: ["resetQueries('event')", ["0개 찾음"]],
+  4: ["['headerNotifications']", ["stale", "fetching", "fresh"]],
 };
 function Query({ n, title, log }: P) {
-  const seq = STATUS[n].map((s, i) => <span key={i} data-s={s}><i />{s}</span>);
+  const [key, states] = QUERY[n];
+  const seq = states.map((s, i) => <span key={i} data-s={n === 3 ? "miss" : s}><i />{s}</span>);
   return (
     <>
       <div className={k.query} aria-hidden="true">
-        <code>{n === 4 ? `["events", id]` : `[url, config, "event"]`}</code>
+        <code>{key}</code>
         <span className={k.st} data-miss={n === 3 || undefined}>{seq.length > 1 ? <Roll items={seq} /> : seq}</span>
       </div>
       <Head title={title} log={log} />
@@ -258,13 +292,14 @@ function Html({ title, log }: P) {
   );
 }
 
-/* biza: the value each chapter turns on: the first characters that decide the string comparison, a token's 18 decimals,
-   the 1.5s wait, and the wait removed */
+/* biza: the value each chapter turns on: the first characters that decide the string comparison, a token's 18 decimals
+   (BIZAPLG in the tokenLength table), '1e3' passing the 05-26 regex whose dot had no backslash, and 3 * 0.1 computed as a
+   Number before it reaches Decimal (what is left in the last code) */
 const AMOUNT: Record<N, [string, string, string]> = {
   1: ["'1'", " < '2'", "첫 글자"],
   2: ["1", ".000000000000000000", "18자리"],
-  3: ["1500", " ms", "setTimeout"],
-  4: ["0", " ms", "삭제"],
+  3: ["'1e3'", " → 통과", "역슬래시 없는 점"],
+  4: ["0.3", "0000000000000004", "Number 곱셈"],
 };
 function Amount({ n, title, log }: P) {
   const [big, rest, tag] = AMOUNT[n];
@@ -281,15 +316,15 @@ function Amount({ n, title, log }: P) {
 }
 
 const KIND: Record<string, (p: P) => JSX.Element> = {
-  dowhat: Panel, admin: PageHead, refclone: Board, clinic: Preview, together: Editor, onemove: Dimension,
-  wooteek: Calendar, eventplus: Query, sasurea: Markdown, fitdoc: Html, biza: Amount,
+  dowhat: Panel, admin: PageHead, refclone: Board, clinic: Preview, together: Editor, onemove: Pick,
+  wooteek: Drag, eventplus: Query, sasurea: Markdown, fitdoc: Html, biza: Amount,
 };
 
 export function Act({ slug, n, title, log }: P & { slug: string }) {
-  const V = KIND[slug] ?? Dimension;
+  const V = KIND[slug] ?? PageHead;
   const ref = usePlay();
   return (
-    <div ref={ref} className={k.act} data-kind={KIND[slug] ? slug : "onemove"} data-n={n}>
+    <div ref={ref} className={k.act} data-kind={KIND[slug] ? slug : "admin"} data-n={n}>
       <V n={n} title={title} log={log} />
     </div>
   );

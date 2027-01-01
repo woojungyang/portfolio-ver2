@@ -27,10 +27,10 @@ export const eventplus: Episode = {
   blocks: [
     { t: "act", n: 1, title: "목록은 바뀌었고, 사이드바는 그대로였어요", log: "담당자 배정 뒤에 목록만 다시 가져왔어요. 사이드바 숫자는 새로고침해야 맞았어요." },
     { t: "demo", wide: true, el: <EventplusCache /> },
-    { t: "p", c: "데모의 2월 27일 코드는 당시 담당자 배정 함수 그대로예요. 배정 요청을 보낸 뒤 두 줄을 불렀어요." },
+    { t: "p", c: "데모의 ‘처음 코드’는 당시 담당자 배정 함수 그대로예요. 배정 요청을 보낸 뒤 두 줄을 불렀어요." },
     {
       t: "code",
-      title: "담당자 배정 함수, 2월 27일",
+      title: "담당자 배정 함수",
       src: "ModalAssignManager.js",
       lines: [
         { t: "await patchAdminEvent.mutate({" },
@@ -76,7 +76,7 @@ export const eventplus: Episode = {
         { t: "  refetchOnWindowFocus: false", m: "hit" },
         { t: "}" },
       ],
-      cap: "2월 6일 관리자 앱의 사이드바와 첫 커밋부터 있던 QueryClient 설정이에요. 줄을 나누고 isLoading 과 마크업은 뺐어요.",
+      cap: "다른 개발자가 고치기 전의 관리자 앱 사이드바와, 첫 커밋부터 있던 QueryClient 설정이에요. 줄을 나누고 isLoading 과 마크업은 뺐어요.",
     },
     {
       t: "p",
@@ -96,20 +96,20 @@ export const eventplus: Episode = {
       ),
     },
 
-    { t: "act", n: 2, title: "저장할 때마다 resetQueries 와 refetch 를 함께 불렀어요", log: "2월 13일 파트너사 화면에서 시작한 두 줄이 저장하는 화면마다 들어갔어요." },
+    { t: "act", n: 2, title: "저장할 때마다 resetQueries 와 refetch 를 함께 불렀어요", log: "파트너사 화면에서 시작한 두 줄이 저장하는 화면마다 들어갔어요." },
     {
       t: "p",
       c: (
         <>
-          처음 쓴 곳은 2월 13일, 파트너사 앱의 미팅 진행 상세예요. 상세 조회에 <code>queryKey: 'event'</code> 를 붙이고, 코멘트를 저장한 뒤 <code>resetQueries('event')</code> 와 <code>reLoad</code> 를
+          처음 쓴 곳은 파트너사 앱의 미팅 진행 상세예요. 상세 조회에 <code>queryKey: 'event'</code> 를 붙이고, 코멘트를 저장한 뒤 <code>resetQueries('event')</code> 와 <code>reLoad</code> 를
           차례로 불렀어요. <code>reLoad</code> 는 페이지가 넘긴 <code>refetch</code> 예요.
         </>
       ),
     },
     {
       t: "diff",
-      title: "미팅 진행 상세의 코멘트 저장, 2월 13일",
-      labels: ["수정 전", "2월 13일"],
+      title: "미팅 진행 상세의 코멘트 저장",
+      labels: ["수정 전", "수정 뒤"],
       before: [
         { t: "const { body: event, refetch } =" },
         { t: "  useCompanyEventQuery(eventId, {}, {" },
@@ -136,7 +136,7 @@ export const eventplus: Episode = {
     },
     {
       t: "p",
-      c: "다음 날 관리자 앱의 추가 행사 정보 저장에도 같은 두 줄을 넣었어요. 2월 21일에는 관리자와 파트너사 앱을 고객 앱 저장소로 합쳤어요. 2월 27일과 3월 4일 커밋은 제목에 ‘새로고침 이슈 수정’이 들어 있어요. 2월 27일 커밋은 앞에서 본 담당자 배정에, 3월 4일 커밋은 계약서 첨부 뒤에 같은 모양을 넣었어요.",
+      c: "관리자 앱의 추가 행사 정보 저장에도 같은 두 줄을 넣었어요. 관리자와 파트너사 앱을 고객 앱 저장소로 합친 뒤에도 같은 모양이 이어졌어요. 제목에 ‘새로고침 이슈 수정’이 들어간 커밋 두 개가 앞에서 본 담당자 배정과 계약서 첨부 뒤에 이 두 줄을 넣었어요.",
     },
     { t: "p", c: "저장한 뒤 목록과 상세는 바뀌었어요. 이 두 줄은 저장하는 화면마다 들어가서, 지금 저장소에 resetQueries 가 32곳 남아 있어요. 두 줄 가운데 어느 쪽이 화면을 바꿨는지는 key 를 보면 알 수 있어요." },
 
@@ -161,7 +161,7 @@ export const eventplus: Episode = {
         { t: "    otherOptions" },
         { t: "  );" },
       ],
-      cap: "2023년 12월 첫 커밋부터 있던 함수예요. 줄을 나누고 가운데 몇 줄은 줄였어요.",
+      cap: "첫 커밋부터 있던 함수예요. 줄을 나누고 가운데 몇 줄은 줄였어요.",
     },
     {
       t: "p",
@@ -217,19 +217,19 @@ export const eventplus: Episode = {
         </>
       ),
     },
-    { t: "h2", c: "3월 5일, 이름으로 시작하는 key" },
+    { t: "h2", c: "이름으로 시작하는 key" },
     {
       t: "p",
       c: (
         <>
-          사이드바는 3월 5일에 다른 개발자가 고쳤어요. 커밋 제목은 ‘관리자 사이드바동기화’예요. 개수 조회를 useHttpQuery 대신 <code>useQuery</code> 로 바로 부르면서 key 를{" "}
+          사이드바는 다른 개발자가 고쳤어요. 커밋 제목은 ‘관리자 사이드바동기화’예요. 개수 조회를 useHttpQuery 대신 <code>useQuery</code> 로 바로 부르면서 key 를{" "}
           <code>['adminEventCount', state]</code> 로 바꿨어요. 경로가 바뀌면 <code>state</code> 를 맞추는 코드와, 세금계산서 발급 뒤 이 key 를 다시 가져오는 줄도 같은 커밋에 있어요.
         </>
       ),
     },
     {
       t: "code",
-      title: "사이드바 개수 조회, 3월 5일 (다른 개발자)",
+      title: "사이드바 개수 조회 (다른 개발자)",
       src: "Navigation.js",
       lines: [
         { t: "const { data: events, isLoading } =" },
@@ -251,11 +251,11 @@ export const eventplus: Episode = {
       ],
       cap: "줄을 나누고 주소 앞부분, 요청 헤더, 옵션은 줄였어요.",
     },
-    { t: "p", c: "다음 날 담당자 배정 함수에 이 key 를 부르는 줄을 더했어요." },
+    { t: "p", c: "저는 담당자 배정 함수에 이 key 를 부르는 줄을 더했어요." },
     {
       t: "diff",
-      title: "담당자 배정 뒤, 3월 6일",
-      labels: ["수정 전", "3월 6일"],
+      title: "담당자 배정 뒤",
+      labels: ["수정 전", "수정 뒤"],
       before: [
         { t: "toast('담당자 배정 완료')" },
         { t: "queryClient.resetQueries('events')" },
@@ -278,12 +278,12 @@ export const eventplus: Episode = {
       t: "p",
       c: (
         <>
-          필터 <code>['adminEventCount']</code> 의 0번 칸이 사이드바 key 의 0번 칸과 같아서, 이 줄은 사이드바 query 를 찾아 다시 가져와요. 데모의 3월 6일 코드가 이 상태예요. 같은 함수의{" "}
+          필터 <code>['adminEventCount']</code> 의 0번 칸이 사이드바 key 의 0번 칸과 같아서, 이 줄은 사이드바 query 를 찾아 다시 가져와요. 데모의 ‘한 줄 더한 코드’가 이 상태예요. 같은 함수의{" "}
           <code>resetQueries('events')</code> 는 여전히 0개를 찾아요.
         </>
       ),
     },
-    { t: "p", c: "3월 13일에 알림 배지를 만들 때는 처음부터 이름을 0번 칸에 두었어요." },
+    { t: "p", c: "알림 배지를 만들 때는 처음부터 이름을 0번 칸에 두었어요." },
 
     { t: "act", n: 4, title: "알림 배지는 이름이 0번 칸인 key 로 만들었어요", log: "알림 목록을 가져오면 배지 key 를 다시 가져오게 했고, 32곳은 그대로 남았어요." },
     {
@@ -297,7 +297,7 @@ export const eventplus: Episode = {
     },
     {
       t: "code",
-      title: "알림 배지, 3월 13일",
+      title: "알림 배지",
       src: "Navigation.js 외 1",
       lines: [
         { t: "// 내비게이션의 알림 배지" },
@@ -343,7 +343,7 @@ export const eventplus: Episode = {
         </>,
         <>
           <b>담당자 배정의 await 은 응답을 기다리지 않아요.</b> 코드는 <code>await patchAdminEvent.mutate(...)</code> 인데, react-query 3 의 <code>mutate</code> 는 <code>undefined</code> 를 돌려줘요.
-          그래서 다음 줄의 refetch 들은 PATCH 응답이 오기 전에 나가요. 요청이 실패해도 오류는 라이브러리 안에서 버려져서, catch 대신 ‘담당자 배정 완료’ 토스트가 떠요. 2월 13일 코드처럼{" "}
+          그래서 다음 줄의 refetch 들은 PATCH 응답이 오기 전에 나가요. 요청이 실패해도 오류는 라이브러리 안에서 버려져서, catch 대신 ‘담당자 배정 완료’ 토스트가 떠요. 미팅 진행 상세의 코멘트 저장처럼{" "}
           <code>mutateAsync</code> 를 써야 응답을 기다리고 실패를 catch 로 받아요.
         </>,
       ],

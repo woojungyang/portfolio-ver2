@@ -123,7 +123,7 @@
 .article .timeline li::before { content: ""; position: absolute; left: 104px; top: 19px; width: 12px; height: 12px; border-radius: 50%; background: #000; border: 2px solid #6b7684; }
 .article .timeline li:nth-child(5)::before { border-color: #ff5b5b; background: #ff5b5b; }
 .article .timeline li:nth-child(6)::before, .article .timeline li:nth-child(7)::before { border-color: #ffee00; background: #ffee00; }
-.article .timeline time { color: #8b95a1; font: 500 13px/1.9 var(--mono); text-align: right; }
+.article .timeline time, .article .timeline .timelineStage { color: #8b95a1; font-size: 13px; font-weight: 500; line-height: 1.9; text-align: right; }
 .article .timeline b { color: #fff; font-size: 16px; line-height: 1.7; }
 .article .timeline p { grid-column: 2; color: #9ea6b1; font-size: 14px; line-height: 1.6; word-break: keep-all; }
 
@@ -323,7 +323,7 @@
   .article .timeline::before { left: 7px; }
   .article .timeline li { grid-template-columns: 1fr; padding-left: 28px; }
   .article .timeline li::before { left: 2px; }
-  .article .timeline time { text-align: left; }
+  .article .timeline time, .article .timeline .timelineStage { text-align: left; }
   .article .timeline p { grid-column: 1; }
   .article .removed { grid-template-columns: 1fr 1fr; }
   .article .blocks { gap: 4px; }

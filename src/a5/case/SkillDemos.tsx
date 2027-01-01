@@ -410,7 +410,7 @@ export function MakeDemo() {
         </div>
       </div>
       <p className={s.cap}>
-        2026-12-16 실제 실행을 줄인 로그와, 생성된 구성(템플릿, 필터, 표, 상세 Drawer)을 실제 컴포넌트로 다시 그린 화면이에요. 행을 누르면 상세가
+        실제 실행을 줄인 로그와, 생성된 구성(템플릿, 필터, 표, 상세 Drawer)을 실제 컴포넌트로 다시 그린 화면이에요. 행을 누르면 상세가
         열려요. 결과: {TRACES.make.summary}.
       </p>
     </div>

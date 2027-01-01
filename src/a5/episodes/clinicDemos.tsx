@@ -89,9 +89,9 @@ export function PreviewDemo() {
     <div className={e.demo} ref={root}>
       <div className={e.demoHead}>
         <span className={e.demoTitle}>메신저에 붙인 주소와, 서버가 그 주소에 보낸 HTML</span>
-        <div className={e.seg} role="group" aria-label="시점">
-          <button type="button" data-mode="before" aria-pressed={!split} onClick={() => mode(false)}>9월 16일까지</button>
-          <button type="button" data-mode="after" aria-pressed={split} onClick={() => mode(true)}>9월 17일 이후</button>
+        <div className={e.seg} role="group" aria-label="고치기 전과 고친 뒤">
+          <button type="button" data-mode="before" aria-pressed={!split} onClick={() => mode(false)}>고치기 전</button>
+          <button type="button" data-mode="after" aria-pressed={split} onClick={() => mode(true)}>고친 뒤</button>
         </div>
       </div>
       <div className={s.routes} role="group" aria-label="붙일 주소" data-stage="">
@@ -162,17 +162,17 @@ const TITLE = NAME;
 const OG = "겨울방학 성장 검사 안내";
 const VERSIONS = [
   {
-    label: "9월 2일",
+    label: "첫 버전",
     code: ["openGraph: {", "  title: parsingData.title,", "  images: [{", "    alt: parsingData.title", "      + '대표 이미지',", "  }],", "},"],
     hit: [1, 3, 4],
   },
   {
-    label: "9월 15일",
+    label: "OG 칸 읽기",
     code: ["openGraph: {", "  title: parsingData.ogTitle ?? '',", "  images: [{", "    alt: parsingData.ogTitle", "      + '대표 이미지',", "  }],", "},"],
     hit: [1, 3, 4],
   },
   {
-    label: "9월 17일 10:12",
+    label: "빈 칸 채우기",
     code: ["openGraph: {", "  title: parsingData.ogTitle", "    ?? parsingData.title,", "  images: [{", "    alt: parsingData.ogTitle", "      ?? parsingData.title", "      + '대표 이미지',", "  }],", "},"],
     hit: [1, 2, 4, 5, 6],
   },
@@ -186,7 +186,7 @@ function out(v: number, filled: boolean): { og: string | null; alt: string } {
 }
 const SAYS: Record<string, string> = {
   "0e": "OG 제목 칸은 아직 읽지 않았어요. og:title 은 페이지 제목과 같아요.",
-  "0f": "OG 제목을 입력해도 og:title 은 페이지 제목 그대로예요. 9월 2일 코드는 og_title 을 쓰지 않았어요.",
+  "0f": "OG 제목을 입력해도 og:title 은 페이지 제목 그대로예요. 첫 버전은 og_title 을 쓰지 않았어요.",
   "1f": "OG 제목을 입력한 페이지는 입력한 값이 그대로 나가요.",
   "1e": "?? '' 가 빈 문자열을 넣었고, Next.js 는 content 가 빈 meta 태그를 만들지 않아요. og:title 태그가 없어지고, 이미지 설명은 null 뒤에 글자가 붙어요.",
   "2e": "비어 있으면 페이지 제목으로 채워요.",
@@ -203,9 +203,9 @@ export function OgMetaDemo() {
   const verBtn = (i: number) => root.current?.querySelector<HTMLButtonElement>(`[data-ver="${i}"]`);
   useAutoplay(root, [
     ["OG 제목 입력", 3400],
-    ["9월 15일", 3000],
+    ["OG 칸 읽기", 3000],
     ["OG 제목 비움", 4600],
-    ["9월 17일 10:12", 3400],
+    ["빈 칸 채우기", 3400],
     ["OG 제목 입력", 4200],
     [() => { tap(verBtn(0), () => { setV(0); setFilled(false); }); }, 3000],
   ], { first: 2400 });

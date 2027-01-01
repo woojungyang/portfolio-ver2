@@ -298,14 +298,15 @@ export function SelectReplay() {
   );
 }
 
-/* the five commits on the two files, 2025-02-24 and 25 */
+/* the five commits on the two files, in order: 646f271 (02-24 17:45), 3c47753 (17:51), b2f07e8 (18:08), bec7681 (22:43),
+   d369ad3 (02-25 15:01). The page shows their order, not the clock. */
 const SAME = "간헐적으로 발생하는 회원관리 선택박스 이슈 수정";
-const LOG: { day?: string; t: string; what: string; msg: string; page: string; table?: string; key?: boolean }[] = [
-  { day: "2월 24일", t: "17:45", what: "첫 effect 의존성에서 isPageSelected 를 빼고, 전체 선택은 effect 대신 식으로 계산", msg: SAME, page: "+30 −15", table: "+7 −3", key: true },
-  { t: "17:51", what: "17:45 에 바꾼 effect 와 핸들러를 되돌림", msg: SAME, page: "+16 −11" },
-  { t: "18:08", what: "목록 조회가 끝나면 선택 목록을 비우는 effect 추가", msg: SAME, page: "+4 −1" },
-  { t: "22:43", what: "그 effect 를 지우고, 필터가 바뀔 때 선택 목록을 비움", msg: "회원관리 필터링 수정시, 체크박스 초기화 되도록 수정", page: "+1 −23" },
-  { day: "2월 25일", t: "15:01", what: "체크 여부 state 두 개와 effect 두 개를 지우고 useMemo 로 계산, 헤더 체크박스가 members 를 넘김", msg: SAME, page: "+23 −30", table: "+3 −3" },
+const LOG: { what: string; msg: string; page: string; table?: string; key?: boolean }[] = [
+  { what: "첫 effect 의존성에서 isPageSelected 를 빼고, 전체 선택은 effect 대신 식으로 계산", msg: SAME, page: "+30 −15", table: "+7 −3", key: true },
+  { what: "첫 커밋에서 바꾼 effect 와 핸들러를 되돌림", msg: SAME, page: "+16 −11" },
+  { what: "목록 조회가 끝나면 선택 목록을 비우는 effect 추가", msg: SAME, page: "+4 −1" },
+  { what: "그 effect 를 지우고, 필터가 바뀔 때 선택 목록을 비움", msg: "회원관리 필터링 수정시, 체크박스 초기화 되도록 수정", page: "+1 −23" },
+  { what: "체크 여부 state 두 개와 effect 두 개를 지우고 useMemo 로 계산, 헤더 체크박스가 members 를 넘김", msg: SAME, page: "+23 −30", table: "+3 −3" },
 ];
 
 export function FixLog() {
@@ -317,9 +318,9 @@ export function FixLog() {
         <span>page.tsx</span>
         <span>MemberTable.tsx</span>
       </div>
-      {LOG.map((r) => (
-        <div key={r.t} className={s.logRow}>
-          <span className={s.when}>{r.day && <small>{r.day}</small>}{r.t}</span>
+      {LOG.map((r, i) => (
+        <div key={i} className={s.logRow}>
+          <span className={s.when}>{i + 1}번째</span>
           <div className={s.what}>
             <p>{r.what}</p>
             <q>{r.msg}</q>

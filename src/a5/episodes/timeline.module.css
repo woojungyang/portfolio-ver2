@@ -1,4 +1,4 @@
-/* Timeline of commits (timeline.tsx). Colours come from the case's demo frame (--d-*), so it takes each case's theme.
+/* Steps of a change, drawn by StepTimeline in fitdocDemo.tsx. Colours come from the case's demo frame (--d-*), so it takes each case's theme.
    Entrances are keyframes with fill "backwards": the resting state is the visible one. */
 .tl { --tl-e: cubic-bezier(0.23, 1, 0.32, 1); --tl-io: cubic-bezier(0.77, 0, 0.175, 1); --tl-ok: #12805c; --tl-bad: #d63b3b; --tl-row: 46px; display: grid; gap: 18px; text-align: left; }
 .tl * { box-sizing: border-box; }

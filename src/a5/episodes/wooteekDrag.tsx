@@ -119,7 +119,7 @@ export function DragDemo() {
     const cx = card ? card.offsetLeft + card.offsetWidth * 0.56 : 388;
     const cy = card ? card.offsetTop + card.offsetWidth * 0.58 : 94;
     setFixed(fx); clear(); setX(0); setLive(0);
-    setVerdict({ t: fx ? "같은 동작을 9월 4일에 고친 코드로 다시 해 볼게요." : "먼저 수정 전 코드예요.", tone: "plain" });
+    setVerdict({ t: fx ? "같은 동작을 고친 코드로 다시 해 볼게요." : "먼저 수정 전 코드예요.", tone: "plain" });
     setAuto(true);
     setCur({ x: cx + 84, y: cy + 64, down: false, ms: 0 });
     at(60, () => setCur({ x: cx, y: cy, down: false, ms: 520 }));
@@ -283,7 +283,7 @@ export function DragDemo() {
       </div>
 
       <p className={s.verdict} data-tone={verdict.tone} key={typeof verdict.t === "string" ? verdict.t : `${verdict.tone}${shot?.px ?? 0}${shot?.fx ?? ""}`} aria-live="polite">{verdict.t}</p>
-      <p className={e.note}>상품은 예시예요. 수정 뒤는 9월 4일 코드와 같은 10px 규칙이고, 처리기 이름은 react-slick 0.30.2 의 코드 그대로예요.</p>
+      <p className={e.note}>상품은 예시예요. 수정 뒤는 실제로 고친 코드와 같은 10px 규칙이고, 처리기 이름은 react-slick 0.30.2 의 코드 그대로예요.</p>
     </div>
   );
 }

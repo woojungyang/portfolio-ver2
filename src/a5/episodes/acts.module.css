@@ -20,9 +20,13 @@ main > .act + h2[class] { margin-top: 40px !important; }
 .rollSize > span { grid-area: 1 / 1; display: inline-flex; align-items: center; white-space: nowrap; }
 .rollStrip { position: absolute; left: 0; bottom: 0; display: grid; grid-auto-rows: 1fr; width: 100%; height: calc(var(--len) * 100%); }
 .rollStrip > span { display: inline-flex; align-items: center; white-space: nowrap; }
-.act[data-arm]:not([data-play]) .rollStrip { transform: translateY(66.667%); }
+.act[data-arm]:not([data-play]) .rollStrip { transform: translateY(calc((var(--len) - 1) / var(--len) * 100%)); }
 .act[data-play] .rollStrip { animation: actRoll var(--sd, 1.9s) var(--move) var(--sa, 0.7s) 1 both; }
+.act[data-play] .rollStrip[data-len="4"] { animation-name: actRoll4; }
+.act[data-play] .rollStrip[data-len="5"] { animation-name: actRoll5; }
 @keyframes actRoll { 0%, 16% { transform: translateY(66.667%); } 42%, 60% { transform: translateY(33.333%); } 86%, 100% { transform: translateY(0); } }
+@keyframes actRoll4 { 0%, 12% { transform: translateY(75%); } 30%, 40% { transform: translateY(50%); } 58%, 68% { transform: translateY(25%); } 86%, 100% { transform: translateY(0); } }
+@keyframes actRoll5 { 0%, 10% { transform: translateY(80%); } 24%, 32% { transform: translateY(60%); } 46%, 54% { transform: translateY(40%); } 68%, 76% { transform: translateY(20%); } 90%, 100% { transform: translateY(0); } }
 
 /* ---------- dowhat: a dark panel; the accent bar draws in, then the title ---------- */
 .act[data-kind="dowhat"] { --td: 0.35s; width: min(1040px, calc(100vw - 48px)); margin-left: calc(50% - min(520px, 50vw - 24px)); padding: 52px 56px 58px; border-radius: 20px; background: #191f28; }
@@ -52,7 +56,7 @@ main > .act + h2[class] { margin-top: 40px !important; }
 .tile[data-mark="ok"] { box-shadow: 0 0 0 3px #12a05c; }
 .tile b { position: absolute; z-index: 1; width: 16px; height: 16px; margin: -8px 0 0 -8px; border: 3px solid #fff; border-radius: 50%; background: #e5484d; }
 .tile b::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid #e5484d; opacity: 0; }
-.tile em { position: absolute; z-index: 1; right: -9px; top: -9px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #12a05c; color: #fff; font: 700 15px/1 inherit; font-style: normal; }
+.tile em { position: absolute; z-index: 1; right: -9px; top: -9px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #12a05c; color: #fff; font-size: 15px; font-weight: 700; line-height: 1; font-style: normal; }
 .act[data-arm] .tile { transition: opacity 0.5s ease calc(var(--i) * 70ms + 0.1s), transform 0.8s var(--out) calc(var(--i) * 70ms + 0.1s), box-shadow 0.35s ease 0.9s; }
 .act[data-arm]:not([data-play]) .tile { opacity: 0; transform: translateY(14px) scale(0.94); box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
 .act[data-play] .tile[data-mark="dim"] { animation: actDim 1.5s ease calc(var(--i) * 70ms + 0.1s) 1 both; }
@@ -68,24 +72,22 @@ main > .act + h2[class] { margin-top: 40px !important; }
 .act[data-arm] .tile em { transition: transform 0.5s var(--pop) 1.05s, opacity 0.15s ease 1.05s; }
 .act[data-arm]:not([data-play]) .tile em { opacity: 0; transform: scale(0.4) rotate(-30deg); }
 
-/* ---------- clinic: the link preview card; the image loads in from the top, the first card has none ---------- */
+/* ---------- clinic: the link preview card; the image loads in from the top, the address line follows ---------- */
 .act[data-kind="clinic"] { --td: 0.55s; }
 .card { width: 100%; border-radius: 18px; overflow: hidden; background: #fff; }
 /* the card spans the text column: narrower and set to the left, it looked pushed to one side */
 .cardImg { position: relative; display: grid; align-content: end; width: 100%; height: clamp(220px, 24vw, 300px); overflow: hidden; padding: 30px 30px 28px; background: #e2ebe6; }
-.cardImg[data-empty] { place-items: center; align-content: center; }
 .cardImg::before { content: ""; position: absolute; inset: 0; background: #0f9d6e; clip-path: inset(0 0 0 0); }
-.cardImg[data-empty]::before { display: none; }
 .cardImg .title { position: relative; font-size: clamp(22px, 3vw, 31px); line-height: 1.32; color: #fff; }
-.cardImg > span { position: relative; font: 500 13px/1 var(--mono); color: #7d8f86; }
 .act[data-arm] .cardImg::before { transition: clip-path 1s var(--out) 0.1s; }
 .act[data-arm]:not([data-play]) .cardImg::before { clip-path: inset(0 0 100% 0); }
-.act[data-arm] .cardImg > span { transition: opacity 0.5s ease 0.25s, transform 0.7s var(--out) 0.25s; }
-.act[data-arm]:not([data-play]) .cardImg > span { opacity: 0; transform: translateY(8px); }
-.card .head { padding: 20px 30px 24px; }
-.card .head .title { font-size: clamp(22px, 2.6vw, 27px); line-height: 1.35; color: #10231b; }
+.card .head { padding: 20px 30px 22px; }
 .card .log { margin-top: 0; font-size: 15px; line-height: 1.6; color: #5b6b63; }
-.card .title + .log { margin-top: 10px; }
+/* the address, as a preview card shows its site under the text; chapter 1 rolls five paths under one card */
+.url { --sa: 1.1s; display: flex; align-items: center; margin-top: 12px; font-family: var(--mono); font-size: 13px; font-weight: 500; line-height: 1.5; color: #7d8f86; white-space: nowrap; }
+.url > span:last-child { color: #0b3b2e; }
+.act[data-arm] .url { transition: opacity 0.5s ease calc(var(--td) + 0.5s); }
+.act[data-arm]:not([data-play]) .url { opacity: 0; }
 
 /* ---------- together: an editor tab on the model file; the tab opens, the line count rolls up or the file is struck out ---------- */
 .act[data-kind="together"] { --td: 0.5s; border-radius: 14px; overflow: hidden; background: #0f1b2d; }
@@ -112,47 +114,52 @@ main > .act + h2[class] { margin-top: 40px !important; }
 .act[data-kind="together"] .title { color: #fff; font-size: clamp(25px, 3.1vw, 34px); }
 .act[data-kind="together"] .log { color: #9fb0c8; }
 
-/* ---------- onemove: a dimension line at a true half pixel, drawn from the label outwards ---------- */
-.act[data-kind="onemove"] { --td: 0.45s; }
-.dim { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; margin-bottom: 32px; color: #0b0b0c; }
-.dim i { position: relative; height: 11px; }
-.dim i::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; margin-top: -0.5px; background: currentColor; transform: scaleY(0.5); }
-.dim i:first-child::before { transform-origin: right center; }
-.dim i:last-child::before { transform-origin: left center; }
-.dim i::after { content: ""; position: absolute; top: 0; bottom: 0; width: 1px; background: currentColor; transform: scaleX(0.5); }
-.dim i:first-child::after { left: 0; }
-.dim i:last-child::after { right: 0; }
-.dim span { font: 600 13px/1 var(--mono); letter-spacing: 0.12em; }
-.act[data-arm] .dim span { transition: opacity 0.4s ease 0.05s, transform 0.6s var(--out) 0.05s; }
-.act[data-arm]:not([data-play]) .dim span { opacity: 0; transform: translateY(5px); }
-.act[data-arm] .dim i::before { transition: transform 1.1s var(--out) 0.2s; }
-.act[data-arm]:not([data-play]) .dim i::before { transform: scale(0, 0.5); }
-.act[data-arm] .dim i::after { transition: opacity 0.2s ease 0.9s, transform 0.4s var(--out) 0.9s; }
-.act[data-arm]:not([data-play]) .dim i::after { opacity: 0; transform: scale(0.5, 0.2); }
+/* ---------- onemove: the header checkbox; it ticks, then the value and its tag arrive ---------- */
+.act[data-kind="onemove"] { --td: 0.5s; }
+.pick { --sa: 0.9s; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 30px; color: #0b0b0c; }
+.box { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 6px; background: #0b0b0c; }
+.box svg { width: 16px; height: 16px; fill: none; stroke: #c6f432; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.pick code { display: inline-flex; align-items: center; font-family: var(--mono); font-size: 15px; font-weight: 600; line-height: 1.5; white-space: nowrap; }
+.pick code .roll { margin-left: 0.45em; }
+.pick em { font-style: normal; font-size: 13.5px; font-weight: 600; line-height: 1.3; color: #6b6e75; }
+.act[data-arm] .box { transition: opacity 0.3s ease 0.05s, transform 0.5s var(--pop) 0.05s; }
+.act[data-arm]:not([data-play]) .box { opacity: 0; transform: scale(0.8); }
+.act[data-arm] .box svg { transition: opacity 0.25s ease 0.35s, transform 0.45s var(--out) 0.35s; }
+.act[data-arm]:not([data-play]) .box svg { opacity: 0; transform: scale(0.6); }
+.act[data-arm] .pick code { transition: opacity 0.4s ease 0.3s, transform 0.6s var(--out) 0.3s; }
+.act[data-arm] .pick em { transition: opacity 0.4s ease 0.55s, transform 0.6s var(--out) 0.55s; }
+.act[data-arm]:not([data-play]) .pick code, .act[data-arm]:not([data-play]) .pick em { opacity: 0; transform: translateY(6px); }
 .act[data-kind="onemove"] .title { font-size: clamp(30px, 4.6vw, 52px); line-height: 1.22; letter-spacing: -0.04em; color: #0b0b0c; }
 .act[data-kind="onemove"] .log { margin-top: 18px; color: #44474d; }
 
-/* ---------- wooteek: the days the case quotes; the strip fills left to right, then the chapter's days rise ---------- */
+/* ---------- wooteek: the slider dragged and let go on the same card; then what decides about the click lights up ---------- */
 .act[data-kind="wooteek"] { --td: 0.6s; }
-.calRow { display: grid; row-gap: 8px; margin-bottom: 30px; padding-top: 26px; }
-.calRow > small { font: 500 12px/1 var(--mono); color: #8a8a80; }
-.cal { display: grid; grid-template-columns: repeat(47, minmax(0, 1fr)); gap: 3px; align-items: end; height: 30px; }
-.cal i { position: relative; height: 12px; border-radius: 2px; background: #dcdcd4; transform-origin: bottom; }
-.cal i[data-first] { height: 20px; background: #b9b9ae; }
-.cal i[data-mark="on"] { height: 30px; background: #ff3d7f; }
-.cal i[data-mark="past"] { height: 30px; background: #1c1c1c; }
-.cal i[data-mark="next"] { height: 30px; background: none; box-shadow: inset 0 0 0 1.5px #c9c9be; }
-.cal i span { position: absolute; left: 0; bottom: calc(100% + 8px); white-space: nowrap; font: 600 12px/1 var(--mono); color: #d81f63; }
-.cal i:nth-last-child(-n + 10) span { left: auto; right: 0; }
-.act[data-arm] .cal i { transition: transform 0.6s var(--out) calc(var(--i) * 14ms + 0.1s), opacity 0.25s ease calc(var(--i) * 14ms + 0.1s); }
-.act[data-arm]:not([data-play]) .cal i { opacity: 0; transform: scaleY(0.2); }
-.act[data-play] .cal i[data-mark="on"] { animation: actRise 1.2s var(--out) calc(var(--i) * 14ms + 0.1s) 1 both; }
-@keyframes actRise { 0% { opacity: 0; transform: scaleY(0.08); background: #dcdcd4; } 28% { opacity: 1; transform: scaleY(0.4); background: #dcdcd4; } 55% { opacity: 1; transform: scaleY(0.4); background: #dcdcd4; } 100% { opacity: 1; transform: scaleY(1); background: #ff3d7f; } }
-.act[data-arm]:not([data-play]) .cal i span { opacity: 0; }
-.act[data-play] .cal i span { animation: actLabel 0.5s var(--out) calc(var(--i) * 14ms + 1.15s) 1 both; }
-@keyframes actLabel { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.act[data-arm] .calRow > small { transition: opacity 0.4s ease 0.7s; }
-.act[data-arm]:not([data-play]) .calRow > small { opacity: 0; }
+.drag { margin-bottom: 30px; }
+.dragList { position: relative; padding: 8px; border-radius: 14px; background: #ecece6; overflow: hidden; }
+.dragList::after { content: ""; position: absolute; inset: 0; border-radius: 14px; box-shadow: inset 0 0 0 2px #ff3d7f; opacity: 0; }
+.drag[data-n="2"] .dragList::after { opacity: 1; }
+.dragTrack { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 112px; gap: 8px; }
+.dragTrack i { position: relative; height: 72px; border-radius: 10px; background: #fff; }
+.dragTrack i::before { content: ""; position: absolute; inset: 0; border-radius: 10px; opacity: 0; }
+.drag[data-n="1"] .dragTrack i:nth-child(2)::before { background: #ffe1ec; box-shadow: inset 0 0 0 2px #ff3d7f; opacity: 1; }
+.drag[data-n="3"] .dragTrack i:nth-child(2)::before { box-shadow: inset 0 0 0 2px #ff3d7f; opacity: 1; }
+.dragTrack i::after { content: ""; position: absolute; right: 9px; top: 9px; width: 8px; height: 8px; border-radius: 50%; background: #ff3d7f; opacity: 0; }
+.drag[data-n="3"] .dragTrack i:nth-child(2)::after, .drag[data-n="4"] .dragTrack i::after { opacity: 1; }
+.drag p { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 14px 0 0; }
+.drag code { font-family: var(--mono); font-size: 14px; font-weight: 600; line-height: 1.5; color: #1c1c1c; }
+.drag em { font-style: normal; font-size: 13.5px; font-weight: 600; line-height: 1.3; color: #6b6b63; }
+.act[data-play] .dragTrack { animation: actDrag 1.1s var(--move) 0.3s 1 both; }
+@keyframes actDrag { 0%, 12% { transform: none; } 55% { transform: translateX(-34px); } 100% { transform: none; } }
+.act[data-arm] .dragList { transition: opacity 0.4s ease 0.05s; }
+.act[data-arm] .drag p { transition: opacity 0.4s ease 0.3s, transform 0.6s var(--out) 0.3s; }
+.act[data-arm] .dragList::after, .act[data-arm] .dragTrack i::before { transition: opacity 0.35s ease 1.35s; }
+.act[data-arm] .dragTrack i::after { transition: opacity 0.3s ease 1.45s; }
+.act[data-arm] .drag[data-n="4"] .dragTrack i:nth-child(n + 2)::after { transition-delay: 1.55s; }
+.act[data-arm] .drag[data-n="4"] .dragTrack i:nth-child(n + 3)::after { transition-delay: 1.65s; }
+.act[data-arm] .drag[data-n="4"] .dragTrack i:nth-child(n + 4)::after { transition-delay: 1.75s; }
+.act[data-arm]:not([data-play]) .dragList, .act[data-arm]:not([data-play]) .drag p { opacity: 0; }
+.act[data-arm]:not([data-play]) .drag p { transform: translateY(6px); }
+.act[data-arm]:not([data-play]) .dragList::after, .act[data-arm]:not([data-play]) .dragTrack i::before, .act[data-arm]:not([data-play]) .dragTrack i::after { opacity: 0; }
 .act[data-kind="wooteek"] .title { font-size: clamp(27px, 3.6vw, 42px); color: #1c1c1c; }
 
 /* ---------- eventplus: a query and its cache status; the status rolls through its states ---------- */
@@ -166,6 +173,7 @@ main > .act + h2[class] { margin-top: 40px !important; }
 .query span[data-s="fetching"] { color: #6fb3ff; }
 .query span[data-s="fetching"] i { animation: actPulse 0.9s ease-in-out infinite; }
 .query span[data-s="fresh"] { color: #3ddc97; }
+.query span[data-s="miss"] { color: #ff7b72; }
 @keyframes actPulse { 50% { opacity: 0.25; } }
 .act[data-arm] .query code, .act[data-arm] .st { transition: opacity 0.4s ease 0.1s, transform 0.6s var(--out) 0.1s; }
 .act[data-arm] .st { transition-delay: 0.3s; }

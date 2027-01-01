@@ -22,36 +22,38 @@ type CopyLine = { t: string; m?: "del" | "add" | "blank" };
 type Who = "mine" | "other" | "kept" | "none";
 const WHO: Record<Who, string> = { mine: "제 커밋", other: "다른 개발자", kept: "안 바뀜", none: "줄 없음" };
 const TYPO_KEPT: CopyLine[] = [{ t: "const useHisotry = (key, …" }, { t: "return [history, updateHsitory]" }];
-const CHANGES: { k: string; date: string; what: string; file: string; cards: { lines: CopyLine[]; who: Who }[]; end: ReactNode }[] = [
+// typo: d4b0b1c (2023-12-06, Super only). lang: 52f6a41, 99076a7, 497865f (2023-12-22). ko: 51a69bd, fc7b71b by another
+// developer, f6304bb mine (2024-01-03). Dates stay here only; the page shows what changed, not when.
+const CHANGES: { k: string; what: string; file: string; cards: { lines: CopyLine[]; who: Who }[]; end: ReactNode }[] = [
   {
-    k: "typo", date: "2023-12-06", what: "함수 이름 오타", file: "history/useHistory.js",
+    k: "typo", what: "함수 이름 오타", file: "history/useHistory.js",
     cards: [
       { lines: TYPO_KEPT, who: "kept" },
       { lines: TYPO_KEPT, who: "kept" },
       { lines: TYPO_KEPT, who: "kept" },
       { lines: [{ t: "const useHisotry = (key, …", m: "del" }, { t: "const useHistory = (key, …", m: "add" }, { t: "return [history, updateHsitory]", m: "del" }, { t: "return [history, updateHistory]", m: "add" }], who: "mine" },
     ],
-    end: <>슈퍼관리자 저장소에서만 고쳤어요. 나머지 세 저장소의 함수 이름은 2024년 4월 18일까지 <code>useHisotry</code> 였어요.</>,
+    end: <>슈퍼관리자 저장소에서만 고쳤어요. 나머지 세 저장소에는 <code>useHisotry</code> 가 그대로 남았어요.</>,
   },
   {
-    k: "lang", date: "2023-12-22", what: "언어 파라미터", file: "mutation/useApiMutation.js",
+    k: "lang", what: "언어 파라미터", file: "mutation/useApiMutation.js",
     cards: [
       { lines: [{ t: "const client = useApiClient()" }, { t: "config.params = { …language }", m: "add" }, { t: "const {" }], who: "mine" },
       { lines: [{ t: "const client = useApiClient()" }, { t: "", m: "blank" }, { t: "config.params = { …language }", m: "add" }, { t: "const {" }], who: "mine" },
       { lines: [{ t: "const client = useApiClient()" }, { t: "", m: "blank" }, { t: "config.params = { …language }", m: "add" }, { t: "", m: "blank" }, { t: "const {" }], who: "mine" },
       { lines: [{ t: "const client = useApiClient()" }, { t: "", m: "blank" }, { t: "const {" }], who: "none" },
     ],
-    end: <>같은 날 세 저장소에 제가 같은 줄을 하나씩 넣었어요. 줄은 같은데, 앞뒤 빈 줄이 세 저장소마다 달라요.</>,
+    end: <>제가 세 저장소에 같은 줄을 하나씩 넣었어요. 줄은 같은데, 앞뒤 빈 줄이 저장소마다 달라요.</>,
   },
   {
-    k: "ko", date: "2024-01-03", what: "‘ko’ 기본값", file: "query/useApiQuery.js",
+    k: "ko", what: "‘ko’ 기본값", file: "query/useApiQuery.js",
     cards: [
       { lines: [{ t: "loadData('language')", m: "del" }, { t: "loadData('language') || 'ko'", m: "add" }], who: "other" },
       { lines: [{ t: "loadData('language')", m: "del" }, { t: "loadData('language') || 'ko'", m: "add" }], who: "other" },
       { lines: [{ t: "loadData('language')", m: "del" }, { t: "loadData('language') || 'ko'", m: "add" }], who: "mine" },
       { lines: [{ t: "// language 를 붙이지 않아요" }], who: "none" },
     ],
-    end: <>같은 날 같은 한 줄이 세 저장소에 들어갔어요. 두 곳은 다른 개발자가, 한 곳은 제가 넣었어요.</>,
+    end: <>같은 한 줄이 세 저장소에 따로 들어갔어요. 두 곳은 다른 개발자가, 한 곳은 제가 넣었어요.</>,
   },
 ];
 
@@ -64,10 +66,7 @@ export function CopyDemo() {
       <div className={e.demoHead}>
         <div className={s.changes} role="group" aria-label="수정">
           {CHANGES.map((c, i) => (
-            <button type="button" key={c.k} data-c={c.k} aria-pressed={at === i} onClick={() => setAt(i)}>
-              <small>{c.date}</small>
-              {c.what}
-            </button>
+            <button type="button" key={c.k} data-c={c.k} aria-pressed={at === i} onClick={() => setAt(i)}>{c.what}</button>
           ))}
         </div>
       </div>
@@ -98,7 +97,7 @@ export function CopyDemo() {
           );
         })}
       </div>
-      <p className={e.note}>날짜와 커밋한 사람은 네 저장소의 기록에서, 코드 줄은 2024년 4월 18일의 파일에서 옮겼어요. 긴 줄은 줄여 적었어요.</p>
+      <p className={e.note}>커밋한 사람은 네 저장소의 기록에서, 코드 줄은 제가 마지막으로 커밋한 버전의 파일에서 옮겼어요. 긴 줄은 줄여 적었어요.</p>
     </div>
   );
 }
@@ -244,11 +243,11 @@ const WHY: Record<MatrixRow[2], string> = {
   c: "",
 };
 const NOTE: Record<string, string> = {
-  "history/useHistory": "멘티와 멘토, 기업 저장소의 함수 이름은 useHisotry 예요. 2023년 12월 6일 제가 슈퍼관리자 저장소에서만 고쳤어요. 기업 저장소에는 주석 한 줄이 더 있어요.",
+  "history/useHistory": "멘티와 멘토, 기업 저장소의 함수 이름은 useHisotry 예요. 제가 슈퍼관리자 저장소에서만 고쳤어요. 기업 저장소에는 주석 한 줄이 더 있어요.",
   "history/useCheckedMentoringActionHisotry": "브라우저에 저장하는 키 앞에 멘티는 mentee., 기업은 enterprise. 가 붙어요. 파일 이름의 Hisotry 오타는 네 곳이 같아요.",
   "query/useApiQuery": "슈퍼관리자 저장소에만 language 를 붙이는 줄이 없어요. 이 저장소에는 번역 파일도 없어요.",
-  "mutation/useApiMutation": "세 저장소는 language 줄 앞뒤의 빈 줄만 달라요. 2023년 12월 22일 제가 같은 줄을 세 번 넣으며 생긴 차이예요. 슈퍼관리자 저장소에는 그 줄이 없어요.",
-  "query/useApiInfiniteQuery": "멘티 저장소에만 쓰지 않는 import 한 줄이 있어요. 2023년 12월 22일 제 커밋에서 남은 줄이에요.",
+  "mutation/useApiMutation": "세 저장소는 language 줄 앞뒤의 빈 줄만 달라요. 제가 같은 줄을 세 번 넣으며 생긴 차이예요. 슈퍼관리자 저장소에는 그 줄이 없어요.",
+  "query/useApiInfiniteQuery": "멘티 저장소에만 쓰지 않는 import 한 줄이 있어요. 제 커밋에서 남은 줄이에요.",
   "httpClient/useApiClient": "슈퍼관리자 저장소만 승인 상태 헤더가 비었는지 확인하지 않고 저장해요.",
   "queryString/useQueryString": "기업 저장소에서만 키 여러 개를 한 번에 받도록 고쳤어요. 다른 세 저장소에는 옮기지 않았어요.",
   "pagination/useSmPagination": "멘티와 멘토, 기업과 슈퍼관리자가 서로 다른 구현을 써요. 이름은 훅이지만 페이지 버튼을 그려서 돌려줘요.",
@@ -331,7 +330,7 @@ export function MatrixDemo() {
           <small>{REPOS.map((r, i) => `${r} ${cur[3 + i]}줄`).join(", ")}</small>
         </div>
       </div>
-      <p className={e.note}>2024년 4월 18일, 네 저장소에 같은 경로로 있는 .js 파일을 내용으로 비교했어요. 줄 수는 편집기에 보이는 줄 수예요.</p>
+      <p className={e.note}>제가 마지막으로 커밋한 버전에서, 네 저장소에 같은 경로로 있는 .js 파일을 내용으로 비교했어요. 줄 수는 편집기에 보이는 줄 수예요.</p>
     </div>
   );
 }

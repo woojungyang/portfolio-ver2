@@ -18,12 +18,12 @@ export const wooteek: Episode = {
   share: "100%",
   stack: ["React", "Redux Toolkit", "React Query", "Sass", "axios-mock-adapter", "faker", "Toss Payments", "react-slick"],
   intro: [
-    "상품 줄을 옆으로 넘기려고 끌었는데, 손을 떼는 순간 그 상품의 상세 페이지가 열렸어요. 2024년 9월 4일, 배포를 열이틀 앞두고 고친 버그예요.",
+    "상품 줄을 옆으로 넘기려고 끌었는데, 손을 떼는 순간 그 상품의 상세 페이지가 열렸어요. 배포 전에 고친 버그예요.",
     "원인은 판정이 아니라 막는 위치였어요. 슬라이더 라이브러리 react-slick 은 10px 넘게 끌리면 그 클릭을 막으려고 했어요. 그런데 막는 코드가 실행됐을 때는 카드가 이미 페이지를 옮긴 뒤였어요. 그래서 카드가 같은 10px 로 직접 판정하게 고쳤어요.",
     "WOOTEEK 은 혼자 만든 쇼핑몰 개인 프로젝트예요. 저장소의 커밋 179개가 모두 제 커밋이에요.",
   ],
   blocks: [
-    { t: "act", n: 1, title: "끌어서 넘기면 상품 페이지가 열렸어요", log: "9월 4일 전까지 데스크톱 메인 화면의 상품 슬라이더에서 생기던 일이에요." },
+    { t: "act", n: 1, title: "끌어서 넘기면 상품 페이지가 열렸어요", log: "고치기 전, 데스크톱 메인 화면의 상품 슬라이더에서 생기던 일이에요." },
     {
       t: "p",
       c: "데스크톱 메인 화면에는 상품 카드를 옆으로 넘기는 슬라이더가 세 개 있어요. MARK IT, CLEARANCE, FOR U 예요. 셋 다 react-slick 으로 만들었고, 카드는 모두 ItemCard 컴포넌트예요. 카드를 누르면 onClick 이 상품 상세 주소로 이동해요.",
@@ -31,7 +31,7 @@ export const wooteek: Episode = {
     {
       t: "code",
       title: "src/components/card/ItemCard.js",
-      src: "9월 4일 수정 전 (일부)",
+      src: "수정 전 (일부)",
       lines: [
         { t: "<div" },
         { t: "  className={…}" },
@@ -98,12 +98,12 @@ export const wooteek: Episode = {
     },
     {
       t: "p",
-      c: "같은 카드 안의 하트 버튼은 반대로 돼 있었어요. 8월 11일 커밋에서 하트의 클릭 처리기 첫 줄에 stopPropagation 을 넣었어요. 하트는 카드보다 안쪽이라, 하트에서 멈춘 click 은 카드까지 올라가지 않아요.",
+      c: "같은 카드 안의 하트 버튼은 반대로 돼 있었어요. 하트의 클릭 처리기 첫 줄에는 stopPropagation 을 넣어 두었어요. 하트는 카드보다 안쪽이라, 하트에서 멈춘 click 은 카드까지 올라가지 않아요.",
     },
     {
       t: "code",
       title: "src/components/card/LikeHeart.js",
-      src: "8월 11일 커밋에서 첫 줄 추가, 최종 코드",
+      src: "최종 코드",
       lines: [
         { t: "function LikeItem(event) {" },
         { t: "  event.stopPropagation();", m: "hit" },
@@ -121,18 +121,18 @@ export const wooteek: Episode = {
     },
     {
       t: "p",
-      c: "안쪽에서 멈추면 카드의 onClick 이 실행되지 않고, 바깥에서 멈추면 이미 실행된 뒤예요. 막는 코드는 카드의 onClick 보다 먼저 실행되는 곳에 있어야 했어요. 9월 4일에 고른 곳은 카드 안이었어요.",
+      c: "안쪽에서 멈추면 카드의 onClick 이 실행되지 않고, 바깥에서 멈추면 이미 실행된 뒤예요. 막는 코드는 카드의 onClick 보다 먼저 실행되는 곳에 있어야 했어요. 제가 고른 곳은 카드 안이었어요.",
     },
 
     { t: "act", n: 3, title: "카드가 직접 10px 을 재게 했어요", log: "누른 위치를 기억해 두고, 10px 넘게 움직였으면 그 click 은 무시해요." },
     {
       t: "p",
-      c: "9월 4일 커밋에서 ItemCard 가 직접 끌기를 판정하게 했어요. mousedown 때의 x 좌표를 startX 에 기억하고, 그 뒤 10px 넘게 움직이면 isDragging 을 켜요. onClick 은 isDragging 이 꺼져 있을 때만 상세 페이지로 이동해요.",
+      c: "ItemCard 가 직접 끌기를 판정하게 고쳤어요. mousedown 때의 x 좌표를 startX 에 기억하고, 그 뒤 10px 넘게 움직이면 isDragging 을 켜요. onClick 은 isDragging 이 꺼져 있을 때만 상세 페이지로 이동해요.",
     },
     {
       t: "code",
       title: "src/components/card/ItemCard.js",
-      src: "9월 4일 수정 (일부)",
+      src: "수정 뒤 (일부)",
       lines: [
         { t: "const [isDragging, setIsDragging] =", m: "add" },
         { t: "  useState(false);", m: "add" },
@@ -177,10 +177,10 @@ export const wooteek: Episode = {
       c: "10px 은 react-slick 이 swiping 으로 보는 기준과 같은 숫자예요. 둘 다 10px 을 넘을 때부터 끌기로 봐서, 슬라이더가 막으려고 하는 끌기와 카드가 무시하는 끌기가 같아요. 10px 까지는 둘 다 클릭으로 보니, 누르는 동안 손이 조금 흔들려도 상세 페이지는 열려요.",
     },
 
-    { t: "act", n: 4, title: "9월 16일에 배포했고, 판정은 카드마다 남았어요", log: "끌기로는 더 이상 상세 페이지가 열리지 않아요. 대신 처리기가 카드 수만큼 늘었어요." },
+    { t: "act", n: 4, title: "고친 채로 배포했고, 판정은 카드마다 남았어요", log: "끌기로는 더 이상 상세 페이지가 열리지 않아요. 대신 처리기가 카드 수만큼 늘었어요." },
     {
       t: "p",
-      c: "9월 16일에 Firebase Hosting 으로 배포했어요. 판정 코드는 배포 뒤로 저장소의 마지막 커밋인 10월 2일까지 그대로예요. 남은 약점은 판정이 카드마다 있다는 거예요.",
+      c: "Firebase Hosting 으로 배포했어요. 판정 코드는 배포 뒤로 저장소의 마지막 커밋까지 그대로예요. 남은 약점은 판정이 카드마다 있다는 거예요.",
     },
     {
       t: "p",
@@ -193,7 +193,7 @@ export const wooteek: Episode = {
     {
       t: "code",
       title: "src/components/card/ItemCard.js",
-      src: "9월 4일 코드 (두 곳)",
+      src: "수정 뒤 코드 (두 곳)",
       lines: [
         { t: "// handleMouseUp, 손을 뗄 때" },
         { t: "startX.current = 0;", m: "hit" },
@@ -204,7 +204,7 @@ export const wooteek: Episode = {
         { t: "  setIsDragging(true);" },
         { t: "}" },
       ],
-      cap: "9월 4일 코드에서 두 곳만 모았고, 함수 이름 주석은 제가 달았어요. 다음에 누를 때 handleMouseDown 이 false 로 되돌리니 동작은 맞지만, 같은 값을 다시 넣는 호출이 카드 수만큼 반복돼요.",
+      cap: "수정 뒤 코드에서 두 곳만 모았고, 함수 이름 주석은 제가 달았어요. 다음에 누를 때 handleMouseDown 이 false 로 되돌리니 동작은 맞지만, 같은 값을 다시 넣는 호출이 카드 수만큼 반복돼요.",
     },
     {
       t: "p",
@@ -212,7 +212,7 @@ export const wooteek: Episode = {
         <>
           처리기를 줄이려면 막는 코드가 카드 바깥에 있으면서도 카드보다 먼저 실행돼야 해요. click 은 안쪽에서 바깥으로 올라가기 전에, 바깥에서 안쪽으로 내려오는 capture
           단계를 먼저 거쳐요. 슬라이더를 감싼 요소에 <code>onClickCapture</code> 를 두면 카드의 onClick 보다 먼저 실행돼서, 판정과 막기를 슬라이더마다 한 번만 두고 그 안의
-          카드를 모두 막을 수 있어요. 이 저장소에는 그렇게 바꾼 커밋이 없어요. 9월 4일의 수정은 판정을 카드 안에 새로 넣어서 버그를 없앴고, 처리기를 카드 수만큼 남겼어요.
+          카드를 모두 막을 수 있어요. 이 저장소에는 그렇게 바꾼 커밋이 없어요. 제 수정은 판정을 카드 안에 새로 넣어서 버그를 없앴고, 처리기를 카드 수만큼 남겼어요.
         </>
       ),
     },
