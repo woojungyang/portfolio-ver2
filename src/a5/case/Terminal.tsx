@@ -12,7 +12,11 @@ const MARK: Record<TraceLine["kind"], string> = { step: "⏺", write: "+", agent
 
 type Phase = "typing" | "running" | "done";
 
-export default function Terminal({ trace, onDone }: { trace: Trace; onDone?: () => void }) {
+// fill: the terminal takes the height of the box it sits in (TryIt), instead of its own fixed body height
+export const FILL = { height: "100%", display: "flex", flexDirection: "column" } as const;
+export const FILL_BODY = { height: "auto", flex: "1 1 0", minHeight: 0 } as const;
+
+export default function Terminal({ trace, onDone, fill }: { trace: Trace; onDone?: () => void; fill?: boolean }) {
   const reduce = useReducedMotion();
   const [typed, setTyped] = useState(0);
   const [shown, setShown] = useState(0);
@@ -90,9 +94,9 @@ export default function Terminal({ trace, onDone }: { trace: Trace; onDone?: () 
   };
 
   return (
-    <div className={s.term} ref={box}>
+    <div className={s.term} ref={box} style={fill ? FILL : undefined}>
       <div className={s.termBar}>
-        <span className={s.termTitle}>claude — admin-app</span>
+        <span className={s.termTitle}>admin-app: claude</span>
         <span className={s.termActions}>
           {phase !== "done" ? (
             <button type="button" onClick={skip}>건너뛰기</button>
@@ -101,7 +105,7 @@ export default function Terminal({ trace, onDone }: { trace: Trace; onDone?: () 
           )}
         </span>
       </div>
-      <div className={s.termBody} ref={body} aria-live="polite">
+      <div className={s.termBody} ref={body} aria-live="polite" style={fill ? FILL_BODY : undefined}>
         <p className={s.termPrompt}>
           <span className={s.termCaret}>&gt;</span> {full.slice(0, typed)}
           {phase === "typing" && <span className={s.termCursor} aria-hidden="true" />}
@@ -111,7 +115,7 @@ export default function Terminal({ trace, onDone }: { trace: Trace; onDone?: () 
             <span className={s.termMark}>{MARK[line.kind]}</span>
             <span>
               {line.text}
-              {"detail" in line && line.detail && <span className={s.termDetail}> — {line.detail}</span>}
+              {"detail" in line && line.detail && <span className={s.termDetail}>: {line.detail}</span>}
             </span>
           </p>
         ))}

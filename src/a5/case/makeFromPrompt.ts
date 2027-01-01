@@ -15,7 +15,9 @@ export type Spec = {
 };
 
 type Comp = { layer: string; name: string; summary: string };
-const COMPONENTS = api.components as Comp[];
+// the library's own page-type ids ("PT-01 …") are dropped from the summaries shown on the page; the rest is the JSDoc as written
+const clean = (t: string) => (t ? t.replace(/\b[A-Z]{1,4}-\d{1,4}\s*/g, "").trim() : t);
+const COMPONENTS = (api.components as Comp[]).map((c) => ({ ...c, summary: clean(c.summary) }));
 const find = (name: string) => COMPONENTS.find((c) => c.name === name);
 
 const SPLIT = /\s*(?:·|,|、|\/|\s및\s|\s그리고\s)\s*/;
@@ -79,20 +81,20 @@ export function traceFor(raw: string, spec: Spec): Trace {
   const comps = componentsFor(spec);
   const file = FILE;
   const lines: TraceLine[] = [
-    { kind: "step", text: "서기 — 요구를 그대로 기록", detail: `${spec.filters.length}개 필터 · ${spec.columns.length}개 컬럼${spec.detail ? " · 상세" : ""}` },
-    { kind: "step", text: "시안 — 4가지 페이지 유형 중 선택", detail: "ListPage (정본 story: patterns/ListPage)" },
-    { kind: "step", text: "계약 packet — 쓸 컴포넌트만 JSDoc 회수" },
+    { kind: "step", text: "서기: 요구를 그대로 기록", detail: `${spec.filters.length}개 필터, ${spec.columns.length}개 컬럼${spec.detail ? ", 상세" : ""}` },
+    { kind: "step", text: "시안: 4가지 페이지 유형 중 선택", detail: "ListPage (정본 story: patterns/ListPage)" },
+    { kind: "step", text: "계약 packet: 쓸 컴포넌트만 JSDoc 회수" },
     ...comps.map<TraceLine>((n) => {
       const c = find(n);
       return c
         ? { kind: "ok", text: n, detail: c.summary ? short(c.summary) : undefined }
-        : { kind: "note", text: `${n} — 계약에 없음, 시안에서 제외` };
+        : { kind: "note", text: `${n}: 계약에 없음, 시안에서 제외` };
     }),
     { kind: "write", text: `pages/${file}Page.tsx` },
     ...(spec.filters.length ? [{ kind: "write", text: `ui/${file}Toolbar.tsx` } as TraceLine] : []),
     { kind: "write", text: `ui/${file}Table.tsx` },
     ...(spec.detail ? [{ kind: "write", text: `ui/${file}Drawer.tsx` } as TraceLine] : []),
-    { kind: "step", text: "게이트 — 인라인 style · 계약 밖 컴포넌트 · 범위" },
+    { kind: "step", text: "게이트: 인라인 style, 계약 밖 컴포넌트, 범위" },
   ];
   return {
     command: "/ds-make",
@@ -102,9 +104,9 @@ export function traceFor(raw: string, spec: Spec): Trace {
       ["계약 밖 컴포넌트", "0"],
       ["인라인 style={{", "0"],
       ["하드코딩 색", "0 (토큰만)"],
-      ["실제 tsc · 스캔", "체험판에선 실행 안 함"],
+      ["실제 tsc, 스캔", "체험판에선 실행 안 함"],
     ],
-    summary: `${comps.length}개 컴포넌트로 조립 — 아래에 코드와 미리보기`,
+    summary: `${comps.length}개 컴포넌트로 조립, 결과는 화면, 생성 코드, 사용한 계약 탭에서 볼 수 있어요`,
   };
 }
 

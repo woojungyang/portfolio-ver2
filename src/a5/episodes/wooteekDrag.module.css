@@ -1,5 +1,6 @@
 /* WOOTEEK drag demo. Colours come from the case's .demo variables (episode.module.css).
-   Entrances are keyframes filled "backwards", so the resting state is the visible one. */
+   Entrances are keyframes filled "backwards", so the resting state is the visible one.
+   Only transform and opacity move; colour changes are plain state changes. */
 .dd { --e: cubic-bezier(0.23, 1, 0.32, 1); --io: cubic-bezier(0.65, 0, 0.35, 1); text-align: left; }
 .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .head > b { font-size: 15px; font-weight: 700; }
@@ -28,7 +29,7 @@
 .page > div > :nth-child(4) { animation-delay: 0.26s; }
 .page > div > :nth-child(5) { animation-delay: 0.32s; }
 @keyframes pagePart { from { opacity: 0; transform: translateY(8px); } }
-.page small { font: 500 12px/1.4 var(--mono); color: #9a968b; }
+.page small { font-family: var(--mono); font-size: 12px; font-weight: 500; line-height: 1.4; color: #9a968b; }
 .page > div > b { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
 .page .price { font-size: 16px; }
 .sizes { display: flex; gap: 6px; margin-top: 12px; }
@@ -47,45 +48,73 @@
 .cursor[data-down] svg { transform: scale(0.84); }
 .cursor::before { content: ""; position: absolute; left: -12px; top: -13px; width: 34px; height: 34px; border-radius: 50%; background: var(--d-acc); opacity: 0; transform: scale(0.5); transition: opacity 0.2s ease, transform 0.3s var(--e); }
 .cursor[data-down]::before { opacity: 0.2; transform: scale(1); }
-.cursor em { position: absolute; left: 22px; top: 24px; padding: 4px 8px; border-radius: 8px; background: #1c1b18; color: #fff; font: 700 13px/1.2 inherit; font-style: normal; font-variant-numeric: tabular-nums; white-space: nowrap; transition: background-color 0.2s ease; animation: curIn 0.2s ease backwards; }
+/* longhands: a shorthand with "inherit" inside is dropped as a whole */
+.cursor em { position: absolute; left: 22px; top: 24px; padding: 4px 8px; border-radius: 8px; background: #1c1b18; color: #fff; font-family: inherit; font-size: 13px; font-weight: 700; line-height: 1.2; font-style: normal; font-variant-numeric: tabular-nums; white-space: nowrap; animation: curIn 0.2s ease backwards; }
 .cursor em[data-over] { background: var(--d-acc); }
 
 .judge { display: grid; grid-template-columns: auto minmax(0, 1fr) 190px; align-items: center; gap: 22px; margin-top: 16px; }
 .dist { display: grid; gap: 2px; margin: 0; }
 .dist span { font-size: 13px; color: var(--d-mute); }
-.dist b { min-width: 3.1em; font-size: 34px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--d-ink); transition: color 0.2s ease; }
+.dist b { min-width: 3.1em; font-size: 34px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--d-ink); }
 .dist b i { margin-left: 2px; font-size: 16px; font-style: normal; font-weight: 700; }
 .dist b[data-over] { color: var(--d-acc); }
 .bar { position: relative; height: 10px; margin-top: 18px; border-radius: 5px; background: var(--d-soft); }
-.bar span { position: absolute; inset: 0 auto 0 0; min-width: 0; border-radius: 5px; background: var(--d-ink); transition: background-color 0.2s ease; }
+/* the fill grows with the scale property from the left edge, so the frame loop does not touch layout (scale, not
+   transform: under reduced motion the page forces transform: none on everything inside the article) */
+.bar span { position: absolute; inset: 0; border-radius: 5px; background: var(--d-ink); transform-origin: left center; }
 .bar span[data-over] { background: var(--d-acc); }
 .bar em { position: absolute; top: -22px; padding-left: 6px; font-size: 12px; font-style: normal; font-weight: 600; line-height: 1; color: var(--d-text); white-space: nowrap; }
 .bar em::before { content: ""; position: absolute; left: -1px; top: 0; width: 2px; height: 38px; border-radius: 1px; background: var(--d-ink); }
-.state { margin: 18px 0 0; font-size: 14px; font-weight: 700; line-height: 1.4; color: var(--d-text); transition: color 0.2s ease; }
+.state { margin: 18px 0 0; font-size: 14px; font-weight: 700; line-height: 1.4; color: var(--d-text); }
 .state[data-tone="bad"] { color: var(--d-bad-strong); }
 .state[data-tone="ok"] { color: var(--d-ok); }
-
-.events { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 4px; min-height: 30px; margin: 16px 0 0; padding: 0; list-style: none; }
-.events li { display: flex; align-items: center; padding: 6px 10px; border-radius: 8px; background: var(--d-soft); font: 500 12.5px/1.3 var(--mono); color: var(--d-ink); animation: evIn 0.38s var(--e) backwards; }
-@keyframes evIn { from { opacity: 0; transform: translateX(-10px); } }
-.events li + li { margin-left: 18px; position: relative; }
-.events li + li::before { content: "→"; position: absolute; left: -17px; color: var(--d-mute); }
-.events li[data-bad] { background: var(--d-bad-soft2); color: var(--d-bad-strong); }
-.events li[data-ok] { background: rgba(15, 138, 85, 0.14); color: var(--d-ok); }
-.events li[data-empty] { background: none; padding-left: 0; font: 500 13px/1.3 inherit; color: var(--d-mute); animation: none; }
-
-.verdict { margin: 10px 0 0; padding: 13px 16px; border-radius: 12px; background: var(--d-soft); color: var(--d-ink); font-size: 15px; line-height: 1.5; word-break: keep-all; animation: verIn 0.42s var(--e) backwards; }
-@keyframes verIn { from { opacity: 0; transform: translateY(8px); filter: blur(3px); } }
 /* the judgement flips the moment the drag passes 10px: the new line arrives instead of replacing the old one in place */
-.state span { display: inline-block; animation: stateIn 0.28s var(--e) backwards; }
-@keyframes stateIn { from { opacity: 0; transform: translateY(5px); filter: blur(2px); } }
-@media (prefers-reduced-motion: reduce) { .state span { animation: none; } }
+.state span { display: inline-block; animation: rise 0.28s var(--e) backwards; }
+@keyframes rise { from { opacity: 0; transform: translateY(5px); } }
+
+/* the click's way up: rows listed outermost first, indented by depth; the card at the bottom is reached first */
+.path { margin-top: 16px; padding: 12px 16px 10px; border-radius: 14px; background: #fff; color: #1c1b18; }
+.pathHead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin: 0 0 6px; }
+.pathHead b { font-size: 13px; font-weight: 700; }
+.pathHead span { font-size: 12.5px; color: var(--d-mute); }
+.path ol { display: grid; margin: 0; padding: 0; list-style: none; }
+/* "===" and "()" must read as typed, not as the mono font's ligatures */
+.path code { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.hop { display: grid; grid-template-columns: 10px minmax(0, max-content) minmax(0, 1fr); align-items: center; column-gap: 12px; height: 34px; padding-left: calc(var(--d) * 22px); }
+.hop > i { width: 8px; height: 8px; border-radius: 50%; background: #e3e1d8; transition: transform 0.22s var(--e); }
+.hop[data-on] > i { background: #1c1b18; }
+.hop[data-now] > i { background: var(--d-acc); transform: scale(1.5); }
+.hopEl { display: flex; align-items: baseline; gap: 8px; min-width: 0; white-space: nowrap; }
+.hopEl code { font-family: var(--mono); font-size: 12.5px; font-weight: 600; color: #9a968b; }
+.hop[data-on] .hopEl code { color: #1c1b18; }
+.hopEl small { font-family: var(--mono); font-size: 12px; font-weight: 500; color: #9a968b; }
+.hopRes { display: flex; align-items: baseline; gap: 8px; min-width: 0; white-space: nowrap; overflow: hidden; animation: hopIn 0.32s var(--e) backwards; }
+@keyframes hopIn { from { opacity: 0; transform: translateX(-8px); } }
+.hopRes code { overflow: hidden; text-overflow: ellipsis; padding: 3px 8px; border-radius: 7px; background: #f1f0ea; font-family: var(--mono); font-size: 12.5px; font-weight: 500; color: #1c1b18; }
+.hop[data-tone="bad"] .hopRes code { background: var(--d-bad-soft2); color: var(--d-bad-strong); }
+.hop[data-tone="ok"] .hopRes code { background: rgba(15, 138, 85, 0.14); color: var(--d-ok); }
+.hopRes em { flex: none; font-size: 12.5px; font-style: normal; font-weight: 700; color: var(--d-mute); }
+.hop[data-tone="bad"] .hopRes em { color: var(--d-bad-strong); }
+.hop[data-tone="ok"] .hopRes em { color: var(--d-ok); }
+.wait { font-size: 12.5px; color: #b5b2a8; }
+
+/* min-height is above the tallest sentence (the bold figure adds a pixel), so the demo never changes height */
+.verdict { min-height: 52px; margin: 12px 0 0; padding: 13px 16px; border-radius: 12px; background: var(--d-soft); color: var(--d-ink); font-size: 15px; line-height: 1.5; word-break: keep-all; animation: rise 0.42s var(--e) backwards; }
 .verdict b { font-weight: 800; font-variant-numeric: tabular-nums; }
 .verdict[data-tone="bad"] { background: var(--d-bad-soft2); color: var(--d-bad-strong); }
 .verdict[data-tone="ok"] { background: rgba(15, 138, 85, 0.14); color: #0b6b42; }
 
 @media (max-width: 720px) {
-  .judge { grid-template-columns: auto minmax(0, 1fr); gap: 8px 18px; }
+  /* smaller cards and tighter rows so the shelf and the click's way up fit one phone screen together */
+  .shelf { margin-top: 14px; padding: 12px 0 12px 12px; }
+  .track { gap: 10px; }
+  .card { width: 112px; gap: 3px; }
+  .card > b { margin-top: 3px; font-size: 13px; }
+  .card .price { font-size: 13px; }
+  .card .price del { display: none; }
+  .judge { grid-template-columns: auto minmax(0, 1fr); gap: 6px 18px; margin-top: 12px; }
+  .dist b { font-size: 28px; }
+  .bar { margin-top: 14px; }
   .state { grid-column: 1 / -1; margin-top: 0; }
   .page { grid-template-columns: 112px minmax(0, 1fr); gap: 14px; padding: 14px 16px; }
   .page > div > b { font-size: 18px; }
@@ -94,8 +123,21 @@
   .sizes i { width: 32px; height: 30px; font-size: 12px; }
   .buy i { height: 36px; padding: 0 12px; font-size: 13px; }
   .back { right: 10px; top: 10px; padding: 8px 10px; font-size: 12px; }
-  .events li + li { margin-left: 16px; }
-  /* the replay adds chips and swaps the sentence: keep their room so the text under the demo does not jump */
-  .events { min-height: 98px; align-content: start; }
-  .verdict { min-height: 71px; }
+  .path { margin-top: 12px; padding: 10px 12px 6px; }
+  .pathHead { margin-bottom: 4px; }
+  .pathHead span { display: none; }
+  /* rows with a handler put its result on a second line; every row keeps its height whatever the state */
+  .hop { height: 24px; column-gap: 10px; padding-left: calc(var(--d) * 14px); }
+  .hop[data-fn] { grid-template-columns: 10px minmax(0, 1fr); grid-template-rows: 22px 26px; height: 50px; align-content: center; }
+  .hop[data-fn] > i { grid-row: 1; }
+  .hop[data-fn] .hopRes { grid-column: 2; grid-row: 2; }
+  .hopEl code, .hopRes code { font-size: 11.5px; }
+  .hopEl small, .hopRes em, .wait { font-size: 11.5px; }
+  /* the sentence under the demo changes length between replays: keep its room so the text below does not jump */
+  .verdict { min-height: 68px; margin-top: 10px; padding: 11px 14px; font-size: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .page, .page > div > *, .cursor, .cursor em, .state span, .hopRes, .verdict { animation: none; }
+  .track, .track[data-auto], .cursor, .hop > i { transition: none; }
 }

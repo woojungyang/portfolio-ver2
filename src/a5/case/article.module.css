@@ -31,10 +31,11 @@
 /* figures */
 .article .fig { margin: 40px 0; }
 .article .fig[data-wide] { width: min(1040px, calc(100vw - 48px)); margin-left: calc(50% - min(520px, 50vw - 24px)); }
-.article .fig figcaption { margin-top: 12px; color: var(--sub); font-size: 14px; line-height: 1.55; text-align: center; word-break: keep-all; text-wrap: balance; }
+/* only the figure's own caption: a demo inside the figure may use figcaption for its own parts */
+.article .fig > figcaption { margin-top: 12px; color: var(--sub); font-size: 14px; line-height: 1.55; text-align: center; word-break: keep-all; text-wrap: balance; }
 /* a caption breaks between sentences, never inside one that still fits the line */
-.article .fig figcaption [data-s] { display: inline-block; max-width: 100%; text-wrap: balance; }
-.article .fig[data-wide] figcaption { max-width: 700px; margin-left: auto; margin-right: auto; }
+.article .fig > figcaption [data-s] { display: inline-block; max-width: 100%; text-wrap: balance; }
+.article .fig[data-wide] > figcaption { max-width: 700px; margin-left: auto; margin-right: auto; }
 .article .dark { padding: 40px; border-radius: 16px; background: var(--blk); color: #fff; }
 .article .darkTitle { color: #fff; font-size: 22px; font-weight: 700; text-align: center; letter-spacing: -0.3px; }
 
@@ -274,8 +275,8 @@
 .article[data-anim] .steps li:not([data-in])::before { opacity: 0; transform: scale(0.6); }
 
 /* a caption follows its figure */
-.article .fig figcaption { transition: opacity 0.5s ease 0.45s, transform 0.6s var(--ease) 0.45s; }
-.article[data-anim] .fig:not([data-in]) figcaption { opacity: 0; transform: translateY(8px); }
+.article .fig > figcaption { transition: opacity 0.5s ease 0.45s, transform 0.6s var(--ease) 0.45s; }
+.article[data-anim] .fig:not([data-in]) > figcaption { opacity: 0; transform: translateY(8px); }
 
 /* opening paragraphs arrive one after another */
 .article .intro[data-in] p { animation: introIn 0.7s var(--ease) backwards; }
@@ -302,7 +303,9 @@
 .article .top nav a:active { transform: scale(0.97); }
 
 @media (prefers-reduced-motion: reduce) {
-  .article *, .article *::before { animation: none !important; transition: opacity 0.2s ease !important; transform: none !important; filter: none !important; }
+  /* no movement, but transforms stay: demos draw data with them (a bar's scaleX, a scaled preview), and the hidden
+     entrance states only exist under data-anim, which useReveal never sets with reduced motion */
+  .article *, .article *::before { animation: none !important; transition: opacity 0.2s ease !important; filter: none !important; }
 }
 
 @media (max-width: 760px) {

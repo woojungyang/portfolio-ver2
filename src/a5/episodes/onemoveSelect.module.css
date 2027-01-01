@@ -1,0 +1,114 @@
+/* Onemove: the member table's page checkbox run with the code before and after the fix (onemoveSelect.tsx).
+   Colours of the admin screen come from the project: primary hsl(240 86.89% 52.16%), primary-100, gray-700, gray-400. */
+.card {
+  --e: cubic-bezier(0.23, 1, 0.32, 1);
+  --p: #1b1bef; --p1: #f6f6ff; --g7: #515157; --g4: #b5b7bf;
+  --ink: #191f28; --text: #4e5968; --mute: #8b95a1; --soft: #f2f4f6;
+  --bad: #d92d20; --bad-soft: #fff0ef;
+  display: grid; gap: 16px; padding: 22px; border: 1px solid #e5e8eb; border-radius: 16px; background: #fff; color: var(--ink); text-align: left;
+}
+.card * { box-sizing: border-box; }
+
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.title { display: grid; gap: 4px; min-width: 0; }
+.title b { font: 700 15px/1.3 var(--sans); }
+.title code { padding: 0; background: none; font: 500 12px/1.4 var(--mono); color: var(--text); }
+.seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--soft); }
+.seg button { height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--text); font: 600 13px/1 var(--sans); cursor: pointer; transition: transform 0.16s var(--e); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.seg button:active { transform: scale(0.97); }
+
+/* a new version comes in when the code is switched */
+.stage { animation: omIn 0.24s var(--e); }
+@keyframes omIn { from { opacity: 0; transform: translateY(4px); } }
+
+.screen { display: grid; gap: 12px; padding: 14px; border: 1px solid #e4e6eb; border-radius: 12px; background: #fff; }
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.act { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border: 1px solid #e4e6eb; border-radius: 6px; font: 500 12px/1 var(--sans); color: var(--g4); }
+.act[data-on] { border-color: var(--g4); color: var(--g7); }
+.act[data-main][data-on] { border-color: var(--p); background: var(--p); color: #fff; }
+
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.bar b { font: 700 14px/1.3 var(--sans); color: var(--ink); }
+.all { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.all span { font: 500 13px/1 var(--sans); color: var(--g7); }
+
+.table { display: grid; border-top: 1px solid #e4e6eb; }
+.tr { display: grid; grid-template-columns: 36px minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 0.9fr); align-items: center; min-height: 40px; padding: 0 8px; border-bottom: 1px solid #eef0f3; font: 400 13px/1.3 var(--sans); color: var(--g7); }
+.tr[data-hrow] { min-height: 38px; border-bottom-color: #e4e6eb; background: var(--p1); font-weight: 600; }
+.tr > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.check { display: grid; place-items: center; width: 18px; height: 18px; margin: 0; padding: 0; border: 1px solid var(--g4); border-radius: 3px; background: #fff; cursor: pointer; transition: transform 0.16s var(--e); }
+.check svg { width: 12px; height: 12px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: scale(0.6); transition: opacity 0.14s ease, transform 0.18s var(--e); }
+.check[aria-checked="true"] { border-color: var(--p); background: var(--p); }
+.check[aria-checked="true"] svg { opacity: 1; transform: none; }
+.check:active { transform: scale(0.97); }
+.check:focus-visible, .pager button:focus-visible, .seg button:focus-visible { outline: 2px solid var(--p); outline-offset: 2px; }
+
+.pager { display: flex; justify-content: center; gap: 4px; }
+.pager button { width: 30px; height: 30px; border: 0; border-radius: 6px; background: transparent; color: var(--mute); font: 600 13px/1 var(--sans); cursor: pointer; transition: transform 0.16s var(--e); }
+.pager button[aria-current="page"] { background: var(--p1); color: var(--p); }
+.pager button:active { transform: scale(0.97); }
+
+/* what the demo reads out of React: which page the header's handler holds, and the selection list */
+.probe { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 8px; background: var(--soft); font: 500 12.5px/1.4 var(--sans); color: var(--text); }
+.probe b { flex: none; font: 700 13px/1.3 var(--sans); color: var(--ink); animation: omPulse 0.3s var(--e); }
+.probe[data-bad] { background: var(--bad-soft); color: #b42318; }
+.probe[data-bad] b { color: var(--bad); }
+@keyframes omPulse { from { opacity: 0.3; transform: translateY(3px); } }
+
+.picked { display: grid; gap: 8px; padding: 10px 12px; border-radius: 8px; background: var(--soft); }
+.picked > p { display: flex; justify-content: space-between; gap: 10px; margin: 0; font: 500 12.5px/1.4 var(--sans); color: var(--text); }
+.picked code { padding: 0; background: none; font: 600 12px/1.4 var(--mono); color: var(--ink); }
+/* the hidden full list keeps the box as tall as eight names with a count each, on every width */
+.chipsHold { display: grid; }
+.chipsHold > * { grid-area: 1 / 1; align-self: start; min-width: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.chips[data-ghost] { visibility: hidden; }
+.chips li { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 8px; border-radius: 6px; background: #fff; font: 500 12.5px/1 var(--sans); color: var(--ink); animation: omChip 0.22s var(--e) backwards; animation-delay: calc(var(--i) * 30ms); }
+.chips[data-ghost] li { animation: none; }
+.chips li span { font: 600 11px/1 var(--mono); color: var(--mute); }
+.chips li b { font: 700 11.5px/1 var(--mono); color: var(--bad); }
+.empty { margin: 0; font: 500 12.5px/26px var(--sans); color: var(--mute); }
+@keyframes omChip { from { opacity: 0; transform: translateY(4px); } }
+
+/* the five commits: which of the two files each one changed */
+.log { display: grid; gap: 6px; color: var(--ink, #191f28); text-align: left; }
+.logHead, .logRow { display: grid; grid-template-columns: 76px minmax(0, 1fr) 84px 124px; gap: 14px; align-items: center; }
+.logHead { padding: 0 14px 2px; font: 600 11.5px/1.3 var(--mono); color: #8b95a1; }
+.logHead span:nth-child(n + 3) { text-align: center; }
+.logRow { padding: 12px 14px; border-radius: 12px; background: #f5f6f8; }
+.when { display: grid; gap: 2px; font: 700 15px/1.2 var(--mono); font-variant-numeric: tabular-nums; color: #191f28; }
+.when small { font: 500 11px/1.2 var(--sans); color: #8b95a1; }
+.what { min-width: 0; }
+.what p { margin: 0; font: 500 14px/1.5 var(--sans); color: #191f28; word-break: keep-all; }
+.what q { display: block; margin-top: 3px; font: 400 12px/1.45 var(--sans); color: #8b95a1; quotes: "“" "”"; word-break: keep-all; }
+.cell { display: grid; place-items: center; height: 30px; padding: 0 6px; border: 1px solid transparent; border-radius: 6px; background: #e9ebee; font: 600 11.5px/1 var(--mono); color: #b0b8c1; white-space: nowrap; }
+.cell[data-on] { background: #191f28; color: #fff; }
+.cell[data-key] { border: 1px dashed #b0b8c1; background: transparent; color: #6b7684; }
+
+@media (max-width: 640px) {
+  .logHead, .logRow { grid-template-columns: minmax(0, 1fr) 72px 104px; gap: 8px 10px; }
+  .logHead span:nth-child(2) { display: none; }
+  .logHead { font-size: 10.5px; }
+  .what { grid-column: 1 / -1; grid-row: 2; }
+  .cell { font-size: 10.5px; }
+}
+@media (max-width: 520px) {
+  .card { padding: 16px 12px; gap: 14px; }
+  .screen { padding: 10px; gap: 10px; }
+  .tr { grid-template-columns: 30px minmax(0, 1fr) 52px 60px; min-height: 36px; padding: 0 4px; font-size: 12.5px; }
+  .tr[data-hrow] { min-height: 36px; }
+  .chips li { height: 24px; }
+  .empty { line-height: 24px; }
+  .act { height: 26px; padding: 0 8px; font-size: 11.5px; }
+  .probe { font-size: 12px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .seg button:hover:not([aria-pressed="true"]) { color: var(--ink); }
+  .pager button:hover:not([aria-current="page"]) { background: var(--soft); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage, .chips li, .probe b { animation: none; }
+  .check svg { transform: none; }
+}

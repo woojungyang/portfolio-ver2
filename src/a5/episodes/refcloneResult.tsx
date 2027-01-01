@@ -458,7 +458,6 @@ export function ConsoleDemo() {
   const seen = useSeen(root);
   const [tab, setTab] = useState(0);
   const [zoom, setZoom] = useState<number | null | undefined>(undefined); // null: narrow, the console's own mobile layout at true size
-  const [ind, setInd] = useState({ l: 0, w: 0 });
   const [ready, setReady] = useState(false);
 
   useLayoutEffect(() => {
@@ -471,19 +470,6 @@ export function ConsoleDemo() {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-
-  const place = useCallback(() => {
-    const b = tabsEl.current?.querySelectorAll<HTMLElement>("button")[tab];
-    if (b) setInd({ l: b.offsetLeft, w: b.offsetWidth });
-  }, [tab]);
-  useLayoutEffect(place, [place]);
-  useEffect(() => {
-    const el = tabsEl.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(place);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [place]);
 
   const go = (i: number) => {
     setTab(i);
@@ -562,7 +548,6 @@ export function ConsoleDemo() {
   return (
     <div className={r.con} ref={root} data-seen={seen || undefined} onPointerDownCapture={() => undoTap.current()}>
       <div className={r.tabs} ref={tabsEl} role="tablist" aria-label="콘솔 화면">
-        <i className={r.ind} style={{ left: ind.l, width: ind.w, opacity: tab < 0 || !ind.w ? 0 : 1 }} aria-hidden="true" />
         {TABS.map((t, i) => (
           <button type="button" key={t.hash} role="tab" aria-selected={i === tab} onClick={() => go(i)}>{t.name}</button>
         ))}

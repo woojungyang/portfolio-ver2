@@ -6,19 +6,29 @@ import a from "./article.module.css";
 
 /* ---------------- quiz: how many violations? ---------------- */
 
+// Shortened from ds-fix.diff (the "before" side); lines are split to stay under 40 characters on a phone.
 const CODE: { t: string; bad?: 1 | 2 }[] = [
   { t: "// pages/LostFoundPage.tsx" },
   { t: "<PagePanel>" },
-  { t: "  <div style={{ marginTop: 12, padding: '8px 16px',", bad: 1 },
-  { t: "               color: '#16835d', background: '#e5f5ee' }}>", bad: 1 },
-  { t: "    <LostFoundTable rows={items} loading={isLoading} pagination={pagination} />" },
+  { t: "  <div style={{", bad: 1 },
+  { t: "    marginTop: 12, padding: '8px 16px',", bad: 1 },
+  { t: "    color: '#16835d',", bad: 1 },
+  { t: "    background: '#e5f5ee' }}>", bad: 1 },
+  { t: "    <LostFoundTable" },
+  { t: "      rows={items}" },
+  { t: "      loading={isLoading}" },
+  { t: "      pagination={pagination}" },
+  { t: "    />" },
   { t: "  </div>", bad: 1 },
   { t: "</PagePanel>" },
   { t: "" },
   { t: "// ui/LostFoundTable.tsx" },
   { t: "<DataTable" },
   { t: "  rowClick={(r) => openItem(r.id)}" },
-  { t: "  empty={{ content: <EmptyState size=\"md\" title={t('message.empty')} /> }}", bad: 2 },
+  { t: "  empty={{ content: (" },
+  { t: "    <EmptyState size=\"md\"", bad: 2 },
+  { t: "      title={t('message.empty')} />", bad: 2 },
+  { t: "  ) }}" },
   { t: "/>" },
 ];
 
@@ -33,11 +43,11 @@ export function ViolationQuiz() {
         {CODE.map((l, i) => (
           <code key={i} data-bad={shown && l.bad ? l.bad : undefined}>
             {l.t || " "}
-            {shown && l.bad && (l.t.includes("<div style") || l.t.includes("EmptyState")) && <i>{l.bad}</i>}
+            {shown && l.bad && (l.t.includes("<div style") || l.t.includes("<EmptyState")) && <i>{l.bad}</i>}
           </code>
         ))}
       </pre>
-      <p className={a.quizQ}>이 코드에서 디자인 시스템 규약 위반은 몇 군데일까요?</p>
+      <p className={a.quizQ}>이 코드에서 디자인 시스템 규칙을 어긴 곳은 몇 군데일까요?</p>
       <div className={a.quizOpts} role="group" aria-label="보기">
         {OPTIONS.map((o, i) => (
           <button key={o} type="button" aria-pressed={pick === i} data-right={shown && i === 1 ? "" : undefined} onClick={() => setPick(i)}>
@@ -52,14 +62,14 @@ export function ViolationQuiz() {
             <b>{pick === 1 ? "맞아요. " : ""}정답은 2곳이에요.</b>
           </p>
           <p>
-            <i>1</i> <code>div</code> 에 인라인 스타일로 색과 px 값을 직접 적었어요. 테스트하려고 제가 일부러 넣은 위반입니다.
+            <i>1</i> <code>div</code> 에 인라인 스타일로 색과 px 값을 직접 적었어요. 테스트하려고 제가 일부러 넣은 위반이에요.
           </p>
           <p>
-            <i>2</i> 표 안의 <code>EmptyState size="md"</code>. 이건 제가 넣지 않았어요. 이 화면을 만든 <b>AI 에이전트가 스스로 넣은 실수</b>였습니다. 컴포넌트
-            이름도, prop 이름도 맞아서 눈으로는 지나치기 쉬워요. 틀린 건 “어떤 맥락에서 어떤 크기를 쓰는가”라는 쓰임새였죠.
+            <i>2</i> 표 안의 <code>EmptyState size="md"</code>. 이건 제가 넣지 않았어요. 이 화면을 만든 <b>AI 에이전트가 스스로 넣은 실수</b>였어요.
+            컴포넌트 이름도 prop 이름도 맞아서 눈으로는 지나치기 쉬워요. 틀린 건 표 안에서 어떤 크기를 쓰는지였어요.
           </p>
           <p>
-            이 글은 이런 실수를 사람 눈이 아니라, 컴포넌트에 적힌 한 문장과 명령 출력으로 잡게 만든 과정에 대한 이야기입니다.
+            이 글은 이런 실수를 사람 눈 대신 컴포넌트에 적힌 한 문장과 명령 출력으로 잡게 되기까지의 기록이에요.
           </p>
         </div>
       )}

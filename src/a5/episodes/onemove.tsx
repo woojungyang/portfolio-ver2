@@ -1,393 +1,281 @@
-// Onemove — the 0.5px border story (경력기술서 v3.1). Code: together-training-reservation-admin-client
-// commit 1183da2 (2024-11-26, "border 0.5px shadow 로 변경 작업", 14 files). The demo measures the line on
-// the reader's own screen: computed border width, device pixel ratio, and the drawn result.
-import { useEffect, useRef, useState } from "react";
-import { useAutoplay } from "../case/motion";
+// Onemove: the member table's page checkbox, fixed four times on 2025-02-24 and for good on 2025-02-25.
+// Repository: onemove-reservation-admin-client (own commits only). Commits 646f271, 3c47753, b2f07e8, bec7681 (02-24)
+// changed src/app/franchises/members/page.tsx; d369ad3 (02-25) removed the stored checkbox state and made the header
+// checkbox in src/features/member/MemberTable.tsx pass its members (useMemo deps [isPageSelected] → [isPageSelected, members]).
+// The demo runs that selection logic before and after (onemoveSelect.tsx). Project facts: 경력기술서 v3.1.
 import type { Episode } from "./EpisodeCase";
-import e from "./episode.module.css";
-import d from "./demos.module.css";
-
-const WAYS: { key: string; label: string; style: React.CSSProperties; code: string; pseudo?: boolean }[] = [
-  { key: "border", label: "border 0.5px", style: { borderBottom: "0.5px solid #191f28" }, code: "border-b-[0.5px]" },
-  { key: "shadow", label: "shadow 0.5px", style: { boxShadow: "0 0.5px 0 #191f28" }, code: "shadow-[0_0.5px_0_#ACACAC]" },
-  { key: "scale", label: "1px 을 반으로 축소", style: {}, code: "::after { height:1px; transform:scaleY(.5) }", pseudo: true },
-  { key: "light", label: "1px + 옅은 색", style: { borderBottom: "1px solid #b0b8c1" }, code: "border-b border-[#B0B8C1]" },
-];
-
-function HairlineDemo() {
-  const [dpr, setDpr] = useState(1);
-  const [zoom, setZoom] = useState(1);
-  const [way, setWay] = useState(0);
-  const refs = useRef<(HTMLDivElement | null)[]>([]);
-  const [measured, setMeasured] = useState<string[]>([]);
-  useEffect(() => {
-    const read = () => {
-      const r = window.devicePixelRatio || 1;
-      setDpr(r);
-      setMeasured(
-        refs.current.map((el, i) => {
-          if (!el) return "";
-          if (WAYS[i].key === "shadow") return "두께 개념 없음 (그림자)";
-          if (WAYS[i].pseudo) return `0.5px → 기기 픽셀 ${Math.max(0.5 * r, 0.5)}개 분량`;
-          const w = parseFloat(getComputedStyle(el).borderBottomWidth);
-          return `계산값 ${w}px, 기기 픽셀 ${Math.round(w * r * 100) / 100}개`;
-        }),
-      );
-    };
-    read();
-    const mq = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
-    mq.addEventListener?.("change", read);
-    window.addEventListener("resize", read);
-    return () => {
-      window.removeEventListener("resize", read);
-      mq.removeEventListener?.("change", read);
-    };
-  }, []);
-  // plays by itself while on screen: at 1x the four lines look alike, so it zooms in first and then goes through the four ways
-  const root = useRef<HTMLDivElement>(null);
-  useAutoplay(root, [["4배 확대", 1700], ["8배 확대", 2400], ["shadow 0.5px", 2700], ["1px 을 반으로 축소", 2700], ["1px + 옅은 색", 2700], ["border 0.5px", 2300], ["1배 확대", 2000]]);
-  return (
-    <div className={e.demoLight} ref={root} data-stage="">
-      <div className={e.demoHead}>
-        <span className={e.demoTitle}>지금 이 화면에서 그려지는 선, 기기 픽셀 비율 {dpr}</span>
-        <div className={e.seg} role="group" aria-label="확대">
-          {[1, 4, 8].map((z) => (
-            <button key={z} type="button" aria-pressed={zoom === z} onClick={() => setZoom(z)}>{z}배 확대</button>
-          ))}
-        </div>
-      </div>
-      <div className={d.omScreen}>
-        <div className={d.omHead}>
-          <b>수업 관리</b>
-          <div className={e.seg} role="group" aria-label="구분선 방식">
-            {WAYS.map((w, i) => (
-              <button key={w.key} type="button" aria-pressed={way === i} onClick={() => setWay(i)}>{w.label}</button>
-            ))}
-          </div>
-        </div>
-        <div className={d.omRows}>
-          {[["오전 필라테스", "강남점", "10:00", "8 / 10"], ["그룹 PT", "강남점", "12:30", "5 / 6"], ["저녁 요가", "역삼점", "19:00", "12 / 15"], ["스트레칭", "역삼점", "20:30", "3 / 10"]].map((row, i) => (
-            <div key={`${way}-${row[0]}`} className={`${d.omRow} ${WAYS[way].pseudo ? d.hairScale : ""}`} style={{ ...WAYS[way].style, ["--i" as string]: i }}>
-              {row.map((c) => <span key={c}>{c}</span>)}
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className={d.hairRows} data-stage="">
-        {WAYS.map((w, i) => (
-          <div key={w.key} className={d.hairRow} data-on={way === i || undefined}>
-            <div className={d.hairLabel}>
-              <b>{w.label}</b>
-              <code>{w.code}</code>
-            </div>
-            <div className={d.hairStage}>
-              <div className={d.hairZoom} style={{ scale: String(zoom) }}>
-                <div ref={(el) => { refs.current[i] = el; }} className={`${d.hairLine} ${w.pseudo ? d.hairScale : ""}`} style={w.style} />
-              </div>
-            </div>
-            <span className={d.hairMeasure}>{measured[i]}</span>
-          </div>
-        ))}
-      </div>
-      <p className={e.note}>
-        이 페이지가 브라우저의 계산값과 기기 픽셀 비율을 직접 읽어 표시해요. 비율 1 화면에서 0.5px 테두리는 기기 픽셀 1개(=1px)로 올림되어 그려지고, 2 이상인
-        레티나 화면에서는 기기 픽셀 1개가 곧 0.5px 이라 그대로 그려져요. 확대는 CSS 변형이라 계산값은 그대로이고 모양만 키워 보여 줘요.
-      </p>
-    </div>
-  );
-}
+import { FixLog, SelectReplay } from "./onemoveSelect";
 
 export const onemove: Episode = {
   slug: "onemove",
   company: "아멕스지 코리아",
   name: "Onemove",
   period: "2025.01.24 – 2025.02.28",
-  title: ["레티나에선 0.5px,", "윈도우 모니터에선 1px"],
+  title: ["2페이지를 전부 골랐는데", "1페이지 회원이 선택됐다"],
   crew: "프론트엔드 2명, 백엔드 1명",
   share: "40%",
   stack: ["Next.js", "TypeScript", "Tailwind CSS", "react-query", "shadcn/ui", "react-big-calendar"],
   intro: [
-    "개발자 도구의 Computed 탭에는 1px 이 찍혀 있었어요. 코드에는 분명 0.5px 이라고 적었는데요.",
-    "Onemove 는 운동센터의 지점 운영과 수업, 회원을 관리하는 백오피스예요. 먼저 만든 같이운동 어드민과 같은 구조를, 다른 브랜드의 디자인 가이드에 맞춰 다시 구축했어요. 1월 14일에 초기 코드를 옮겼고, 오픈까지 남은 시간은 한 달 남짓이었어요.",
-    "그 한 달 동안 같은 종류의 문제가 계속 나왔어요. 코드에 적은 값과 화면에 그려진 값이 달랐어요. 처음은 선 하나였어요.",
+    "2025년 2월 24일 오후 5시 45분, 회원 관리 화면의 체크박스를 고친 커밋을 올렸어요. 6분 뒤 그 커밋에서 바꾼 effect 와 핸들러를 되돌렸고, 밤 10시 43분까지 두 번 더 고쳤어요. 이 코드가 더 바뀌지 않게 된 건 다음 날 오후 3시 1분에 올린 다섯 번째 커밋부터예요.",
+    "Onemove 는 운동센터의 지점 운영과 수업, 회원을 관리하는 백오피스예요. 먼저 만든 같이운동 어드민과 같은 구조를 다른 브랜드의 디자인 가이드에 맞춰 구축했어요.",
+    "다섯 번째 커밋은 두 가지를 바꿨어요. 체크 여부를 state 에 저장하지 않고 선택 목록에서 계산하게 했고, 표 머리글의 체크박스가 지금 페이지의 회원 목록을 넘기게 했어요. 앞의 네 커밋은 그 체크박스를 만드는 MemberTable.tsx 의 의존성 배열을 바꾸지 않았어요.",
   ],
   blocks: [
-    { t: "act", n: 1, title: "기획서의 선은 전부 0.5px 이었어요", log: "Tailwind 로 border-b-[0.5px] 를 넣고, 끝난 줄 알았어요." },
-    { t: "p", c: "아래 네 줄은 그 선을 만들려고 실제로 쓰거나 검토한 방법이에요. 지금 보고 있는 화면에서 어떻게 그려지는지 먼저 보세요." },
-    { t: "demo", wide: true, el: <HairlineDemo /> },
-    { t: "h2", c: "값은 들어갔는데, 숫자가 바뀌어 있었어요" },
+    { t: "act", n: 1, title: "체크한 회원과 선택 목록이 달랐어요", log: "선택 목록은 수강권 부여와 푸시 알림 모달로 그대로 넘어가요." },
     {
       t: "p",
-      c: (
-        <>
-          크롬 개발자 도구의 Computed 탭을 열어 보니 테두리가 1px 로 계산돼 있었어요. 처음엔 다른 클래스가 덮어쓴 줄 알고 인라인 스타일로 바꿨고, className
-          순서도 바꿔 봤어요. 결과는 그대로였어요. 우선순위 문제였다면 0.5px 이 아예 적용되지 않았어야 해요. 그런데 값은 적용됐고, <b>숫자만 1px 로 바뀌어</b>{" "}
-          있었어요. 이 숫자를 바꾼 건 제 코드가 아니라 브라우저였어요.
-        </>
-      ),
+      c: "회원 관리 화면은 회원을 한 페이지에 몇 명씩 표로 보여 주고, 행마다 체크박스를 둬요. 표 머리글의 체크박스는 지금 페이지의 회원을 한 번에 고르고, 표 위의 ‘전체 선택’은 모든 페이지의 회원을 골라요. 이 글에서는 앞의 것을 헤더 체크박스라고 부를게요.",
     },
-    { t: "act", n: 2, title: "반 픽셀을 흉내 내는 방법은 모두 ‘옅은 1px’이었어요", log: "원인을 찾고, 대체안 세 가지를 하나씩 시험한 뒤 기획자에게 가져갔어요." },
-    { t: "h2", c: "브라우저는 테두리를 기기 픽셀 단위로 그려요" },
+    { t: "p", c: "고른 회원은 selectedMembers 배열 하나에 모여요. 표 위의 버튼 세 개는 이 배열을 그대로 모달에 넘겨요." },
     {
-      t: "p",
-      c: (
-        <>
-          CSS 의 1px 은 화면의 물리적인 점 하나가 아니에요. 기기 픽셀 비율(devicePixelRatio)이 1인 일반 모니터에서는 1px = 점 1개, 레티나처럼 2인 화면에서는 1px =
-          점 2개예요. 그리고 브라우저는 테두리 두께를 <b>기기 픽셀 단위로 맞춰</b> 그려요. 0보다 크고 점 1개보다 얇은 테두리는 점 1개로 올림해요.
-        </>
-      ),
-    },
-    {
-      t: "lessons",
-      items: [
-        ["비율 1 (일반 모니터)", <>0.5px = 점 0.5개 → <b>점 1개로 올림</b>. 화면에는 1px 과 똑같이 그려져요. 개발자 도구에도 1px 로 찍혀요.</>],
-        ["비율 2 (레티나, 대부분의 휴대폰)", <>0.5px = 점 1개 → <b>그대로</b>. 디자이너의 맥북에서는 시안대로 보여요.</>],
-        ["비율 1.25, 1.5 (윈도우 배율)", <>0.5px = 점 0.625개, 0.75개 → 역시 점 1개로 올림. 같은 0.5px 이 화면마다 다른 두께가 돼요.</>],
+      t: "code",
+      title: "src/features/member/MemberTableActionGroup.tsx",
+      lines: [
+        { t: "<Button" },
+        { t: "  disabled={!selectedMembers.length}" },
+        { t: "  …>" },
+        { t: "  수강권 부여" },
+        { t: "</Button>" },
+        { t: "…" },
+        { t: "<MemberPassAssignmentModal" },
+        { t: "  selectedMembers={selectedMembers} />", m: "hit" },
+        { t: "<MemberPassAdjustmentModal" },
+        { t: "  selectedMembers={selectedMembers} />", m: "hit" },
+        { t: "<ProgramMembersPushModal" },
+        { t: "  selectedMembers={selectedMembers} />", m: "hit" },
       ],
+      cap: "버튼은 선택한 회원이 있을 때만 눌리고, 모달 세 개가 같은 배열을 받아요. 속성 일부와 버튼 두 개를 줄여 적었어요.",
     },
     {
       t: "p",
-      c: "그러니까 ‘0.5px 이 안 된다’는 말은 반만 맞아요. 레티나에서는 되고, 일반 모니터에서는 물리적으로 불가능했어요. 관리자 화면은 일반 모니터에서도 쓰이는 화면이었어요.",
+      c: "그래서 선택 목록이 틀리면 수강권을 줄 회원과 푸시 알림을 받을 회원이 함께 틀려요. 2페이지를 보면서 헤더 체크박스를 눌렀는데 선택 목록에 1페이지 회원이 들어가 있으면, ‘푸시 알림 보내기’ 모달은 1페이지 회원을 받아요.",
     },
-    { t: "h2", c: "대체안 1. 그림자로 그리기" },
-    { t: "p", c: "같은 구조의 같이운동에서 이미 한 번 시도한 방법이었어요. 구분선을 전부 0.5px 그림자로 바꾼 커밋이 남아 있어요." },
     {
-      t: "diff",
-      title: "",
-      labels: ["border 0.5px", "shadow 0.5px"],
-      before: [
-        { t: "// members/[memberId]/page.tsx" },
-        { t: "<Column className=\"w-full pt-[15px] pb-[30px]" },
-        { t: "  border-b-[0.5px] border-b-[#ACACAC] mb-[30px]\">", m: "del" },
+      t: "p",
+      c: "저는 이 표의 체크박스를 고친 커밋 제목에 증상을 적지 않고 ‘간헐적으로’라고만 적었어요. 2월에 제가 선택 체크박스를 고친 커밋은 열한 개예요. 5일과 6일에 일정 상세와 매출 리포트 표에서 다섯 개, 24일부터 26일까지 회원 관리 화면에서 여섯 개예요. 회원 관리 화면의 첫 수정이 24일 오후 5시 45분 커밋이에요.",
+    },
+
+    { t: "act", n: 2, title: "네 번 고쳤고, 네 번 모두 page.tsx 였어요", log: "2월 24일 17:45부터 22:43까지, 그리고 다음 날 15:01" },
+    {
+      t: "demo",
+      wide: true,
+      el: <FixLog />,
+      cap: "회원 관리 선택 코드를 바꾼 커밋 다섯 개예요. 칸의 숫자는 그 파일에서 더하고 지운 줄 수예요. 17:45 커밋이 함께 고친 매출 상세 표의 한 줄은 선택과 무관해서 뺐어요.",
+    },
+    {
+      t: "p",
+      c: "다섯 커밋 중 네 개는 제목이 ‘간헐적으로 발생하는 회원관리 선택박스 이슈 수정’으로 같아요. 24일의 네 커밋이 바꾼 것은 모두 같은 종류였어요. 체크 여부와 선택 목록을 언제 맞추고 언제 비울지예요. 수정 전 page.tsx 에서 헤더 체크박스의 체크 여부, isPageSelected 를 바꾸는 곳은 세 군데였어요.",
+    },
+    {
+      t: "code",
+      title: "수정 전 src/app/franchises/members/page.tsx",
+      lines: [
+        { t: "useEffect(() => {" },
+        { t: "  if (!!selectedMembers.length && …)" },
+        { t: "    setIsPageSelected(true);", m: "hit" },
+        { t: "  else setIsPageSelected(false);", m: "hit" },
+        { t: "}, [currentPageMemberIds," },
+        { t: "    isPageSelected, selectedMembers]);" },
+        { t: "" },
+        { t: "useEffect(() => {" },
+        { t: "  if (selectedMembers.length > 0 &&" },
+        { t: "      selectedMembers.length ==" },
+        { t: "        allMemberIds.length) {" },
+        { t: "    setIsAllSelected(true);" },
+        { t: "    setIsPageSelected(true);", m: "hit" },
+        { t: "  } else setIsAllSelected(false);" },
+        { t: "}, [selectedMembers]);" },
+        { t: "" },
+        { t: "onPageSelected={(checked: boolean) => {" },
+        { t: "  setIsPageSelected(checked);", m: "hit" },
+        { t: "  …" },
+        { t: "}}" },
       ],
-      after: [
-        { t: "// members/[memberId]/page.tsx" },
-        { t: "<Column className=\"w-full pt-[15px] pb-[30px]" },
-        { t: "  mb-[30px] shadow-[0_0.5px_0_#ACACAC]\">", m: "add" },
+      cap: "표시한 줄이 isPageSelected 를 바꿔요. 첫 effect 의 조건 뒷부분을 줄이고, 긴 줄은 나눠 적었어요.",
+    },
+    {
+      t: "p",
+      c: "클릭 핸들러가 isPageSelected 를 바꾸면, 의존성 배열에 isPageSelected 가 든 첫 effect 가 다시 실행돼서 선택 목록으로 계산한 값으로 덮어써요. 헤더 체크박스에 보이는 체크는 결국 이 effect 가 정해요. 그러니 effect 를 고치거나 비우는 시점을 옮겨도, 선택 목록이 틀리면 체크도 틀려요.",
+    },
+    { t: "p", c: "선택 목록이 왜 틀렸는지는 page.tsx 에서 보이지 않아요. 헤더 체크박스는 표 컴포넌트 안에서 만들어졌어요." },
+
+    { t: "act", n: 3, title: "화면은 2페이지, 핸들러는 1페이지", log: "MemberTable.tsx 의 의존성 배열에는 isPageSelected 하나만 있었어요." },
+    {
+      t: "code",
+      title: "수정 전 src/features/member/MemberTable.tsx",
+      lines: [
+        { t: "const columns = useMemo(" },
+        { t: "  () => [" },
+        { t: "    { label: <Checkbox" },
+        { t: "        checked={isPageSelected}" },
+        { t: "        onClick={() =>" },
+        { t: "          onPageSelected(" },
+        { t: "            !isPageSelected)} /> }," },
+        { t: "    { label: '지점' }," },
+        { t: "    …" },
+        { t: "  ]," },
+        { t: "  [isPageSelected],", m: "bad" },
+        { t: ");" },
       ],
-      cap: "같이운동 커밋 (2024-11-26, 14개 파일).",
+      cap: "원본에서 한 줄인 헤더 체크박스를 나눠 적고, 나머지 열은 줄였어요.",
     },
     {
       t: "p",
-      c: (
-        <>
-          그림자는 테두리와 달리 기기 픽셀로 올림되지 않아요. 대신 점 하나를 반만 덮는 선은 <b>안티앨리어싱</b>으로 처리돼서, 점 1개 두께에 색이 절반쯤 옅어진 선으로
-          그려져요. 얼핏 얇아 보이는 이유예요. 하지만 화면을 확대하면 그 ‘옅은 1px’이 선명한 선이 아니라 흐린 색으로 보였고, 브라우저와 배율마다 번지는 정도가 달랐어요.
-        </>
-      ),
-    },
-    { t: "h2", c: "대체안 2. 1px 을 반으로 줄이기" },
-    {
-      t: "p",
-      c: (
-        <>
-          흔히 쓰는 다른 방법, 1px 선을 <code>transform: scaleY(0.5)</code> 로 반 줄이는 것도 결과는 같아요. 비율 1 화면에서 점 반 개는 결국 안티앨리어싱으로 옅게
-          칠해진 점 1개예요. 여기서 하나를 알게 됐어요. <b>일반 모니터에서 ‘0.5px 처럼 보이는’ 방법은 모두 ‘옅은 색의 1px’이었어요.</b>
-        </>
-      ),
-    },
-    { t: "h2", c: "대체안 3. 1px 로 그리고 색을 직접 정하기" },
-    {
-      t: "p",
-      c: "앞의 두 방법은 브라우저가 대신 색을 옅게 만들고, 그 정도를 우리가 정할 수 없어요. 같은 효과가 필요하다면 1px 로 그리고 색을 직접 고르는 편이 모든 화면에서 똑같이 보여요. 코드도 그대로 읽혀요. 세 방법의 결과를 확대 화면과 함께 들고 기획자에게 갔어요.",
-    },
-    {
-      t: "chat",
-      title: "기획 확인",
-      who: ["나", "기획"],
-      recon: true,
-      bubbles: [
-        { me: true, text: "0.5px 테두리는 일반 모니터에서 브라우저가 1px 로 올려서 그립니다. 그림자로 흉내 내 봤는데, 확대하면 선이 번져 보여서 의도와 달라져요." },
-        { me: true, text: "1px 로 가고, 얇아 보이게 하고 싶으시면 선 색을 옅게 조정하는 건 어떨까요?" },
-        { text: "그럼 1px 로 가고, 색은 기존 색을 유지할게요." },
-      ],
+      c: "useMemo 는 의존성 배열의 값이 바뀔 때만 안의 함수를 다시 실행해요. 그래서 헤더 체크박스의 onClick 도 isPageSelected 가 바뀔 때만 새로 만들어져요. onClick 이 부르는 onPageSelected 는 page.tsx 가 렌더링할 때마다 새로 만드는 함수이고, 그 렌더링의 members 로 선택 목록을 만들어요.",
     },
     {
       t: "p",
-      c: (
-        <>
-          결정은 <b>1px, 기존 색 유지</b>였어요. 제가 제안한 옅은 색은 채택되지 않았어요. 어떤 선을 쓸지는 기획자가 정할 일이고, 제가 준비할 건 선택지와 각각의 한계였어요.
-          “안 됩니다”가 아니라 “이렇게 해 봤고, 여기서 막혔고, 그래서 이 안이 있습니다”라고 가져가니 결정은 한 번에 났어요.
-        </>
-      ),
-    },
-    { t: "p", c: "이때부터 습관이 하나 생겼어요. 코드에 적은 값을 믿지 않고, 화면에서 실제로 어떻게 계산됐는지 확인하는 거요. 2월에는 이 습관이 매일 필요했어요." },
-    { t: "act", n: 3, title: "오픈 직전, ‘가끔’ 틀리는 화면이 이어졌어요", log: "2월 한 달에만 제 커밋이 150개예요. 그중에는 재현이 잘 안 되는 버그가 여럿 있었어요." },
-    { t: "p", c: "이 저장소 커밋 중 159개가 제 것이에요. 1월 14일 첫 커밋이 3만 줄짜리 초기 코드였고, 1월에는 코드 이전과 퍼블리싱을 했어요. 2월 커밋은 거의 전부 오픈 전에 고친 기록이에요." },
-    { t: "facts", items: [["2025-01 · 코드 이전 · 퍼블리싱", "9"], ["2025-02 · 오픈 직전 수정", "150"]] },
-    { t: "h2", c: "커밋 메시지에 남은 증상" },
-    {
-      t: "causes",
-      items: [
-        <><b>전체 선택 체크박스가 가끔 틀렸어요.</b> 회원 표의 ‘이 페이지 전체 선택’과 ‘모든 회원 선택’이 실제 선택과 다르게 찍혔어요. 커밋 메시지에도 ‘간헐적으로’라고 적었어요.</>,
-        <><b>전화번호 검색이 가끔 다음 단계로 넘어갔어요.</b> 회원 등록 첫 단계에서 번호를 검색하고 ‘다음’을 누르면, 결과를 보기 전에 다음 단계로 가는 일이 있었어요.</>,
-        <><b>지난 날짜로 수업을 추가하면 로딩이 끝나지 않았어요.</b> 서버가 거절했는데 화면은 계속 저장 중이었어요.</>,
-        <><b>오전 수업에 오후 수강권이 예약됐어요.</b> 반대로 오전권을 가진 회원은 예약이 막혔어요.</>,
-        <><b>결제 모델 파일 두 개가 서로를 import 했어요.</b> 같이운동에서 한 번 겪었던 순환 import 였어요.</>,
-      ],
+      c: "1페이지에서 헤더 체크박스를 켰다 끄고 2페이지로 넘기면, isPageSelected 는 넘기기 전과 같은 false 예요. columns 는 다시 계산되지 않고, 헤더 체크박스는 1페이지를 그리던 렌더링의 onPageSelected 를 계속 불러요. 그 함수의 members 는 1페이지 회원이에요.",
     },
     {
       t: "p",
-      c: "‘가끔’이 붙은 버그는 재현부터 어려웠어요. 체크박스는 첫 수정(2월 24일)으로 잡히지 않아서 다음 날 다시 고쳤어요. 증상은 제각각이었고, 고친 방법은 네 가지였어요.",
+      c: "아래 표는 수정 전과 수정 뒤의 선택 로직을 원본 그대로 옮겨 실행해요. ‘헤더 체크박스가 쓰는 members’ 줄은 onClick 이 만들어진 렌더링의 페이지를 읽어서 보여 줘요.",
     },
-    { t: "act", n: 4, title: "따로 적어 둔 상태를 지우고, 계산하게 했어요", log: "버그마다 고친 방법과 diff 예요. 마지막 주 결제 화면에서 같은 방법을 한 번 더 썼어요." },
-    { t: "h3", c: "1. 저장하지 말고 계산하기 (전체 선택 체크박스)" },
+    {
+      t: "demo",
+      wide: true,
+      el: <SelectReplay />,
+      cap: "회원 이름은 데모용이에요. 수정 뒤 코드에서 헤더 체크박스로 페이지를 고르고, 행 하나를 해제한 뒤 헤더 체크박스를 다시 누르면 마지막에 적은 약점이 보여요.",
+    },
     {
       t: "p",
-      c: "수정 전에는 체크 여부를 state 두 개에 따로 저장하고, useEffect 두 개가 선택 목록을 보고 다시 덮어썼어요. 클릭 핸들러까지 합치면 같은 값을 세 곳에서 바꿨어요. 페이지를 넘기거나 필터를 바꾸면 현재 페이지 회원 목록이 먼저 바뀌는데, effect 의 의존성 배열에 isPageSelected 까지 들어 있어서 실행 순서에 따라 결과가 달라졌어요. 그래서 ‘가끔’이었어요.",
+      c: "2페이지에서 누른 첫 클릭은 1페이지 회원 네 명을 선택 목록에 넣고, 2페이지 행은 하나도 체크하지 않아요. 1페이지로 돌아가면 네 명이 모두 체크돼 있어요. 이 클릭으로 isPageSelected 가 바뀌면서 columns 가 다시 계산되니, 두 번째 클릭은 2페이지를 맞게 골라요.",
     },
+    {
+      t: "p",
+      c: "그래서 같은 순서로 눌러도 직전에 체크 상태가 바뀌었는지에 따라 결과가 갈려요. 처음 화면을 열 때도 비슷해요. 목록을 받아 오는 동안 members 는 빈 배열이고, 이때 만들어진 onClick 은 목록이 도착한 뒤에도 바뀌지 않아요. 첫 클릭은 빈 목록을 더해서 체크가 켜졌다가 첫 effect 가 바로 끄고, 두 번째 클릭부터 선택돼요.",
+    },
+    { t: "p", c: "고칠 곳은 두 군데였어요. 체크 여부를 따로 저장하는 state, 그리고 헤더 체크박스의 의존성 배열이에요." },
+
+    { t: "act", n: 4, title: "저장하던 체크 여부 두 개를 지웠어요", log: "2월 25일 15:01, page.tsx 와 MemberTable.tsx 를 함께 고친 커밋" },
     {
       t: "diff",
       title: "src/app/franchises/members/page.tsx",
       labels: ["수정 전", "수정 뒤 (2025-02-25)"],
       before: [
-        { t: "const [isPageSelected, setIsPageSelected] = useState(false);", m: "del" },
-        { t: "const [isAllSelected, setIsAllSelected] = useState(false);", m: "del" },
+        { t: "const [isPageSelected,", m: "del" },
+        { t: "  setIsPageSelected] = useState(false);", m: "del" },
+        { t: "const [isAllSelected,", m: "del" },
+        { t: "  setIsAllSelected] = useState(false);", m: "del" },
         { t: "" },
-        { t: "useEffect(() => {" },
-        { t: "  if (selectedMembers.length > 0 &&" },
-        { t: "      selectedMembers.length == allMemberIds.length) {" },
-        { t: "    setIsAllSelected(true);", m: "del" },
-        { t: "    setIsPageSelected(true);", m: "del" },
-        { t: "  } else setIsAllSelected(false);" },
-        { t: "}, [selectedMembers]);" },
+        { t: "useEffect(() => {", m: "del" },
+        { t: "  … setIsPageSelected(true / false)", m: "del" },
+        { t: "}, [currentPageMemberIds,", m: "del" },
+        { t: "    isPageSelected, selectedMembers]);", m: "del" },
         { t: "" },
-        { t: "onPageSelected={(checked) => {" },
-        { t: "  setIsPageSelected(checked);", m: "del" },
-        { t: "  …" },
+        { t: "useEffect(() => {", m: "del" },
+        { t: "  … setIsAllSelected, setIsPageSelected", m: "del" },
+        { t: "}, [selectedMembers]);", m: "del" },
       ],
       after: [
         { t: "const checkedPage = useMemo(() => {", m: "add" },
-        { t: "  if (!selectedMembers.length) return false;", m: "add" },
-        { t: "  return selectedMembers.filter((e) =>", m: "add" },
-        { t: "    currentPageMemberIds.includes(e.id)).length", m: "add" },
-        { t: "    == currentPageMemberIds.length;", m: "add" },
-        { t: "}, [selectedMembers, currentPageMemberIds]);", m: "add" },
+        { t: "  if (!selectedMembers.length)", m: "add" },
+        { t: "    return false;", m: "add" },
+        { t: "  else", m: "add" },
+        { t: "    return selectedMembers", m: "add" },
+        { t: "      .filter((e) =>", m: "add" },
+        { t: "        currentPageMemberIds", m: "add" },
+        { t: "          .includes(e.id)).length", m: "add" },
+        { t: "      == currentPageMemberIds.length;", m: "add" },
+        { t: "}, [selectedMembers,", m: "add" },
+        { t: "    currentPageMemberIds]);", m: "add" },
         { t: "" },
-        { t: "const allMemberSelected = useMemo(() => …", m: "add" },
-        { t: "  , [selectedMembers, allMemberIds]);", m: "add" },
-        { t: "" },
-        { t: "isPageSelected={checkedPage}", m: "hit" },
-        { t: "isAllSelected={allMemberSelected}", m: "hit" },
+        { t: "const allMemberSelected = useMemo(", m: "add" },
+        { t: "  () => …,", m: "add" },
+        { t: "  [selectedMembers, allMemberIds]);", m: "add" },
       ],
-      cap: "체크 여부를 저장하지 않고, 선택 목록에서 매번 계산해요.",
+      cap: "체크 여부를 저장하지 않고 렌더링마다 선택 목록에서 계산해요. 지운 effect 의 본문과 allMemberSelected 의 식을 줄이고, 긴 줄은 나눠 적었어요.",
     },
-    { t: "p", c: "첫 시도는 effect 를 주석 처리하고 핸들러를 고치는 방향이었어요. 다음 날 state 두 개를 아예 지우고 useMemo 두 개로 바꿨어요. 체크 여부를 저장하지 않으니 선택 목록과 어긋날 수가 없어요. 필터가 바뀌면 선택을 비우는 setSelectedMembers([]) 도 이때 넣었어요." },
-    { t: "h3", c: "2. 클릭의 결과는 클릭 안에서 (전화번호 검색)" },
+    {
+      t: "diff",
+      title: "src/features/member/MemberTable.tsx",
+      labels: ["수정 전", "수정 뒤 (2025-02-25)"],
+      before: [
+        { t: "onPageSelected: (checked: boolean)", m: "del" },
+        { t: "  => void;", m: "del" },
+        { t: "…" },
+        { t: "onClick={() =>" },
+        { t: "  onPageSelected(!isPageSelected)}", m: "del" },
+        { t: "…" },
+        { t: "[isPageSelected],", m: "del" },
+      ],
+      after: [
+        { t: "onPageSelected: (checked: boolean,", m: "add" },
+        { t: "  members: MemberSchema[]) => void;", m: "add" },
+        { t: "…" },
+        { t: "onClick={() =>" },
+        { t: "  onPageSelected(!isPageSelected,", m: "add" },
+        { t: "    members)}", m: "add" },
+        { t: "…" },
+        { t: "[isPageSelected, members],", m: "hit" },
+      ],
+      cap: "헤더 체크박스가 지금 그리는 members 를 넘기고, members 가 바뀌면 columns 도 다시 만들어져요. 긴 줄은 나눠 적었어요.",
+    },
     {
       t: "p",
-      c: "수정 전에는 ‘다음’ 버튼이 플래그만 켜고, 실제 분기는 useEffect 가 쿼리 상태를 보고 했어요. 분기가 isFetched 와 직전 결과를 보고 있어서, 번호를 고쳐 다시 누르면 새 결과 대신 이전 상태로 분기될 수 있었어요. 사용자의 클릭 한 번에 대한 응답이니, 그 클릭 안에서 한 번 조회하고 결과를 보고 바로 분기하게 바꿨어요.",
+      c: "첫째 diff 로 isPageSelected 와 isAllSelected 라는 state 가 없어졌어요. 헤더 체크박스와 전체 선택 체크박스는 렌더링마다 선택 목록에서 계산되니, 선택 목록과 다를 수 없어요. effect 와 클릭 핸들러가 같은 값을 번갈아 바꾸던 구조도 같이 없어졌어요.",
     },
     {
-      t: "diff",
-      title: "src/features/member/MemberRegistrationModal.tsx",
-      labels: ["수정 전", "수정 뒤 (2025-02-12)"],
-      before: [
-        { t: "const franchiseMembersQuery = useFranchiseMembersQuery(" },
-        { t: "  { params: { search: username } }," },
-        { t: "  { enabled: existingUsername });", m: "del" },
-        { t: "useEffect(() => {" },
-        { t: "  if (franchiseMembersQuery.isFetched &&", m: "del" },
-        { t: "      searchedMember.length == 0 &&" },
-        { t: "      Member.usernameCheck(username)) {" },
-        { t: "    setStage(2);" },
-        { t: "  }" },
-        { t: "}, [franchiseMembersQuery, searchedMember, existingUsername]);" },
-        { t: "" },
-        { t: "else if (stage == 1) setExistingUsername(true);", m: "del" },
-      ],
-      after: [
-        { t: "async function requestSearchMember() {", m: "add" },
-        { t: "  const { data } = await client.get('/api/v1/members', {", m: "add" },
-        { t: "    params: { search: username }," },
-        { t: "  });" },
-        { t: "  if (data.data.length) setSearchedMember(data.data);", m: "hit" },
-        { t: "  else setStage(2);", m: "hit" },
-        { t: "}" },
-        { t: "" },
-        { t: "else if (stage == 1) requestSearchMember();", m: "add" },
-      ],
-      cap: "‘다음’을 누르면 그때 한 번 조회하고, 결과를 보고 바로 분기해요.",
+      t: "p",
+      c: "둘째 diff 로 헤더 체크박스는 자기가 그리는 members 를 onPageSelected 에 넘겨요. 의존성 배열에도 members 가 들어가서, 페이지를 넘기면 columns 와 onClick 이 새로 만들어져요. 위 데모를 ‘수정 뒤 코드’로 바꾸면 ‘헤더 체크박스가 쓰는 members’ 줄이 화면의 페이지를 따라가요.",
     },
-    { t: "p", c: "같은 커밋에서 문자열 franchiseId 와 숫자 id 를 == 로 비교하던 곳도 Number() 로 맞췄어요." },
-    { t: "h3", c: "3. 켠 것은 실패 쪽에서도 끄기 (끝나지 않는 로딩)" },
-    { t: "p", c: "저장 중 표시(flag)를 켜고 요청했는데, 서버가 지난 날짜를 거절하면 catch 로 빠지면서 flag 를 끄지 않았어요. 성공 경로만 정리하고 실패 경로를 빠뜨린 거예요. catch 에서도 flag 를 끄고, 서버의 오류 메시지를 토스트로 보여 주게 했어요." },
+    {
+      t: "p",
+      c: "24일의 네 커밋은 effect 의 의존성 배열과 선택 목록을 비우는 시점을 바꿨고, 다섯 번째 커밋은 state 두 개와 effect 두 개를 지웠어요. 두 파일에서 26줄을 더하고 33줄을 지운 커밋이에요. 이 뒤로 두 파일을 바꾼 커밋은 저장소의 어느 브랜치에도 없어요. 3월에 다른 개발자가 다른 브랜치에 남긴 커밋 열네 개도 이 두 파일은 바꾸지 않았어요.",
+    },
+    { t: "h2", c: "남은 약점" },
+    { t: "p", c: "이 수정은 회원 관리 표 하나에만 들어갔어요. 같은 달에 제가 고친 다른 두 화면은 수정 전과 같은 방식 그대로예요." },
     {
       t: "code",
-      title: "src/features/schedule/GroupScheduleAddModal.tsx",
-      src: "2025-02-11 커밋",
+      title: "src/features/report/ReportTable.tsx",
+      src: "저장소 최신 코드",
       lines: [
-        { t: "} catch (error) {" },
-        { t: "  setFlag(false);", m: "add" },
-        { t: "  if (isAxiosError(error)) toast({ description: error.message });" },
-        { t: "}" },
-        { t: "console.log({ flag });", m: "del" },
+        { t: "const columns = useMemo(" },
+        { t: "  () => [" },
+        { t: "    { label: <Checkbox" },
+        { t: "        checked={allChecked}" },
+        { t: "        onClick={() => {" },
+        { t: "          if (allChecked)" },
+        { t: "            setUnCheckedDates(" },
+        { t: "              franchiseTransactionsSale" },
+        { t: "                .map((e) => e.date));" },
+        { t: "          else setUnCheckedDates([]);" },
+        { t: "          setAllChecked(!allChecked);" },
+        { t: "        }} /> }," },
+        { t: "    { label: '거래일자' }," },
+        { t: "    …" },
+        { t: "  ]," },
+        { t: "  [allChecked],", m: "bad" },
+        { t: ");" },
       ],
-      cap: "초록 줄이 추가한 줄이에요. 실패했을 때도 저장 중 표시를 끄고, 서버가 보낸 사유를 그대로 보여 줘요.",
+      cap: "매출 리포트 표의 헤더 체크박스예요. label 을 감싼 괄호를 줄이고, 긴 줄은 나눠 적었어요.",
     },
-    { t: "p", c: "같은 커밋에서 회원권 수정 모달도 정리했어요. 파일 안에 열 번 넘게 흩어져 있던 title == '정보 수정' 비교를 modificationState 하나로 모았어요. 시작일을 종료일 뒤로 고르면 토스트로 막고, 수정 모드에서 시작일을 바꾸면 종료일까지 같이 밀리던 동작은 없앴어요." },
-    { t: "h3", c: "4. 복사한 분기는 끝까지 바꾸기 (수강권 시간대)" },
-    { t: "p", c: "수강권에는 종일, 오전, 오후 같은 이용 시간대가 있어요. 오전 구간에 시작하는 수업이면 오전권을 허용해야 하는데, 첫 번째 분기가 오후권을 돌려주고 있었어요. 바로 아래 분기와 줄이 똑같았어요. 복사한 뒤 한쪽을 바꾸지 않은 거예요. 첫 분기를 오전권으로 고쳤어요." },
     {
-      t: "code",
-      title: "예약 회원 추가 모달 (일정 상세)",
-      src: "2025-02-13 커밋 ‘예약불가한 경우 조건식 오류 수정’",
-      lines: [
-        { t: "const availablePassTime = useMemo(() => {" },
-        { t: "  const startHour = Number(formatDateTime(scheduleInformation.startedAt, 'HH'));" },
-        { t: "  if (startHour >= morningTimeLimit[0] && morningTimeLimit[1] >= startHour)" },
-        { t: "    return [PassTimeType.AllDay, PassTimeType.Afternoon];", m: "del" },
-        { t: "    return [PassTimeType.AllDay, PassTimeType.Morning];", m: "add" },
-        { t: "  else if (startHour >= afternoonTimeLimit[0] && afternoonTimeLimit[1] >= startHour)" },
-        { t: "    return [PassTimeType.AllDay, PassTimeType.Afternoon];", m: "hit" },
-        { t: "  else return [PassTimeType.AllDay];" },
-        { t: "}, [scheduleInformation, morningTimeLimit, afternoonTimeLimit]);" },
-      ],
-      cap: "수업 시작 시각이 오전 구간이면 종일권과 오전권, 오후 구간이면 종일권과 오후권만 예약할 수 있어요.",
+      t: "p",
+      c: "매출 리포트 표는 2월 6일에 고쳤어요. 헤더 체크박스의 핸들러가 useMemo(…, [allChecked]) 안에서 매출 목록을 읽어요. 목록이 바뀌어도 allChecked 가 그대로면, 핸들러는 이전 목록의 날짜로 해제 목록을 채워요. 일정 상세의 ‘예약 회원’ 목록과 ‘공석 알림 신청 회원’ 목록은 제가 마지막으로 남긴 코드에서도 체크 여부를 state 로 두고 effect 로 맞춰요.",
     },
-    { t: "p", c: "같은 커밋에서 ‘전체 카테고리 수강권’ 판단도 바꿨어요. 수강권의 카테고리 수를 지점 전체 카테고리 수와 비교하려고 목록을 따로 조회하던 것을, 서버가 내려주는 ‘전체’ 카테고리로 확인하게 했어요. 조회가 하나 줄었어요." },
-    { t: "p", c: "순환 import 는 2월 4일에 정리했어요. 두 파일이 서로 가져가던 결제 enum 을 memberTransaction.ts 한쪽으로 옮겨 import 방향을 하나로 만들고, 매출 리포트 스키마 안에 인라인으로 적혀 있던 결제 수단 스키마는 transactionMethodTypeSchema 로 분리했어요." },
-    { t: "h2", c: "마지막 주, 결제 화면에서 한 번 더" },
-    { t: "p", c: "2월 27일, 수강권 등록 모달에서 결제 정보를 채우고 등록 버튼을 빠르게 두 번 누르면 수강권이 두 번 등록된다는 걸 찾았어요. 돈과 연결된 데이터라 중복이 가장 곤란한 곳이었어요. 요청 중에는 클릭을 무시하고, 요청이 끝나면 성공과 실패 양쪽에서 표시를 끄게 했어요. 3번에서 빠뜨렸던 실패 쪽 줄까지 처음부터 넣었어요." },
     {
-      t: "diff",
-      title: "수강권 등록 모달 · 결제 단계",
-      labels: ["수정 전", "수정 뒤 (2025-02-27)"],
-      before: [
-        { t: "onClick={() => {" },
-        { t: "  if (isBeforeDateTime(now(), paymentDateTime)) toast(…);" },
-        { t: "  else if (!removeEmptyPaymentMethods.length) toast(…);" },
-        { t: "  else if (paymentBalance > 0) toast(…);" },
-        { t: "  else {" },
-        { t: "    if (!!selectedMembers) requestMembersPassMutation();" },
-        { t: "    else requestMemberPassMutation();" },
-        { t: "  }" },
-        { t: "}}" },
-      ],
-      after: [
-        { t: "onClick={() => {" },
-        { t: "  if (flag) return;", m: "hit" },
-        { t: "  …같은 검사…" },
-        { t: "  else {" },
-        { t: "    setFlag(true);", m: "add" },
-        { t: "    if (!!selectedMembers) requestMembersPassMutation();" },
-        { t: "    else requestMemberPassMutation();" },
-        { t: "  }" },
-        { t: "}}" },
-      ],
-      cap: "요청이 끝나면 성공과 실패 양쪽에서 setFlag(false) 를 불러요. 3번에서 실패 경로에 빠졌던 바로 그 줄이에요.",
+      t: "p",
+      c: "회원 관리 표에도 하나가 남았어요. 수정 뒤 onPageSelected 는 지금 페이지 회원을 중복 확인 없이 선택 목록 뒤에 붙여요. 헤더 체크박스로 페이지를 고르고, 한 명을 해제한 뒤 헤더 체크박스를 다시 누르면 해제하지 않은 회원이 두 번 들어가요. checkedPage 는 개수로 비교하니 false 가 되고, 헤더 체크박스는 다시 눌러도 켜지지 않아요.",
     },
-    { t: "p", c: "이 저장소에서 제가 남긴 마지막 fix 커밋이에요. 선은 화면의 계산값을 확인해서 원인을 찾았고, 체크박스는 따로 저장하던 상태를 지우고 계산하게 해서 고쳤어요. 둘 다 코드에 적은 값이 화면에서도 그 값인지 확인하는 데서 시작했어요." },
+    { t: "p", c: "두 화면과 중복 문제는 제가 투입을 마친 2월 28일까지 고치지 못했어요." },
     { t: "h3", c: "이 글의 근거" },
     {
       t: "evidence",
       items: [
-        ["git log · onemove admin", "본인 커밋 159개 · 2025-01 9 · 2025-02 150"],
-        ["커밋 646f271 · d369ad3 · a42ea77 · 1d98ee0 · 2f0d21e · 7e3bedd · 5665d2b", "전체 선택 파생값 · 회원 검색 분기 · 저장 실패 시 flag · 순환 import 정리"],
-        ["경력기술서 v3.1 · Onemove", "문제 · 원인 · 해결 · 결정 내용"],
-        ["같이운동 저장소 · 커밋 1183da2 (2024-11-26)", "border 0.5px → shadow 0.5px 교체 시도 (14개 파일)"],
-        ["이 페이지의 데모", "보고 있는 화면의 계산값 · 기기 픽셀 비율을 실시간으로 읽음"],
+        ["git log, Onemove 관리자 저장소", "본인 커밋 159개(병합 5개 포함), 그중 2월 150개, 2월 선택 체크박스 커밋 11개"],
+        ["646f271, 3c47753, b2f07e8, bec7681 (2025-02-24)", "회원 관리 선택 코드, page.tsx 수정 네 번"],
+        ["d369ad3 (2025-02-25)", "체크 여부 state 삭제와 useMemo 계산, 헤더 체크박스의 members 전달"],
+        ["315c9b0, 1cdd038, 2f41ed8, fa0cab0, 636e348 (2025-02-05, 06)", "일정 상세와 매출 리포트의 체크박스 수정"],
+        ["ReportTable.tsx, schedules/[scheduleId]/page.tsx (제 브랜치의 최신 코드)", "같은 방식이 남은 두 화면"],
+        ["경력기술서 v3.1, Onemove", "프로젝트 개요, 기간, 투입 인원, 기여도, 스택"],
+        ["이 페이지의 데모", "수정 전과 수정 뒤의 선택 로직을 옮겨 실행, 회원 이름은 데모용"],
       ],
     },
+  ],
+  omitted: [
+    "경력기술서의 0.5px 보더 이야기: border 0.5px 를 그림자로 바꾼 커밋(1183da2, 2024-11-26)과 border 로 되돌린 커밋(f67f83a, 2025-01-09)이 모두 같이운동 저장소에 있고 Onemove 기간 전이라 이 편에서 뺐어요.",
+    "오픈 날짜와 '오픈 직전': 저장소와 경력기술서에 날짜가 없어요.",
+    "전화번호 검색, 지난 날짜 무한 로딩, 수강권 시간대 분기, 결제 순환 import, 수강권 이중 등록 수정: 사실이지만 이 편의 주제와 달라 뺐어요.",
   ],
 };

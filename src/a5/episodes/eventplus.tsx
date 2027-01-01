@@ -1,475 +1,389 @@
-// EventPlus — "Cache 이슈의 흑막은 URL?" (경력기술서 v3.1). Every code line is quoted from event-plus-admin
-// (react-query 3.39): src/layouts/providers/queryClient.js (refetchOnWindowFocus: false),
-// src/hooks/query/useHttpQuery.js (key = [url, config, ...extra]), src/components/common/Navigation.js
-// (sidebar count query, mounted in the layout), pages/admin/events/processing-bid/[id]/index.js (detail +
-// refetch). The fix (domain keys + invalidateQueries) is told from the career description; it is not in
-// the local repository, so no code is shown for it. The simulator is a reconstruction and says so.
-import { useRef, useState } from "react";
-import { Held, useAutoplay } from "../case/motion";
+// EventPlus: the resetQueries calls that never found a query. Every code line is quoted from the three repositories
+// (read only): event-plus-admin 85b579b (2024-02-06, sidebar) and 07ac8a1 (02-14), event-plus-company f4ba892 (02-13),
+// event-plus-customer ecadfb94 (02-27), bb3015ca (03-04), 94d3535d (03-05, another developer), 4c306945 (03-06),
+// d41ec2a0 (03-13). The 32 calls were counted with git blame on event-plus-customer/src, and each filter was run
+// through react-query 3.39.3 (the repository's own node_modules) findAll: 0 found. staleTime and invalidateQueries,
+// which the career description mentions, are not in any of the three repositories, so this case does not use them.
 import type { Episode } from "./EpisodeCase";
-import e from "./episode.module.css";
-import d from "./demos.module.css";
-
-const STAGES = ["의뢰 접수", "구체화 진행", "입찰 진행", "미팅 진행", "계약 진행", "매칭 완료", "정산 진행"];
-const START = [3, 2, 4, 1, 2, 5, 1];
-
-type Mode = "url" | "unit";
-type Log = { t: string; k?: "bad" | "ok" };
-const FIRST: Log[] = [{ t: "상세 화면에서 ‘구체화 진행’ 행사 하나를 열어 둔 상태" }];
-const SAY = {
-  refetch: "refetch() → 상세 key 하나만 다시 요청",
-  stale: "사이드바 key: stale 표시만, 다시 가져올 계기 없음",
-  invalidate: "onSuccess: invalidateQueries(['events'])",
-  all: "‘events’로 시작하는 key 전부 다시 요청 → 사이드바 갱신",
-  remount: "새로고침 → 레이아웃이 다시 마운트되며 사이드바가 새로 가져옴",
-};
-/* the four longest lines the log can hold at once: they size the log box, so it keeps one height while lines come and go */
-const LOG_ROOM = [SAY.remount, SAY.all, SAY.stale, FIRST[0].t];
-type Key = { k: string; note: string; stale?: boolean; hit?: boolean };
-const KEYS: Record<Mode, Key[]> = {
-  url: [
-    { k: "['/api/v1/admin/events', { params: { state, limit: 1, offset: 1 } }]", note: "사이드바 개수 (Navigation)", stale: true },
-    { k: "['/api/v1/admin/events/12', {}, 'event']", note: "상세 (refetch 대상)" },
-  ],
-  unit: [
-    { k: "['events', 'count']", note: "사이드바 개수", hit: true },
-    { k: "['events', 'list', stage]", note: "단계별 목록", hit: true },
-    { k: "['events', 'detail', 12]", note: "상세", hit: true },
-  ],
-};
-
-function CacheDemo() {
-  const [mode, setMode] = useState<Mode>("url");
-  const [truth, setTruth] = useState(START);
-  const [shown, setShown] = useState(START);
-  const [stage, setStage] = useState(1);
-  const [bump, setBump] = useState(0);
-  const [log, setLog] = useState<Log[]>(FIRST);
-  // which cache entries the last action requested again (they flash once)
-  const [asked, setAsked] = useState<{ n: number; at: number[] }>({ n: 0, at: [] });
-
-  const reset = (m: Mode) => {
-    setMode(m);
-    setTruth(START);
-    setShown(START);
-    setStage(1);
-    setLog(FIRST);
-    setAsked({ n: 0, at: [] });
-  };
-
-  const advance = () => {
-    if (stage >= STAGES.length - 1) return;
-    const next = truth.slice();
-    next[stage] -= 1;
-    next[stage + 1] += 1;
-    setTruth(next);
-    setStage(stage + 1);
-    setAsked((a) => ({ n: a.n + 1, at: mode === "url" ? [1] : [0, 1, 2] }));
-    if (mode === "url") {
-      setLog((l) => [
-        ...l,
-        { t: `PATCH /admin/events/12 → ${STAGES[stage + 1]}` },
-        { t: SAY.refetch, k: "bad" },
-        { t: SAY.stale, k: "bad" },
-      ]);
-    } else {
-      setShown(next);
-      setBump((b) => b + 1);
-      setLog((l) => [
-        ...l,
-        { t: `PATCH /admin/events/12 → ${STAGES[stage + 1]}` },
-        { t: SAY.invalidate, k: "ok" },
-        { t: SAY.all, k: "ok" },
-      ]);
-    }
-  };
-
-  const remount = () => {
-    setShown(truth);
-    setBump((b) => b + 1);
-    setAsked((a) => ({ n: a.n + 1, at: [0] }));
-    setLog((l) => [...l, { t: SAY.remount }]);
-  };
-
-  const keys = KEYS[mode];
-  const real = (s: number) => `실제 서버 값: ${STAGES[s - 1]} ${truth[s - 1]}건, ${STAGES[s]} ${truth[s]}건`;
-  const stale = mode === "url" && truth.some((n, i) => n !== shown[i]);
-
-  // plays by itself while on screen: two steps with the URL keys (the sidebar count stays old), a refresh, then the same steps with domain keys
-  const root = useRef<HTMLDivElement>(null);
-  useAutoplay(root, [
-    ["다음 단계로 →", 2800], ["다음 단계로 →", 2800], ["새로고침", 2600],
-    ["바꾼 뒤: 도메인 key", 2200], ["다음 단계로 →", 2800], ["다음 단계로 →", 3000],
-    ["당시: URL = key", 2400],
-  ]);
-  return (
-    <div className={e.demo} ref={root} data-stage="">
-      <div className={e.demoHead}>
-        <span className={e.demoTitle}>행사 관리: 단계를 넘겨 보세요</span>
-        <div className={e.seg} role="group" aria-label="query key 방식">
-          <button type="button" aria-pressed={mode === "url"} onClick={() => reset("url")}>당시: URL = key</button>
-          <button type="button" aria-pressed={mode === "unit"} onClick={() => reset("unit")}>바꾼 뒤: 도메인 key</button>
-        </div>
-      </div>
-      <div className={d.cache} data-stage="">
-        <div className={d.side}>
-          <p>사이드바, 단계별 개수</p>
-          {STAGES.map((st, i) => (
-            <div key={st} data-on={i === stage || undefined}>
-              {st}
-              <b key={`${i}-${bump}`} data-stale={(stale && truth[i] !== shown[i]) || undefined} data-bump={(bump > 0 && (i === stage || i === stage - 1)) || undefined}>
-                {shown[i]}
-              </b>
-            </div>
-          ))}
-        </div>
-        <div>
-          <div className={d.detail}>
-            <h4>기업 송년회 (가상의 행사)</h4>
-            <p><Held show={real(stage)} all={STAGES.slice(1).map((_, i) => real(i + 1))} className={d.tx} /></p>
-            <span key={stage} className={`${d.stage} ${d.txb}`} style={{ ["--i" as string]: 1 }}>{STAGES[stage]}</span>
-            <div style={{ marginTop: 16, display: "flex", gap: 8, flexWrap: "wrap" }}>
-              <button type="button" className={e.btn} onClick={advance} disabled={stage >= STAGES.length - 1}>
-                다음 단계로 →
-              </button>
-              <button type="button" className={e.btnGhost} onClick={() => reset(mode)}>처음으로</button>
-              {/* stays in the row (hidden) when there is nothing to refresh by hand, so the row never rewraps */}
-              <button type="button" className={e.btnGhost} onClick={remount} disabled={!stale} aria-hidden={mode !== "url" || undefined} style={{ visibility: mode === "url" ? undefined : "hidden" }}>새로고침</button>
-            </div>
-          </div>
-          <div className={d.hold}>
-            <div className={d.log} aria-hidden="true" style={{ visibility: "hidden" }}>{LOG_ROOM.map((t) => <div key={t}>{t}</div>)}</div>
-            <div className={d.log} aria-live="polite" style={{ alignSelf: "stretch" }}>
-              {log.slice(-4).map((x, i) => (
-                <div key={Math.max(0, log.length - 4) + i} data-bad={x.k === "bad" || undefined} data-ok={x.k === "ok" || undefined}>
-                  {x.t}
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-        <div className={d.hold}>
-        {/* the other mode's keys, hidden, in the same cell: the panel keeps one height when the mode changes */}
-        <div className={d.keys} aria-hidden="true" style={{ visibility: "hidden" }}>
-          <p>캐시에 있는 query key</p>
-          {KEYS[mode === "url" ? "unit" : "url"].map((x) => <div key={x.k}>{x.k}<br /><span>{x.note}</span></div>)}
-        </div>
-        <div className={d.keys} style={{ alignSelf: "stretch" }}>
-          <p>캐시에 있는 query key</p>
-          {keys.map((x, i) => (
-            <div key={`${mode}${i}`} className={d.txb} style={{ ["--i" as string]: i }} data-stale={(stale && x.stale) || undefined} data-hit={x.hit || undefined}>
-              {asked.n > 0 && asked.at.includes(i) && <i key={asked.n} className={d.keyAsk} aria-hidden="true" />}
-              {x.k}
-              <br />
-              <span style={{ color: "var(--d-mute)" }}>{x.note}</span>
-            </div>
-          ))}
-        </div>
-        </div>
-      </div>
-      <p className={e.note}>
-        재구성한 시뮬레이션이에요. 숫자와 행사는 가상이에요. ‘당시’의 key 는 실제 코드 그대로이고, ‘바꾼 뒤’의 key 이름은 구조를 보여 주려고 붙인 예시예요.
-      </p>
-    </div>
-  );
-}
+import { EventplusCache, EventplusTally } from "./eventplusCache";
 
 export const eventplus: Episode = {
   slug: "eventplus",
   company: "허그소프트",
   name: "EventPlus",
   period: "2023.12.13 – 2024.02.22",
-  title: ["staleTime: 0 은", "다시 가져오라는 뜻이 아니었다"],
+  title: ["resetQueries 32곳이", "찾은 캐시는 0개였다"],
   crew: "프론트엔드 2명, 백엔드 1명",
   share: "40%",
   stack: ["Next.js 13", "react-query 3", "axios", "SCSS", "CKEditor 5"],
   intro: [
-    "행사를 다음 단계로 넘겼는데, 사이드바의 숫자가 움직이지 않았어요.",
-    "EventPlus 는 고객이 행사를 의뢰하면 파트너사가 입찰해서 맡아 진행하는 매칭 플랫폼이에요. 저는 슈퍼관리자와 파트너사 관리 화면을 만들었어요. 행사 하나는 의뢰 접수, 구체화, 입찰, 미팅, 계약, 매칭, 정산 단계를 거치고, 왼쪽 사이드바에는 단계별 행사 개수가 떠 있어요.",
-    "관리자는 이 숫자를 보고 오늘 처리할 일을 정해요. 단계를 넘겨도 숫자가 그대로면, 방금 한 일이 반영됐는지 새로고침해서 확인해야 했어요.",
+    "담당자를 배정하자 의뢰 접수 목록에서 행사가 빠지고 목록 제목의 숫자도 줄었어요. 같은 화면 왼쪽 사이드바의 의뢰 접수 숫자는 그대로였어요.",
+    "EventPlus 는 고객이 행사를 의뢰하면 파트너사가 입찰해서 맡아 진행하는 매칭 플랫폼이에요. 저는 슈퍼관리자와 파트너사 화면을 만들었어요. 행사는 의뢰 접수부터 정산 완료까지 열 단계를 거치고, 관리자 화면 사이드바에는 단계마다 행사 개수가 떠 있어요.",
+    <>
+      그때 저는 저장이 끝나면 <code>queryClient.resetQueries</code> 를 불렀어요. 지금 저장소에 그 호출이 32곳 남아 있고, 모두 제가 쓴 줄이에요. 이 글을 쓰면서 당시 key 를 같은 버전의 react-query 에
+      넣어 보니, 32곳 모두 찾은 캐시가 0개였어요.
+    </>,
   ],
   blocks: [
-    { t: "act", n: 1, title: "단계를 넘겨도 사이드바 숫자는 그대로였어요", log: "다른 탭에 갔다 와도 그대로였고, 새로고침해야 숫자가 맞았어요." },
-    { t: "demo", wide: true, el: <CacheDemo /> },
-    { t: "p", c: "새로고침해야만 숫자가 맞은 이유는 당시 코드 세 군데에 있어요." },
+    { t: "act", n: 1, title: "목록은 바뀌었고, 사이드바는 그대로였어요", log: "담당자 배정 뒤에 목록만 다시 가져왔어요. 사이드바 숫자는 새로고침해야 맞았어요." },
+    { t: "demo", wide: true, el: <EventplusCache /> },
+    { t: "p", c: "데모의 2월 27일 코드는 당시 담당자 배정 함수 그대로예요. 배정 요청을 보낸 뒤 두 줄을 불렀어요." },
     {
       t: "code",
-      title: "당시 코드 세 군데",
-      src: "event-plus-admin",
+      title: "담당자 배정 함수, 2월 27일",
+      src: "ModalAssignManager.js",
       lines: [
-        { t: "// queryClient.js" },
-        { t: "new QueryClient({ defaultOptions: { queries: { retry: 0, refetchOnWindowFocus: false } } })", m: "hit" },
-        { t: "" },
-        { t: "// Navigation.js: 레이아웃에 항상 떠 있는 사이드바" },
-        { t: "const { body: events } = useAdminEventsQuery({ state, limit: 1, offset: 1 })", m: "hit" },
-        { t: "<span>{events?.stateCount?.[naviItem.count]}</span>" },
-        { t: "" },
-        { t: "// processing-bid/[id]/index.js: 상세 화면" },
-        { t: "const { body: event, refetch } = useAdminEventQuery(id, { queryKey: 'event' })" },
-        { t: "// 단계 변경 PATCH 뒤 → eventReload={refetch}", m: "hit" },
+        { t: "await patchAdminEvent.mutate({" },
+        { t: "  data: { … }" },
+        { t: "})" },
+        { t: "toast('담당자 배정 완료')" },
+        { t: "queryClient.resetQueries('events')", m: "hit" },
+        { t: "eventReLoad()", m: "hit" },
+        { t: "setVisible(false)" },
       ],
+      cap: "data 객체는 줄이고, 주석으로 남은 한 줄은 뺐어요.",
     },
     {
       t: "p",
       c: (
         <>
-          상세 화면이 부른 <code>refetch</code> 는 그 훅이 구독한 key 하나만 다시 가져와요. 다시 가져온 건 상세 데이터뿐이고, 사이드바는 다른 key 를 쓰고 있었어요.
+          <code>eventReLoad</code> 는 목록 페이지가 넘겨 준 <code>refetch</code> 예요. 목록은 이 줄로 다시 가져와서 배정한 행사가 빠지고 제목의 숫자도 줄었어요. 사이드바 숫자도 같은 API 에서 오지만, 캐시에서는
+          목록과 다른 query 였어요.
         </>
       ),
     },
-    {
-      t: "p",
-      c: (
-        <>
-          다른 탭에 갔다 와도 그대로였어요. <code>refetchOnWindowFocus: false</code> 라서 창에 다시 들어와도 다시 가져오지 않아요. 사이드바는 레이아웃에 붙어 있어 페이지를 옮겨도
-          다시 마운트되지 않았어요. 새로고침으로 레이아웃 전체가 다시 마운트될 때만 숫자가 맞았어요.
-        </>
-      ),
-    },
-    { t: "act", n: 2, title: "캐시를 의심했고, 문서를 처음부터 다시 읽었어요", log: "staleTime 을 0으로 바꾸고, refetch 를 불렀어요. 숫자는 그대로였어요." },
-    { t: "h2", c: "처음엔 캐시가 너무 오래 남는 줄 알았어요" },
-    {
-      t: "p",
-      c: (
-        <>
-          그래서 처음 손댄 건 <code>staleTime</code> 이었어요. 0으로 두면 매번 새로 가져올 거라고 생각했죠. 그런데 숫자는 그대로였어요. 상태 변경 뒤에{" "}
-          <code>refetch</code> 를 불러도 마찬가지였어요.
-        </>
-      ),
-    },
-    {
-      t: "p",
-      c: (
-        <>
-          React Query 문서를 처음부터 다시 읽고 나서야 오해를 알았어요. <b>staleTime 은 ‘언제 다시 가져올지’가 아니라 ‘다시 가져와도 되는지’를 정하는 값</b>
-          이었어요. 0이면 받자마자 ‘낡음(stale)’ 표시가 붙을 뿐이에요. 실제로 다시 요청하려면 따로 계기가 있어야 해요.
-        </>
-      ),
-    },
-    { t: "h3", c: "react-query 3 이 stale 쿼리를 다시 가져오는 계기" },
-    {
-      t: "lessons",
-      items: [
-        ["그 key 를 쓰는 컴포넌트가 새로 마운트될 때", <>사이드바는 레이아웃 안에 있어서 페이지를 옮겨도 마운트된 채로 남았어요. <b>✗</b></>],
-        ["창에 다시 포커스가 갈 때", <>QueryClient 기본값이 <code>refetchOnWindowFocus: false</code> 였어요. <b>✗</b></>],
-        ["네트워크가 다시 연결될 때", <>평소에는 일어나지 않아요. <b>✗</b></>],
-        ["refetchInterval 로 주기를 정했을 때", <>사이드바 쿼리에는 없었어요. <b>✗</b></>],
-        ["그 key 를 직접 refetch 하거나 invalidate 할 때", <>상세 화면은 자기 key 만 refetch 했고, invalidate 는 어디에도 없었어요. <b>✗</b></>],
-      ],
-    },
-    { t: "p", c: "다섯 가지 계기가 하나도 일어나지 않았어요. 캐시가 ‘너무 오래 남은’ 게 아니라, 다시 가져오라는 호출이 어디에도 없었던 거예요." },
-    { t: "act", n: 3, title: "무효화하려 했더니, 가리킬 이름이 없었어요", log: "key 는 URL 로 만들어지고 있었고, 행사 상세 페이지는 단계마다 따로 복사돼 있었어요." },
-    { t: "h2", c: "key 의 첫 칸이 URL 이었어요" },
-    { t: "p", c: "답은 사이드바 key 를 무효화하는 거였어요. 무효화하려면 key 를 지정해야 하는데, 이 프로젝트의 key 는 모든 조회 훅이 거치는 함수 하나에서 URL 로 만들어지고 있었어요." },
     {
       t: "code",
-      title: "src/hooks/query/useHttpQuery.js",
-      src: "event-plus-admin",
+      title: "사이드바와 QueryClient 기본값",
+      src: "Navigation.js 외 1",
       lines: [
-        { t: "export default function useHttpQuery(url, config = {}, options = {}, client = Axios) {" },
-        { t: "  const { queryKey, ...otherOptions } = options;" },
-        { t: "  const extraQueryKey = wrapArray(queryKey);" },
-        { t: "  otherOptions.queryFn = otherOptions.queryFn || makeQueryFunction(client);" },
-        { t: "  const queryResult = useQuery([url, config, ...extraQueryKey], otherOptions);", m: "hit" },
-        { t: "  return useMemo(() => makeHttpQueryResult(queryResult), [queryResult]);" },
+        { t: "// 사이드바: 레이아웃 안에 있어요" },
+        { t: "const [state, setState] =" },
+        { t: "  useState(EventState.CanceledContract)" },
+        { t: "const { body: events } =" },
+        { t: "  useAdminEventsQuery({" },
+        { t: "    state, limit: 1, offset: 1" },
+        { t: "  })" },
+        { t: "// 메뉴를 누를 때만 state 가 바뀌어요", m: "hit" },
+        { t: "onClick={() => {" },
+        { t: "  router.push(naviItem?.path || '/')" },
+        { t: "  setState(naviItem.state)" },
+        { t: "}}" },
+        { t: "" },
+        { t: "// QueryClient 기본값" },
+        { t: "queries: {" },
+        { t: "  retry: 0," },
+        { t: "  refetchOnWindowFocus: false", m: "hit" },
         { t: "}" },
       ],
-      cap: "key = [URL, 요청 설정(params 포함), 추가 key]. 모든 조회 훅이 이 함수를 거쳤어요.",
+      cap: "2월 6일 관리자 앱의 사이드바와 첫 커밋부터 있던 QueryClient 설정이에요. 줄을 나누고 isLoading 과 마크업은 뺐어요.",
     },
     {
       t: "p",
       c: (
         <>
-          <code>invalidateQueries</code> 는 key 배열의 <b>앞부분이 같은</b> 쿼리를 한꺼번에 무효화해요. 그런데 첫 칸이 URL 문자열이면, ‘행사와 관련된 것 전부’를
-          한 번에 가리킬 수가 없어요. 목록은 <code>'/api/v1/admin/events'</code>, 상세는 <code>'/api/v1/admin/events/12'</code> 예요. 사람 눈엔 같은 도메인이지만
-          배열 비교에선 전혀 다른 첫 칸이에요. 같은 목록 URL 도 params 가 다르면 다른 key 가 돼요. 사이드바(<code>offset: 1</code>)와 상세 화면 안의 개수 조회(
-          <code>offset: -1</code>)도 같은 엔드포인트인데 서로 다른 캐시였어요.
+          배정 뒤에는 사이드바 query 를 다시 가져오게 하는 계기가 없었어요. 사이드바는 레이아웃 안에 있어서 페이지를 옮겨도 다시 마운트되지 않아요. 창으로 돌아올 때 다시 가져오는 기능은 QueryClient
+          기본값에서 꺼져 있었어요. key 의 <code>state</code> 는 메뉴를 누를 때만 바뀌는데, 담당자 배정은 메뉴를 누르지 않아요. 새로고침하면 레이아웃부터 다시 마운트되니 그때 숫자가 맞았어요.
         </>
       ),
     },
-    { t: "h2", c: "고칠 곳은 페이지 수만큼 있었어요" },
     {
       t: "p",
-      c: "행사는 의뢰 접수에서 구체화, 입찰, 미팅, 계약, 정산까지 단계를 거쳐요. 관리자 앱에는 단계마다 목록과 상세 페이지가 따로 있었고, 상세 페이지만 열 개예요. 각 파일은 110줄에서 214줄 사이이고, 서로 비교하면 차이가 몇 줄이에요.",
+      c: (
+        <>
+          남은 방법은 코드에서 그 query 를 직접 부르는 것뿐이었어요. 배정 뒤의 <code>resetQueries('events')</code> 는 이 화면에만 있던 줄이 아니었어요.
+        </>
+      ),
+    },
+
+    { t: "act", n: 2, title: "저장할 때마다 resetQueries 와 refetch 를 함께 불렀어요", log: "2월 13일 파트너사 화면에서 시작한 두 줄이 저장하는 화면마다 들어갔어요." },
+    {
+      t: "p",
+      c: (
+        <>
+          처음 쓴 곳은 2월 13일, 파트너사 앱의 미팅 진행 상세예요. 상세 조회에 <code>queryKey: 'event'</code> 를 붙이고, 코멘트를 저장한 뒤 <code>resetQueries('event')</code> 와 <code>reLoad</code> 를
+          차례로 불렀어요. <code>reLoad</code> 는 페이지가 넘긴 <code>refetch</code> 예요.
+        </>
+      ),
     },
     {
       t: "diff",
-      title: "pages/admin/events/…/[id]/index.js 두 파일 비교",
-      labels: ["completed-matching", "completed-settlement"],
+      title: "미팅 진행 상세의 코멘트 저장, 2월 13일",
+      labels: ["수정 전", "2월 13일"],
       before: [
-        { t: "export default function CompletedMatchingDetail() {" },
-        { t: "  const { body: event, isLoading } = useAdminEventQuery(id, …)" },
-        { t: "  async function requestProcessingSettlement() {", m: "del" },
-        { t: "    await adminResponsibleForEvent.mutateAsync({", m: "del" },
-        { t: "      data: { state: EventState.ProcessingSettlement, … }", m: "del" },
-        { t: "    })", m: "del" },
-        { t: "  }", m: "del" },
-        { t: "  <CommonLayout subTitle={'매칭 완료'} detail={true}>", m: "hit" },
-        { t: "    <DefaultButtonLarge text='정산 진행' … />", m: "del" },
+        { t: "const { body: event, refetch } =" },
+        { t: "  useCompanyEventQuery(eventId, {}, {" },
+        { t: "    enabled: !!eventId" },
+        { t: "" },
+        { t: "  })" },
+        { t: "await patchMeetingInformation" },
+        { t: "  .mutateAsync({ data: { memo: memo } })" },
+        { t: "" },
+        { t: "reLoad?.()" },
       ],
       after: [
-        { t: "export default function CompletedSettlementDetail() {" },
-        { t: "  const { body: event, isLoading, refetch } = useAdminEventQuery(id, …)" },
-        { t: "" },
-        { t: "" },
-        { t: "" },
-        { t: "" },
-        { t: "" },
-        { t: "  <CommonLayout subTitle={'정산 완료'} detail={true}>", m: "hit" },
-        { t: "    <SettlementContent settlement={…} />", m: "add" },
+        { t: "const { body: event, refetch } =" },
+        { t: "  useCompanyEventQuery(eventId, {}, {" },
+        { t: "    enabled: !!eventId," },
+        { t: "    queryKey: 'event'", m: "add" },
+        { t: "  })" },
+        { t: "await companyMeeting" },
+        { t: "  .mutateAsync({ data: { memo: memo } })" },
+        { t: "queryClient.resetQueries('event')", m: "add" },
+        { t: "reLoad?.()" },
       ],
-      cap: "다른 건 부제목, 보여 줄 섹션 하나, 다음 단계로 넘기는 버튼 하나예요. 나머지는 같은 코드예요.",
+      cap: "페이지의 상세 조회와 코멘트 컴포넌트의 저장 함수를 한 화면에 모았어요. 줄을 나누고 isLoading 은 뺐어요. 저장 함수의 이름만 바뀐 줄도 있어요.",
     },
     {
       t: "p",
-      c: "2월 7일, 행사관리 API 를 처음 붙이면서 저는 이 열 개 파일을 거의 같은 모양으로 고쳤어요. 파일마다 150줄 정도를 지우고 200줄 정도를 넣었어요. 퍼블리싱 단계에서 단계별로 화면을 복사해 두었기 때문에, API 를 붙일 때 같은 일을 열 번 했어요.",
+      c: "다음 날 관리자 앱의 추가 행사 정보 저장에도 같은 두 줄을 넣었어요. 2월 21일에는 관리자와 파트너사 앱을 고객 앱 저장소로 합쳤어요. 2월 27일과 3월 4일 커밋은 제목에 ‘새로고침 이슈 수정’이 들어 있어요. 2월 27일 커밋은 앞에서 본 담당자 배정에, 3월 4일 커밋은 계약서 첨부 뒤에 같은 모양을 넣었어요.",
     },
-    { t: "h2", c: "여기까지 찾은 원인은 세 가지였어요" },
+    { t: "p", c: "저장한 뒤 목록과 상세는 바뀌었어요. 이 두 줄은 저장하는 화면마다 들어가서, 지금 저장소에 resetQueries 가 32곳 남아 있어요. 두 줄 가운데 어느 쪽이 화면을 바꿨는지는 key 를 보면 알 수 있어요." },
+
+    { t: "act", n: 3, title: "resetQueries 는 한 번도 query 를 찾지 못했어요", log: "필터는 key 를 0번 칸부터 비교하는데, 이름은 마지막 칸에 붙어 있었어요." },
+    { t: "p", c: "조회 훅은 모두 useHttpQuery 를 거쳐요. key 는 이 함수가 만들어요." },
+    {
+      t: "code",
+      title: "모든 조회 훅이 거치는 key 생성",
+      src: "useHttpQuery.js",
+      lines: [
+        { t: "export default function useHttpQuery(" },
+        { t: "  url, config = {}," },
+        { t: "  options = {}, client = Axios" },
+        { t: ") {" },
+        { t: "  const { queryKey, ...otherOptions } =" },
+        { t: "    options;" },
+        { t: "  const extraQueryKey =" },
+        { t: "    wrapArray(queryKey);" },
+        { t: "  …" },
+        { t: "  const queryResult = useQuery(" },
+        { t: "    [url, config, ...extraQueryKey],", m: "hit" },
+        { t: "    otherOptions" },
+        { t: "  );" },
+      ],
+      cap: "2023년 12월 첫 커밋부터 있던 함수예요. 줄을 나누고 가운데 몇 줄은 줄였어요.",
+    },
+    {
+      t: "p",
+      c: (
+        <>
+          <code>queryKey</code> 로 넘긴 이름은 key 의 마지막 칸에 붙어요. 행사 12번의 미팅 진행 상세는 <code>['/api/v1/company/events/12', {"{ params: {} }"}, 'event']</code>, 의뢰 접수 목록은{" "}
+          <code>['/api/v1/admin/events', {"{ params }"}, 'events']</code> 예요. 0번 칸은 언제나 URL 이에요. <code>resetQueries</code> 에 넘긴 <code>'events'</code> 는 <code>['events']</code> 로 바뀌고, 캐시의
+          key 와 이렇게 비교돼요.
+        </>
+      ),
+    },
+    {
+      t: "code",
+      title: "react-query 3.39.3 의 key 비교",
+      src: "lib/core/utils.js",
+      lines: [
+        { t: "function partialMatchKey(a, b) {" },
+        { t: "  return partialDeepEqual(" },
+        { t: "    ensureQueryKeyArray(a)," },
+        { t: "    ensureQueryKeyArray(b));" },
+        { t: "}" },
+        { t: "// a 는 캐시의 key, b 는 필터" },
+        { t: "function partialDeepEqual(a, b) {" },
+        { t: "  if (a === b) {" },
+        { t: "    return true;" },
+        { t: "  }" },
+        { t: "  …" },
+        { t: "  return !Object.keys(b).some(" },
+        { t: "    function (key) {" },
+        { t: "      return !partialDeepEqual(" },
+        { t: "        a[key], b[key]);", m: "hit" },
+        { t: "    });" },
+        { t: "}" },
+      ],
+      cap: "줄을 나누고 타입을 확인하는 줄은 줄였어요. 주석은 제가 붙였어요.",
+    },
+    {
+      t: "p",
+      c: (
+        <>
+          <code>Object.keys(['events'])</code> 는 <code>['0']</code> 이라서, 필터는 캐시 key 의 0번 칸과만 비교돼요. 0번 칸이 URL 인 key 는 하나도 맞지 않아요. 목록 key 의 2번 칸에 <code>'events'</code> 가
+          있어도 그 칸은 비교하지 않아요. 지금 저장소의 32곳을 모두 같은 방식으로 돌려 봤어요.
+        </>
+      ),
+    },
+    { t: "demo", el: <EventplusTally /> },
+    {
+      t: "p",
+      c: (
+        <>
+          32곳 모두 0개였어요. 앞에서 본 두 화면을 바꾼 건 바로 다음 줄의 <code>refetch</code> 였어요. <code>refetch</code> 는 그 컴포넌트가 쓰는 query 하나를 key 비교 없이 다시 가져와요. 목록 화면에서는
+          목록이, 상세 화면에서는 상세가 바뀌었고, 사이드바 query 는 어느 줄도 부르지 않았어요.
+        </>
+      ),
+    },
+    { t: "h2", c: "3월 5일, 이름으로 시작하는 key" },
+    {
+      t: "p",
+      c: (
+        <>
+          사이드바는 3월 5일에 다른 개발자가 고쳤어요. 커밋 제목은 ‘관리자 사이드바동기화’예요. 개수 조회를 useHttpQuery 대신 <code>useQuery</code> 로 바로 부르면서 key 를{" "}
+          <code>['adminEventCount', state]</code> 로 바꿨어요. 경로가 바뀌면 <code>state</code> 를 맞추는 코드와, 세금계산서 발급 뒤 이 key 를 다시 가져오는 줄도 같은 커밋에 있어요.
+        </>
+      ),
+    },
+    {
+      t: "code",
+      title: "사이드바 개수 조회, 3월 5일 (다른 개발자)",
+      src: "Navigation.js",
+      lines: [
+        { t: "const { data: events, isLoading } =" },
+        { t: "  useQuery(" },
+        { t: "    ['adminEventCount', state],", m: "hit" },
+        { t: "    async () => {" },
+        { t: "      const res = await axios.get(" },
+        { t: "        `…/api/v1/admin/events`, {" },
+        { t: "          …" },
+        { t: "          params: {" },
+        { t: "            state: state || …," },
+        { t: "            limit: 1, offset: 1" },
+        { t: "          }" },
+        { t: "        })" },
+        { t: "      return res?.data" },
+        { t: "    }," },
+        { t: "    …" },
+        { t: "  )" },
+      ],
+      cap: "줄을 나누고 주소 앞부분, 요청 헤더, 옵션은 줄였어요.",
+    },
+    { t: "p", c: "다음 날 담당자 배정 함수에 이 key 를 부르는 줄을 더했어요." },
+    {
+      t: "diff",
+      title: "담당자 배정 뒤, 3월 6일",
+      labels: ["수정 전", "3월 6일"],
+      before: [
+        { t: "toast('담당자 배정 완료')" },
+        { t: "queryClient.resetQueries('events')" },
+        { t: "" },
+        { t: "" },
+        { t: "// queryClient.removeQueries('events')" },
+        { t: "eventReLoad()" },
+      ],
+      after: [
+        { t: "toast('담당자 배정 완료')" },
+        { t: "queryClient.resetQueries('events')" },
+        { t: "queryClient.refetchQueries(", m: "add" },
+        { t: "  ['adminEventCount'])", m: "add" },
+        { t: "// queryClient.removeQueries('events')" },
+        { t: "eventReLoad()" },
+      ],
+      cap: "더한 한 줄을 둘로 나눠 적었어요.",
+    },
+    {
+      t: "p",
+      c: (
+        <>
+          필터 <code>['adminEventCount']</code> 의 0번 칸이 사이드바 key 의 0번 칸과 같아서, 이 줄은 사이드바 query 를 찾아 다시 가져와요. 데모의 3월 6일 코드가 이 상태예요. 같은 함수의{" "}
+          <code>resetQueries('events')</code> 는 여전히 0개를 찾아요.
+        </>
+      ),
+    },
+    { t: "p", c: "3월 13일에 알림 배지를 만들 때는 처음부터 이름을 0번 칸에 두었어요." },
+
+    { t: "act", n: 4, title: "알림 배지는 이름이 0번 칸인 key 로 만들었어요", log: "알림 목록을 가져오면 배지 key 를 다시 가져오게 했고, 32곳은 그대로 남았어요." },
+    {
+      t: "p",
+      c: (
+        <>
+          파트너사 앱 내비게이션의 알림 아이콘에 새 알림 개수를 띄우면서 개수 조회 key 를 <code>['headerNotifications']</code> 로 정했어요. 알림 페이지는 알림 목록을 가져오면 <code>onSuccess</code> 에서 이 key 를 다시
+          가져와요. 고객 화면의 알림 페이지도 같은 모양이에요.
+        </>
+      ),
+    },
+    {
+      t: "code",
+      title: "알림 배지, 3월 13일",
+      src: "Navigation.js 외 1",
+      lines: [
+        { t: "// 내비게이션의 알림 배지" },
+        { t: "const notificationsQuery = useQuery(" },
+        { t: "  ['headerNotifications'],", m: "hit" },
+        { t: "  async () => { … }," },
+        { t: "  { enabled: … }" },
+        { t: ")" },
+        { t: "" },
+        { t: "// 알림 페이지" },
+        { t: "useNotificationsQuery(" },
+        { t: "  { role: RoleState.Company," },
+        { t: "    read: true, offset, limit }," },
+        { t: "  {" },
+        { t: "    enabled: …," },
+        { t: "    onSuccess: res => {" },
+        { t: "      queryClient.refetchQueries(" },
+        { t: "        'headerNotifications')", m: "hit" },
+        { t: "    }" },
+        { t: "  }" },
+        { t: ")" },
+      ],
+      cap: "요청 함수, 조건, 결과를 받는 변수는 줄이고 줄을 나눴어요.",
+    },
+    {
+      t: "p",
+      c: (
+        <>
+          <code>'headerNotifications'</code> 도 <code>['headerNotifications']</code> 로 바뀌어 key 의 0번 칸과 비교되고, 같아서 찾혀요. 이름이 0번 칸에 있는 key 는 이 저장소에 사이드바와 알림 배지
+          둘뿐이에요. 사이드바 key 는 다른 개발자가 바꿨고, 저는 그 key 를 부르는 한 줄과 알림 배지를 만들었어요.
+        </>
+      ),
+    },
+    { t: "h2", c: "남은 코드" },
     {
       t: "causes",
       items: [
-        <><b>계기가 없었어요.</b> staleTime 0 은 표시일 뿐이고, 사이드바는 다시 마운트되지도, 포커스로 다시 가져오지도 않았어요.</>,
-        <><b>refetch 의 범위가 좁았어요.</b> 상세 화면의 refetch 는 상세 key 하나만 다시 가져왔어요.</>,
-        <><b>key 로는 함께 바뀌는 데이터를 묶을 수 없었어요.</b> URL 이 첫 칸이라, 목록과 개수, 상세를 한 번에 무효화할 수 없었어요.</>,
+        <>
+          <b>resetQueries 32곳은 지금도 아무 query 도 찾지 않아요.</b> 지워도 화면 동작은 같아요. 화면을 바꾸는 건 다음 줄의 refetch 예요.
+        </>,
+        <>
+          <b>useHttpQuery 의 0번 칸은 그대로 URL 이에요.</b> queryKey 로 붙인 이름은 마지막 칸에 가서, 이름으로 여러 query 를 한 번에 찾을 수 없어요.
+        </>,
+        <>
+          <b>담당자 배정의 await 은 응답을 기다리지 않아요.</b> 코드는 <code>await patchAdminEvent.mutate(...)</code> 인데, react-query 3 의 <code>mutate</code> 는 <code>undefined</code> 를 돌려줘요.
+          그래서 다음 줄의 refetch 들은 PATCH 응답이 오기 전에 나가요. 요청이 실패해도 오류는 라이브러리 안에서 버려져서, catch 대신 ‘담당자 배정 완료’ 토스트가 떠요. 2월 13일 코드처럼{" "}
+          <code>mutateAsync</code> 를 써야 응답을 기다리고 실패를 catch 로 받아요.
+        </>,
       ],
-    },
-    { t: "h2", c: "고를 수 있었던 방법들" },
-    {
-      t: "steps",
-      items: [
-        ["창 포커스 refetch 를 켠다.", "다른 탭에 갔다 오는 경우만 해결돼요. 같은 화면에서 단계를 넘기는 이 문제에는 계기가 되지 못해요."],
-        ["사이드바를 주기적으로 다시 가져온다.", "refetchInterval 이면 숫자는 언젠가 맞지만, 넘긴 직후엔 여전히 틀리고 모든 관리자가 계속 요청을 보내요."],
-        ["캐시 값을 직접 고친다.", "setQueryData 로 개수를 ±1 하면 빠르지만, 서버의 단계 규칙(취소, 정지 등)을 프론트에서 다시 구현해야 해요."],
-        ["key 를 도메인 단위로 바꾸고, 변경 뒤 무효화한다.", "‘행사’에 속한 목록과 개수, 상세가 같은 앞부분을 갖게 하면, 변경 한 번에 관련 캐시를 한꺼번에 무효화할 수 있어요. 이 방법을 골랐어요."],
-      ],
-    },
-    { t: "act", n: 4, title: "key 를 ‘함께 바뀌는 묶음’으로 다시 붙였어요", log: "원리를 정리해 공유하고, key 규칙을 바꾸고, 바꾼 뒤엔 무효화하고, 단계 전환마다 숫자를 확인했어요." },
-    {
-      t: "steps",
-      items: [
-        ["문제를 원리로 정리해 공유했어요", "staleTime 은 다시 가져와도 되는지를 정하는 값이고, 실제로 가져오게 하는 건 마운트, 포커스, 재연결, 주기, 무효화 같은 계기예요. 사이드바는 레이아웃에 있어서 이 중 어느 계기도 일어나지 않아요. 이 두 가지를 정리해 팀에 공유했어요."],
-        ["key 규칙을 다시 정했어요", "key 를 엔드포인트 URL 이 아니라 행사 단계와 페이지 특성에 맞춰 붙이기로 했어요. 행사의 목록, 단계별 개수, 상세가 같은 앞부분을 갖게 하면, 행사가 바뀔 때 함께 낡는 데이터를 한 번에 가리킬 수 있어요. 위 데모의 ‘바꾼 뒤’가 이 구조예요."],
-        ["바꾼 뒤엔 무효화했어요", "단계를 넘기는 요청이 끝나면 상세만 refetch 하지 않고, invalidateQueries 로 행사 묶음 전체를 무효화했어요. 사이드바는 마운트된 채로도 새 개수를 받아요."],
-        ["단계 전환마다 숫자를 확인했어요", "의뢰 접수에서 정산까지 단계를 넘기는 경로마다, 넘긴 직후 사이드바의 두 숫자(빠진 단계, 들어간 단계)가 맞게 바뀌는지 시나리오로 하나씩 확인했어요."],
-      ],
-    },
-    { t: "p", c: "이 수정이 들어간 코드는 지금 가진 저장소 사본에서 찾지 못해서, 코드 대신 경력기술서에 적은 순서로 옮겼어요. 데모의 key 이름도 구조를 보여 주려고 붙인 예시예요." },
-    { t: "quote", c: "query key 는 데이터를 찾는 주소이면서, 함께 무효화할 데이터를 묶는 이름이다." },
-    { t: "h2", c: "단계별로 나뉜 페이지가 남긴 다른 버그" },
-    { t: "p", c: "EventPlus 는 관리자, 기업, 고객용 앱이 따로 있었고 저는 세 저장소 모두에 커밋했어요. 관리자 118개, 기업 155개, 고객 377개예요. 고객 앱은 여러 명이 함께 쓴 저장소라 제 커밋만 셌어요. 캐시 이야기는 그중 하나였고, 관리자 앱과 고객 앱의 diff 를 다시 읽으면 다른 문제가 보여요." },
-    { t: "facts", items: [["2023-12 · 합류", "26"], ["2024-01 · 퍼블리싱", "172"], ["2024-02 · API 연동", "389"], ["2024-03 · 고객 앱 마무리", "63"]] },
-    { t: "h3", c: "어느 열을 눌러도 이름순이었어요" },
-    {
-      t: "diff",
-      title: "pages/admin/events/processing-bid/index.js (같은 커밋에서 다른 목록도)",
-      labels: ["수정 전", "수정 뒤 (2024-02-20)"],
-      before: [
-        { t: "{ title: '행사 유형', key: 'name' },", m: "del" },
-        { t: "{ title: '예산', key: 'name' },", m: "del" },
-        { t: "{ title: '일정', key: 'name' },", m: "del" },
-        { t: "{ title: '입찰 마감', key: 'name' },", m: "del" },
-        { t: "{ title: '입찰 요청 수', key: 'name' },", m: "del" },
-        { t: "" },
-      ],
-      after: [
-        { t: "{ title: '행사 유형', key: 'type' },", m: "add" },
-        { t: "{ title: '예산', key: 'budget' },", m: "add" },
-        { t: "{ title: '일정', key: 'schedule' },", m: "add" },
-        { t: "{ title: '입찰 마감', key: 'request.bidDeadline' },", m: "add" },
-        { t: "{ title: '입찰 요청 수', key: 'bid.bidRequestCount' },", m: "add" },
-        { t: "useEffect(() => { if (type || search || orderBy) changePage(1) }, …)", m: "hit" },
-      ],
-      cap: "열 제목은 위 diff 를 읽기 쉽게 붙인 것이고, key 값은 커밋 그대로예요.",
     },
     {
       t: "p",
-      c: "표의 열마다 정렬에 쓸 key 가 있는데, 전부 'name' 이었어요. 열 하나를 만들고 복사해서 제목만 바꾼 흔적이에요. 화면에서는 아무 문제가 없어 보이고, 정렬 버튼을 눌러야 드러나요. 같은 커밋에서 필터나 검색어, 정렬이 바뀌면 1페이지로 돌아가게 했어요. 그 전에는 5페이지를 보다가 필터를 바꾸면 결과가 3페이지뿐이어도 5페이지를 요청했어요. 이 두 가지를 목록 페이지마다 똑같이 고쳤어요.",
+      c: (
+        <>
+          지금 다시 만든다면 useHttpQuery 가 이름을 0번 칸에 받게 하겠어요. key 가 <code>['event', url, config]</code> 순서가 되면 32곳이 이름으로 query 를 찾아요. 호출도{" "}
+          <code>invalidateQueries</code> 로 바꾸겠어요. <code>resetQueries</code> 는 찾은 query 의 데이터를 비우고 다시 가져와서 화면이 로딩 상태로 돌아가고, <code>invalidateQueries</code> 는 데이터를
+          둔 채 다시 가져와요.
+        </>
+      ),
     },
-    { t: "h3", c: "단계가 바뀐 행사를 올바른 주소로 보내는 레이아웃" },
-    {
-      t: "p",
-      c: "단계별 페이지가 따로 있으니, 다른 사람이 행사를 다음 단계로 넘긴 뒤 내가 예전 단계의 상세 주소로 들어오는 경우가 생겨요. 2월 29일, 고객 앱에 이걸 맞춰 주는 StateSynchronizeLayout 을 만들었어요. 페이지가 맡은 단계(pageState)보다 행사의 실제 단계(eventState)가 앞서 있으면, 실제 단계의 주소로 replace 해요.",
-    },
-    {
-      t: "code",
-      title: "src/components/common/StateSynchroniseLayout.js",
-      src: "2/29 커밋 이후, 3/1 과 3/4 에 수정",
-      lines: [
-        { t: "const companyUrls = {" },
-        { t: "  [CompanyEventStates.ProcessingBid]: '/processing-bids',", m: "del" },
-        { t: "  [CompanyEventStates.ProcessingBid]: '/processing-bid',", m: "add" },
-        { t: "  …" },
-        { t: "}" },
-        { t: "useEffect(() => {" },
-        { t: "  if (isCompany && pageState == EventState.PendingRequest) {" },
-        { t: "    router.back(); toast('…진행을 거절하셨습니다.')" },
-        { t: "  } else if (!isCompany && EventState.PendingRequest) {", m: "del" },
-        { t: "  } else if (!isCompany && pageState == EventState.PendingRequest) {", m: "add" },
-        { t: "    router.back(); toast('…의뢰취소 진행하셨습니다.')" },
-        { t: "  } else if (pageState < eventState) {" },
-        { t: "    router.replace({ pathname: `…${companyUrls[eventState]}/${eventId}` })", m: "hit" },
-        { t: "  } else setLoading(false)" },
-        { t: "}, [pageState, eventState])" },
-      ],
-      cap: "단계와 주소를 짝지은 표가 두 개(파트너사용, 관리자용) 있고, 앞선 단계로 보내는 분기가 마지막에 있어요.",
-    },
-    {
-      t: "p",
-      c: "처음 버전에는 버그가 두 개 있었어요. 첫째, 파트너사용 주소 표에 ‘/processing-bids’ 처럼 복수형이 세 개 섞여 있었어요. 실제 페이지 폴더는 단수형이라, 입찰 단계로 넘어간 행사는 없는 주소로 보내졌어요. 다음 날 세 줄을 고쳤어요.",
-    },
-    {
-      t: "p",
-      c: "둘째는 조건식이에요. 관리자 분기에 pageState == 가 빠져서 !isCompany && EventState.PendingRequest 가 됐어요. PendingRequest 의 값은 0 이라서 이 조건은 항상 거짓이에요. 그래서 관리자가 고객이 의뢰를 취소한 행사에 들어가도 안내 없이 그대로 상세가 열렸어요. 값이 1 이었다면 반대로 관리자 상세 페이지 전부가 ‘의뢰취소’ 토스트를 띄우고 뒤로 갔을 거예요. 0 이었기 때문에 눈에 띄지 않았고, 나흘 뒤에야 고쳐졌어요.",
-    },
-    { t: "h3", c: "‘더블클릭 방지’ 커밋에서 방지 코드가 사라졌어요" },
-    {
-      t: "diff",
-      title: "src/components/common/DefaultButtonSmall.js",
-      labels: ["수정 전", "수정 뒤 (2024-03-04)"],
-      before: [
-        { t: "let flag = false", m: "del" },
-        { t: "" },
-        { t: "onClick={e => {", m: "del" },
-        { t: "  if (!flag) {", m: "del" },
-        { t: "    flag = true", m: "del" },
-        { t: "    onClick()", m: "del" },
-        { t: "  }", m: "del" },
-        { t: "}}", m: "del" },
-      ],
-      after: [
-        { t: "function handleEvent(event) {", m: "add" },
-        { t: "  event.preventDefault()", m: "add" },
-        { t: "  onClick()", m: "add" },
-        { t: "}", m: "add" },
-        { t: "" },
-        { t: "onClick={handleEvent}", m: "hit" },
-        { t: "" },
-        { t: "" },
-      ],
-      cap: "커밋 메시지는 ‘버튼 더블클릭 방지 추가 수정’이에요.",
-    },
-    {
-      t: "p",
-      c: "수정 전의 flag 는 컴포넌트 함수 안의 일반 변수예요. 컴포넌트가 다시 렌더링될 때마다 false 로 새로 만들어져서, 부모가 로딩 상태를 바꾸는 순간 막아 둔 게 풀려요. 수정 후에는 그 변수를 지우고 preventDefault 를 넣었는데, preventDefault 는 폼 제출 같은 브라우저 기본 동작을 막을 뿐 두 번째 클릭을 막지는 않아요. 메시지와 달리 이 커밋 뒤의 버튼에는 중복 클릭을 막는 코드가 없어요. 각 버튼을 쓰는 쪽에 있던 e.preventDefault() 를 주석 처리한 걸 보면, 이 커밋의 실제 목적은 그 중복 호출을 공통 버튼으로 모으는 것이었던 걸로 보여요.",
-    },
-    {
-      t: "p",
-      c: "렌더링을 넘어 값을 유지하려면 useRef 가 필요하고, 요청 중인지가 기준이라면 버튼이 disabled 를 props 로 받는 게 맞아요. 이 문제는 1년 뒤 Onemove 의 수강권 등록 버튼에서 다시 나왔어요. 그때는 요청 중 표시를 state 로 두고, 요청이 끝나면 성공과 실패 양쪽에서 끄는 방식으로 막았어요(Onemove 편의 마지막 절).",
-    },
+    { t: "quote", c: "무효화 필터는 key 를 0번 칸부터 비교한다. 함께 찾을 이름은 0번 칸에 둔다." },
     { t: "h3", c: "이 글의 근거" },
     {
       t: "evidence",
       items: [
-        ["git log · 앱 세 개", "본인 커밋 admin 118 · company 155 · customer 377 (월별 합산)"],
-        ["관리자 앱 커밋 515e136 · 0dad2c4 · 6dc562f · 234cd53 · b21f469", "단계별 상세 페이지 · 정렬 key · 페이지 초기화 · 케이터링 요약 문구"],
-        ["고객 앱 커밋 66fc096f · db7d7fe5 · d5ebd3a0 · 3ac3427a", "StateSynchronizeLayout 주소 표와 조건식 · 공통 버튼 중복 클릭"],
-        ["경력기술서 v3.1 · EventPlus", "문제 · 원인 · 해결 과정 · 배운 점 (invalidateQueries 적용 포함)"],
-        ["src/layouts/providers/queryClient.js", "retry: 0, refetchOnWindowFocus: false"],
+        ["고객 앱 저장소 git blame", "resetQueries 32곳 모두 본인 줄: 'event' 22, 'events' 8, 'reference' 1, 'references' 1"],
+        ["react-query 3.39.3 lib/core/utils.js 251-271행", "partialMatchKey, partialDeepEqual: 필터의 칸마다 key 의 같은 칸과 비교"],
+        ["react-query 3.39.3 lib/react/useMutation.js 56-58행", "mutate 는 오류를 noop 으로 버리고 undefined 를 돌려줌"],
         ["src/hooks/query/useHttpQuery.js", "useQuery([url, config, ...extraQueryKey])"],
-        ["src/components/common/Navigation.js", "사이드바 개수 = useAdminEventsQuery({ state, limit: 1, offset: 1 })"],
-        ["src/pages/admin/events/*/[id]/index.js (7곳)", "useAdminEventQuery(id, { queryKey: 'event' }) + refetch"],
+        ["src/layouts/providers/queryClient.js", "retry: 0, refetchOnWindowFocus: false"],
+        ["관리자 앱 커밋 85b579b, 2024-02-06", "사이드바 개수 useAdminEventsQuery({ state, limit: 1, offset: 1 })"],
+        ["파트너사 앱 커밋 f4ba892, 2024-02-13", "queryKey: 'event', 저장 뒤 resetQueries('event') 와 reLoad"],
+        ["관리자 앱 커밋 07ac8a1, 2024-02-14", "추가 행사 정보 저장 뒤 resetQueries('event') 와 eventReload"],
+        ["고객 앱 커밋 ecadfb94, 2024-02-27", "담당자 배정 뒤 resetQueries('events') 와 eventReLoad()"],
+        ["고객 앱 커밋 bb3015ca, 2024-03-04", "계약서 첨부 뒤 resetQueries('events') 와 eventReload"],
+        ["고객 앱 커밋 94d3535d, 2024-03-05", "다른 개발자: 사이드바 key ['adminEventCount', state]"],
+        ["고객 앱 커밋 4c306945, 2024-03-06", "담당자 배정 뒤 refetchQueries(['adminEventCount'])"],
+        ["고객 앱 커밋 d41ec2a0, 2024-03-13", "알림 배지 key ['headerNotifications'] 와 refetchQueries"],
+        ["경력기술서 v3.1, EventPlus", "문제 상황과 개발 파트. staleTime 과 invalidateQueries 서술은 저장소에서 확인되지 않아 쓰지 않음"],
       ],
     },
   ],
-  omitted: ["invalidateQueries 호출 코드는 로컬 저장소에서 찾지 못해 코드로는 보여 주지 않음 (경력기술서 서술만)"],
+  omitted: [
+    "경력기술서의 staleTime 0 과 invalidateQueries 해결 서술: 세 저장소의 소스 이력에 없어서 뺌",
+    "단계를 key 에 넣은 사이드바 key 와 경로 동기화: 다른 개발자 커밋이라 본인 일로 쓰지 않음",
+    "시나리오 테스트와 팀 공유: 근거 자료가 없어서 뺌",
+    "정렬 key, StateSynchronizeLayout, 더블클릭 방지: 캐시 주제가 아니라 뺌",
+  ],
 };

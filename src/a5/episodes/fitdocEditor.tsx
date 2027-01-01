@@ -218,7 +218,7 @@ export function EditorDemo() {
 
   return (
     <div className={`${d.fs} ${s.ed}`} ref={root} data-stage="" onKeyDown={(e) => { if (e.key === "Escape") setMenu(null); }}>
-      <p className={s.hint}>핏닥터가 리포트를 쓰는 순서대로 에디터 기능을 하나씩 써요. 기능마다 에디터가 저장하는 HTML 과, 앱이 그 HTML 에 맞춰 넣은 규칙이 함께 바뀌어요.</p>
+      <p className={s.hint}>에디터 기능을 하나씩 써요. 기능마다 에디터가 저장하는 HTML 과, 앱이 그 HTML 에 맞춰 넣은 규칙이 함께 바뀌어요.</p>
       <div className={s.grid}>
         <div className={s.pane}>
           <p className={s.tag}><b>에디터</b>관리자 웹의 CKEditor 5</p>

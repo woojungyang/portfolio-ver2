@@ -1,13 +1,16 @@
-// BIZA SWAP (경력기술서 v3.1). Validation order, regex, decimal table and Decimal comparison are quoted from
-// biza-swap-front components/swap.js (Next 12, decimal.js 10); the alert texts are the original strings in
-// languages/ko.json · en.json (swaperroramout1-3, zeroswap*, lackswap*). Balance and decimals came from the
-// API (response.data.balance · response.data.decimals). The wallet in the demo is fictional.
+// BIZA SWAP (경력기술서 v3.1). One topic: amounts arrived as strings (the input field and the API balance) and every
+// place that used them as numbers. Sources, all in biza-swap-front: withdraw comparison 7b47919 (05-06), 88c244b (05-16),
+// Decimal by another developer ca109bc (05-22); decimals b00dda6, 1e80dc4, fc51038 (05-26), 1438557, 0ed9ee3, 3587dbd,
+// 827f387 (06-21 to 06-28); regex 4843869, b00dda6, c77acf0, 1685317; check order 1685317, 876d45a (05-27), d70b2d0 (06-07);
+// leftovers in pages/token/index.js at HEAD and 30b38e5 (07-22). Validation order, regex, decimal table and Decimal
+// comparison in the demo are quoted from components/swap.js; the alert texts are the original strings in languages/ko.json
+// and en.json. Numbers in the text were recomputed with the project's decimal.js 10.3.1. The wallet in the demo is fictional.
 import { useMemo, useRef, useState } from "react";
 import { Held, useAutoplay } from "../case/motion";
 import type { Episode } from "./EpisodeCase";
 import e from "./episode.module.css";
 import d from "./demos.module.css";
-import { CompareDemo, LangDemo } from "./bizaPrecision";
+import { CompareDemo, RegexDemo } from "./bizaPrecision";
 
 const onlyNumber = /^(\d+(\.\d+)?)$/;
 
@@ -35,7 +38,7 @@ const COMMON = {
 };
 
 /* the quantities offered under the field, by token (the 18-decimal token has its own) */
-const SAMPLES = [["12.3456", "12.34567", "1,000", ".5", "1e3", "500"], ["1.000000000000000001", "1.000000000000000002", "0.5"]];
+const SAMPLES = [["12.3456", "12.34567", "1e3", ".5", "500"], ["1.000000000000000001", "1.000000000000000002", "0.5"]];
 /* everything the line under the checks can say, by language (laid out together so the line keeps one height) */
 const saidAll = (lang: "ko" | "en") => [
   COMMON[lang].empty,
@@ -94,15 +97,15 @@ function SwapDemo() {
   const invalid = amount !== "" && !ok;
   const failAt = steps.findIndex((x) => x.s === "fail");
   const said = amount === "" ? m.empty : ok ? `확인 모달 → “${verdict}”` : `알림 모달 → “${verdict}”`;
-  // plays by itself while on screen: a quantity that passes, one decimal place too many, a comma,
-  // then one unit more than a balance that Number cannot tell apart from it
+  // plays by itself while on screen, one failure per check in the order the code asks:
+  // the format, a balance of 0, more than the balance (by one unit at the 18th decimal), too many decimals, then a pass
   const root = useRef<HTMLDivElement>(null);
   useAutoplay(root, [
-    ["12.3456", 1900], ["스왑", 2400], ["[data-primary]", 900],
-    ["12.34567", 2000], ["스왑", 2500], ["[data-primary]", 900],
-    ["1,000", 2500],
-    ["BIZAPLG", 1500], ["1.000000000000000002", 2800], ["스왑", 2600], ["[data-primary]", 900],
-    ["BIZA", 2200],
+    ["1e3", 1900], ["스왑", 2500], ["[data-primary]", 900],
+    ["BIZAMHK", 1400], ["500", 1700], ["스왑", 2500], ["[data-primary]", 900],
+    ["BIZAPLG", 1400], ["1.000000000000000002", 2600], ["스왑", 2700], ["[data-primary]", 900],
+    ["BIZA", 1400], ["12.34567", 1900], ["스왑", 2500], ["[data-primary]", 900],
+    ["12.3456", 1900], ["스왑", 2500], ["[data-primary]", 900],
   ]);
   const samples = SAMPLES[ti === 1 ? 1 : 0], otherSamples = SAMPLES[ti === 1 ? 0 : 1];
 
@@ -182,8 +185,7 @@ function SwapDemo() {
         </div>
       </div>
       <p className={e.note}>
-        지갑과 잔액은 가상이에요. 검사 순서와 정규식, 토큰별 소수점, 알림 문구는 원래 코드와 번역 파일 그대로예요 (토큰 조합 제한 검사만 뺐어요). BIZAPLG 를 골라
-        18자리 수량을 넣고 ‘Number 로 읽으면’을 보세요.
+        지갑과 잔액은 가상이에요. 검사 순서와 정규식, 토큰별 소수점, 알림 문구는 원래 코드와 번역 파일 그대로예요. 토큰 조합 제한 검사만 뺐어요.
       </p>
     </div>
   );
@@ -194,25 +196,51 @@ export const biza: Episode = {
   company: "허그소프트",
   name: "BIZA SWAP",
   period: "2022.04.07 – 2022.06.29",
-  title: ["문자열 ‘100’ 은", "‘20’ 보다 작았어요"],
+  title: ["문자열 ‘100’ 은", "‘20’ 보다 작다"],
   crew: "프론트엔드 1명, 백엔드 1명",
   share: "80%",
   stack: ["Next.js 12", "axios", "SCSS", "react-i18next", "decimal.js"],
   intro: [
-    "잔액이 20 인 지갑에서 100 을 보내려는 입력이 잔액 검사를 통과하는 코드였어요.",
-    "BIZA 는 독자 암호화폐를 보관하고, 화폐끼리 바꾸고, 보낼 수 있는 개인 지갑 웹앱이에요. 첫 구조 설계부터 컴포넌트 분리, API 연동, 퍼블리싱까지 프론트엔드는 저 혼자 맡았어요.",
-    "돈을 다루는 화면이라 수량 하나가 틀리면 그대로 사고예요. 이 지갑의 토큰은 소수점 자릿수가 0자리부터 18자리까지 제각각이었고, 스왑 화면의 교환 비율 하나에는 6월 22일부터 29일까지 커밋 열한 개가 들어갔어요.",
+    "잔액이 20 인 지갑에서 100 을 보내려는 입력이 잔액 검사를 통과하는 코드였어요. 제가 출금 화면에 쓴 비교였어요.",
+    "BIZA 는 독자 암호화폐를 보관하고 다른 화폐로 바꾸거나 보낼 수 있는 개인 지갑 웹앱이에요. 저는 프론트엔드 개발을 맡았고, 이 저장소 커밋 195개 가운데 161개가 제 것이에요.",
+    "이 지갑의 수량은 입력 칸에서도, API 응답에서도 문자열로 왔어요. 문자열을 숫자처럼 쓴 곳은 크기 비교 말고도 자릿수와 형식 검사에 있었고, 마지막 코드에도 두 곳이 남아 있어요.",
   ],
   blocks: [
-    { t: "act", n: 1, title: "‘100’ > ‘20.0000’ 은 false 예요", log: "출금 화면은 5월 6일부터 22일까지 보낼 수량과 잔액을 문자열 그대로 > 로 비교했어요." },
+    { t: "act", n: 1, title: "출금 화면의 문자열 비교", log: "5월 6일부터 22일까지, 출금 화면은 보낼 수량과 잔액을 문자열 그대로 > 로 비교했어요." },
+    {
+      t: "p",
+      c: (
+        <>
+          입력 칸의 값은 <code>type="number"</code> 칸이어도 문자열이고, API 가 준 잔액도 문자열이었어요. 제가 5월 6일에 쓴 출금 화면의 잔액 검사는 이 두 문자열을{" "}
+          <code>&gt;</code> 로 바로 비교했어요. 5월 16일에는 오른쪽 값을 주소의 query 에서 API 잔액으로 바꿨지만, 여전히 문자열끼리의 비교였어요.
+        </>
+      ),
+    },
+    {
+      t: "code",
+      title: "pages/token/[token]/withdraw.js",
+      src: "biza-swap-front",
+      lines: [
+        { t: "// 5월 6일, 제 커밋" },
+        { t: "if (formValues.amount", m: "bad" },
+        { t: "    > router.query.balance) {", m: "bad" },
+        { t: "" },
+        { t: "// 5월 16일, 제 커밋" },
+        { t: "if (formValues.amount > balance) {", m: "bad" },
+        { t: "" },
+        { t: "// 5월 22일, 다른 개발자의 커밋" },
+        { t: "if ((new Decimal(formValues.amount))", m: "add" },
+        { t: "      .comparedTo(balance) > 0) {", m: "add" },
+      ],
+      cap: "세 줄 모두 보낼 수량이 잔액보다 큰지 묻는 조건이에요. 주석은 이 글에서 붙였고, 긴 조건은 두 줄로 나눴어요.",
+    },
     { t: "demo", wide: true, el: <CompareDemo /> },
     {
       t: "p",
       c: (
         <>
-          입력 칸의 값도, API 가 준 잔액도 문자열이었어요. 문자열끼리 <code>&gt;</code> 로 비교하면 숫자의 크기가 아니라 앞 글자부터 차례로 비교해요. ‘100’ 과
-          ‘20.0000’ 은 첫 글자 ‘1’ 과 ‘2’ 에서 결과가 정해져서, <b>잔액보다 많은 100 이 통과</b>해요. 반대로 잔액이 120.5 인데 9 를 보내려고 하면 수량이 부족하다고
-          막아요. 이 비교는 제가 쓴 코드예요.
+          문자열끼리 <code>&gt;</code> 로 비교하면 숫자의 크기가 아니라 앞 글자부터 차례로 비교해요. ‘100’ 과 ‘20.0000’ 은 첫 글자 ‘1’ 과 ‘2’ 에서 결과가
+          정해져서, <b>잔액보다 많은 100 이 검사를 통과</b>해요. 잔액이 120.5 인데 9 를 보내면 반대로 ‘9’ 가 ‘1’ 보다 커서 막혀요.
         </>
       ),
     },
@@ -220,317 +248,234 @@ export const biza: Episode = {
       t: "p",
       c: (
         <>
-          출금 메뉴는 그때까지 화면에 열려 있지 않았어요. 5월 22일, 다른 개발자가 입금과 출금 메뉴를 열면서 같은 날 이 비교를 <code>decimal.js</code> 의{" "}
-          <code>Decimal</code> 로 바꿨어요. 저는 5월 27일에 스왑 화면에 같은 비교를 넣었어요.
-          두 값을 <code>Number</code> 로 감싸면 위의 두 경우는 맞게 나오지만, 소수 18자리인 BIZAPLG 에서는 틀려요. <code>Number</code> 는 유효숫자가 15자리에서
-          17자리라 마지막 자리만 다른 두 수량을 같은 값으로 읽어요. 아래는 Decimal 비교가 들어간 스왑 화면이에요.
+          출금 메뉴는 그때까지 화면에 보이지 않았어요. 5월 22일에 다른 개발자가 입금과 출금 메뉴를 화면에 보이게 하면서, 같은 날 이 비교를 <code>decimal.js</code> 의{" "}
+          <code>Decimal</code> 로 바꿨어요. Decimal 은 문자열을 받아 자릿수를 잃지 않고 숫자로 비교해요. 저는 5월 27일에 스왑 화면의 잔액 검사를 같은 비교로
+          만들었어요.
         </>
       ),
     },
-    { t: "demo", wide: true, el: <SwapDemo /> },
-    { t: "act", n: 2, title: "토큰마다 ‘1’의 크기가 달랐어요", log: "착수 직후 Next.js 로 바뀌었고, 자릿수는 처음에 서버 값의 모양에서 읽었어요." },
-    { t: "h2", c: "착수 직후 React 에서 Next.js 로" },
-    {
-      t: "p",
-      c: "이 프로젝트는 React 로 시작했다가 착수 직후 Next.js 로 바뀌었어요. 저장소에 처음 올라간 코드가 4월 8일의 Next.js 기본 틀이고, 그날부터 그 위에 화면을 만들었어요. 선임 개발자와 CSR 과 SSR 기준으로 두 프레임워크의 차이를 정리하고, 이 서비스에서 서버 렌더링이 필요한 지점을 먼저 정했어요. 라우팅과 데이터 패칭은 공식 문서로 익히면서 작은 화면부터 만들었어요.",
-    },
-    { t: "h2", c: "서버가 먼저 그린다는 차이는 언어에서 드러났어요" },
-    {
-      t: "p",
-      c: "React 만 쓸 때와 달리 Next.js 는 화면을 서버가 한 번, 브라우저가 한 번 그려요. 저는 사용자가 고른 언어를 localStorage 에 저장했어요. 서버에는 localStorage 가 없어서, 영어를 고른 사용자도 새로고침하면 한국어 화면을 먼저 받았어요.",
-    },
-    { t: "demo", wide: true, el: <LangDemo /> },
-    {
-      t: "p",
-      c: "5월 20일에 다른 개발자가 언어를 쿠키에도 저장하고, 서버가 요청의 쿠키를 읽어 그 언어로 그리도록 고쳤어요. 쿠키는 요청에 실려 서버까지 가요. 같은 값을 서버와 브라우저가 각자 읽는 코드가 한 파일에 나란히 있어요.",
-    },
-    {
-      t: "code",
-      title: "pages/_app.js",
-      src: "biza-swap-front",
-      lines: [
-        { t: "let defaultLanguage = 'ko';" },
-        { t: "if (typeof window !== 'undefined') {          // 브라우저에서만", m: "hit" },
-        { t: "  const language = getCookie('language')" },
-        { t: "  if (language) defaultLanguage = language" },
-        { t: "}" },
-        { t: "" },
-        { t: "i18n.use(initReactI18next).init({ …, lng: defaultLanguage, fallbackLng: defaultLanguage })" },
-        { t: "" },
-        { t: "MyApp.getInitialProps = async (ctx) => {       // 서버에서", m: "hit" },
-        { t: "  const language = ctx.ctx.req?.cookies?.language" },
-        { t: "  if (language) await i18n.changeLanguage(ctx.ctx.req?.cookies?.language)" },
-        { t: "  return {}" },
-        { t: "}" },
-      ],
-      cap: "주석 두 개는 이 글에서 붙였어요. 이 저장소에서 서버가 하는 일은 이 쿠키 읽기 하나예요.",
-    },
-    { t: "h2", c: "Next.js 가 맡은 일, 화면 주소" },
-    {
-      t: "p",
-      c: "이 프로젝트에서 Next.js 는 화면 데이터를 서버에서 그리지 않았어요. 서버에서 데이터를 가져오는 getServerSideProps 와 getStaticProps 는 저장소 이력 전체에 한 번도 나오지 않아요. 로그인 토큰이 localStorage 에 있어서 지갑 잔액과 거래 내역은 모두 브라우저가 불렀고, 서버가 하는 일은 위의 쿠키 읽기 하나예요. 검색에 쓰이는 페이지 설명도 기본 틀의 문구 그대로 남았어요.",
-    },
-    {
-      t: "p",
-      c: "Next.js 가 맡은 일은 화면 주소였어요. 화면 16개의 주소는 pages 폴더의 파일 16개가 그대로 정했고, 토큰마다 반복되는 화면 셋은 [token] 폴더 하나가 모든 토큰의 주소를 받았어요. 4월 19일에는 Next.js 의 국제화 라우팅을 켜서 주소에 언어(en-US, ko-KR)를 넣었어요. 6일 뒤인 4월 25일에 이 설정을 빼고, 언어는 주소에 넣지 않고 react-i18next 로 화면 안에서 바꾸게 했어요.",
-    },
-    {
-      t: "code",
-      title: "pages 폴더와 주소",
-      src: "biza-swap-front",
-      lines: [
-        { t: "pages/index.js                       /" },
-        { t: "pages/login/      파일 3개           /login  /login/find_password  /login/reset_password" },
-        { t: "pages/register/   파일 5개           /register  /register/user  /register/confirm_email …" },
-        { t: "pages/mypage/     파일 3개           /mypage  /mypage/language  /mypage/change_password" },
-        { t: "pages/token/index.js                 /token" },
-        { t: "pages/token/[token]/index.js         /token/BizAuto  /token/polygon …", m: "hit" },
-        { t: "pages/token/[token]/deposit.js       /token/BizAuto/deposit", m: "hit" },
-        { t: "pages/token/[token]/withdraw.js      /token/BizAuto/withdraw", m: "hit" },
-      ],
-      cap: "토큰이 늘어도 [token] 폴더의 파일 셋은 그대로예요.",
-    },
-    { t: "h2", c: "소수점 자릿수는 토큰마다 정해져 있어요" },
     {
       t: "p",
       c: (
         <>
-          코인은 내부적으로 정수로 저장되고, 몇 자리를 소수점 아래로 볼지(decimals)는 토큰마다 정해져 있어요. 이 지갑은 BIZA 4자리, BIZAMHK 8자리, MATIC 0자리,
-          BIZAPLG 는 18자리였어요. 그래서 ‘12.34567 BIZA’ 같은 입력은 서버로 보낼 수 없는 수량이에요. 서버가 거절하기 전에, 어디가 틀렸는지 화면에서 먼저 알려
-          줘야 했어요.
+          두 값을 <code>Number</code> 로 감싸도 위의 두 경우는 맞게 나와요. 틀리는 건 소수 18자리인 BIZAPLG 예요. Number 는 유효숫자를 15자리에서 17자리까지만
+          담아서, 끝자리만 다른 1.000000000000000001 과 1.000000000000000002 를 둘 다 1 로 읽어요.
         </>
       ),
     },
-    { t: "h2", c: "처음엔 자릿수를 잔액 문자열에서 읽었어요" },
-    {
-      t: "diff",
-      title: "pages/token/[token]/swap.js",
-      labels: ["수정 전", "수정 뒤 (2022-05-26)"],
-      before: [
-        { t: "const [tokenLength, setTokenLength] = useState('')", m: "del" },
-        { t: "" },
-        { t: "setTokenLength(response.data.balance.split('.')[1].length)", m: "del" },
-        { t: "" },
-        { t: ").toFixed(tokenLength ? tokenLength : 0)", m: "del" },
-        { t: "" },
-      ],
-      after: [
-        { t: "const tokenLength = {", m: "add" },
-        { t: "  BIZA: 4, MATIC: 0, BIZAPLG: 18,", m: "add" },
-        { t: "  OBSR: 0, BIZAMHK: 8,", m: "add" },
-        { t: "}", m: "add" },
-        { t: ").toFixed(", m: "add" },
-        { t: "  tokenLength[options[selectedOpionIndex]?.symbol])", m: "hit" },
-      ],
-      cap: "‘스왑 자리수 변경’이라는 메시지의 커밋이에요.",
-    },
-    { t: "p", c: "수정 전 코드는 잔액이 \"120.5000\" 이면 점 뒤가 네 글자니까 4자리라는 식으로 자릿수를 거꾸로 알아냈어요. 서버가 잔액을 \"120\" 처럼 점 없이 주면 split('.')[1] 이 undefined 라 에러가 나고, 잔액을 받기 전에는 자릿수가 빈 값이라 수량이 정수로 반올림돼 보였어요. 5월 26일, 토큰마다 자릿수를 표 하나로 고정했어요. 같은 toFixed 가 화면에 여섯 군데 있었고, 전부 이 표를 보게 바꿨어요." },
-    { t: "act", n: 3, title: "같은 숫자를 네 번 고쳤는데, 닷새 뒤 또 틀렸어요", log: "6월 22일과 23일에 커밋 네 개를 했고, 28일에는 1.5초를 기다리게 하는 코드까지 넣었어요." },
+    { t: "p", c: "크기를 맞게 비교해도 질문이 하나 남았어요. 소수 0자리 토큰과 18자리 토큰이 한 지갑에 있으면, 몇 자리까지가 보낼 수 있는 수량일까요?" },
+
+    { t: "act", n: 2, title: "토큰마다 다른 소수 자릿수", log: "받을 수량을 몇 자리로 자를지, 5월 26일부터 6월 28일까지 여섯 가지 식으로 정했어요." },
     {
       t: "p",
-      c: "스왑 화면에서 보낼 토큰과 받을 토큰을 고르면 교환 비율과 받을 수량이 표시돼요. 6월 22일과 23일, 이 비율 하나로 커밋이 네 개 있어요. 앞의 셋은 한두 줄짜리예요.",
+      c: "코드의 자릿수 표 기준으로 MATIC 과 OBSR 은 소수 0자리, BIZA 는 4자리, BIZAMHK 는 8자리, BIZAPLG 는 18자리예요. 스왑 화면은 두 군데에서 자릿수를 써요. 입력한 수량이 몇 자리를 넘는지 검사할 때와, 받을 수량을 몇 자리로 보여 줄 때예요. 입력 검사는 5월 27일부터 끝까지 API 가 주는 decimals 값을 썼어요. 받을 수량 쪽은 자릿수를 정하는 식이 여섯 번 바뀌었어요.",
     },
-    {
-      t: "steps",
-      items: [
-        ["‘교환비율 에러’", <><code>swapInfo !== ''</code> 를 <code>swapInfo != ''</code> 로 바꿨어요. swapInfo 가 빈 문자열이었다가 객체가 되는, 타입이 두 가지인 state 였어요.</>],
-        ["‘비율 수정’", <>토큰을 바꿀 때 <code>setSwapInfo('')</code> 로 이전 비율을 지우는 줄을 넣었어요.</>],
-        ["‘비율 수정’", <>요청 조건을 <code>&amp;&amp;</code> 에서 <code>||</code> 로 바꿔, 한쪽만 골라도 비율을 요청하게 했어요.</>],
-        ["‘비율 에러’", "state 모양을 고정하고, 자릿수 기준을 고쳤어요. 아래 diff 예요."],
-      ],
-    },
-    {
-      t: "diff",
-      title: "pages/token/index.js",
-      labels: ["수정 전", "수정 뒤 (2022-06-23)"],
-      before: [
-        { t: "const [swapInfo, setSwapInfo] = useState('');", m: "del" },
-        { t: "" },
-        { t: "setSwapInfo(object);", m: "del" },
-        { t: "" },
-        { t: "? swapInfo != ''", m: "del" },
-        { t: "  … .toFixed(tokenLength[formValues.symbol])", m: "del" },
-        { t: "<p>{swapInfo != '' ? swapInfo.rate : '-'} %</p>", m: "del" },
-      ],
-      after: [
-        { t: "const initSwapInfo = { rate: '', ratio: '' };", m: "add" },
-        { t: "const [swapInfo, setSwapInfo] = useState(initSwapInfo);", m: "add" },
-        { t: "setSwapInfo({ rate: object.rate, ratio: object.ratio });", m: "add" },
-        { t: "" },
-        { t: "? swapInfo.ratio != ''", m: "add" },
-        { t: "  … .toFixed(tokenLength[fromToken.symbol])", m: "hit" },
-        { t: "<p>{swapInfo.rate != '' ? swapInfo.rate : '-'} %</p>", m: "add" },
-      ],
-      cap: "빈 값도 같은 모양의 객체로 두고, 소수점 자릿수는 입력 폼이 아니라 실제로 보낼 토큰에서 가져와요.",
-    },
-    { t: "p", c: "네 커밋 모두 비율을 화면에 표시하는 쪽을 고쳤어요. 비교 연산자, 이전 비율 지우기, 요청 조건, state 모양이에요. 화면 쪽은 정리됐지만, 화면에 들어오는 값 자체가 틀린 건 그대로였어요. 그때는 그걸 몰랐어요." },
-    { t: "h2", c: "닷새 뒤, 기다리게 하는 코드를 넣었어요" },
-    { t: "p", c: "6월 28일 커밋 메시지는 ‘스왑 에러 수정’이에요. diff 로 보면 고친 곳은 보낼 토큰과 받을 토큰을 서로 바꾸는 버튼이에요. 토큰을 바꾼 뒤 바로 요청하던 것을, 잠깐 기다렸다가 요청하게 했어요. 500ms 로 넣었고, 같은 날 다음 커밋에서 1500ms 로 늘렸어요." },
-    {
-      t: "diff",
-      title: "pages/token/index.js · 토큰 바꾸기 버튼",
-      labels: ["수정 전", "수정 뒤 (2022-06-28)"],
-      before: [
-        { t: "const changeToken = () => {" },
-        { t: "  setFromToken(toToken);" },
-        { t: "  setToToken(fromToken);" },
-        { t: "  setSwapInfo(initSwapInfo);" },
-        { t: "  exchangeToken();", m: "hit" },
-        { t: "};" },
-        { t: "" },
-        { t: "" },
-      ],
-      after: [
-        { t: "const changeToken = () => {" },
-        { t: "  setWaiting(true);", m: "add" },
-        { t: "  setTimeout(() => {", m: "add" },
-        { t: "    setFromToken(toToken);" },
-        { t: "    setToToken(fromToken);" },
-        { t: "    exchangeToken();", m: "hit" },
-        { t: "  }, 1500);   // 처음엔 500", m: "add" },
-        { t: "};" },
-      ],
-      cap: "주석은 이 글에서 붙였어요. 노란 줄은 기다린 뒤에도 바뀌기 전의 fromToken 으로 요청해요.",
-    },
-    { t: "p", c: "사용자는 버튼을 누르고 1.5초를 기다리게 됐어요. 그런데 기다려도 구조는 같았어요. setFromToken 을 부른 바로 다음 줄의 exchangeToken 은 아직 바뀌기 전의 토큰으로 요청해요. 그리고 토큰이 바뀌면 도는 useEffect 가 새 토큰으로 한 번 더 요청해요. 요청이 두 번 가고, 늦게 도착한 응답이 화면에 남았어요. 기다리는 시간을 늘려서 풀 수 있는 문제가 아니었어요." },
-    { t: "act", n: 4, title: "응답을 직접 읽고, 요청은 한 곳에서만 보냈어요", log: "6월 28일과 29일, 원인 두 곳을 고치고 기다리는 코드를 지웠어요. 수량 검사의 순서도 정했어요." },
-    { t: "h3", c: "1. setState 바로 다음 줄에서 state 를 읽지 않기" },
-    {
-      t: "diff",
-      title: "pages/token/index.js · 비율 조회 응답",
-      labels: ["수정 전", "수정 뒤 (2022-06-28)"],
-      before: [
-        { t: ".then((response) => {" },
-        { t: "  setSwapList(response.data.token_lists);" },
-        { t: "  swapList.forEach((object) => {", m: "del" },
-        { t: "    if (object.symbol == toToken.symbol) {" },
-        { t: "      setSwapInfo({ rate: object.rate, ratio: object.ratio });" },
-        { t: "    }" },
-        { t: "  });" },
-      ],
-      after: [
-        { t: ".then((response) => {" },
-        { t: "  setSwapList(response.data.token_lists);" },
-        { t: "  response.data.token_lists.forEach((object) => {", m: "add" },
-        { t: "    if (object.symbol === toToken.symbol) {" },
-        { t: "      setSwapInfo({ rate: object.rate, ratio: object.ratio });" },
-        { t: "    }" },
-        { t: "  });" },
-      ],
-      cap: "바뀐 건 한 줄이에요. 목록을 state 에서 읽지 않고, 방금 받은 응답에서 읽어요.",
-    },
-    { t: "p", c: "setSwapList 로 넣은 값은 다음 렌더링에서야 state 에 반영돼요. 바로 아래 줄의 swapList 는 아직 직전 응답의 목록이에요. 그래서 비율은 늘 한 번 전의 목록에서 찾아졌어요. 6월 22일과 23일에 화면 쪽을 네 번 고쳐도 비율이 틀렸던 이유예요. 응답을 직접 읽게 바꾸자 지금 고른 토큰의 비율이 들어왔어요." },
-    { t: "h3", c: "2. 요청은 한 곳에서만 보내기" },
-    {
-      t: "diff",
-      title: "pages/token/index.js · 토큰 바꾸기 버튼",
-      labels: ["6월 28일", "수정 뒤 (2022-06-29)"],
-      before: [
-        { t: "const changeToken = () => {", m: "del" },
-        { t: "  setWaiting(true);", m: "del" },
-        { t: "  setTimeout(() => {", m: "del" },
-        { t: "    setFromToken(toToken);", m: "del" },
-        { t: "    setToToken(fromToken);", m: "del" },
-        { t: "    exchangeToken();", m: "del" },
-        { t: "  }, 1500);", m: "del" },
-        { t: "};", m: "del" },
-        { t: "" },
-        { t: "" },
-        { t: "" },
-        { t: "" },
-        { t: "" },
-      ],
-      after: [
-        { t: "onClick={() => {" },
-        { t: "  setWaiting(true);" },
-        { t: "  setFromToken(toToken);", m: "add" },
-        { t: "  setToToken(fromToken);", m: "add" },
-        { t: "}}" },
-        { t: "" },
-        { t: "useEffect(() => {" },
-        { t: "  setWaiting(true);" },
-        { t: "  if (toToken.symbol != '' || fromToken.symbol != '') {" },
-        { t: "    setReadySwap(false);" },
-        { t: "    exchangeToken();", m: "hit" },
-        { t: "  }" },
-        { t: "}, [fromToken, toToken]);" },
-      ],
-      cap: "버튼은 두 토큰의 자리만 바꿔요. 요청은 토큰이 바뀔 때 도는 effect 한 곳에서만 보내요.",
-    },
-    { t: "p", c: "changeToken 함수와 setTimeout 을 지웠어요. 버튼은 state 만 바꾸고, 요청은 이미 있던 effect 가 새 토큰으로 한 번만 보내요. 요청이 한 번이니 이전 방향의 응답이 나중에 도착해 화면에 남는 일이 없고, 1.5초 대기도 없어졌어요. 같은 커밋에서 비율을 찾은 결과를 변수에 모았다가 setSwapInfo 를 한 번만 부르게 했고, 맞는 비율이 없으면 빈 값의 같은 모양 객체를 넣게 했어요." },
-    { t: "h3", c: "3. 받을 수량은 받을 토큰의 자릿수로" },
-    { t: "p", c: "6월 23일에는 자릿수 기준을 입력 폼 값에서 보낼 토큰으로 옮겼어요. 폼 값은 토큰을 바꿔도 그대로여서 다른 토큰의 자릿수가 적용될 수 있었거든요. 6월 28일에 한 번 더 고쳤어요. 받을 수량을 표시하는 칸이니 받을 토큰의 자릿수로 잘라야 했어요. toFixed(tokenLength[fromToken.symbol]) 이 toFixed(tokenLength[toToken.symbol]) 이 됐어요. 앞에서 본 ‘토큰마다 1의 크기가 다르다’는 문제가 표시 쪽에서 다시 나온 거예요." },
-    { t: "p", c: "다음 날 비율 문구의 좌우 순서를 맞추고, 같은 모양으로 늘어난 분기를 지웠어요. 6월 22일부터 29일까지 이 화면의 비율로 커밋이 열한 개예요. 앞의 다섯 개는 증상과 시간을 고쳤고, 원인을 고친 건 한 줄짜리 수정 하나와 함수 하나를 지운 커밋이었어요." },
-    { t: "h3", c: "4. 수량 비교는 Decimal 로, 검사는 순서대로" },
-    { t: "p", c: "1막의 비교가 들어간 자리예요. 보유 수량과 입력 수량을 문자열 그대로 Decimal 로 만들어 comparedTo 로 비교해요. 저는 이 비교를 스왑 화면에 넣으면서 앞뒤 검사의 순서를 정했어요." },
     {
       t: "code",
-      title: "components/swap.js · 스왑 버튼",
+      title: "받을 수량의 toFixed( ) 에 넣은 자릿수",
+      src: "biza-swap-front",
+      lines: [
+        { t: "// 5월 26일, 보낼 토큰의 잔액 문자열" },
+        { t: "response.data.balance", m: "bad" },
+        { t: "  .split('.')[1].length", m: "bad" },
+        { t: "// 5월 26일, 표에서 받을 토큰" },
+        { t: "tokenLength[", m: "add" },
+        { t: "  options[selectedOpionIndex]?.symbol]", m: "add" },
+        { t: "// 6월 21일, 새 화면. 보낼 토큰" },
+        { t: "tokenLength[selectValue]", m: "bad" },
+        { t: "// 6월 22일, 늘 undefined" },
+        { t: "tokenLength[formValues.symbol]", m: "bad" },
+        { t: "// 6월 23일, 보낼 토큰" },
+        { t: "tokenLength[fromToken.symbol]", m: "bad" },
+        { t: "// 6월 28일, 받을 토큰" },
+        { t: "tokenLength[toToken.symbol]", m: "add" },
+      ],
+      cap: "초록 줄은 받을 토큰의 자릿수, 빨간 줄은 그 밖의 값으로 자르는 식이에요. 주석은 이 글에서 붙였고, 긴 식은 두 줄로 나눴어요.",
+    },
+    {
+      t: "p",
+      c: (
+        <>
+          5월 26일의 첫 식은 보낼 토큰의 잔액 문자열에서 자릿수를 거꾸로 알아냈어요. 잔액이 ‘120.5000’ 이면 점 뒤가 네 글자니까 4자리라는 식이에요. 받을 토큰이
+          아니라 보낼 토큰의 자릿수가 나오고, 잔액이 ‘120’ 처럼 점 없이 오면 <code>split('.')[1]</code> 이 undefined 라 예외가 나요. 처음에는 이 줄을{" "}
+          <code>if (balance)</code> 안에 넣었는데, 바로 위의 <code>setBalance</code> 가 넣은 값은 다음 렌더링에서야 balance 에 들어와요. 첫 응답 때는 자릿수가
+          정해지지 않아서 받을 수량이 <code>toFixed(0)</code> 으로 정수처럼 보였고, 같은 날 이 조건을 지웠어요.
+        </>
+      ),
+    },
+    {
+      t: "p",
+      c: "같은 날 토큰마다 자릿수를 표 하나에 적었어요. 커밋 메시지는 ‘스왑 자리수 변경’이고, 받을 수량을 그리는 toFixed 여섯 곳이 전부 이 표에서 받을 토큰의 값을 찾게 바뀌었어요.",
+    },
+    {
+      t: "p",
+      c: (
+        <>
+          이 규칙은 6월 21일에 새로 만든 스왑 화면에 옮겨지지 않았어요. 보낼 토큰과 받을 토큰을 둘 다 고르는 /token 화면에서, 저는 받을 수량을 보낼 토큰의
+          자릿수로 자르는 식부터 다시 썼어요. 다음 날 바꾼 <code>tokenLength[formValues.symbol]</code> 은 폼에 amount 하나뿐이라 늘 undefined 였고,
+          decimal.js 의 toFixed 는 자릿수를 받지 못하면 곱한 값을 자르지 않고 그대로 보여 줘요. 6월 23일에 보낼 토큰으로 돌아갔다가, 6월 28일에 받을 토큰의
+          자릿수로 고쳤어요. 이제 BIZA 를 보내고 BIZAMHK 를 받으면 받을 수량이 4자리가 아니라 8자리로 보여요.
+        </>
+      ),
+    },
+    {
+      t: "p",
+      c: (
+        <>
+          입력 자릿수 검사는 <code>amount.split('.')[1].length</code> 처럼 입력 문자열을 점에서 잘라 글자 수를 봐요. 그러려면 그 문자열이 먼저 숫자 모양이어야
+          했어요.
+        </>
+      ),
+    },
+
+    { t: "act", n: 3, title: "‘숫자인가’를 묻는 정규식 네 벌", log: "5월 9일부터 27일까지 스왑 화면의 정규식은 네 벌을 거쳤고, 앞의 세 벌은 서로 다른 입력에서 틀렸어요." },
+    {
+      t: "p",
+      c: (
+        <>
+          스왑 화면의 수량 칸은 5월 9일부터 <code>type="number"</code> 였어요. 이 칸은 쉼표처럼 숫자가 아닌 글자가 들면 값을 빈 문자열로 바꿔서 넘겨요. 그런데
+          HTML 이 숫자로 인정하는 1e3, .5, -1 은 그대로 넘겨요. 정규식은 칸이 넘긴 값 가운데 지갑 수량으로 받을 것을 골라야 했어요.
+        </>
+      ),
+    },
+    { t: "demo", wide: true, el: <RegexDemo /> },
+    {
+      t: "p",
+      c: (
+        <>
+          5월 9일의 첫 식은 정수만 받아서 12.5 를 거절했어요. 5월 26일에 소수를 받으려고 바꾼 식은 점을 필수로 만들어서, 이번에는 500 을 거절했어요. 같은 날 다시
+          고친 식은 점 앞에 역슬래시가 없었어요. 정규식에서 <code>.</code> 은 아무 글자 하나라서, 1e3 의 e 를 소수점처럼 받고 통과시켜요.
+        </>
+      ),
+    },
+    {
+      t: "p",
+      c: (
+        <>
+          5월 27일의 네 번째 식 <code>{"/^(\\d+(\\.\\d+)?)$/"}</code> 는 숫자, 그리고 있을 때만 점과 숫자를 받아요. 500 과 12.5 는 통과하고 1e3, .5, -1 은
+          거절해요. 정규식을 통과한 문자열은 고치지 않고 서버로 가요. 요청 본문이 <code>amount: formValues.amount.trim()</code> 이라서, 1e3 이 통과하면 서버는
+          1000 이 아니라 ‘1e3’ 이라는 글자를 받아요.
+        </>
+      ),
+    },
+    { t: "p", c: "5월 27일에는 형식, 크기, 자릿수 검사가 모두 스왑 화면에 들어왔어요. 남은 일은 셋 가운데 무엇을 먼저 물을지였어요." },
+
+    { t: "act", n: 4, title: "검사 순서와 남은 코드", log: "6월 7일에 보유 0 검사를 크기 비교 앞에 넣으면서 순서가 정해졌어요. 마지막 코드에는 문자열과 Number 를 숫자 대신 쓴 곳이 두 군데 남았어요." },
+    {
+      t: "p",
+      c: "[스왑] 버튼은 숫자 형식, 아직 지원하지 않는 토큰 조합, 보유 0, 보유 초과, 소수 자릿수 순서로 검사해요. 하나라도 걸리면 그 이유 하나만 알림으로 띄우고 멈춰요.",
+    },
+    {
+      t: "code",
+      title: "components/swap.js",
       src: "biza-swap-front",
       lines: [
         { t: "const onlyNumber = /^(\\d+(\\.\\d+)?)$/;", m: "hit" },
-        { t: "const tokenLength = { BIZA: 4, MATIC: 0, BIZAPLG: 18, OBSR: 0, BIZAMHK: 8 };", m: "hit" },
         { t: "" },
-        { t: "onClick={() => {" },
-        { t: "  if (!onlyNumber.test(formValues.amount)) {" },
-        { t: "    formValues.amount = '';" },
-        { t: "    setModal3(!modal3);              // 숫자만 입력" },
-        { t: "  } else if (/* 아직 열리지 않은 토큰 조합 */) {" },
-        { t: "    setModal5(!modal5);              // 추후 공지" },
-        { t: "  } else if (balance == 0) {" },
-        { t: "    setZeroModal(true);              // 보유 수량 없음" },
-        { t: "  } else if (new Decimal(formValues.amount).comparedTo(balance) > 0) {", m: "hit" },
-        { t: "    setLackModal(!lackModal);        // 수량 부족" },
-        { t: "  } else if (formValues.amount.includes('.')) {" },
-        { t: "    if (formValues.amount.split('.')[1].length <= amountLength) setModal2(!modal2);" },
-        { t: "    else setModal6(!modal6);         // 소수점 초과" },
-        { t: "  } else {" },
-        { t: "    setModal2(!modal2);              // 확인 모달" },
-        { t: "  }" },
-        { t: "}}" },
+        { t: "if (!onlyNumber.test(amount)) {" },
+        { t: "  setModal3(!modal3);     // 숫자만" },
+        { t: "} else if (/* 지원 전 조합 */) {" },
+        { t: "  setModal5(!modal5);     // 추후 공지" },
+        { t: "} else if (balance == 0) {" },
+        { t: "  setZeroModal(true);     // 보유 없음" },
+        { t: "} else if (new Decimal(amount)", m: "hit" },
+        { t: "    .comparedTo(balance) > 0) {", m: "hit" },
+        { t: "  setLackModal(!lackModal);" },
+        { t: "} else if (amount.includes('.')) {" },
+        { t: "  if (amount.split('.')[1].length" },
+        { t: "      <= amountLength)" },
+        { t: "    setModal2(!modal2);   // 확인" },
+        { t: "  else setModal6(!modal6); // 자릿수" },
+        { t: "} else {" },
+        { t: "  setModal2(!modal2);     // 확인" },
+        { t: "}" },
       ],
-      cap: "토큰 조합 조건만 줄였어요. amountLength 는 API 가 주는 decimals 값이에요.",
-    },
-    {
-      t: "steps",
-      items: [
-        ["형식을 가장 먼저 봐요.", <>숫자가 아닌 문자열로 <code>new Decimal()</code> 을 만들면 예외가 나요. 정규식을 통과한 값만 다음 단계로 넘겨서, 뒤의 검사에서는 값이 숫자라고 보고 처리할 수 있게 했어요.</>],
-        ["정규식은 Number() 보다 좁게 잡았어요.", <><code>Number('1e3')</code> 은 1000, <code>Number('.5')</code> 는 0.5 로 통과하지만, 지갑 수량으로는 모호해요. <code>{"/^(\\d+(\\.\\d+)?)$/"}</code> 는 ‘숫자 + 선택적 소수부’만 받아 <code>1,000</code>, <code>.5</code>, <code>1e3</code>, <code>-1</code> 을 모두 거절해요. 데모에서 눌러 보세요.</>],
-        ["보유가 0이면 그 이유만 알려요.", "잔액이 없는 사람에게 ‘수량 부족’보다 ‘보유하신 토큰이 없다’가 정확한 다음 행동(충전)을 알려 줘요."],
-        ["그다음에 잔액을, 마지막에 자릿수를 봐요.", "넘치는 수량인지가 더 큰 실수라 먼저 알려 주고, 자릿수는 맨 끝에서 검사했어요."],
-      ],
+      cap: "[스왑] 버튼의 onClick 이에요. formValues.amount 는 amount 로, (amountLength && amountLength) 는 amountLength 로 줄였고, 입력을 비우는 줄과 토큰 조합 조건은 뺐어요. 긴 조건은 나눠 적었고 주석은 이 글에서 붙였어요.",
     },
     {
       t: "p",
       c: (
         <>
-          빈 입력일 때는 아예 다른 버튼(<code>GbuttonMd disabled</code>)을 그려서, 눌러 놓고 오류를 보는 일이 없게 했어요. 알림 문구는 전부 i18n 키로 뺐어요.
+          이 순서는 두 번에 나눠 생겼어요. 5월 27일 첫 커밋의 자릿수 검사는 점이 없는 500 에서 <code>split('.')[1]</code> 이 undefined 라 예외가 났고, 같은 날
+          다음 커밋에서 점이 있을 때만 자릿수를 보게 고쳤어요. 그때 잔액을 넘긴 수량에 뜨던 알림은 ‘해당거래의 수수료가 BizAuto의 최소단위보다 작아 실행할 수
+          없습니다.’ 였어요. 서버가 거래를 거절할 때 띄우던 알림을 잔액 검사에도 그대로 썼어요.
         </>
       ),
     },
-    { t: "p", c: "이렇게 하면 사용자는 한 번에 하나의 이유만 들어요. 숫자가 아니면 숫자만 입력하라고, 보유가 0이면 충전하라고, 많으면 수량을 줄이라고, 자리가 넘치면 자릿수를 줄이라고요. 위 데모가 이 순서 그대로 돌아요." },
-    { t: "h2", c: "석 달, 커밋 161개" },
-    { t: "p", c: "BIZA 는 석 달짜리였고, 이 저장소 커밋 161개가 제 것이에요. 그중 35개는 메시지에 ‘검수문서’가 붙은, 검수 항목을 반영한 커밋이에요. 6월 29일 ‘소스정리’ 뒤로 스왑 화면을 고친 커밋은 7월의 토큰 추가 하나예요." },
-    { t: "facts", items: [["2022-04 · 구조 · 화면", "70"], ["2022-05 · 기능 · 검수", "66"], ["2022-06 · 스왑 수정", "24"], ["2022-07 · 토큰 추가", "1"]] },
+    {
+      t: "p",
+      c: "6월 7일에 보유 0 검사를 크기 비교 앞에 넣고, 잔액을 넘기면 ‘보유하신 BizAuto 수량이 부족합니다.’ 를 띄우게 바꿨어요. 잔액이 0 인 사람은 ‘현재 보유하신 BizAuto가 없습니다.’ 를 먼저 봐요. 6월 21일에 만든 /token 화면에도 같은 순서를 옮겼어요. 아래 데모가 이 순서대로 형식, 보유 0, 보유 초과, 자릿수에서 한 번씩 걸린 뒤 마지막에 통과해요.",
+    },
+    { t: "demo", wide: true, el: <SwapDemo /> },
+    { t: "h3", c: "끝까지 남은 두 곳" },
+    {
+      t: "p",
+      c: "두 곳 모두 /token 화면에서 받을 수량을 그리는 코드예요. 1막의 비교와 같은 종류로, 문자열과 Number 를 숫자 대신 썼어요.",
+    },
+    {
+      t: "code",
+      title: "pages/token/index.js",
+      src: "biza-swap-front",
+      lines: [
+        { t: "new Decimal(" },
+        { t: "  // Number 곱셈" },
+        { t: "  formValues.amount *", m: "bad" },
+        { t: "    // 문자열 비교" },
+        { t: "    (swapInfo?.ratio?.split(':')[0] >=", m: "bad" },
+        { t: "      swapInfo?.ratio?.split(':')[1]", m: "bad" },
+        { t: "      ? swapInfo?.ratio?.split(':')[0]" },
+        { t: "      : … exchangeRate[swapInfo.ratio])" },
+        { t: ").toFixed(tokenLength[toToken.symbol])" },
+      ],
+      cap: "받을 수량 칸의 value 예요. 비율이 빈 값일 때의 분기는 … 로 줄였고, 주석은 이 글에서 붙였어요.",
+    },
+    {
+      t: "p",
+      c: (
+        <>
+          첫째는 곱셈이에요. <code>formValues.amount * 비율</code> 은 Decimal 에 들어가기 전에 Number 로 계산돼요. 3 × 0.1 은 0.30000000000000004 가 되고, 이
+          값을 18자리로 자르면 0.300000000000000040 이 보여요. <code>new Decimal(formValues.amount).times(비율)</code> 처럼 Decimal 안에서 곱해야
+          0.300000000000000000 이 나와요. 서버로 보내는 수량은 입력한 문자열 그대로라서, 이 오차는 화면의 받을 수량 칸에만 나타나요. 잔액은 5월 9일부터
+          서버에서 다시 받아 썼는데, 받을 수량은 끝까지 브라우저가 Number 로 곱했어요.
+        </>
+      ),
+    },
+    {
+      t: "p",
+      c: "둘째는 비율 비교예요. ‘1:10’ 같은 비율을 : 로 나눈 두 문자열을 >= 로 비교해요. 코드의 비율 표에 있는 ‘1:10’, ‘1:100’, ‘1:1000’, ‘1:1’, ‘0:0’ 에서는 숫자로 비교한 결과와 같아요. ‘2:10’ 같은 비율이 오면 ‘2’ >= ‘10’ 이 true 가 돼요.",
+    },
+    {
+      t: "p",
+      c: "자릿수도 세 곳에 따로 적혀 있어요. 받을 수량은 코드의 표를, 입력 검사는 API 의 decimals 를, 최소 수량 알림은 번역 파일의 문장을 봐요. 7월 22일에 QTCON 을 추가하면서 표에는 4자리를 적었는데, 최소 수량 알림은 한국어가 0.0001, 영어가 0.00000001 이에요.",
+    },
+    {
+      t: "p",
+      c: "이 화면에 남은 건 수량 문자열 하나를 형식, 보유, 크기, 자릿수 순서로 묻는 검사예요. 사용자는 걸린 이유를 토큰 이름이 든 문장 하나로 들어요. 위의 세 가지는 고치지 못한 채 끝났어요. 6월 29일 뒤로 이 화면을 고친 커밋은 7월 22일의 토큰 추가 하나예요.",
+    },
     { t: "h3", c: "이 글의 근거" },
     {
       t: "evidence",
       items: [
-        ["git log · biza-swap-front", "본인 커밋 161개 · 2022-04 70 · 05 66 · 06 24 · 07 1"],
-        ["커밋 bb39129 · 97dccfd · 4392177 · 3587dbd (6-22 – 23)", "교환 비율 표시 쪽 수정 네 번 · state 모양 · 자릿수 기준"],
-        ["커밋 ee968ce · 16abb38 · 536ec4e · 827f387 (6-28)", "setTimeout 500 → 1500 · 응답에서 직접 읽기 · 받을 토큰 자릿수"],
-        ["커밋 19dff83 · cddbe80 · cfa864b (6-29)", "changeToken 과 setTimeout 삭제 · 요청은 effect 한 곳 · 소스 정리"],
-        ["커밋 fc51038 (5-26)", "소수점 자릿수 표"],
-        ["pages/token/[token]/withdraw.js 이력", "문자열 비교 5-06 – 5-22 · Decimal 로 교체 5-22 (다른 개발자의 커밋 ca109bc) · 스왑 화면 적용 5-27 (1685317)"],
-        ["pages/_app.js · next.config.js 이력", "Next.js 기본 틀 4-08 (1bec0c2) · 국제화 라우팅 설정 4-19 – 4-25 · 언어 쿠키 5-20 (다른 개발자의 커밋 215b9a1)"],
-        ["git shortlog · biza-swap-front", "본인 161 · 다른 개발자 33 (병합 커밋 포함) · 그 밖 1"],
-        ["커밋 8faa904 · 2548c4e (5-22, 다른 개발자)", "입금 · 출금 메뉴 노출"],
-        ["경력기술서 v3.1 · BIZA SWAP", "개요 · 주요업무 · 기술적 난관 (Next.js 전환)"],
-        ["biza-swap-front · components/swap.js", "onlyNumber · tokenLength · 검사 순서 · Decimal 비교"],
-        ["biza-swap-front · languages/ko.json · en.json", "swaperroramout1–3 · zeroswap* · lackswap* · amounterror"],
-        ["biza-swap-front · package.json", "next 12.1.4 · decimal.js 10 · react-i18next 11"],
+        ["pages/token/[token]/withdraw.js 이력", "5-06 문자열 비교 (7b47919), 5-16 API 잔액과 비교 (88c244b), 5-22 Decimal 로 교체 (다른 개발자의 커밋 ca109bc)"],
+        ["커밋 8faa904, 2548c4e (5-22, 다른 개발자)", "입금, 출금 메뉴 노출"],
+        ["커밋 b00dda6, 1e80dc4, fc51038 (5-26)", "잔액 문자열에서 자릿수, if (balance) 삭제, 토큰별 자릿수 표"],
+        ["커밋 1438557, 0ed9ee3, 3587dbd, 827f387 (6-21, 22, 23, 28)", "새 스왑 화면의 받을 수량 자릿수: selectValue, formValues.symbol, fromToken, toToken"],
+        ["커밋 4843869 (5-09), b00dda6, c77acf0 (5-26), 1685317 (5-27)", "정규식 네 벌"],
+        ["커밋 1685317, 876d45a (5-27)", "스왑 화면 Decimal 비교, API decimals 로 자릿수 검사, 점 없는 수량의 예외 수정"],
+        ["커밋 d70b2d0 (6-07)", "보유 0 검사, 수량 부족 알림"],
+        ["커밋 0b6e592 (4-28), 4843869 (5-09)", "잔액 Number 뺄셈, 서버 잔액 다시 받기"],
+        ["커밋 30b38e5 (7-22)", "QTCON 자릿수 표, 번역 문구 swaperroramout4"],
+        ["components/swap.js, pages/token/index.js", "검사 순서, 받을 수량 계산, 비율 비교 (마지막 코드)"],
+        ["languages/ko.json, en.json", "amounterror, swaperroralert, swaperroramout1-4, zeroswap*, lackswap*"],
+        ["package.json, node_modules/decimal.js", "decimal.js 10.3.1, 본문의 계산값은 이 버전으로 다시 계산"],
+        ["git log --all, biza-swap-front", "커밋 195개 가운데 본인 161개 (병합 커밋 포함)"],
+        ["경력기술서 v3.1, BIZA SWAP", "개요, 기간, 투입인원, 주요업무 (민감 데이터 입력의 유효성 검사)"],
       ],
     },
   ],
-  omitted: ["실시간 환율 SSR: 저장소에 getServerSideProps 가 없고 환율은 비율 표로 계산돼, 코드로는 보여 주지 않음"],
+  omitted: [
+    "실시간 환율 SSR: 저장소에 getServerSideProps 가 없고 환율은 비율 표로 계산돼, 코드로는 보여 주지 않음",
+    "Next.js 전환과 언어 쿠키: 이 편의 주제(수량을 숫자로 읽기)와 달라 뺌. 언어 쿠키 수정은 다른 개발자의 커밋",
+    "교환 비율 state 수정 (6-22부터 6-29까지 커밋 열한 개): setState 직후 state 읽기와 중복 요청 이야기라 이 편에서 뺌",
+  ],
 };

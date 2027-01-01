@@ -85,7 +85,7 @@ export default function CodeViewer({ mode = "files" }: { mode?: "files" | "diff"
           ))}
         </code>
       </pre>
-      <p className={s.fine}>2026-12-16 실행 결과 원문. 번역 키(t(...))는 모듈 locales 에 있고, 상태·필터 상태는 모듈 store 가 가집니다.</p>
+      <p className={s.fine}>2026-12-16 실행 결과 원문이에요. 번역 키(t(...))는 모듈 locales 에 있고, 상태와 필터 상태는 모듈 store 가 가져요.</p>
     </div>
   );
 }

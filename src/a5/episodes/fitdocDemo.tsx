@@ -16,7 +16,8 @@ export const IMG = `data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400"><rect width="640" height="400" fill="#e9ecef"/><g fill="#ced4da"><circle cx="107" cy="110" r="28"/><rect x="72" y="150" width="70" height="140" rx="22"/><circle cx="320" cy="160" r="28"/><rect x="278" y="200" width="84" height="90" rx="22"/><circle cx="533" cy="110" r="28"/><rect x="498" y="150" width="70" height="140" rx="22"/></g><g font-family="sans-serif" font-size="22" fill="#868e96" text-anchor="middle"><text x="107" y="330">1</text><text x="320" y="330">2</text><text x="533" y="330">3</text></g><text x="24" y="378" font-family="sans-serif" font-size="18" fill="#868e96">동작 사진 (예시, 640 × 400)</text></svg>`,
 )}`;
 const BASE = `body{margin:0;padding:16px;font:14px/1.6 -apple-system,'Apple SD Gothic Neo',sans-serif;color:#222}h2{font-size:17px;margin:0 0 8px}.yt{display:none;place-items:center;align-content:center;gap:10px;height:245px;background:#F8F9FB;color:#868e96;font-size:11px;animation:yt .5s cubic-bezier(.23,1,.32,1)}.yt i{width:0;height:0;border-style:solid;border-width:10px 0 10px 17px;border-color:transparent transparent transparent #adb5bd}@keyframes yt{from{opacity:0;transform:scale(.97)}}`;
-const MOVE = `*{transition:padding .6s cubic-bezier(.23,1,.32,1),margin .6s cubic-bezier(.23,1,.32,1),max-width .6s cubic-bezier(.23,1,.32,1),background-color .45s ease,border-color .45s ease}@media (prefers-reduced-motion:reduce){*{transition:none;animation:none!important}}`;
+// CSS applies at once, as it does in the app; the block a switch changed fades back in (opacity only) so the eye finds it
+const MOVE = `@media (prefers-reduced-motion:reduce){*{animation:none!important}}`;
 // the app's CSS on 2022-12-26 that touches editor content (d33a53c)
 const START = `table{display:flex;font-size:14px}`;
 const REPORT = `<h2>주간 운동 처방 (예시)</h2>
@@ -73,7 +74,7 @@ const RULES: Rule[] = [
 const vars = (o: Record<string, string | number>) => o as CSSProperties;
 type Focus = { sel: string | null; n: number };
 
-function Phone({ css, label, on, focus }: { css: string; label: string; on?: boolean; focus: Focus }) {
+function Phone({ css, label, on, focus, flash }: { css: string; label: string; on?: boolean; focus: Focus; flash?: boolean }) {
   const ref = useRef<HTMLIFrameElement>(null);
   useEffect(() => {
     const f = ref.current;
@@ -90,8 +91,12 @@ function Phone({ css, label, on, focus }: { css: string; label: string; on?: boo
     if (!w || !doc || !focus.n) return;
     const el = focus.sel ? doc.querySelector(focus.sel) : null;
     const top = el ? Math.max(0, el.getBoundingClientRect().top + w.scrollY - 56) : 0;
-    w.scrollTo({ top, left: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  }, [focus]);
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    w.scrollTo({ top, left: 0, behavior: still ? "auto" : "smooth" });
+    if (flash && el && !still && typeof el.animate === "function") {
+      el.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 520, easing: "cubic-bezier(0.23, 1, 0.32, 1)" });
+    }
+  }, [focus, flash]);
   return (
     <div className={s.phone} data-on={on || undefined}>
       <div className={s.screen}>
@@ -164,7 +169,7 @@ export function WebViewDemo() {
 
         <section className={s.side}>
           <p className={s.tag} data-after=""><b>고친 뒤</b>스위치를 켠 만큼</p>
-          <Phone css={css} label="고친 WebView" on={on.length === RULES.length} focus={focus} />
+          <Phone css={css} label="고친 WebView" on={on.length === RULES.length} focus={focus} flash />
         </section>
       </div>
 
@@ -177,7 +182,7 @@ export function WebViewDemo() {
           </div>
         ))}
         <div>
-        <p><span key={shown ? shown.k + String(last!.on) : "none"} className={d.tx}>{shown ? <><b>{shown.k}</b>{last!.on ? " 규칙을 켰어요. ‘고친 뒤’ 화면에 들어간 코드예요." : " 규칙을 껐어요. 이 코드가 빠졌어요."}</> : "아직 켠 규칙이 없어요. 두 화면이 같아요."}</span></p>
+        <p><span key={shown ? shown.k + String(last!.on) : "none"} className={d.tx}>{shown ? <><b>{shown.k}</b>{last!.on ? " 규칙을 켰어요. ‘고친 뒤’ 화면에 들어간 코드예요." : " 규칙을 껐어요. ‘고친 뒤’ 화면에서 이 코드를 지웠어요."}</> : "아직 켠 규칙이 없어요. 두 화면이 같아요."}</span></p>
         {shown && (
           <pre key={shown.k + String(last!.on)} data-off={!last!.on || undefined}>
             {shown.show.split("\n").map((l, i) => <code key={i} style={vars({ "--i": i })}>{l}</code>)}

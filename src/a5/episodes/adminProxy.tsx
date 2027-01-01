@@ -3,6 +3,9 @@
 // Section titles, field labels, placeholders and messages are the shipped ko strings at each commit; the layout
 // follows the drawer config (기본 정보 → 객실·일정 → 인원 → 예약 요약) and the docked guide bar component.
 // Names, room numbers, dates, counts and the list rows behind the drawer are illustrative.
+// Step 3 (12-09) carries what changed on the way: the account wording 「계정 발급」 (16875a787b, 11-25), the reason
+// written as one string with brackets (daba6a6abf, 11-30; the bar cuts title from text only at " · ", so it shows whole),
+// and the move button kept next to refresh after the first trip (85d2850a78, 12-04).
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { tap, useAutoplay } from "../case/motion";
 import d from "./demos.module.css";
@@ -13,8 +16,8 @@ type Phase = "go" | "refresh" | "checking" | "notYet" | "done";
 const STEPS = [
   { sha: "a64ff3c1b0", date: "11월 20일", name: "빈 칸", add: "예약 계정 칸이 꺼지고 ‘연결된 회원 없음’만 보여요. 왜 없는지, 어디서 연결하는지는 화면에 없어요." },
   { sha: "5818266e27", date: "11월 20일", name: "사유와 이동 단추", add: "칸 아래에 사유 한 줄, 칸 옆에 그 수분양자의 회원 연결 화면을 여는 단추, 같은 내용의 토스트를 붙였어요." },
-  { sha: "00e339effd", date: "11월 21일", name: "안내 바 하나로", add: "같은 말이 세 군데에 나와서, 토스트와 칸 옆 단추와 빨간 줄을 지우고 등록 단추 위의 안내 바 하나로 모았어요. 다녀오면 같은 단추가 새로고침이 돼요." },
-  { sha: "be08388469", date: "12월 9일", name: "객실 칸의 이유", add: "페르소나 리뷰 뒤, 잠긴 객실 칸 아래에 무엇을 먼저 해야 열리는지 한 줄을 적었어요. 앞 칸이 풀리면 문장도 다음 할 일로 바뀌어요." },
+  { sha: "00e339effd", date: "11월 21일", name: "안내 바 하나로", add: "같은 말이 세 군데에 나와서, 토스트와 칸 옆 단추와 빨간 줄을 지우고 등록 단추 위의 안내 바 하나로 모았어요. 이동, 새로고침, 반영 확인을 이 바에서 해요." },
+  { sha: "be08388469", date: "12월 9일", name: "객실 칸의 이유", add: "페르소나 리뷰 뒤, 꺼진 객실 칸 아래에 무엇을 먼저 해야 열리는지 한 줄을 적었어요. 그사이 ‘회원 연결’은 ‘계정 발급’이라는 말로 바뀌었고, 다녀온 뒤에도 이동 단추가 남아요." },
 ] as const;
 
 /* shipped strings per commit */
@@ -22,7 +25,7 @@ const TXT = [
   { title: "", desc: "", go: "", notYet: "", link: "", linked: "" },
   { title: "회원 미연결", desc: "수분양자 상세에서 회원 연결 필요", go: "수분양자 회원 연결 열기", notYet: "", link: "", linked: "" },
   { title: "회원 미연결", desc: "수분양자 상세에서 회원 연결 필요", go: "수분양자 회원 연결 열기", notYet: "아직 미반영 · 처리 내역 다시 확인 필요", link: "회원 연결", linked: "" },
-  { title: "계정 미발급", desc: "수분양자 상세에서 계정 발급 필요", go: "수분양자 상세 열기", notYet: "아직 반영되지 않음. 이동한 화면에서 처리를 완료한 뒤 다시 새로고침 필요", link: "계정 발급", linked: "계정 발급·회원 연결 완료" },
+  { title: "계정 미발급 (수분양자 상세에서 계정 발급 필요)", desc: "", go: "수분양자 상세 열기", notYet: "아직 반영되지 않음. 이동한 화면에서 처리를 완료한 뒤 다시 새로고침 필요", link: "계정 발급", linked: "계정 발급·회원 연결 완료" },
 ];
 const DONE = "이어서 입력 가능";
 const AUTO_MS = 2600;
@@ -97,6 +100,7 @@ export function ProxyBookingDemo() {
   // the booking screen never gets shorter than it has been (a commit with a shorter form would pull up everything under the demo);
   // a new width starts over
   const [floor, setFloor] = useState(0);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- measures after every render; the guard stops the loop
   useLayoutEffect(() => { const h = Math.ceil(stageEl.current?.getBoundingClientRect().height ?? 0); if (h > floor) setFloor(h); });
   useEffect(() => {
     let w = window.innerWidth;
@@ -112,6 +116,7 @@ export function ProxyBookingDemo() {
   const roomOpen = memberOk && stay;
   const roomHint = step === 3 ? (!memberOk ? "예약 계정 확인 후 객실 선택 가능" : !stay ? "투숙 기간을 선택해야 객실 선택 가능" : null) : null;
   const canSubmit = roomOpen && room && !sent;
+  const barText = phase === "done" ? DONE : phase === "notYet" ? t.notYet : t.desc;
 
   const say = !live
     ? step === 0
@@ -121,16 +126,18 @@ export function ProxyBookingDemo() {
       ? "등록까지 끝났어요. 위에서 앞의 커밋을 눌러 같은 막힘이 어떻게 보였는지 비교해 보세요."
       : tab === "owner"
         ? linked
-          ? "연결했어요. 위의 ‘예약 목록’ 탭으로 돌아가 새로고침을 누르세요."
-          : "여기서 연결한 뒤 ‘예약 목록’ 탭으로 돌아가세요. 연결하지 않고 돌아가 새로고침을 눌러 봐도 돼요."
+          ? "처리했어요. 위의 ‘예약 목록’ 탭으로 돌아가 새로고침을 누르세요."
+          : `여기서 ‘${t.link}’을 누른 뒤 ‘예약 목록’ 탭으로 돌아가세요. 누르지 않고 돌아가 새로고침을 눌러 봐도 돼요.`
         : phase === "go"
           ? "안내 바의 단추를 눌러 보세요. 그 수분양자의 화면이 새 탭으로 열려요."
           : phase === "refresh"
-            ? "예약 등록 창은 입력한 그대로예요. 같은 자리의 단추가 새로고침으로 바뀌었어요."
+            ? step === 3
+              ? "예약 등록 창은 입력한 그대로예요. 이동 단추 옆에 새로고침이 생겼어요."
+              : "예약 등록 창은 입력한 그대로예요. 같은 단추가 새로고침으로 바뀌었어요."
             : phase === "checking"
               ? "다시 조회하는 중이에요."
               : phase === "notYet"
-                ? "연결하지 않고 돌아오면 이렇게 알려 줘요. ‘수분양자 목록’ 탭에서 연결하고 다시 눌러 보세요."
+                ? "처리하지 않고 돌아오면 이렇게 알려 줘요. ‘수분양자 목록’ 탭에서 처리하고 다시 눌러 보세요."
                 : !stay
                   ? step === 3
                     ? "예약 계정이 채워졌고, 객실 칸 아래 문장이 다음 할 일로 바뀌었어요. 투숙 기간을 골라 보세요."
@@ -299,11 +306,15 @@ export function ProxyBookingDemo() {
                   <i aria-hidden="true">{phase === "done" ? "✓" : "!"}</i>
                   <span key={phase === "checking" ? "refresh" : phase} data-v="">
                     <b>{phase === "done" ? "반영 완료" : t.title}</b>
-                    <small>{phase === "done" ? DONE : phase === "notYet" ? t.notYet : t.desc}</small>
+                    {barText && <small>{barText}</small>}
                   </span>
-                  {phase === "go" && <button type="button" onClick={go}>{t.go}</button>}
-                  {(phase === "refresh" || phase === "checking" || phase === "notYet") && (
-                    <button type="button" onClick={refresh} disabled={phase === "checking"}>{phase === "checking" ? "확인 중" : "새로고침"}</button>
+                  {phase !== "done" && (
+                    <span className={p.barBtns}>
+                      {(phase === "go" || step === 3) && <button type="button" onClick={go}>{t.go}</button>}
+                      {phase !== "go" && (
+                        <button type="button" onClick={refresh} disabled={phase === "checking"}>{phase === "checking" ? "확인 중" : "새로고침"}</button>
+                      )}
+                    </span>
                   )}
                 </div>
               )}

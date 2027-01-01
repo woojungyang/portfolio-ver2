@@ -178,7 +178,7 @@ export function JsdocChain() {
           </div>
         ))}
       </div>
-      <p className={s.jpipeHint}>노란 줄이 같은 문장입니다. JSDoc 주석 한 줄이 계약 파일과 packet 을 거쳐 실제 수정의 근거로 인용됩니다.</p>
+      <p className={s.jpipeHint}>노란 줄이 같은 문장이에요. JSDoc 주석 한 줄이 계약 파일과 packet 을 거쳐 실제 수정의 근거로 인용돼요.</p>
     </div>
   );
 }
@@ -203,19 +203,19 @@ const FLOWS: Record<"make" | "fix", { title: string; steps: FlowStep[] }> = {
   make: {
     title: "/ds-make 한 번이 도는 순서, 서브에이전트 없이 한 세션",
     steps: [
-      { t: "1. 요구 기록", d: "요구 한 줄, 화면 이미지, 링크에서 보이는 것만 그대로 받아 적음. 해석이나 디자인 제안은 쓰지 않음", uses: [0] },
-      { t: "2. 시안", d: "화면 유형 4개 중 1개와 정본 패턴 1개를 고르고, 쓸 컴포넌트를 ds-contract-packet 으로 검증. 없는 이름이면 exit 3", uses: [4, 8] },
-      { t: "3. 마지막 질문 1회", d: "“여기다 만들까?” 생성 위치와 라우트만 확인. 그 전엔 되묻지 않음", uses: [0] },
-      { t: "4. 생성", d: "정본 패턴을 복제하고 데이터, 문구, 연결만 바꿈. packet 에 없는 컴포넌트와 prop 은 쓸 수 없음", uses: [4] },
-      { t: "5. 명령 게이트", d: "/ds-fix 와 같은 게이트. 스캔 0, 인라인 style 0, 범위 밖 변경 0, tsc 신규 에러 0", uses: [6] },
+      { t: "1. 요구 기록", d: "요구 한 줄, 화면 이미지, 링크에서 보이는 것만 그대로 받아 적어요. 해석이나 디자인 제안은 쓰지 않아요", uses: [0] },
+      { t: "2. 시안", d: "화면 유형 4개 중 1개와 정본 패턴 1개를 고르고, 쓸 컴포넌트를 ds-contract-packet 으로 검증해요. 없는 이름이면 exit 3", uses: [4, 8] },
+      { t: "3. 마지막 질문 1회", d: "“여기다 만들까?” 생성 위치와 라우트만 확인해요. 그 전엔 되묻지 않아요", uses: [0] },
+      { t: "4. 생성", d: "정본 패턴을 복제하고 데이터, 문구, 연결만 바꿔요. packet 에 없는 컴포넌트와 prop 은 쓸 수 없어요", uses: [4] },
+      { t: "5. 명령 게이트", d: "명령 파일에는 /ds-fix 와 같은 게이트로 적었어요. 스캔 0, 인라인 style 0, 범위 밖 변경 0, tsc 신규 오류 0", uses: [6] },
     ],
   },
   fix: {
     title: "/ds-fix 한 번이 도는 순서, 파일마다 에이전트 하나",
     steps: [
-      { t: "coordinator", d: "ds-closure 로 대상 파일 잠금 → contract-scope 와 scan 으로 packet 생성. 소스는 직접 읽지도 고치지도 않음", uses: [1, 3, 5, 6] },
-      { t: "owner × 파일 수 (동시, 최대 8)", d: "파일 하나 = 에이전트 하나. packet 의 조항 원문을 인용해야 수정 가능", uses: [2], owners: true },
-      { t: "명령 게이트", d: "재스캔 0, 인라인 style 0, 변경 ⊆ 잠근 파일, tsc 신규 에러 0. 실패한 파일만 수리 라운드", uses: [6] },
+      { t: "coordinator", d: "ds-closure 로 대상 파일을 잠그고, contract-scope 와 scan 으로 packet 을 만들어요. 소스는 직접 읽지도 고치지도 않아요", uses: [1, 3, 5, 6] },
+      { t: "owner × 파일 수 (동시, 최대 8)", d: "파일 하나에 에이전트 하나예요. packet 의 조항 원문을 인용해야 고칠 수 있어요", uses: [2], owners: true },
+      { t: "명령 게이트", d: "재스캔 0, 인라인 style 0, 변경 ⊆ 잠근 파일, tsc 신규 오류 0. 통과하지 못한 파일만 수리 라운드를 돌아요", uses: [6] },
     ],
   },
 };
@@ -255,7 +255,7 @@ export function Anatomy() {
   const span = (k: "make" | "fix") => 700 + FLOWS[k].steps.length * FLOW_MS + 1500;
   useAutoplay(root, [["/ds-make", span("make")], ["/ds-fix", span("fix")]], { first: 900 });
   const steps = FLOWS[flow].steps;
-  const lit = at >= 0 ? steps[at].uses : [];
+  const lit = at >= 0 && steps[at] ? steps[at].uses : [];
   const pick = (i: number) => { stop(); setAt((v) => (v === i ? -1 : i)); };
   return (
     <div ref={root} className={s.anatomy} data-seen={seen || undefined}>
@@ -290,7 +290,7 @@ export function Anatomy() {
                 <ol key={on ? "on" : "off"} data-focus={(on && at >= 0) || undefined} style={{ ["--ms" as string]: `${FLOW_MS}ms` }}>
                   {FLOWS[k].steps.map((st, i) => (
                     <li key={st.t} data-on={(on && i === at) || undefined} data-auto={(on && i === at && auto) || undefined}>
-                      <button type="button" className={s.flowStep} aria-pressed={on && i === at} onClick={() => pick(i)}>
+                      <button type="button" className={s.flowStep} aria-pressed={on && i === at} onClick={() => on && pick(i)}>
                         <b>{st.t}</b>
                         <span>{st.d}</span>
                       </button>
@@ -303,7 +303,7 @@ export function Anatomy() {
             );
           })}
         </div>
-        <p className={s.flowNote}>단계를 누르면 그 단계가 쓰는 파일이 파일 목록에서 켜져요. 명령 파일은 패키지 <code>files</code> 에 포함돼서, 앱이 디자인 시스템을 설치하면 명령도 함께 들어옵니다.</p>
+        <p className={s.flowNote}>단계를 누르면 그 단계가 쓰는 파일이 파일 목록에서 켜져요. 명령 파일은 패키지 <code>files</code> 에 들어 있어서, 앱이 디자인 시스템을 설치하면 명령도 같이 받아요.</p>
       </div>
     </div>
   );
@@ -410,8 +410,8 @@ export function MakeDemo() {
         </div>
       </div>
       <p className={s.cap}>
-        2026-12-16 실제 실행을 줄인 로그와, 생성된 구성(템플릿, 필터, 표, 상세 Drawer)을 실제 컴포넌트로 다시 그린 화면입니다. 행을 누르면 상세가
-        열립니다. {TRACES.make.summary}.
+        2026-12-16 실제 실행을 줄인 로그와, 생성된 구성(템플릿, 필터, 표, 상세 Drawer)을 실제 컴포넌트로 다시 그린 화면이에요. 행을 누르면 상세가
+        열려요. 결과: {TRACES.make.summary}.
       </p>
     </div>
   );
@@ -420,7 +420,7 @@ export function MakeDemo() {
 export function MakeEvidence() {
   return (
     <>
-      <p className={s.cap}>테스트용 앱에서 띄운 실제 결과 화면과, 같은 실행이 쓴 코드 원문입니다.</p>
+      <p className={s.cap}>테스트용 앱에서 띄운 실제 결과 화면과, 같은 실행이 쓴 코드 원문이에요.</p>
       <div className={s.pair}>
         <img src="/ds-shots/lf-list-light.png" alt="/ds-make 가 만든 분실물 목록 화면" />
         <img src="/ds-shots/lf-detail-light.png" alt="행을 누르면 열리는 상세 Drawer" />
@@ -471,7 +471,7 @@ export function FixDemo() {
           </div>
         )}
       </div>
-      <p className={s.cap}>/ds-make 가 남긴 실수 1건과 일부러 넣은 위반 1건을 /ds-fix 가 고친 실제 기록입니다. 화면은 실제 컴포넌트로 다시 그렸습니다.</p>
+      <p className={s.cap}>/ds-make 가 남긴 실수 1건과 일부러 넣은 위반 1건을 /ds-fix 가 고친 실제 기록이에요. 화면은 실제 컴포넌트로 다시 그렸어요.</p>
       <div className={s.findings} data-stage="">
         {FINDINGS.map(([file, src, clause, action], i) => (
           <div key={file} data-done={after || undefined}>

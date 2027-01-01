@@ -9,7 +9,7 @@
 .pick button:active { transform: scale(0.97); }
 .pick button:focus-visible { outline: 2px solid var(--s-acc); outline-offset: 2px; }
 
-.grid { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 28px; align-items: start; margin-top: 18px; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 28px; align-items: start; margin-top: 18px; }
 .runs { min-width: 0; }
 .steps { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .steps:not([data-on]) { visibility: hidden; }

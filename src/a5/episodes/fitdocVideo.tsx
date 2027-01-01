@@ -94,15 +94,16 @@ export function VideoConvertDemo() {
         <div className={`${d.hold} ${s.runs}`} key={n}>
           {CASES.map((x, i) => <Steps key={x.k} c={x} on={i === cur} />)}
         </div>
-        <figure className={s.player}>
+        {/* a div and a p, not figure and figcaption: the article styles every figcaption inside a case figure (centred, auto margins) */}
+        <div className={s.player}>
           <div className={s.frame} data-plays={c.plays || undefined} key={c.k}>
             {c.plays ? <><span className={s.video}><i /></span><small>{src.replace("https://www.", "")}</small></> : <small>빈 iframe</small>}
           </div>
-          <figcaption className={`${s.why} ${d.hold}`} aria-live="polite">
+          <p className={`${s.why} ${d.hold}`} aria-live="polite">
             {CASES.map((x) => <span key={x.k} aria-hidden="true" style={{ visibility: "hidden" }}>{x.why}</span>)}
             <span><span key={c.k} className={d.tx}>{c.why}</span></span>
-          </figcaption>
-        </figure>
+          </p>
+        </div>
       </div>
       <p className={s.credit}>함수는 utilities/video.js 그대로 옮겨 돌렸어요. 플레이어는 앱의 iframe 비율(330 × 400)로 그린 그림이고, 유튜브에 연결하지 않아요.</p>
     </div>

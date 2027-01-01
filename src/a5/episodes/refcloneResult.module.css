@@ -12,14 +12,14 @@
 .app { --z: 0.74; --gap: 36px; }
 .rail { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 6px; padding: 0 40px; }
 .rail button { display: grid; align-items: center; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; }
-.rail i { position: relative; display: block; height: 4px; border-radius: 2px; background: #cfd6e1; overflow: hidden; transition: height 0.2s var(--e); }
-.rail i::after { content: ""; position: absolute; inset: 0; background: var(--r-ink); clip-path: inset(0 100% 0 0); transition: clip-path 0.5s var(--io); }
-.rail button[data-past] i::after { clip-path: inset(0 0 0 0); }
+.rail i { position: relative; display: block; height: 4px; border-radius: 2px; background: #cfd6e1; overflow: hidden; transition: transform 0.2s var(--e); }
+.rail i::after { content: ""; position: absolute; inset: 0; background: var(--r-ink); transform: scaleX(0); transform-origin: left center; transition: transform 0.5s var(--io); }
+.rail button[data-past] i::after { transform: none; }
 .rail button:focus-visible { outline: 2px solid var(--r-acc); outline-offset: 2px; border-radius: 4px; }
-@media (hover: hover) and (pointer: fine) { .rail button:hover i { height: 8px; } }
+@media (hover: hover) and (pointer: fine) { .rail button:hover i { transform: scaleY(2); } }
 
 .themes { display: flex; gap: 2px; justify-self: end; align-self: center; }
-.themes button { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--r-sub); font: 600 13px/1 inherit; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, transform 0.16s var(--e); }
+.themes button { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--r-sub); font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, transform 0.16s var(--e); }
 .themes button[aria-checked="true"] { background: #fff; color: var(--r-ink); }
 .themes button:active { transform: scale(0.97); }
 .themes i { width: 12px; height: 12px; border-radius: 50%; }
@@ -49,7 +49,7 @@
 .capText strong { display: flex; align-items: baseline; gap: 10px; font-size: 22px; font-weight: 700; line-height: 1.3; letter-spacing: -0.02em; }
 .capText strong span { font-size: 15px; font-weight: 600; letter-spacing: 0; color: var(--r-mute); font-variant-numeric: tabular-nums; }
 .capText p { margin: 6px 0 0; font-size: 15px; line-height: 1.55; color: var(--r-sub); word-break: keep-all; }
-@keyframes capIn { from { opacity: 0; transform: translateY(10px); filter: blur(6px); } }
+@keyframes capIn { from { opacity: 0; transform: translateY(10px); } }
 
 .nav { display: flex; align-items: center; gap: 6px; justify-self: end; }
 .nav span { min-width: 56px; text-align: center; font-size: 14px; font-weight: 600; color: var(--r-sub); font-variant-numeric: tabular-nums; }
@@ -59,7 +59,7 @@
 @media (hover: hover) and (pointer: fine) { .nav button:not(:disabled):hover { background: #e2e8f0; } }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
-.chips button { height: 36px; padding: 0 14px; border: 0; border-radius: 10px; background: #fff; color: var(--r-sub); font: 600 14px/1 inherit; white-space: nowrap; cursor: pointer; animation: chipIn 0.36s var(--e) backwards; animation-delay: calc(80ms + var(--i) * 30ms); transition: background-color 0.2s ease, color 0.2s ease, transform 0.16s var(--e); }
+.chips button { height: 36px; padding: 0 14px; border: 0; border-radius: 10px; background: #fff; color: var(--r-sub); font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer; animation: chipIn 0.36s var(--e) backwards; animation-delay: calc(80ms + var(--i) * 30ms); transition: background-color 0.2s ease, color 0.2s ease, transform 0.16s var(--e); }
 .chips button[aria-pressed="true"] { background: var(--r-ink); color: #fff; }
 .chips button:active { transform: scale(0.97); }
 /* while the demo plays by itself, the state that is on shows how long it has left */
@@ -73,10 +73,12 @@
 .con { padding: 22px 24px 24px; }
 .tabs { position: relative; display: flex; gap: 2px; width: fit-content; max-width: 100%; padding: 4px; border-radius: 12px; background: #e0e5ed; overflow-x: auto; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
-.tabs button { position: relative; z-index: 1; flex: none; height: 36px; padding: 0 14px; border: 0; border-radius: 9px; background: none; color: var(--r-sub); font: 600 14px/1 inherit; white-space: nowrap; cursor: pointer; transition: color 0.2s ease, transform 0.16s var(--e); }
+.tabs button { position: relative; isolation: isolate; flex: none; height: 36px; padding: 0 14px; border: 0; border-radius: 9px; background: none; color: var(--r-sub); font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer; transition: color 0.2s ease, transform 0.16s var(--e); }
+/* the selected tab's white fill fades in on its own button instead of sliding across (only opacity and transform move) */
+.tabs button::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: #fff; opacity: 0; transform: scale(0.94); transition: opacity 0.2s ease, transform 0.24s var(--e); }
 .tabs button[aria-selected="true"] { color: var(--r-ink); }
+.tabs button[aria-selected="true"]::before { opacity: 1; transform: none; }
 .tabs button:active { transform: scale(0.97); }
-.ind { position: absolute; top: 4px; height: 36px; border-radius: 9px; background: #fff; transition: left 0.34s var(--io), width 0.34s var(--io), opacity 0.2s ease; }
 .cnote { margin: 14px 4px 16px; min-height: 23px; font-size: 15px; line-height: 1.55; color: var(--r-sub); word-break: keep-all; animation: capIn 0.4s var(--e) backwards; }
 .win { aspect-ratio: 1280 / 720; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px var(--r-line); }
 .win[data-native] { aspect-ratio: auto; height: 640px; }

@@ -1,0 +1,28 @@
+/* /ds-make playground (TryIt): the run, the screen, the code and the contract take turns in one box of fixed height,
+   so nothing under the demo moves while it plays. */
+.result { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 12px; height: 720px; margin-top: 16px; }
+.tabs { justify-self: start; }
+.tabs button:disabled { opacity: 0.4; }
+.panel { min-width: 0; min-height: 0; }
+.panel > * { height: 100%; }
+.panel > [hidden] { display: none; }
+
+/* the code block keeps its dark look but fills the box instead of its own 480px cap */
+.panel > pre.fill { max-height: none; }
+.list { overflow: auto; }
+
+.screen { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; }
+/* the frame is the box that scrolls: on a phone the screen is drawn 700px wide, like the /ds-make result above it (the
+   renderer's narrow layout squeezes the top bar and cuts every table cell), and only this box moves sideways, never the page */
+.frame { min-width: 0; min-height: 0; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; border: 1px solid var(--line, #e5e7eb); border-radius: 16px; background: #fff; }
+.frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+@media (max-width: 700px) { .frame iframe { width: 700px; } }
+.screen p { margin: 0 2px; font-size: 14px; color: var(--fg-2); }
+
+.idle { color: var(--fg-3); }
+
+.enter { animation: enter 0.32s cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes enter { from { opacity: 0; transform: translateY(6px); } }
+
+@media (max-width: 860px) { .result { height: 680px; } }
+@media (prefers-reduced-motion: reduce) { .enter { animation: none; } }
