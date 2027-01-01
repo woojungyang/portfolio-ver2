@@ -1,45 +1,62 @@
-/* sasurea hero: one narrow upright cell per hook file, in one row, then sorted into four rows like a unit chart. The cells
-   move with transform only; their grey turns into the case's colour only in the row of files that are the same. Every
-   position is a multiple of the pitch, so the whole block keeps one size in both states. */
-.field { padding: 48px 13px; border-radius: 20px; background: var(--panel); }
-.block {
-  --cw: 14px; --ch: 40px; --p: 18px; --rp: 54px; --my: 81px; --lx: 103px; --lw: 180px; --cx: 297px;
-  position: relative; width: 734px; height: 202px; margin: 0 auto;
-}
-.cell {
-  position: absolute; left: 0; top: 0; width: var(--cw); height: var(--ch); border-radius: 3px;
-  background: color-mix(in srgb, var(--hp-ink, #191f28) 17%, transparent);
-  transform: translate(calc(var(--i) * var(--p)), var(--my));
-  transition: transform 600ms var(--io), background-color 240ms ease;
-}
-/* sorted one kind at a time, top row first */
-[data-step="1"] .cell, [data-step="2"] .cell {
-  transform: translate(calc(var(--cx) + var(--k) * var(--p)), calc(var(--g) * var(--rp)));
-  transition: transform 700ms var(--io) calc(var(--g) * 180ms), background-color 360ms ease calc(var(--k) * 28ms);
-}
-[data-step="2"] .cell[data-same] { background: var(--t-accent, #1b64da); }
+/* sasurea hero (heroes/sasurea.tsx): a decision tree drawn on the page colour. The branches and questions stay put; the
+   cells are the one thing that moves, each question sending one group down (transform only). The border of the
+   question being asked turns ink, and at the end the leaf of files that are the same gets the case's blue. Every
+   position comes from the geometry in the .tsx, so the scene keeps one size through the loop. */
+.field { position: relative; }
+.tree { position: relative; width: var(--w); height: var(--h); }
+.tree[data-k="phone"] { display: none; }
 
-/* a row's label and count, shown once the cells are sorted */
-.row { position: absolute; left: 0; right: 0; top: calc(var(--g) * var(--rp)); height: var(--ch); opacity: 0; transition: opacity 200ms ease; }
-/* a row's label and count come once its cells have landed */
-[data-step="1"] .row, [data-step="2"] .row { opacity: 1; transition: opacity 260ms ease calc(var(--g) * 180ms + 640ms); }
-.label {
-  position: absolute; left: var(--lx); top: 50%; width: var(--lw); transform: translateY(-50%);
-  font-size: 14px; line-height: 1.3; font-weight: 500; color: var(--hp-sub, #6b7684); text-align: right; word-break: keep-all;
+.lines { position: absolute; left: 0; top: 0; overflow: visible; }
+.lines path { fill: none; stroke: color-mix(in srgb, var(--hp-ink, #191f28) 22%, transparent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.lines rect { fill: color-mix(in srgb, var(--hp-ink, #191f28) 6%, transparent); }
+
+/* a question: a box on its branch */
+.tree .ask {
+  position: absolute; left: 0; top: 0; box-sizing: border-box; display: flex; align-items: center; height: 32px; padding: 0 12px;
+  border: 1.5px solid color-mix(in srgb, var(--hp-ink, #191f28) 16%, transparent); border-radius: 8px; background: var(--hp-bg, #fff);
+  font-size: 14px; line-height: 1; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; color: var(--hp-ink, #191f28);
+  transform: translate(var(--x), var(--y)); transition: border-color 200ms ease;
 }
-.row .count {
-  position: absolute; left: calc(var(--cx) + var(--n) * var(--p) + 4px); top: 50%; transform: translateY(-50%);
-  font-size: 14px; line-height: 1; font-weight: 700; color: var(--hp-ink, #191f28); font-variant-numeric: tabular-nums;
+.tree .ask[data-center] { transform: translate(calc(var(--x) - 50%), var(--y)); }
+.tree .ask[data-on] { border-color: var(--hp-ink, #191f28); }
+
+/* 예 and 아니요: on the branch's bar on a wide screen, beside the spine on a phone */
+.edge {
+  position: absolute; left: 0; top: 0; font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap; color: var(--hp-sub, #6b7684);
+  transform: translate(var(--x), calc(var(--y) - 50%));
 }
+.edge[data-center] { transform: translate(calc(var(--x) - 50%), calc(var(--y) - 100%)); }
+
+/* how many cells a row or a leaf holds; a leaf's count comes once its cells have landed */
+.count {
+  position: absolute; left: 0; top: 0; font-size: 14px; line-height: 20px; font-weight: 700; color: var(--hp-ink, #191f28); font-variant-numeric: tabular-nums;
+  transform: translate(var(--x), calc(var(--y) - 50%)); opacity: 0; transition: opacity 160ms ease;
+}
+.count[data-on] { opacity: 1; transition: opacity 260ms ease 520ms; }
+
+/* a hook file */
+.cell {
+  position: absolute; left: 0; top: 0; width: var(--d); height: var(--d); border-radius: calc(var(--d) / 4);
+  background: color-mix(in srgb, var(--hp-ink, #191f28) 26%, transparent);
+  transform: translate(var(--x0), var(--y0));
+}
+/* back to the top row at the start of the loop: no flight back, the row fades in where it starts */
+[data-step="0"] .cell { animation: sIn 420ms var(--out) both; }
+[data-step="1"] .cell { transform: translate(var(--x1), var(--y1)); transition: transform 560ms var(--io) var(--t1); }
+[data-step="2"] .cell { transform: translate(var(--x2), var(--y2)); transition: transform 560ms var(--io) var(--t2); }
+[data-step="3"] .cell, [data-step="4"] .cell { transform: translate(var(--x3), var(--y3)); transition: transform 560ms var(--io) var(--t3), background-color 320ms ease var(--tc); }
+[data-step="4"] .cell[data-same] { background: var(--t-accent, #1b64da); }
+
+@keyframes sIn { from { opacity: 0; } }
 
 @media (max-width: 860px) {
-  .field { padding: 28px 8px; border-radius: 16px; }
-  .block { --cw: 6px; --ch: 26px; --p: 8px; --rp: 38px; --my: 57px; --lx: 18px; --lw: 124px; --cx: 150px; width: 326px; height: 140px; }
-  .cell { border-radius: 2px; }
-  .label { font-size: 12px; line-height: 14px; }
-  .row .count { font-size: 13px; }
+  .tree[data-k="wide"] { display: none; }
+  .tree[data-k="phone"] { display: block; }
+  .tree .ask { height: 30px; padding: 0 10px; font-size: 13px; }
+  .count { font-size: 13px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cell, .row, [data-step] .cell, [data-step] .row { transition: none; }
+  .cell, [data-step] .cell { animation: none; transition: none; }
+  .count, .count[data-on], .ask { transition: none; }
 }

@@ -1,47 +1,55 @@
-/* together hero: dots and lines on the page colour, no frame. Grey for every file and edge; the case's orange only for
-   the loop that common.ts closes at the end, and for the dot going round it. */
-.scene { display: grid; --edge: color-mix(in srgb, var(--hp-ink, #191f28) 46%, transparent); --thin: color-mix(in srgb, var(--hp-ink, #191f28) 30%, transparent); }
-.svg { display: block; width: 100%; height: auto; margin: 0 auto; overflow: visible; }
-.svg text { font-family: var(--monof); font-variant-ligatures: none; }
+/* together hero: one code block in the case's own dark (--t-bg with --t-ink), and under it the one line of the other
+   file. Rows stand at fixed places and move by transform only: a row under a new line slides down, the new line fades
+   in at its place. The case's orange only fills the two import lines that make the new loop. */
+.scene { display: grid; gap: 10px; text-align: left; --lh: 28px; --code: 16px; --gut: 60px; --pad: 24px; }
 
-.rest { transition: opacity 500ms ease; }
-.scene[data-step="4"] .rest { opacity: 0.32; }
+.file { padding: 4px 0 14px; border-radius: 16px; background: var(--t-bg, #0f1b2d); color: var(--t-ink, #fff); }
+.file[data-partner] { padding-bottom: 12px; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 44px; padding: 0 var(--pad); font-size: 14px; font-weight: 600; color: color-mix(in srgb, var(--t-ink, #fff) 70%, transparent); }
+.head > span:first-child { font-family: var(--monof); font-variant-ligatures: none; }
+.count { font-variant-numeric: tabular-nums; }
+.count > span { justify-self: end; }
 
-.pair { fill: none; stroke: var(--edge); stroke-width: 1.6; transition: opacity 450ms ease; }
-.spoke { stroke: var(--thin); stroke-width: 1.4; transition: opacity 450ms ease; }
-.head { fill: var(--thin); }
-.pair[data-off], .spoke[data-off] { opacity: 0; }
+/* the rows: every one at (its place in lines) x (line height) from the top */
+.body { position: relative; height: calc(var(--hw) * var(--lh)); }
+.row { position: absolute; left: 0; right: 0; top: 0; transform: translateY(calc(var(--yw) * var(--lh))); transition: transform 560ms var(--io); }
 
-.file circle { fill: color-mix(in srgb, var(--hp-ink, #191f28) 55%, var(--hp-bg, #fff)); transition: fill 300ms ease; }
-/* a halo of the page colour, so an edge that passes a name goes behind it */
-.file text { fill: var(--hp-sub, #6b7684); font-weight: 500; paint-order: stroke; stroke: var(--hp-bg, #fff); stroke-width: 5px; stroke-linejoin: round; transition: fill 300ms ease; }
-.file[data-hot] circle { fill: var(--hp-ink, #191f28); }
-.file[data-hot] text { fill: var(--hp-ink, #191f28); }
+.in { display: grid; grid-template-columns: var(--gut) minmax(0, 1fr); align-items: start; padding-right: var(--pad); opacity: 0; transform: translateX(-10px); transition: opacity 160ms ease, transform 160ms ease; }
+/* a line that comes in waits until the rows under it have started to make room */
+.row[data-on] .in { opacity: 1; transform: none; transition: opacity 360ms ease 200ms, transform 520ms var(--out) 200ms; }
+.row[data-hot] .in { background: var(--t-accent, #ff7a1a); color: var(--t-on, #0f1b2d); }
 
-.common { opacity: 0; transform: scale(0.9); transform-box: fill-box; transform-origin: center; transition: opacity 300ms ease, transform 520ms var(--out); }
-.common[data-on] { opacity: 1; transform: none; }
-.common rect { fill: var(--hp-bg, #fff); stroke: color-mix(in srgb, var(--hp-ink, #191f28) 45%, transparent); stroke-width: 1.5; transition: stroke 300ms ease; }
-.common[data-hot] rect { stroke: var(--t-accent, #ff7a1a); stroke-width: 2; }
-.common text { fill: var(--hp-ink, #191f28); font-weight: 600; }
-.svg .common text.lines { fill: var(--hp-sub, #6b7684); font-family: var(--sans, "Pretendard Variable", Pretendard, -apple-system, system-ui, sans-serif); font-weight: 600; animation: tgIn 420ms var(--out) both; }
+.num { padding-right: 18px; text-align: right; font-family: var(--monof); font-size: 13px; line-height: var(--lh); font-variant-numeric: tabular-nums; color: color-mix(in srgb, currentColor 42%, transparent); animation: tgNum 360ms ease both; }
 
-.loop { fill: none; stroke: var(--t-accent, #ff7a1a); stroke-width: 2.25; opacity: 0; transition: opacity 360ms ease; }
-.loop[data-on] { opacity: 1; }
-.dot { fill: var(--t-accent, #ff7a1a); stroke: var(--hp-bg, #fff); stroke-width: 2; opacity: 0; transition: opacity 240ms ease; }
-.dot[data-on] { opacity: 1; transition-delay: 200ms; }
+/* the case page shrinks every code to 0.88em; these keep their own size */
+.in .w, .in .n { font-size: var(--code); line-height: var(--lh); white-space: pre; overflow: hidden; }
+.in .n { display: none; }
+.in .n > span { display: block; }
+.kw { color: color-mix(in srgb, currentColor 56%, transparent); }
+.str { color: color-mix(in srgb, currentColor 78%, transparent); }
+/* on the orange fill the dimmed tones turn brown: there every part of the line is the fill's own ink */
+[data-hot] .kw, [data-hot] .str { color: inherit; }
+[data-hot] .num { color: color-mix(in srgb, currentColor 64%, var(--t-accent, #ff7a1a)); }
 
-.scene .path { min-height: 20px; margin-top: 16px; font-size: 14px; line-height: 20px; color: var(--hp-ink, #191f28); opacity: 0; transform: translateY(4px); transition: opacity 240ms ease, transform 420ms var(--out); }
-.scene .path[data-on] { opacity: 1; transform: none; transition-delay: 240ms; }
-/* the case page shrinks every code to 0.88em; the caption keeps its own size */
-.scene .path code { font-size: inherit; font-weight: 600; }
+/* the other file's line: there all along, orange once common.ts imports it back */
+.line .in { opacity: 1; transform: none; transition: background-color 320ms ease, color 320ms ease; }
+.line[data-hot] .in { background: var(--t-accent, #ff7a1a); color: var(--t-on, #0f1b2d); }
 
-@keyframes tgIn { from { opacity: 0; } }
+@keyframes tgNum { from { opacity: 0; } }
 
 @media (max-width: 720px) {
-  .scene .path { font-size: 12px; margin-top: 10px; }
+  .scene { --lh: 20px; --code: 12px; --gut: 38px; --pad: 14px; gap: 8px; }
+  .file { padding: 2px 0 10px; border-radius: 14px; }
+  .file[data-partner] { padding-bottom: 8px; }
+  .head { height: 38px; font-size: 12px; }
+  .body { height: calc(var(--hn) * var(--lh)); }
+  .row { transform: translateY(calc(var(--yn) * var(--lh))); }
+  .num { padding-right: 10px; font-size: 12px; }
+  .in .w { display: none; }
+  .in .n { display: block; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rest, .pair, .spoke, .file circle, .file text, .common, .common rect, .loop, .dot, .scene .path { transition: none; }
-  .svg .common text.lines { animation: none; }
+  .row, .in, .row[data-on] .in, .line .in { transition: none; }
+  .num { animation: none; }
 }

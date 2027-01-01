@@ -44,9 +44,12 @@ i.tile { display: grid; place-items: center; aspect-ratio: 4 / 5; border-radius:
 .ver { display: flex; gap: 14px; }
 .ver span { font-weight: 600; color: var(--hp-sub, #6b7684); opacity: 0.5; transition: opacity 200ms ease, color 200ms ease; }
 .ver span[data-on] { color: var(--hp-ink, #191f28); opacity: 1; }
-.dist { display: flex; align-items: baseline; color: var(--hp-sub, #6b7684); font-variant-numeric: tabular-nums; white-space: pre; }
-.dist b { font-weight: 700; color: var(--hp-ink, #191f28); }
-.num > span { justify-self: end; }
+.dist { display: flex; align-items: baseline; gap: 4px; color: var(--hp-sub, #6b7684); font-variant-numeric: tabular-nums; white-space: pre; }
+/* the distance: counts while the row moves; past the 10px rule it fills pink (a fill, the ink on it --t-on). The digits
+   keep two places, so the pink box is one width from 11px to 64px and nothing beside it shifts */
+.dist b { padding: 1px 5px; border-radius: 4px; font-weight: 700; color: var(--hp-ink, #191f28); transition: background-color 120ms ease, color 120ms ease; }
+.dist b[data-over] { background: var(--t-accent, #ff3d7f); color: var(--t-on, #fff); }
+.n { display: inline-block; min-width: 2ch; text-align: right; }
 
 @media (max-width: 600px) {
   .wt { --cw: 119px; --gap: 12px; --pad: 20px; }
@@ -68,5 +71,5 @@ i.tile { display: grid; place-items: center; aspect-ratio: 4 / 5; border-radius:
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .row, .wt[data-step] .row, .page, .ver span { transition: none; }
+  .row, .wt[data-step] .row, .page, .ver span, .dist b { transition: none; }
 }

@@ -1,48 +1,68 @@
-/* onemove hero: one member table on the page's own colour, no frame (Paco tabs). Colour goes only to the checked
-   state at the end: the accent fills the checkboxes and tints the four rows of page 1. */
-.stage { position: relative; width: 100%; margin: 0; color: var(--hp-ink, #191f28); font-size: 14.5px; line-height: 1.4; text-align: left; }
+/* onemove hero: one member table on the page's own colour, drawn twice in one cell. The fixed copy on top is shown only
+   above the line, by two opposite transforms (the window moves down, its content moves up by the same amount), so the
+   split moves with transform alone. Seven rows of one height, so the line's places are sevenths. The stage spans the
+   scene column with no margin, so the table starts at the title's left edge. Colour goes to the checked state only. */
+.stage { position: relative; width: 100%; margin: 0; color: var(--hp-ink, #191f28); font-size: 15px; line-height: 1.4; text-align: left; --r: 52px; }
 
-.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 40px; padding: 0 4px 0 14px; }
-.top b { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
-.sel { display: inline-flex; align-items: center; gap: 8px; color: var(--hp-sub, #6b7684); font-size: 14px; }
-.sel code { font-size: 13px; }
-/* the count: once page 1's members are in the list it takes the same accent as the rows it stands for */
-.n { color: var(--hp-ink, #191f28); font-weight: 700; font-variant-numeric: tabular-nums; }
-.n > span { justify-self: end; padding: 3px 9px; border-radius: 6px; }
-.n > span:last-child { background: var(--t-accent, #c6f432); color: var(--t-on, #0b0b0c); }
+.split { position: relative; display: grid; }
+.split > div { grid-area: 1 / 1; min-width: 0; }
 
-.table { margin-top: 6px; border-top: 1px solid var(--line); }
-.tr { display: grid; grid-template-columns: 52px 1fr 1fr 1fr; align-items: center; height: 52px; border-bottom: 1px solid var(--line); transition: background-color 260ms ease; }
-.tr > span { min-width: 0; white-space: nowrap; }
-.tr > span:first-child { display: grid; place-items: center; }
-.tr[data-head] { height: 44px; color: var(--hp-sub, #6b7684); font-size: 13px; font-weight: 600; }
+.sheet { background: var(--hp-bg, #fafafa); }
+.tr { box-sizing: border-box; display: grid; grid-template-columns: 52px 1fr 1fr 1.25fr; align-items: center; height: var(--r); border-bottom: 1px solid var(--line); }
+.tr > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tr:not([data-bar]) > span:first-child { display: grid; place-items: center; overflow: visible; }
+.tr[data-head] { border-top: 1px solid var(--line); color: var(--hp-sub, #6b7684); font-size: 13px; font-weight: 600; }
+.sheet .tr code { font-size: 13px; font-weight: 600; }
 .tr[data-on] { background: var(--soft); }
 
-/* the two pages share one cell, so the table keeps its height */
-.rows { display: grid; }
-.page { grid-area: 1 / 1; opacity: 0; transition: opacity 260ms ease; }
-.page[data-on] { opacity: 1; }
+/* the toolbar above the table and the pager under it, each with the name of the code that drew this copy */
+/* flush left, so the toolbar's words and the pager start on the title's left edge with the table's rules */
+.tr[data-bar] { display: flex; justify-content: space-between; gap: 12px; padding: 0 4px 0 0; border-bottom: 0; }
+.tr[data-bar] b { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+.tag { font-size: 13px; font-weight: 600; color: var(--hp-sub, #6b7684); }
+.sheet[data-fixed] .tag { color: var(--hp-ink, #191f28); }
+.pager { display: flex; gap: 6px; }
+.pager span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: var(--hp-sub, #6b7684); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pager span[data-on] { background: var(--hp-ink, #191f28); color: var(--hp-bg, #fafafa); }
 
-.box { display: grid; place-items: center; box-sizing: border-box; width: 18px; height: 18px; border: 1.5px solid color-mix(in srgb, var(--hp-ink, #191f28) 30%, transparent); border-radius: 5px; background: #fff; transition: background-color 200ms ease, border-color 200ms ease; }
+/* who is in selectedMembers, one per row, with the page they are on */
+.sel { font-weight: 600; }
+.sel small { margin-left: 6px; font-size: 12.5px; font-weight: 500; color: var(--hp-sub, #6b7684); }
+
+.box { display: grid; place-items: center; box-sizing: border-box; width: 18px; height: 18px; border: 1.5px solid color-mix(in srgb, var(--hp-ink, #191f28) 30%, transparent); border-radius: 5px; background: #fff; }
 .box svg { width: 12px; height: 12px; fill: none; stroke: var(--t-on, #0b0b0c); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: scale(0.6); transition: opacity 160ms ease, transform 280ms var(--out); }
 .box[data-on] { background: var(--t-accent, #c6f432); border-color: color-mix(in srgb, var(--t-accent, #c6f432) 55%, #0b0b0c); }
 .box[data-on] svg { opacity: 1; transform: none; }
 
-.pager { display: flex; justify-content: center; gap: 6px; margin-top: 16px; }
-.pager span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; color: var(--hp-sub, #6b7684); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; transition: background-color 200ms ease, color 200ms ease; }
-.pager span[data-on] { background: var(--hp-ink, #191f28); color: #fff; }
+/* the fixed copy: a window as tall as the table that comes down from above, its content going up by the same amount */
+.reveal { overflow: hidden; transform: translateY(calc(var(--p) * 100% - 100%)); transition: transform 1000ms var(--io); }
+.counter { transform: translateY(calc(100% - var(--p) * 100%)); transition: transform 1000ms var(--io); }
+
+/* the line and its handle */
+.rail { position: absolute; inset: 0; pointer-events: none; opacity: 0; transform: translateY(calc(var(--p) * 100%)); transition: transform 1000ms var(--io), opacity 200ms ease; }
+.rail[data-on], .rail:focus-within { opacity: 1; }
+.rule { position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: var(--hp-ink, #191f28); }
+.knob { position: absolute; left: 50%; top: 0; display: grid; place-items: center; width: 32px; height: 32px; margin: -16px 0 0 -16px; border-radius: 50%; background: var(--hp-ink, #191f28); cursor: grab; touch-action: none; }
+.rail[data-on] .knob { pointer-events: auto; }
+.knob:active { cursor: grabbing; }
+.knob:focus-visible { outline: 2px solid var(--hp-ink, #191f28); outline-offset: 3px; }
+.knob svg { width: 12px; height: 16px; fill: none; stroke: var(--hp-bg, #fafafa); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.split[data-jump] .reveal, .split[data-jump] .counter, .split[data-jump] .rail { transition: none; }
 
 /* where the pointer waits between loops: beside the rows, on the right */
-.rest { position: absolute; right: 8%; top: 58%; width: 1px; height: 1px; pointer-events: none; }
+.rest { position: absolute; right: 10%; top: 74%; width: 1px; height: 1px; pointer-events: none; }
 
 @media (max-width: 860px) {
-  .stage { width: 100%; font-size: 14px; }
-  .top { padding: 0 0 0 10px; }
-  .tr { grid-template-columns: 44px 1fr 1fr; height: 48px; }
-  .tr[data-head] { height: 42px; }
+  .stage { font-size: 14px; --r: 48px; }
+  .tr { grid-template-columns: 44px 1fr 1.2fr; }
   .tr > [data-more] { display: none; }
+  .tr[data-bar] { padding: 0; }
+  .tr[data-bar] b { font-size: 14px; }
+  .tag { font-size: 12.5px; }
+  .sel small { margin-left: 4px; font-size: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tr, .page, .box, .box svg, .pager span { transition: none; }
+  .box svg, .reveal, .counter, .rail { transition: none; }
 }

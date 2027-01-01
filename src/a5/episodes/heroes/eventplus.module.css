@@ -1,50 +1,56 @@
-/* eventplus hero: a diagram of grey folders and screen cells. The one thing that moves is the new folder, drawn in
-   the case's theme colour; the screens take the accent when they read from it. Three rows of one height each (--R):
-   admin folder and admin screens, the new folder, partner folder and partner screens. */
-.stage { --R: 92px; position: relative; display: grid; grid-template-columns: 336px minmax(48px, 1fr) 278px; grid-template-rows: repeat(3, var(--R)); width: 100%; text-align: left; }
-.cell, .side { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; min-width: 0; }
-.cell { grid-column: 1; }
-.side { grid-column: 3; }
-.stage > [data-row="1"] { grid-row: 1; }
-.stage > [data-row="2"] { grid-row: 2; }
-.stage > [data-row="3"] { grid-row: 3; }
+/* eventplus hero (heroes/eventplus.tsx): three shared blocks above, the stage detail screens of the two roles below,
+   all on the page colour in --panel cells. The pointer is the one thing that moves; a chosen block and the screens that
+   render it take the accent (a fill, the ink on it --t-on). Wide screens: a label column and ten screen columns, the
+   partner row under the last eight. Narrow screens: the two roles side by side, one screen per row. */
+.ep { --g: 76px; --gap: 6px; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; text-align: left; }
 
-.folder { display: flex; align-items: center; justify-content: space-between; gap: 12px; box-sizing: border-box; height: 56px; padding: 0 14px 0 16px; border-radius: 10px; background: var(--panel); color: var(--hp-ink, #191f28); transition: opacity 320ms ease; }
-.path { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
-.dir { color: var(--hp-sub, #6b7684); }
-.n { flex: none; font-size: 13px; font-weight: 600; color: var(--hp-sub, #6b7684); font-variant-numeric: tabular-nums; }
-.folder[data-gone] { opacity: 0.35; }
-.folder[data-gone] .path { text-decoration: line-through; }
+.top { display: grid; grid-template-columns: var(--g) auto minmax(0, 1fr); align-items: center; column-gap: var(--gap); }
+.lab { font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--hp-sub, #6b7684); white-space: nowrap; }
 
-/* the new folder starts on top of the admin folder and slides into its own row: the copy */
-.new { background: var(--t-bg, #06281f); color: var(--t-ink, #fff); opacity: 0; transform: translateY(calc(-1 * var(--R))); transition: opacity 280ms ease, transform 0s linear 280ms; }
-.new .dir { color: color-mix(in srgb, var(--t-ink, #fff) 62%, transparent); }
-.new .n { color: var(--t-ink, #fff); }
-.new[data-live] { opacity: 1; transform: none; transition: opacity 220ms ease, transform 900ms var(--io); }
+.btns { display: flex; gap: 8px; }
+.ep .btn {
+  appearance: none; margin: 0; border: 0; height: 40px; padding: 0 15px; border-radius: 10px;
+  background: var(--panel); color: var(--hp-ink, #191f28); font-size: 14px; font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer;
+  transition: background-color 200ms ease, color 200ms ease, transform 160ms var(--out);
+}
+.ep .btn[aria-pressed="true"] { background: var(--t-accent, #3ddc97); color: var(--t-on, #06281f); }
+.ep .btn:active { transform: scale(0.97); }
+.ep .btn:focus-visible { outline: 2px solid var(--hp-ink, #191f28); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .ep .btn:hover:not([aria-pressed="true"]) { background: color-mix(in srgb, var(--hp-ink, #191f28) 9%, var(--hp-bg, #fff)); }
+}
 
-.group { position: relative; display: grid; justify-items: start; }
-.glab { position: absolute; left: 0; bottom: 100%; margin-bottom: 8px; font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--hp-sub, #6b7684); white-space: nowrap; }
-.cells { display: grid; grid-template-columns: repeat(10, 22px); gap: 6px; }
-.cells i { display: block; width: 22px; height: 22px; border-radius: 5px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); transition: background-color 280ms ease, box-shadow 280ms ease; }
-.cells[data-on] i { background: var(--t-accent, #3ddc97); box-shadow: inset 0 0 0 1px transparent; }
+/* how many screens render the chosen block, of the 18 */
+.count { justify-self: end; display: flex; align-items: baseline; gap: 4px; font-size: 13.5px; font-weight: 500; line-height: 1.4; color: var(--hp-sub, #6b7684); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.count b { font-weight: 700; color: var(--hp-ink, #191f28); }
+/* the count for screen readers: the stack above holds every state at once */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.wires { position: absolute; left: 0; top: 0; z-index: 0; overflow: visible; pointer-events: none; }
-.wires path { fill: none; stroke: color-mix(in srgb, var(--hp-ink, #191f28) 24%, transparent); stroke-width: 1.5; opacity: 0; transition: opacity 320ms ease; }
-.wires path[data-new] { stroke: var(--t-bg, #06281f); stroke-width: 2; }
-.wires path[data-on] { opacity: 1; }
+.grid { display: grid; grid-template-columns: var(--g) repeat(10, minmax(0, 1fr)); grid-auto-rows: 64px; column-gap: var(--gap); row-gap: 8px; align-items: center; }
+.grid .lab, .grid .cell { grid-column: var(--dc); grid-row: var(--dr); }
+.cell {
+  display: block; box-sizing: border-box; align-self: stretch; padding: 10px 10px 0; border-radius: 8px;
+  background: var(--panel); color: var(--hp-sub, #6b7684); font-size: 13px; font-weight: 500; line-height: 18px;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.cell > span { display: block; white-space: nowrap; }
+/* a lit screen: the accent mixed into the page colour, so the chosen block (the full accent) stays the strongest thing.
+   Lights from the right end: the stages every block reaches come first */
+.cell[data-on] { background: color-mix(in srgb, var(--t-accent, #3ddc97) 42%, var(--hp-bg, #fff)); color: var(--t-on, #06281f); transition-duration: 220ms; transition-delay: calc(var(--k) * 20ms); }
 
 @media (max-width: 860px) {
-  .stage { --R: 100px; grid-template-columns: minmax(0, 1fr) 56px 110px; }
-  .folder { height: 60px; gap: 8px; padding: 0 10px 0 12px; }
-  .path { font-size: 12.5px; line-height: 1.35; }
-  .dir { display: block; font-size: 12px; }
-  .leaf { display: block; }
-  .n { font-size: 12.5px; }
-  .glab { margin-bottom: 6px; font-size: 12px; }
-  .cells { grid-template-columns: repeat(5, 18px); gap: 5px; }
-  .cells i { width: 18px; height: 18px; border-radius: 4px; }
+  .ep { gap: 20px; }
+  .top { grid-template-columns: minmax(0, 1fr); row-gap: 10px; }
+  .btns { flex-wrap: wrap; gap: 6px; }
+  .ep .btn { height: 38px; padding: 0 12px; font-size: 13px; }
+  .count { justify-self: start; font-size: 13px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 29px; column-gap: 8px; row-gap: 4px; }
+  .grid .lab, .grid .cell { grid-column: var(--mc); grid-row: var(--mr); }
+  .grid .lab { align-self: end; padding-bottom: 2px; }
+  .cell { padding: 0 10px; border-radius: 7px; line-height: 29px; font-size: 13px; }
+  .cell > span { display: inline; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .folder, .new, .new[data-live], .cells i, .wires path { transition: none; }
+  .ep .btn, .cell, .cell[data-on] { transition: none; }
 }

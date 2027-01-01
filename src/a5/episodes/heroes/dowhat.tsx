@@ -1,53 +1,57 @@
-// The dowhat hero, a moving diagram in rows (hero research 2027-01-01, "1편 dowhat"; reference: PlanetScale IO).
-// Two rows of phases, one mark walks each row, then the row's result shows:
-//   top     the phase table of /dd as dd.md last stood (own edit 2026-08-20), Setup and phases 1 to 8: twelve cells,
-//           the same rows as DowhatPhases in the case. Result: the first tool's empty run, as the case's table quotes
-//           the own commit messages (c3b1686b, 95e6e1d7, 966b571d, b598721e): contract-scope.mjs --manifest gave 0
-//           contracts, exit 0, and the judging agent said clean.
-//   bottom  the four /ds-fix steps of ds-fix.md (own commit f0e70d39). Result: the second /ds-fix run on the real admin
-//           app in the case's act 3 (12 locked files audited, the 2 with violations fixed).
-// The note is the case's instruction count: 6,638 lines at 8b51fc79~1, 210 at f0e70d39.
-import { Frame, useLoop, vars, type HeroComponent } from "./core";
+// The dowhat hero, a collection where one cell is one thing (hero options v4, "1편 dowhat" B; reference: Warp's
+// factory grid, where one cell is one job and its fill is the job's state).
+//   cells   one cell for each of the 37 failure codes the first tool /dd had its judging agent check (DowhatCase.tsx:157,
+//           the v3.6 commit f0e06811 of :80). The case names none of the codes, so the cells carry no names. A few cells
+//           light while the agent judges, then the manifest run hands it 0 contracts and the agent says clean
+//           (DowhatCase.tsx:231-232, :238): all 37 turn to pass at once, with nothing checked.
+//   output  the cells fade, and in their place the exit gate of /ds-fix (step "4 종료 게이트", dowhatPhases.tsx:32) prints
+//           its four outputs (DowhatCase.tsx:361-364) one row at a time. The last row, the only yellow, is the second
+//           /ds-fix run on the real admin app: 12 locked files audited, the 2 with violations fixed (DowhatCase.tsx:438).
+// The header names the tool of each half, so the four rows read as the output of one command, not as the two commands.
+import { Check, Frame, Stack, useLoop, vars, type HeroComponent } from "./core";
 import s from "./dowhat.module.css";
 
-const DD = ["Setup", "1", "2", "3", "4", "4.5", "5", "5.5", "6", "6.5", "7", "8"];
-const FIX = ["1 대상 고정", "2 계약 packet", "3 파일별 교정", "4 종료 게이트"];
+const CODES = 37;
+/* the cells lit in each beat while the agent judges */
+const LIT = [[3, 9, 16, 22, 30, 35], [6, 12, 19, 27, 32], [1, 14, 20, 25, 33, 36]];
+const GATES = [["재스캔 위반", "0"], ["인라인 style", "0"], ["잠근 대상 밖 변경", "0줄"], ["tsc 신규 오류", "0"]];
 
-// 0 rest, 1 to 12 the mark on each /dd phase, 13 the /dd result, 14 to 17 the mark on each /ds-fix step, 18 the end
-const MS = [500, ...DD.map(() => 260), 800, ...FIX.map(() => 340), 3000];
-const TOP_DONE = 1 + DD.length;
-const END = MS.length - 1;
-
-/** at: the cell the mark is on, -1 while it is off. k: where the mark rests while off, so it fades in place. */
-function Lane({ name, count, cells, at, k, done, lit, small, big, many }: {
-  name: string; count: string; cells: string[]; at: number; k: number; done: boolean; lit?: boolean; small: string; big: JSX.Element | string; many?: boolean;
-}) {
-  return (
-    <div className={s.lane} data-many={many || undefined}>
-      <p className={s.head}><b>{name}</b><span>{count}</span></p>
-      <div className={s.body}>
-        <div className={s.track} style={vars({ "--n": cells.length, "--k": at >= 0 ? at : k })}>
-          <div className={s.boxes}>{cells.map((c) => <i key={c} />)}</div>
-          <i className={s.mark} data-on={at >= 0 || undefined} />
-          <ol className={s.ids}>{cells.map((c, i) => <li key={c} data-at={i === at || undefined}>{c}</li>)}</ol>
-        </div>
-        <p className={s.result} data-on={done || undefined} data-lit={lit || undefined}>
-          <small>{small}</small>
-          <strong>{big}</strong>
-        </p>
-      </div>
-    </div>
-  );
-}
+/* 0 to 2 the agent judges, a few cells lit each beat; 3 계약 0종, then all 37 pass with clean; 4 the cells fade, the
+   header turns to /ds-fix and the four gate rows print one by one; 5 the result row (end scene) */
+const MS = [480, 480, 480, 1300, 1600, 3000];
 
 function Scene() {
-  const step = useLoop(MS);
-  const top = step >= 1 && step < TOP_DONE ? step - 1 : -1;
-  const bottom = step > TOP_DONE && step < END ? step - TOP_DONE - 1 : -1;
+  const i = useLoop(MS);
+  const judging = i < 3;
+  const pass = i >= 3;
+  const fix = i >= 4;
   return (
-    <div className={s.lanes} aria-hidden="true">
-      <Lane name="1차 도구 /dd" count="12단계" cells={DD} at={top} k={step >= TOP_DONE ? DD.length - 1 : 0} done={step >= TOP_DONE} small="계약 0종" big={<code>clean</code>} many />
-      <Lane name="/ds-fix" count="4단계" cells={FIX} at={bottom} k={step === END ? FIX.length - 1 : 0} done={step === END} lit={step === END} small="잠근 파일 12개 중" big="2개 수정" />
+    <div className={s.panel} aria-hidden="true">
+      <div className={s.head}>
+        <Stack className={s.tool} at={fix ? 1 : 0} items={[<>1차 도구 <code>/dd</code></>, <code>/ds-fix</code>]} />
+        <Stack className={s.state} at={i < 3 ? 0 : i < 4 ? 1 : 2} items={["실패 코드 37종", <b>계약 0종</b>, "종료 게이트"]} />
+      </div>
+      <div className={s.area}>
+        <div className={s.cells} data-pass={pass || undefined} data-gone={fix || undefined}>
+          {Array.from({ length: CODES }, (_, k) => (
+            <i key={k} style={vars({ "--i": k })} data-lit={(judging && LIT[i].includes(k)) || undefined}>
+              <b><Check /></b>
+            </i>
+          ))}
+          <code className={s.clean}>clean</code>
+        </div>
+        <div className={s.out}>
+          <ul className={s.gates}>
+            {GATES.map(([k, v], n) => (
+              <li key={k} style={vars({ "--n": n })} data-on={i >= 4 || undefined}>
+                <span>{k}</span>
+                <code>{v}</code>
+              </li>
+            ))}
+          </ul>
+          <p className={s.result} data-on={i >= 5 || undefined}>잠근 파일 12개 중 2개 수정</p>
+        </div>
+      </div>
     </div>
   );
 }
@@ -56,9 +60,9 @@ const hero: HeroComponent = (p) => (
   <Frame
     p={p}
     size="narrow"
-    label="1차 도구 /dd 의 12단계는 계약 0종으로 clean 을 냈고, /ds-fix 의 4단계는 잠근 파일 12개 중 2개를 고쳤어요."
+    label="1차 도구의 실패 코드 37종이 계약 0종을 받고 한꺼번에 통과로 바뀐 뒤, 그 자리에 /ds-fix 종료 게이트의 출력 네 줄과 잠근 파일 12개 중 2개 수정이 남는 장면"
     scene={<Scene />}
-    note="지시문은 6,638줄에서 210줄이 됐어요."
+    note="칸 하나는 1차 도구가 판정하던 실패 코드 하나예요."
   />
 );
 export default hero;

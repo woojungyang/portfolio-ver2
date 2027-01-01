@@ -1,60 +1,97 @@
-/* biza hero: a folder tree on one panel a step off the dark page. Rows of screen cells fold up into one set; token
-   names join one at a time. The case's yellow only fills the one set at the end. Every state shares one grid, so the
-   panel keeps its height. */
-.panel { --chip: color-mix(in srgb, var(--hp-ink, #fff) 10%, var(--hp-bg, #0b0d12)); border-radius: 16px; background: var(--panel); padding: 34px 40px 30px; }
-.tree {
-  --lab: 112px; --rowh: 40px; --pitch: 52px;
-  display: grid; grid-template-columns: var(--lab) minmax(0, 1fr); grid-template-rows: auto repeat(3, var(--rowh));
-  column-gap: 16px; row-gap: 12px; align-items: center;
+/* biza hero (heroes/biza.tsx): a state chart on the dark page. Five boxes on one line, the allow list's way out to 404
+   below it, and under the last box the withdraw screen's label. The one thing that moves is the yellow ring, handed on
+   from box to box (opacity); a box it has passed keeps its value in ink, an arrow it has passed turns lighter. */
+.bz {
+  display: grid; align-items: stretch;
+  grid-template-columns: minmax(0, 132fr) 28px minmax(0, 180fr) 28px minmax(0, 132fr) 28px minmax(0, 214fr) 28px minmax(0, 190fr);
+  grid-template-rows: auto 40px auto;
+  grid-template-areas:
+    "b0 a0 b1 a1 b2 a2 b3 a3 b4"
+    ".  .  .  .  d2 .  .  .  d4"
+    ".  .  .  .  m  .  o  o  o";
 }
-/* the case page shrinks every code to 0.88em; here code takes the size of its row */
-.panel .tree code { font-size: inherit; }
-.panel .path { grid-column: 1 / -1; grid-row: 1; margin-bottom: 6px; font-size: 14px; line-height: 20px; }
-.path code { font-weight: 600; color: var(--hp-ink, #fff); }
+.bz [data-at="b0"] { grid-area: b0; }
+.bz [data-at="b1"] { grid-area: b1; }
+.bz [data-at="b2"] { grid-area: b2; }
+.bz [data-at="b3"] { grid-area: b3; }
+.bz [data-at="b4"] { grid-area: b4; }
+.bz [data-at="a0"] { grid-area: a0; }
+.bz [data-at="a1"] { grid-area: a1; }
+.bz [data-at="a2"] { grid-area: a2; }
+.bz [data-at="a3"] { grid-area: a3; }
+.bz [data-at="d2"] { grid-area: d2; }
+.bz [data-at="d4"] { grid-area: d4; }
+.bz [data-at="m"] { grid-area: m; }
+.bz [data-at="o"] { grid-area: o; justify-self: end; }
 
-.row {
-  grid-column: 1 / -1; display: grid; grid-template-columns: var(--lab) minmax(0, 1fr); column-gap: 16px; align-items: center;
-  transition: transform 620ms var(--io), opacity 380ms ease 180ms;
+/* a box: what it is on top, the name as it is there below */
+.box, .miss, .out {
+  position: relative; display: grid; align-content: start; gap: 10px; min-width: 0; padding: 18px 20px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--panel);
 }
-.row[data-gone] { opacity: 0; transform: translateY(calc(var(--i) * var(--pitch) * -1)); }
-.lab { padding-left: 16px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--hp-sub, #8d96a5); }
-
-.set { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; height: var(--rowh); }
-.set i {
-  display: grid; place-items: center; border-radius: 8px; background: var(--chip);
-  font-size: 14px; font-weight: 600; color: var(--hp-ink, #fff); transition: background-color 320ms ease, color 320ms ease;
+.box::after {
+  content: ""; position: absolute; inset: -1px; border: 2px solid var(--t-accent, #f5c400); border-radius: 11px; pointer-events: none;
+  opacity: 0; transition: opacity 180ms ease;
 }
-.set[data-lit] i { background: var(--t-accent, #f5c400); color: var(--t-on, #0b0d12); }
+.box[data-on]::after { opacity: 1; transition: opacity 240ms ease 60ms; }
 
-.panel .tokLab { grid-column: 1; grid-row: 3; padding-left: 16px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--hp-sub, #8d96a5); opacity: 0; transition: opacity 300ms ease; }
-.panel .tokLab[data-on] { opacity: 1; transition-delay: 420ms; }
-.toks { grid-column: 2; grid-row: 3; display: flex; flex-wrap: wrap; align-content: center; gap: 8px; min-width: 0; }
-.panel .toks code {
-  display: inline-flex; align-items: center; height: 36px; padding: 0 11px; border-radius: 8px; background: var(--chip);
-  font-size: 13px; font-weight: 500; color: var(--hp-ink, #fff); white-space: nowrap;
-  opacity: 0; transform: scale(0.86); transition: opacity 240ms ease, transform 460ms var(--out);
+.bz .t { font-size: 13px; line-height: 18px; font-weight: 500; white-space: nowrap; color: var(--hp-sub, #8d96a5); }
+.bz .t code { font-size: 13px; }
+.bz .v { display: grid; font-size: 16px; line-height: 22px; font-weight: 700; white-space: nowrap; color: var(--hp-sub, #8d96a5); transition: color 200ms ease; }
+.bz .v[data-code] { font-size: 15px; font-weight: 500; }
+/* the page's code style shrinks code; the scene keeps its own size */
+.bz .v code { font-size: 15px; line-height: 22px; }
+.box[data-on] .v, .box[data-past] .v { color: var(--hp-ink, #fff); }
+
+/* the other way out of the allow list: dashed, not taken here */
+.miss { padding: 12px 16px; gap: 4px; border-style: dashed; background: none; }
+.bz .miss .t { font-size: 12px; line-height: 16px; }
+
+/* the label the withdraw screen shows */
+.out { padding: 12px 18px; gap: 4px; opacity: 0; transform: translateY(-6px); transition: opacity 160ms ease, transform 160ms var(--out); }
+.out[data-in] { opacity: 1; transform: none; transition: opacity 240ms ease 200ms, transform 360ms var(--out) 200ms; }
+.bz .out .v { color: var(--hp-ink, #fff); }
+
+/* arrows */
+.arrow { display: flex; align-items: center; justify-content: center; min-width: 0; }
+.arrow svg { display: block; flex: none; width: 24px; height: 12px; overflow: visible; }
+.arrow[data-dir="d"] svg { width: 32px; transform: rotate(90deg); }
+.arrow path { fill: none; stroke: color-mix(in srgb, var(--hp-ink, #fff) 26%, transparent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: stroke 200ms ease; }
+.arrow[data-lit] path { stroke: color-mix(in srgb, var(--hp-ink, #fff) 72%, transparent); }
+/* the arrow to the label comes with the label */
+.arrow[data-at="d4"] { transition: opacity 240ms ease 120ms; }
+.arrow[data-wait] { opacity: 0; transition: opacity 160ms ease; }
+
+/* a narrower row, between a tablet and a laptop: smaller boxes so every value stays inside its box */
+@media (max-width: 1040px) {
+  .box { padding: 14px; }
+  .bz .v { font-size: 14px; }
+  .bz .v[data-code], .bz .v code { font-size: 13px; }
+  .bz .t, .bz .t code { font-size: 12px; }
+  .miss { padding: 10px; }
 }
-.panel .toks code[data-on] { opacity: 1; transform: none; transition-delay: var(--d, 0ms); }
 
-/* the sum takes the row the third folder leaves */
-.panel .sum { grid-column: 1 / -1; grid-row: 4; padding-left: 16px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--hp-ink, #fff); opacity: 0; transform: translateY(4px); transition: opacity 240ms ease, transform 420ms var(--out); }
-.panel .sum[data-on] { opacity: 1; transform: none; transition-delay: 900ms; }
-
-@media (max-width: 720px) {
-  .panel { padding: 22px 16px 20px; border-radius: 14px; }
-  .tree { --lab: 76px; --rowh: 62px; --pitch: 72px; column-gap: 8px; row-gap: 10px; }
-  .panel .path, .lab, .panel .tokLab, .panel .sum { font-size: 12px; }
-  .lab, .panel .tokLab, .panel .sum { padding-left: 8px; }
-  .set { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 6px; }
-  .set i { font-size: 13px; border-radius: 7px; }
-  .panel .tokLab { align-self: start; padding-top: 6px; }
-  .toks { grid-row: 3 / span 2; align-content: start; align-self: start; gap: 6px; }
-  /* at the foot of the two rows the names may fill: three lines of names end 10px above it */
-  .panel .sum { align-self: end; }
-  .panel .toks code { height: 28px; padding: 0 8px; font-size: 12px; border-radius: 7px; }
-  .row { column-gap: 8px; }
+@media (max-width: 860px) {
+  /* one column: the boxes down the page, the 404 branch beside the arrow under the allow list */
+  .bz {
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: none;
+    grid-template-areas: "b0" "a0" "b1" "a1" "b2" "x" "b3" "a3" "b4" "d4" "o";
+  }
+  .bz [data-at="a2"], .bz [data-at="m"] { grid-area: x; }
+  .bz [data-at="d2"] { display: none; }
+  .bz [data-at="o"] { justify-self: stretch; }
+  .box, .out { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; }
+  .bz .v { display: flex; font-size: 14px; line-height: 20px; }
+  .bz .v[data-code], .bz .v code { font-size: 13px; line-height: 20px; }
+  .bz .t, .bz .t code { font-size: 12px; }
+  .arrow { justify-self: start; width: 48px; height: 24px; }
+  .arrow svg, .arrow[data-dir="d"] svg { width: 20px; transform: rotate(90deg); }
+  .bz [data-at="a2"] { height: auto; align-self: stretch; }
+  .bz [data-at="a2"] svg { width: 36px; }
+  .miss { display: flex; align-items: center; justify-content: space-between; margin: 10px 0 10px 64px; padding: 8px 14px; }
+  .miss::before { content: ""; position: absolute; left: -41px; top: 50%; width: 40px; border-top: 1.5px dashed color-mix(in srgb, var(--hp-ink, #fff) 26%, transparent); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .row, .set i, .panel .tokLab, .panel .toks code, .panel .sum { transition: none; }
+  .box::after, .bz .v, .out, .arrow path, .arrow[data-at="d4"] { transition: none; }
 }

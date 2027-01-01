@@ -1,81 +1,85 @@
-// The fitdoc hero, "one product screen" (hero research, 10th case). One table across the border of two screens: the admin
-// web's CKEditor 5, which loads its content stylesheet and draws every cell with the .ck-content rule, and the member
-// app's WebView, which gets the HTML string only. The WebView comes in from the right behind one orange edge; where the
-// edge has passed, the same table has no borders. Rows and column widths as the report HTML of fitdocDemo.tsx
-// (ROWS of fitdocEditor.tsx, figure.table > table.ck-table-resized, cols 34/16/16/34); the cell border is CKEditor's
-// 1px solid hsl(0, 0%, 75%) and the table's 1px double hsl(0, 0%, 70%) (ckeditor5-table/theme/table.css), as the
-// editor demo draws them. No fit-doc-client commit ever wrote ck-content (fitdoc.tsx, header comment). The four toolbar
-// buttons are the editor demo's. On a phone the two screens are stacked and the edge comes up from below.
-import { useLayoutEffect, useRef } from "react";
-import { Frame, useLoop, type HeroProps } from "./core";
+// The fitdoc hero, a product screen under an element inspector, after locatorjs.com (hero build v4, option C). The member
+// app's WebView as it was before the fixes: the report HTML of fitdocDemo.tsx (REPORT: h2, the first paragraph, then
+// figure.table > table.ck-table-resized with the rows of the editor demo) inside the app's own document, whose only rule
+// for editor content was `table{display:flex;font-size:14px}` (fitdocDemo START, fit-doc-client d33a53c, quoted in
+// fitdoc.tsx under "table 선택자에 준 display:flex", title ReportDetailScreen.jsx). The table gets that very rule here, so
+// it draws the way the WebView drew it: no borders, the rows shrunk to their text. The pointer picks the table; the
+// inspector's tag shows the class name the editor saved, and the styles pane shows what reached the WebView: the app's
+// table rule, and no .ck-content rule (fitdoc.tsx: "CKEditor 5 는 … 규칙을 모두 .ck-content 아래에 적어 두고 …
+// 그 이름을 꾸미는 스타일시트는 관리자 웹에만 있어요"). The h2 and paragraph text are the demo's example report, marks
+// dropped. The theme's orange goes to the inspector's outline and tag only, the tag's text in the theme's ink.
+import { useLayoutEffect, useRef, useState } from "react";
+import { Cursor, Frame, useLoop, type HeroProps } from "./core";
 import s from "./fitdoc.module.css";
 
 const ROWS = [["운동", "세트", "횟수", "메모"], ["힙 브릿지", "3", "15", "허리 들리지 않게"], ["스쿼트", "3", "12", "무릎 정렬 확인"]];
 const COLS = [34, 16, 16, 34];
+const TAG = "table.ck-table-resized";
 
-/*  step  what happens                                                   ms
-    0     the editor alone: every cell has its border                  1200
-    1     the WebView comes in; its edge stops at the middle           1700
-    2     under the WebView: no .ck-content rule (end scene)           3000
-    3     the WebView fades back into the editor                        300 */
-const MS = [1200, 1700, 3000, 300];
-const END = 2;
+/*  step  what happens                                                        ms
+    0     the WebView: a report table with no borders, nothing hovered        800
+    1     the pointer goes to the table: outline and class tag               1000
+    2     it clicks: the styles pane reloads, the app's table rule first     1200
+    3     the empty .ck-content slot is marked (end scene)                   3000
+    4     the hover clears                                                    400 */
+const MS = [800, 1000, 1200, 3000, 400];
+const END = 3;
 
-const TOOLS: { name: string; d: JSX.Element }[] = [
-  { name: "형광펜", d: <><path d="M9.5 2.5l4 4-6 6H3.5v-4z" /><path d="M8 4l4 4" /></> },
-  { name: "표", d: <><rect x="2" y="3" width="12" height="10" rx="1" /><path d="M2 6.5h12M2 10h12M6 3v10M10 3v10" /></> },
-  { name: "사진", d: <><rect x="2" y="3" width="12" height="10" rx="1" /><path d="M3 12l3.5-4 2.5 3 1.5-1.5L13 12" /></> },
-  { name: "미디어", d: <><rect x="2" y="3" width="12" height="10" rx="1" /><path d="M6.8 6v4l3.4-2z" /></> },
-];
-
-/** one of the two screens. Both are laid out alike, every slot in both, so the table sits on the same pixels in each */
-function Screen({ k }: { k: "ed" | "app" }) {
-  return (
-    <div className={s.screen} data-k={k}>
-      <p className={s.lab} data-for="ed">관리자 웹 에디터</p>
-      <p className={s.rule} data-for="ed"><code>.ck-content .table td {"{"} border: 1px solid hsl(0, 0%, 75%) {"}"}</code></p>
-      <div className={s.box}>
-        <div className={s.top}>
-          {TOOLS.map((t) => (
-            <span key={t.name}><svg viewBox="0 0 16 16">{t.d}</svg>{t.name}</span>
-          ))}
-        </div>
-        <div className={s.doc}>
-          <table>
-            <colgroup>{COLS.map((w, i) => <col key={i} style={{ width: `${w}%` }} />)}</colgroup>
-            <tbody>{ROWS.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody>
-          </table>
-        </div>
-      </div>
-      <p className={s.lab} data-for="app">회원 앱 WebView</p>
-      <p className={s.rule} data-for="app"><span><code>.ck-content</code> 규칙 없음</span></p>
-    </div>
-  );
-}
+type Pt = { x: number; y: number };
 
 function Scene() {
   const step = useLoop(MS, END);
-  // on a phone the edge stops on the top of the table's second row, so the header row keeps its borders above it
-  // (--cut, read by the narrow layout only; the wide one stops at the middle, on the line between 세트 and 횟수)
   const ref = useRef<HTMLDivElement>(null);
+  const [pt, setPt] = useState<{ from: Pt; to: Pt } | null>(null);
+  // the pointer starts low on the WebView and goes to the table's rows, wherever the layout has put them
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     const set = () => {
-      const tr = el.querySelector('[data-k="ed"] tr:nth-child(2)');
-      if (tr) el.style.setProperty("--cut", `${Math.round(tr.getBoundingClientRect().top - el.getBoundingClientRect().top)}px`);
+      const root = el.getBoundingClientRect();
+      const rows = el.querySelector("tbody")?.getBoundingClientRect();
+      const pane = el.querySelector(`.${s.app}`)?.getBoundingClientRect();
+      if (!rows || !pane) return;
+      setPt({
+        from: { x: Math.round(pane.right - root.left - 72), y: Math.round(pane.bottom - root.top - 44) },
+        to: { x: Math.round(rows.left - root.left + rows.width * 0.62), y: Math.round(rows.top - root.top + rows.height * 0.56) },
+      });
     };
     set();
     const ro = new ResizeObserver(set);
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  const on = step >= 1 && step <= 3;
+  const at = step >= 1 && step <= 4 ? pt?.to : pt?.from;
   return (
-    <div ref={ref} className={s.fd} data-step={step} data-cut={step > 0 || undefined} aria-hidden="true">
-      <Screen k="ed" />
-      <div className={s.mask}>
-        <div className={s.inner}><Screen k="app" /></div>
+    <div ref={ref} className={s.fd} data-step={step} data-pick={on || undefined} aria-hidden="true">
+      <div className={s.app}>
+        <div className={s.doc}>
+          <h2>주간 운동 처방 (예시)</h2>
+          <p>이번 주는 하체 가동성을 먼저 회복하고, 근력 운동은 주 3회로 시작합니다.</p>
+          <figure className={s.fig}>
+            <table className="ck-table-resized">
+              <colgroup>{COLS.map((w, i) => <col key={i} style={{ width: `${w}%` }} />)}</colgroup>
+              <tbody>{ROWS.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody>
+            </table>
+            <span className={s.tag}>{TAG}</span>
+          </figure>
+        </div>
       </div>
+      {/* like a browser's styles pane, it keeps showing the picked element between picks; a click reloads it */}
+      <div className={s.pane}>
+        <p className={s.sel} style={{ ["--n" as string]: 0 }}><code>{TAG}</code></p>
+        <div className={s.rule} style={{ ["--n" as string]: 1 }}>
+          <code>table {"{"} display:flex; font-size:14px {"}"}</code>
+          <span className={s.src}>ReportDetailScreen.jsx</span>
+        </div>
+        <div className={s.rule} style={{ ["--n" as string]: 2 }}>
+          <code>.ck-content</code>
+          <span className={s.slot} data-on={step === END || undefined}>규칙 없음</span>
+        </div>
+      </div>
+      {pt && at && <Cursor x={at.x} y={at.y} down={step === 2} hidden={step === 4} jump={step === 0} />}
     </div>
   );
 }
@@ -85,7 +89,7 @@ export default function FitdocHero(p: HeroProps) {
     <Frame
       p={p}
       size="wide"
-      label="같은 표가 관리자 웹 에디터에서는 칸마다 테두리가 있고, 회원 앱 WebView 에서는 테두리 없이 글자만 있어요. 회원 앱에는 .ck-content 규칙이 없어요."
+      label="회원 앱 WebView 의 리포트 표를 검사하면 table.ck-table-resized 클래스 이름은 붙어 있는데, 걸린 규칙은 앱의 table 규칙 하나뿐이고 .ck-content 규칙은 없어요."
       scene={<Scene />}
     />
   );

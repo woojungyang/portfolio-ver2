@@ -3,10 +3,13 @@
 // release clicks the held card and its page opens; with the fix (more than 10px of movement and the card ignores the
 // click) the row just stops. Products, prices, the 64px drag, the 10px rule and the /items/N path are the ones in
 // wooteekDrag.tsx (products fictional, as the demo says). The held card is the third one, the second on a narrow screen,
-// as in the demo.
-import { useEffect, useState, type ReactNode } from "react";
-import { Cursor, Frame, Stack, useLoop, vars, type HeroProps } from "./core";
+// as in the demo. Under the row the distance counts up while the row moves and turns pink once it passes 10px, the rule
+// react-slick and the fixed card share (wooteek.tsx: "10px 넘게 끌리면", DIST = 64 and LIMIT = 10 in wooteekDrag.tsx).
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { Cursor, Frame, useLoop, vars, type HeroProps } from "./core";
 import s from "./wooteek.module.css";
+
+const DIST = 64, LIMIT = 10;
 
 type Item = { name: string; price: number; hue: number; art: ReactNode };
 const ITEMS: Item[] = [
@@ -50,18 +53,48 @@ function Tile({ it, className = "" }: { it: Item; className?: string }) {
   return <i className={`${s.tile} ${className}`} style={vars({ "--h": it.hue })}><svg viewBox="0 0 120 120">{it.art}</svg></i>;
 }
 
+/** how far the press has moved. While the row moves (steps 2 and 7) it is read from the row's own transform each frame,
+ *  so the number is the px the row has actually gone; in the other steps it holds 0 or 64. Its own component, so only
+ *  this line renders per frame. */
+function Dist({ step, row }: { step: number; row: RefObject<HTMLDivElement | null> }) {
+  const moving = step === 2 || step === 7;
+  const hold = step === 3 || step === 8 || step === 9 ? DIST : 0;
+  const [px, setPx] = useState(hold);
+  useEffect(() => {
+    if (!moving) { setPx(hold); return; }
+    let raf = 0;
+    const tick = () => {
+      const el = row.current;
+      if (el) {
+        const t = getComputedStyle(el).transform;
+        const x = t && t !== "none" ? new DOMMatrixReadOnly(t).m41 : 0;
+        setPx(Math.min(DIST, Math.max(0, Math.round(-x))));
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [moving, hold, row]);
+  return (
+    <p className={s.dist}>
+      <b data-over={px > LIMIT || undefined}><span className={s.n}>{px}</span>px</b>
+      <span>기준 {LIMIT}px</span>
+    </p>
+  );
+}
+
 function Scene() {
   const step = useLoop(MS, END);
   const narrow = useNarrow();
+  const row = useRef<HTMLDivElement>(null);
   const held = narrow ? 1 : 2;
   const it = ITEMS[held];
   const after = step >= 5 && step <= 9;
   const down = step === 1 || step === 2 || step === 6 || step === 7;
-  const far = step === 2 || step === 3 || step === 7 || step === 8 || step === 9;
   return (
     <div className={s.wt} data-step={step} aria-hidden="true">
       <div className={s.shelf}>
-        <div className={s.row} data-far={(step === 2 || step === 7 || step === 8 || step === 9) || undefined}>
+        <div className={s.row} ref={row} data-far={(step === 2 || step === 7 || step === 8 || step === 9) || undefined}>
           {ITEMS.map((x, i) => (
             <div key={x.name} className={s.card}>
               <Tile it={x} />
@@ -84,7 +117,7 @@ function Scene() {
       </div>
       <div className={s.bar}>
         <p className={s.ver}><span data-on={!after || undefined}>수정 전</span><span data-on={after || undefined}>수정 뒤</span></p>
-        <p className={s.dist}><b><Stack className={s.num} at={far ? 1 : 0} items={["0px", "64px"]} /></b>, 기준 10px</p>
+        <Dist step={step} row={row} />
       </div>
     </div>
   );
@@ -96,7 +129,7 @@ export default function WooteekHero(p: HeroProps) {
       p={p}
       size="wide"
       first
-      label="상품 카드 줄을 손가락으로 64px 끌었다 놓는 장면. 수정 전에는 놓는 순간 상품 페이지가 열리고, 수정 뒤에는 줄만 멈춰요."
+      label="상품 카드 줄을 손가락으로 64px 끌었다 놓는 장면. 끄는 거리가 기준 10px 을 넘으면 숫자가 분홍으로 바뀌어요. 수정 전에는 놓는 순간 상품 페이지가 열리고, 수정 뒤에는 줄만 멈춰요."
       scene={<Scene />}
     />
   );
