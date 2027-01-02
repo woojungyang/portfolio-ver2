@@ -221,7 +221,7 @@ const PAIRS: [string, number, string][] = [
   ["21줄", 2, "스키마 네 개를 common.ts 로"],
   ["30줄", 1, "common.ts 가 모델 파일을 import"],
   ["85줄", 2, "common.ts ⇄ memberReservation.ts"],
-  ["삭제", 1, "스키마를 주인 파일로 옮김"],
+  ["삭제", 1, "스키마를 도메인 파일로 옮김"],
   ["끝", 0, "남은 import 를 고쳐 0"],
 ];
 function Together() {
@@ -248,54 +248,28 @@ function Together() {
   );
 }
 
-/* onemove: the member table before d369ad3 (the names are the demo's made-up ones). The header box is switched on and
-   off on page 1, the page moves to 2, and the header box there runs the handler made while page 1 was shown:
-   page 1's four members go into the selection that the push modal receives, isPageSelected turns true, and not one
-   page 2 row is checked (onemove.tsx act 3) */
-const PAGE1 = [["김다온", "강남점"], ["이한결", "강남점"], ["박소율", "역삼점"], ["최윤후", "역삼점"]];
-const PAGE2 = [["정하린", "강남점"], ["한서진", "역삼점"], ["오지안", "강남점"], ["윤도경", "역삼점"]];
+/* onemove: one class, two screens (onemove.tsx acts 1 and 2). The browser paints a border in whole device pixels, so
+   border-b-[0.5px] computes to 0.5px at device pixel ratio 2 and to 1px at ratio 1 (measured in Chrome, onemove.tsx) */
+const OM_ROWS: [string, string][] = [
+  ["레티나 화면, devicePixelRatio 2", "Computed 0.5px"],
+  ["일반 모니터, devicePixelRatio 1", "Computed 1px"],
+];
+const OM_CAP = ["같은 border-b-[0.5px] 가 레티나 화면에서는 0.5px", "일반 모니터에서는 1px 로 그려져요"];
 function Onemove() {
-  const [i, ref] = useRun(1150, 9);
-  const page = i >= 3 ? 2 : 1;
-  const picked = i === 1 || i >= 4;
-  const rows = page === 1 ? PAGE1 : PAGE2;
-  const rowOn = i === 1;
-  const wrong = i >= 4;
+  const i = useTick(1800, 2);
   return (
-    <div ref={ref} className={k.mt}>
-      <div className={k.mtCard}>
-        <div className={k.mtTop}>
-          <b>전체 회원 8명</b>
-          <span className={k.pager}>
-            <i data-on={page === 1 || undefined}>1</i>
-            <i data-on={page === 2 || undefined} data-tap={i === 3 || undefined}>2</i>
-          </span>
+    <div className={k.paths} data-dark="">
+      {OM_ROWS.map(([label, value], j) => (
+        <div key={label} data-on={i === j || undefined}>
+          <span>{label}</span>
+          <code>{value}</code>
         </div>
-        <div className={k.mtHead}>
-          <i className={k.cb} data-on={i === 1 || i >= 4 || undefined} data-tap={i === 1 || i === 2 || i === 4 || undefined} />
-          <span>이름</span>
-          <span>지점</span>
-        </div>
-        {rows.map(([name, branch]) => (
-          <div key={name} className={k.mtRow}>
-            <i className={k.cb} data-on={rowOn || undefined} />
-            <span>{name}</span>
-            <span>{branch}</span>
-          </div>
-        ))}
-        <div className={k.mtSel} data-wrong={wrong || undefined}>
-          <p>
-            <b>선택 {picked ? 4 : 0}명</b>
-            <span data-on={picked || undefined}>푸시 알림 보내기</span>
-          </p>
-          <small data-on={picked || undefined}>김다온, 이한결, 박소율, 최윤후</small>
-        </div>
-      </div>
-      <div className={`${k.mtCap} ${k.swap}`}>
-        <span data-on={i < 3 || undefined}>1페이지에서 전체 선택을 켰다 껐어요</span>
-        <span data-on={i === 3 || undefined}>2페이지로 넘겼어요</span>
-        <span data-on={i >= 4 || undefined}>2페이지에서 눌렀는데 1페이지 회원이 선택됐어요</span>
-      </div>
+      ))}
+      <p className={k.tallyCap}>
+        <span className={k.swap}>
+          {OM_CAP.map((t, j) => <span key={t} data-on={i === j || undefined}>{t}</span>)}
+        </span>
+      </p>
     </div>
   );
 }
@@ -354,7 +328,7 @@ const EP_CAP = ["resetQueries('events') 가 찾은 query 0개", "refetchQueries(
 function EventPlus() {
   const i = useTick(1800, 2);
   return (
-    <div className={k.paths}>
+    <div className={k.paths} data-dark="">
       {EP_KEYS.map(([label, key], j) => (
         <div key={label} data-on={(i === 1 && j === 2) || undefined}>
           <span>{label}</span>

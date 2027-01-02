@@ -31,7 +31,7 @@ export const EPISODES: EpisodeMeta[] = [
   },
   {
     slug: "onemove", name: "Onemove", company: "아멕스지 코리아", period: "2025.01.24 – 2025.02.28",
-    line: "체크 표시와 알림 대상을 한 목록에서 계산했다",
+    line: "레티나에선 0.5px, 윈도우 모니터에선 1px",
     theme: { bg: "#0b0b0c", ink: "#ffffff", sub: "#9a9aa0", accent: "#c6f432", onAccent: "#0b0b0c" },
   },
   {
@@ -46,7 +46,7 @@ export const EPISODES: EpisodeMeta[] = [
   },
   {
     slug: "sasurea", name: "사수래", company: "허그소프트", period: "2023.02.21 – 2024.04.18",
-    line: "입력 컴포넌트 하나를 만들어 네 앱이 틀린 칸을 똑같이 알린다",
+    line: "네 저장소의 ‘같은’ 훅 41개, 정말 같은 건 17개",
     theme: { bg: "#e6f0ff", ink: "#0b2a4a", sub: "#46607e", accent: "#1b64da", onAccent: "#ffffff" },
   },
   {

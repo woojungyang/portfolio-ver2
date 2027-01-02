@@ -6,8 +6,8 @@
 // clinic: the link preview card the story is about, its image carrying the title; the line under it is the address.
 //   Chapter 1 rolls through the five addresses under one unchanged card (every address shared the root layout's head)
 // together: an editor tab on the model file each chapter turns on (trainer.ts → member.ts → common.ts at 21, 30, 85 lines → deleted)
-// onemove: the header checkbox beside the value the chapter turns on (page 2 picked, the [isPageSelected] dependency,
-//   the three writers of isPageSelected, the value computed from the selection)
+// onemove: a divider swatch beside the class or value the chapter turns on (border-b-[0.5px] → devicePixelRatio 1 →
+//   the box-shadow stand-in → the colour kept with 1px)
 // wooteek: the product slider dragged and let go on one card; the code that decides about the click (card, .slick-list, card's own 10px check)
 // eventplus: the query key or call the chapter turns on (two keys starting with the URL → staleTime → resetQueries
 //   finding none → the key starting with the data name)
@@ -192,22 +192,23 @@ function Editor({ n, title, log }: P) {
   );
 }
 
-/* onemove: the member table's header checkbox, beside what the chapter turns on.
-   1 the header box pressed on page 2, whose selection held page 1's members; 2 the dependency array in MemberTable.tsx
-   before d369ad3, which kept the old onClick; 3 the three places in page.tsx that wrote isPageSelected; 4 the value
-   computed from the selection after d369ad3. */
+/* onemove: a divider swatch beside the class or value the chapter turns on (onemove.tsx).
+   1 the 0.5px class that DevTools computed as 1px; 2 the device pixel ratio of an ordinary monitor, where half a row is
+   painted as a whole one; 3 the box-shadow stand-in, which darkens as the page is zoomed; 4 the colour kept with 1px.
+   The swatch's line is thin in 1 and 3 (faded in 3) and twice as thick in 2 and 4. */
 const PICK: Record<N, [ReactNode, string]> = {
-  1: ["2페이지 전체 선택", "선택 목록에는 1페이지 회원"],
-  2: ["[isPageSelected]", "MemberTable.tsx, 고치기 전"],
-  3: [<>setIsPageSelected <Roll items={["×1", "×2", "×3"]} ms={2600} /></>, "page.tsx, 고치기 전"],
-  4: ["useMemo(() => …, [selectedMembers])", "저장하지 않고 계산"],
+  1: ["border-b-[0.5px]", "Computed 1px"],
+  2: ["devicePixelRatio 1", "반 줄은 한 줄로"],
+  3: ["shadow-[0_0.5px_0_#ACACAC]", "확대하면 진해져요"],
+  4: ["border-b-[#ACACAC]", "1px, 기존 색"],
 };
+const LINE_W: Record<N, string> = { 1: "thin", 2: "thick", 3: "soft", 4: "thick" };
 function Pick({ n, title, log }: P) {
   const [val, tag] = PICK[n];
   return (
     <>
       <div className={k.pick} aria-hidden="true">
-        <i className={k.box}><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" /></svg></i>
+        <i className={k.box} data-w={LINE_W[n]}><svg viewBox="0 0 16 16"><path d="M3 8h10" /></svg></i>
         <code>{val}</code>
         <em>{tag}</em>
       </div>

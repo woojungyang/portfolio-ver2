@@ -174,6 +174,9 @@
 .paths div[data-on] { background: #fff; transform: translateX(-6px); }
 .paths span { font-size: 12.5px; color: var(--t-sub); }
 .paths code { font-family: var(--m); font-size: 13.5px; font-weight: 500; line-height: 1.4; color: var(--t-ink); overflow-wrap: anywhere; }
+.paths[data-dark] div { background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.paths[data-dark] div[data-on] { background: rgba(255, 255, 255, 0.12); box-shadow: inset 0 0 0 1px var(--t-accent); }
+.paths[data-dark] div[data-on] code { color: var(--t-accent); }
 .paths mark { padding: 0 2px; border-radius: 3px; background: #ffd9dc; color: #d22030; font-family: inherit; }
 
 /* ---------- fitdoc: the selector before and after the space; what it matches ---------- */
