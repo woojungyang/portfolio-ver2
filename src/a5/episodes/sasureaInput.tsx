@@ -14,7 +14,7 @@
 // Once on screen it plays by itself: before (press with the title empty), then after (press, then type the title, then
 // press again). The first press or key of the reader's own stops the replay and the form is theirs.
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { useAutoplay } from "../case/motion";
+import { tap, useAutoplay } from "../case/motion";
 import e from "./episode.module.css";
 import d from "./demos.module.css";
 import s from "./sasureaInput.module.css";
@@ -68,6 +68,8 @@ export function SasureaInput() {
   const [press, setPress] = useState(false);
   const [cur, setCur] = useState<Cur | null>(null);
   const timers = useRef<number[]>([]);
+  const segBtns = useRef<(HTMLButtonElement | null)[]>([]);
+  const untap = useRef<() => void>(() => {});
 
   /* the screen's handlers, as each version of the code has them */
   function onTitle(v: string) {
@@ -93,6 +95,8 @@ export function SasureaInput() {
   api.current = { onTitle, submit };
 
   const stop = () => {
+    untap.current();
+    untap.current = () => {};
     timers.current.forEach((t) => window.clearTimeout(t));
     timers.current = [];
     setCur(null);
@@ -121,20 +125,22 @@ export function SasureaInput() {
     at(t0 + 860, () => { go(submitBtn.current, 0.64, 0.68, 120); setPress(false); });
   };
 
-  /*  before: press with the title empty; the one line comes, no field is marked.
+  /*  each run first presses its own version button (옮기기 전 / 옮긴 뒤), so the switch has a visible cause.
+      before: press with the title empty; the one line comes, no field is marked.
       after:  press (the title field turns red with its own line), type the title (the first letter clears both),
               press again (saved). */
   const play = (fx: boolean) => {
     stop();
-    reset(fx);
-    at(40, () => { const p = spot(submitBtn.current, 1, 1); if (p) setCur({ x: p.x + 64, y: p.y + 14, down: false, ms: 0 }); });
-    pressSubmit(120);
-    if (!fx) { at(3400, () => setCur(null)); return; }
-    at(2000, () => go(titleBox.current, 0.22, 0.62, 560));
-    at(2600, () => setFocus(true));
+    untap.current = tap(segBtns.current[fx ? 1 : 0], () => reset(fx));
+    const T = 520;
+    at(T + 40, () => { const p = spot(submitBtn.current, 1, 1); if (p) setCur({ x: p.x + 64, y: p.y + 14, down: false, ms: 0 }); });
+    pressSubmit(T + 120);
+    if (!fx) { at(T + 3400, () => setCur(null)); return; }
+    at(T + 2000, () => go(titleBox.current, 0.22, 0.62, 560));
+    at(T + 2600, () => setFocus(true));
     const letters = TITLE.split("");
-    letters.forEach((_, i) => at(2700 + i * 85, () => api.current.onTitle(TITLE.slice(0, i + 1))));
-    const end = 2700 + letters.length * 85;
+    letters.forEach((_, i) => at(T + 2700 + i * 85, () => api.current.onTitle(TITLE.slice(0, i + 1))));
+    const end = T + 2700 + letters.length * 85;
     at(end + 200, () => setFocus(false));
     pressSubmit(end + 300);
     at(end + 1900, () => setCur(null));
@@ -158,8 +164,8 @@ export function SasureaInput() {
       <div className={s.head}>
         <b>기업 앱 공지 작성</b>
         <div className={e.seg} role="group" aria-label="버전">
-          <button type="button" aria-pressed={!after} onClick={() => { stop(); reset(false); }}>옮기기 전</button>
-          <button type="button" aria-pressed={after} onClick={() => { stop(); reset(true); }}>옮긴 뒤</button>
+          <button type="button" ref={(b) => { segBtns.current[0] = b; }} aria-pressed={!after} onClick={() => { stop(); reset(false); }}>옮기기 전</button>
+          <button type="button" ref={(b) => { segBtns.current[1] = b; }} aria-pressed={after} onClick={() => { stop(); reset(true); }}>옮긴 뒤</button>
         </div>
       </div>
 
