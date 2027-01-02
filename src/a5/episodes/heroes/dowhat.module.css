@@ -38,7 +38,7 @@
 .cells[data-pass] b { opacity: 1; transform: none; transition: opacity 180ms ease, transform 360ms var(--out); transition-delay: calc(480ms + var(--i) * 3ms); }
 .cells b svg { width: 64%; height: 64%; fill: none; stroke: var(--hp-bg, #fff); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 /* the verdict, in the empty end of the last row */
-.panel .cells .clean { grid-column: span 2; justify-self: end; white-space: nowrap; font-size: 16px; line-height: 22px; font-weight: 700; color: var(--hp-ink, #191f28); opacity: 0; transform: translateX(-6px); transition: opacity 160ms ease; }
+.panel .cells .clean { grid-column: span 2; justify-self: end; font-size: 16px; line-height: 22px; font-weight: 700; color: var(--hp-ink, #191f28); opacity: 0; transform: translateX(-6px); transition: opacity 160ms ease; }
 .cells[data-pass] .clean { opacity: 1; transform: none; transition: opacity 200ms ease 760ms, transform 420ms var(--out) 760ms; }
 
 /* the legend: the two states, drawn as the cells are */

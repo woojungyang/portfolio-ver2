@@ -122,13 +122,31 @@ export function reveal(el: Element): boolean {
     A function that returns false is not ready yet and is tried again shortly. */
 export type AutoStep = string | (() => unknown) | [string | (() => unknown), number];
 
+/** The longest start delay of a demo (ms): it begins as soon as the reader reaches it, not seconds later. */
+const START_MAX = 400;
+/** How long until the demo has finished coming in (ms, at most 600): its own entrance animations and the slide of the
+ *  figure that holds it. The caption under it is not waited for. */
+function settling(el: HTMLElement): number {
+  if (typeof el.getAnimations !== "function") return 0;
+  const fig = el.closest("figure");
+  let left = 0;
+  for (const an of [...el.getAnimations({ subtree: true }), ...(fig ? fig.getAnimations() : [])]) {
+    if (an.playState !== "running") continue;
+    const end = Number(an.effect?.getComputedTiming().endTime), now = Number(an.currentTime);
+    if (Number.isFinite(end) && Number.isFinite(now)) left = Math.max(left, end - now);
+  }
+  return Math.min(left, 600);
+}
+
 /**
  * A demo plays by itself while it is on screen, because most readers never press anything: the steps run one after another
- * and start over after the last one. It waits while the demo is out of sight, and the first press or key inside the demo
- * hands it over to the reader for good. Returns that hand-over, for presses the demo cannot hear (inside a frame).
+ * and start over after the last one. It starts as soon as the demo is in view (once the figure has finished coming in),
+ * waits while the demo is out of sight, and the first press or key inside the demo hands it over to the reader for good.
+ * Inside <Replay> it is mounted afresh after it has left the screen, so each arrival plays from the first step.
+ * Returns that hand-over, for presses the demo cannot hear (inside a frame).
  */
 export function useAutoplay(ref: { current: HTMLElement | null }, steps: AutoStep[], opts: { gap?: number; first?: number; loop?: boolean } = {}) {
-  const { gap = 2600, first = 1500, loop = true } = opts;
+  const { gap = 2600, first = START_MAX, loop = true } = opts;
   const live = useRef(steps);
   live.current = steps;
   const halt = useRef<() => void>(() => {});
@@ -162,7 +180,7 @@ export function useAutoplay(ref: { current: HTMLElement | null }, steps: AutoSte
       if (vis === on) return;
       on = vis;
       window.clearTimeout(t);
-      if (on && !over) t = window.setTimeout(tick, begun ? 900 : first);
+      if (on && !over) t = window.setTimeout(tick, Math.max(begun ? 250 : Math.min(first, START_MAX), settling(el) + 120));
       begun = begun || on;
     }, { threshold: [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1] });
     io.observe(el);
@@ -174,6 +192,39 @@ export function useAutoplay(ref: { current: HTMLElement | null }, steps: AutoSte
     return () => { io.disconnect(); window.clearTimeout(t); undo(); el.removeEventListener("pointerdown", heard, true); el.removeEventListener("keydown", heard, true); };
   }, [ref, gap, first, loop]);
   return halt;
+}
+
+/**
+ * Holds a demo. Once the demo has gone wholly out of sight, and the reader never pressed anything in it, it is mounted
+ * afresh: the next time the reader reaches it, it is back at its first state and plays from the first step in order.
+ * A demo the reader has used keeps its state.
+ */
+export function Replay({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [round, setRound] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || reduced() || !("IntersectionObserver" in window)) return;
+    let seen = false, taken = false;
+    const heard = (ev: Event) => { if (ev.isTrusted) taken = true; };
+    // a press inside a frame is not heard here; the window losing focus to a frame inside the demo is
+    const framed = () => { const f = document.activeElement; if (f && f.tagName === "IFRAME" && el.contains(f)) taken = true; };
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { seen = true; return; }
+      if (seen && !taken && el.querySelector("button, iframe")) { seen = false; setRound((r) => r + 1); }
+    });
+    io.observe(el);
+    el.addEventListener("pointerdown", heard, true);
+    el.addEventListener("keydown", heard, true);
+    window.addEventListener("blur", framed);
+    return () => {
+      io.disconnect();
+      el.removeEventListener("pointerdown", heard, true);
+      el.removeEventListener("keydown", heard, true);
+      window.removeEventListener("blur", framed);
+    };
+  }, []);
+  return <div ref={ref}><Fragment key={round}>{children}</Fragment></div>;
 }
 
 /** Marks elements matching `selector` inside the root with data-in when they enter the viewport. */

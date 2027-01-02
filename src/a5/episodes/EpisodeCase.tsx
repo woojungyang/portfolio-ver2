@@ -7,7 +7,7 @@ import { useState, type ReactNode } from "react";
 import a from "../case/article.module.css";
 import c from "../case/case.module.css";
 import { useHead } from "../case/DocShell";
-import { Cap, Count, FillText, Rise, useReveal } from "../case/motion";
+import { Cap, Count, FillText, Replay, Rise, useReveal } from "../case/motion";
 import s from "../case/story.module.css";
 import e from "./episode.module.css";
 import { EPISODES } from "./registry";
@@ -228,7 +228,7 @@ function render(b: Block, i: number) {
     case "quote":
       return <blockquote key={i} className={e.quote}>{typeof b.c === "string" ? <FillText lines={[b.c]} /> : b.c}</blockquote>;
     case "demo":
-      return <Fig key={i} wide={b.wide} cap={b.cap}>{b.el}</Fig>;
+      return <Fig key={i} wide={b.wide} cap={b.cap}><Replay>{b.el}</Replay></Fig>;
     case "lessons":
       return (
         <ol key={i} className={e.lessons}>

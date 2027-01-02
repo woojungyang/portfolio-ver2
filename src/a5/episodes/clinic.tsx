@@ -8,9 +8,11 @@
 // handlers), 883cc20 (more route layouts); its pages render a client component from a server page.tsx and keep metadata in
 // each folder's layout.tsx. Names, domain, doctor, address and env values are left out. Code on the page is quoted with lines
 // broken to fit and parts shortened to "…"; process.env.NEXT_PUBLIC_API_URL is written API. OgMetaDemo (clinicDemos.tsx) is
-// no longer shown: it walked through an intermediate mistake, kept in `omitted`.
+// no longer shown: it walked through an intermediate mistake, kept in `omitted`. CacheDemo (clinicCache.tsx, act 3) plays
+// the helper's revalidate: 60 for one address as next 15.4.6 in the repository's node_modules does it (sources in that file).
 import type { Episode } from "./EpisodeCase";
 import { PreviewDemo } from "./clinicDemos";
+import { CacheDemo } from "./clinicCache";
 
 export const clinic: Episode = {
   slug: "clinic",
@@ -149,7 +151,21 @@ export const clinic: Episode = {
     },
     {
       t: "p",
-      c: "revalidate: 60 은 받은 응답을 60초 동안 캐시에서 쓰라는 뜻이에요. 백엔드에서 문구를 고치면, 60초가 지난 뒤 들어온 요청이 새 값을 받아 오고 그 뒤에 주소를 붙이는 사람은 새 문구로 된 카드를 받아요. OG 칸을 비워 둔 페이지는 페이지 제목과 설명으로 카드를 채워서, 제목만 적어도 카드가 비지 않아요. 백엔드가 응답하지 않으면 헬퍼는 빈 객체를 돌려주고, 그 주소는 루트 레이아웃의 사이트 공통 카드를 물려받아요. 응답의 모양은 zod 스키마로 확인해요.",
+      c: "revalidate: 60 은 받은 응답을 캐시에 담아 두고, 60초가 지나면 새로 받아 오라는 뜻이에요. 60초를 재는 기준은 문구를 고친 때가 아니라 캐시에 담은 때예요. 60초가 지난 뒤 처음 들어온 요청은 아직 캐시에 있던 카드를 받고, 서버는 그 요청을 받은 뒤에 백엔드에서 새 값을 받아 head 를 다시 만들어요. 새 문구로 된 카드는 그다음 요청부터 나가요.",
+    },
+    {
+      t: "demo",
+      wide: true,
+      el: <CacheDemo />,
+      cap: "단추를 한 번 누를 때마다 40초가 지난 것으로 쳐서 기다리는 시간을 줄였어요. 메신저 카드는 서버가 그 요청에 보낸 head 로 그렸어요. 카드 문구는 데모용이고, 사이트 공통 카드의 문구는 루트 레이아웃이 내보내는 값을 대신 적었어요. 캐시 동작은 저장소가 쓰는 Next.js 15.4.6 의 소스에서 확인한 대로예요.",
+    },
+    {
+      t: "p",
+      c: "설명을 고친 뒤 붙인 주소는 캐시에 담은 지 60초가 되기 전에도, 60초가 지나고 처음 붙였을 때도 전 설명을 받아요. 바로 다음에 붙인 주소부터 새 설명이 나와요. OG 제목을 비우면 같은 순서를 거쳐, 헬퍼가 채운 페이지 제목 ‘진료 안내’가 카드 제목이 돼요. 데모의 OG 설명 칸은 처음부터 비어 있어서, 카드 설명은 줄곧 페이지 설명에서 와요. 그래서 OG 칸을 비워 둔 페이지도 카드가 비지 않아요.",
+    },
+    {
+      t: "p",
+      c: "백엔드 요청이 실패해도 캐시에 담긴 카드는 head 를 다시 만들 때까지 그대로 나가요. 다시 만들 때 요청이 실패하면 헬퍼는 빈 객체를 돌려주고, 그 주소는 루트 레이아웃의 사이트 공통 카드를 물려받아요. 응답이 zod 스키마의 모양과 다를 때도 헬퍼는 같은 빈 객체를 돌려줘요.",
     },
 
     { t: "act", n: 4, title: "주소마다 head 를 만드는 파일이 정해졌어요", log: "두 번째 병원 사이트는 같은 헬퍼와 폴더별 레이아웃으로 시작했어요." },
@@ -193,6 +209,7 @@ export const clinic: Episode = {
         ["커밋 f4954c5, c12a741 (2025-09-17)", "네 폴더의 서버 레이아웃과 getGenerateMetaTag, README 규칙. 페이지 파일은 빈 줄만 바뀜"],
         ["커밋 ce0f774 (2025-09-17)", "홈 page.tsx 를 HomeClient 와 15줄짜리 서버 page 로 나눔, README 의 ‘메인페이지만 따로’"],
         ["커밋 73fd0cc (2025-09-17)", "OG 칸이 비면 페이지 제목과 설명으로 채움"],
+        ["첫 번째 병원 저장소의 Next.js 15.4.6 소스", "revalidate 기한을 캐시에 담은 때부터 재는 것, 기한이 지난 첫 요청은 캐시 값을 받고 그 뒤에 다시 만드는 것"],
         ["두 번째 병원 저장소, 커밋 a63fcac, 883cc20", "백엔드를 연결한 커밋의 헬퍼와 폴더별 서버 레이아웃 (본인 커밋)"],
         ["경력기술서 v3.1, 병원 브랜드 반응형 웹사이트", "기간, 투입, 마케팅 목표와 방문자"],
       ],

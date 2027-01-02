@@ -6,10 +6,14 @@
 // No commit on any branch touches the two files after d369ad3; the other developer's 14 commits (2025-03) do not.
 // What the modals show and send: ProgramMembersPushModal.tsx and MemberPassAssignmentModal.tsx at d369ad3 ("선택회원",
 // "{첫 이름} 외 N명", members: selectedMembers.map((e) => e.id)). The demo runs the selection logic before and after
-// (onemoveSelect.tsx; FixLog there is no longer shown). Quoted code is wrapped for a 390px column and cut where it shows "…".
+// (onemoveSelect.tsx; FixLog there is no longer shown). Act 1's demo opens the push modal on the two lists (onemovePush.tsx);
+// act 3's demo steps through the turns of one press on page 2 as React 18.3.1 and 19 ran them for the code of bec7681
+// (onemoveWrites.tsx). Quoted code is wrapped for a 390px column and cut where it shows "…".
 // Project facts: 경력기술서 v3.1.
 import type { Episode } from "./EpisodeCase";
 import { SelectReplay } from "./onemoveSelect";
+import { PushPreview } from "./onemovePush";
+import { WriteOrder } from "./onemoveWrites";
 
 export const onemove: Episode = {
   slug: "onemove",
@@ -59,7 +63,17 @@ export const onemove: Episode = {
     },
     {
       t: "p",
-      c: "직원이 보내기 전에 명단을 확인할 수 있는 건 ‘선택회원’ 칸의 한 줄, 첫 회원 이름과 ‘외 N명’뿐이에요. 수강권 부여 모달도 같은 형식이에요. 인원수가 맞으면 명단이 틀렸다는 걸 알아챌 단서는 첫 이름 하나예요.",
+      c: "모달을 열면 직원이 보내기 전에 명단을 확인할 수 있는 곳은 ‘선택회원’ 칸의 한 줄뿐이에요. 첫 회원 이름 뒤에 나머지 인원수가 ‘외 3명’처럼 붙어요. 보내기를 누르면 요청의 members 에는 선택 목록에 든 회원 id 가 전부 들어가요. 아래 데모는 2페이지를 보며 헤더 체크박스를 한 번 누른 뒤의 선택 목록으로 이 모달을 열어요.",
+    },
+    {
+      t: "demo",
+      wide: true,
+      el: <PushPreview />,
+      cap: "코드를 바꿔도 ‘외 3명’은 그대로이고, 첫 이름과 members 만 바뀌어요. 회원 이름과 id 는 데모용이에요.",
+    },
+    {
+      t: "p",
+      c: "수정 전 코드에서는 1페이지 회원 네 명이, 수정 뒤 코드에서는 2페이지 회원 네 명이 선택 목록에 들어 있어요. 두 경우 모두 ‘외 3명’이라 인원수로는 구별되지 않고, 한 줄에서 다른 곳은 첫 이름뿐이에요. 직원이 그 이름을 보고 지금 페이지에 없는 회원이라는 걸 알아봐야 명단이 틀렸다는 걸 알 수 있어요. 수강권 부여 모달도 명단을 첫 이름과 ‘외 N명’으로 보여 줘요.",
     },
     {
       t: "p",
@@ -147,7 +161,17 @@ export const onemove: Episode = {
     },
     {
       t: "p",
-      c: "클릭 핸들러가 isPageSelected 를 바꾸면, 의존성 배열에 isPageSelected 가 든 첫 effect 가 다시 돌아서 선택 목록으로 계산한 값으로 덮어써요. 헤더 체크박스에 보이는 체크는 마지막에 쓴 쪽이 정해요. 선택 목록에 1페이지 회원만 있으면 effect 는 2페이지 기준으로 false 를 맞게 계산하니, 직원은 꺼진 헤더 체크박스와 눌리는 단추를 같이 보게 돼요.",
+      c: "2페이지에서 헤더 체크박스를 누르면 이 값은 클릭 한 번에 true 가 됐다가 다시 false 가 돼요. 클릭 핸들러가 먼저 true 를 쓰면서 선택 목록에 1페이지 회원 네 명을 넣고, React 는 그 값으로 한 번 렌더링해요. 렌더링이 끝나면 effect 가 선언한 순서대로 돌아요. 첫 effect 는 의존성 배열에 든 isPageSelected 와 selectedMembers 가 바뀌어서 다시 돌고, 선택 목록으로 계산한 false 를 써요. 그 false 로 한 번 더 렌더링한 결과가 직원이 보는 화면이에요.",
+    },
+    {
+      t: "demo",
+      wide: true,
+      el: <WriteOrder />,
+      cap: "클릭 한 번에 이어지는 차례를 한 칸씩 나눠 보여 줘요. ‘값’ 칸과 ‘화면’ 칸이 어긋나는 차례를 보세요. 전체 회원 8명은 데모용 숫자예요.",
+    },
+    {
+      t: "p",
+      c: "헤더 체크박스에 남는 체크는 마지막에 쓴 쪽이 정해요. 이 클릭에서는 첫 effect 가 나중에 썼고, 선택 목록에 1페이지 회원만 있으니 2페이지 기준으로 false 는 맞게 계산한 값이에요. 그래서 직원은 꺼진 헤더 체크박스와 눌리는 단추를 같이 보게 돼요. 둘째 effect 는 이번에 돌기만 하고 쓰지는 않았어요. 선택 목록의 인원이 전체 회원 수와 같을 때만 true 를 쓰기 때문이에요. 데모를 ‘수정 뒤 코드’로 바꾸면 이 값을 쓰는 곳이 모두 사라지고, 렌더링할 때 선택 목록으로 계산하는 한 줄만 남아요.",
     },
     {
       t: "p",
@@ -213,7 +237,7 @@ export const onemove: Episode = {
     },
     {
       t: "p",
-      c: "이제 헤더 체크박스와 ‘전체 선택’ 체크박스는 렌더링마다 선택 목록에서 계산되니, 선택 목록과 다를 수 없어요. 직원이 2페이지에서 헤더 체크박스를 누르면 선택 목록에 2페이지 회원이 들어가고, 2페이지 행이 모두 체크돼요. 모달이 받는 명단도 직원이 화면에서 고른 그 회원들이에요. 위 데모를 ‘수정 뒤 코드’로 바꾸면 ‘헤더 체크박스가 쓰는 members’ 줄이 화면의 페이지를 따라가요.",
+      c: "이제 헤더 체크박스와 ‘전체 선택’ 체크박스는 렌더링마다 선택 목록에서 계산되니, 선택 목록과 다를 수 없어요. 직원이 2페이지에서 헤더 체크박스를 누르면 선택 목록에 2페이지 회원이 들어가고, 2페이지 행이 모두 체크돼요. 모달이 받는 명단도 직원이 화면에서 고른 그 회원들이에요. 앞의 ‘회원 관리’ 데모를 ‘수정 뒤 코드’로 바꾸면 ‘헤더 체크박스가 쓰는 members’ 줄이 화면의 페이지를 따라가요.",
     },
     {
       t: "p",
@@ -229,7 +253,8 @@ export const onemove: Episode = {
         ["MemberTableActionGroup.tsx", "단추 세 개가 selectedMembers 가 비어 있지 않을 때만 눌리고, 같은 배열을 모달 세 개에 넘김"],
         ["git log --all, 두 파일", "d369ad3 뒤로 변경 없음. 다른 개발자의 커밋 14개(2025-03)도 두 파일은 바꾸지 않음"],
         ["경력기술서 v3.1, Onemove", "프로젝트 개요, 기간, 투입 인원, 기여도, 스택"],
-        ["이 페이지의 데모", "수정 전과 수정 뒤의 선택 로직을 옮겨 실행, 회원 이름은 데모용"],
+        ["클릭 한 번의 차례", "bec7681(d369ad3 직전) 시점 page.tsx 와 MemberTable.tsx 의 선택 로직을 React 18.3.1(저장소에 설치된 버전)과 React 19 에서 실행하고, setter 와 effect 에 기록을 붙여 isPageSelected 를 쓰는 순서를 확인. 두 버전의 순서가 같음"],
+        ["이 페이지의 데모", "수정 전과 수정 뒤의 선택 로직을 옮겨 실행. 푸시 알림 모달의 문구와 요청 모양은 ProgramMembersPushModal.tsx 그대로. 회원 이름과 id, 전체 회원 수는 데모용"],
       ],
     },
   ],

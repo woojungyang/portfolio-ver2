@@ -1,0 +1,129 @@
+/* 같이운동: one trainer response and the line where a wrong franchise field is caught (togetherParse.tsx) */
+.wrap { --e: cubic-bezier(0.23, 1, 0.32, 1); --bad-line: rgba(255, 107, 107, 0.55); --rail: rgba(132, 150, 173, 0.24); display: grid; gap: 14px; text-align: left; }
+.wrap * { box-sizing: border-box; }
+
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.title { margin: 0; font: 700 18px/1.4 var(--sans); letter-spacing: -0.02em; color: var(--d-ink); word-break: keep-all; }
+
+/* the three responses */
+.picks { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); align-items: center; gap: 4px; padding: 5px; border-radius: 12px; background: var(--d-soft); }
+.picks > span { padding: 0 10px 0 8px; font: 500 12.5px/1.3 var(--sans); color: var(--d-mute); white-space: nowrap; }
+.picks button { min-height: 38px; margin: 0; padding: 6px 10px; border: 0; border-radius: 8px; background: none; color: var(--d-text); font: 600 13px/1.3 var(--sans); word-break: keep-all; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, transform 0.16s var(--e); }
+.picks button[aria-pressed="true"] { background: var(--d-btn); color: var(--d-on-btn); }
+.picks button:active { transform: scale(0.97); }
+.picks button:focus-visible { outline: 2px solid var(--d-btn); outline-offset: 2px; }
+
+/* the steps, joined by a rail on the left */
+.trace { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.step {
+  position: relative; display: grid; grid-template-columns: 24px 150px minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr; grid-template-areas: "mark name code out" "mark chip code out";
+  column-gap: 14px; align-items: start; padding: 14px 16px 14px 12px; border-radius: 14px;
+  background: var(--d-panel2); box-shadow: inset 0 0 0 1px transparent; transition: background-color 0.24s ease, box-shadow 0.24s ease;
+}
+.step[data-st="stop"] { background: var(--d-bad-bg); box-shadow: inset 0 0 0 1px var(--bad-line); }
+.step > .name, .step > .chip, .step > .code0, .step > .out { transition: opacity 0.24s ease; }
+.step[data-st="skip"] > .name, .step[data-st="skip"] > .chip, .step[data-st="skip"] > .code0, .step[data-st="skip"] > .out { opacity: 0.42; }
+
+.mark {
+  grid-area: mark; position: relative; z-index: 1; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  font: 700 11.5px/1 var(--sans); font-variant-numeric: tabular-nums; animation: tpDot 0.32s var(--e) both; animation-delay: calc(var(--k) * 110ms);
+}
+.mark[data-st="pass"] { background: var(--d-ok); color: var(--d-bg); }
+.mark[data-st="stop"] { background: var(--d-bad); color: #fff; box-shadow: 0 0 0 4px rgba(255, 107, 107, 0.22); }
+.mark[data-st="skip"] { background: none; color: var(--d-mute); box-shadow: inset 0 0 0 1.5px var(--rail); }
+/* from under this dot to the top of the next one: padding 14 + dot 24, then the 12px gap and the next step's 14px padding */
+.line { position: absolute; z-index: 1; left: 23px; top: 38px; bottom: -26px; width: 2px; border-radius: 1px; background: var(--rail); overflow: hidden; }
+.line::after { content: ""; position: absolute; inset: 0; background: var(--d-ok); transform-origin: top; transform: scaleY(0); }
+.line[data-on]::after { transform: none; animation: tpLine 0.26s var(--e) both; animation-delay: calc(var(--k) * 110ms + 70ms); }
+
+.name { grid-area: name; margin: 0; font: 600 14px/24px var(--sans); color: var(--d-ink); word-break: keep-all; }
+.chip { grid-area: chip; justify-self: start; align-self: start; display: inline-grid; margin-top: 6px; padding: 4px 9px; border-radius: 999px; background: var(--d-soft); color: var(--d-mute); font: 600 12px/1.25 var(--sans); text-align: center; white-space: nowrap; transition: background-color 0.2s ease, color 0.2s ease; }
+.chip[data-tone="ok"] { background: rgba(95, 212, 154, 0.14); color: var(--d-ok); }
+.chip[data-tone="bad"] { background: rgba(255, 107, 107, 0.18); color: var(--d-bad-ink); }
+.chipOn { animation: tpIn 0.28s var(--e) both; }
+.code0 { grid-area: code; min-width: 0; }
+.out { grid-area: out; min-width: 0; }
+
+/* variants laid one over another */
+.stack { display: grid; min-width: 0; }
+.stack > * { grid-area: 1 / 1; min-width: 0; }
+.var { opacity: 0; transform: translateY(4px); visibility: hidden; transition: opacity 0.2s ease, transform 0.3s var(--e), visibility 0s linear 0.2s; }
+.var[data-on] { opacity: 1; transform: none; visibility: visible; transition: opacity 0.2s ease, transform 0.3s var(--e), visibility 0s; }
+
+/* code, as quoted (cut where it shows "…") */
+.code { display: grid; padding: 9px 12px 10px; border-radius: 10px; background: rgba(0, 0, 0, 0.24); overflow-x: auto; }
+.code code { display: grid; padding: 0; background: none; color: var(--d-text); font: 500 12.5px/1.65 var(--mono); font-variant-ligatures: none; white-space: pre; }
+/* the case page gives every span its sans font; a code line keeps the font of its code */
+.code code span { min-height: 1.65em; font: inherit; }
+.code mark { font: inherit; padding: 0 2px; border-radius: 3px; background: rgba(255, 107, 107, 0.24); color: var(--d-bad-ink); }
+.file { margin-top: 6px; font: 500 11px/1.6 var(--mono); color: var(--d-mute); }
+.file:first-child { margin-top: 0; }
+.n { display: none !important; }
+
+/* what happened at the step */
+.say { margin: 0; padding-top: 8px; font: 400 14px/1.6 var(--sans); color: var(--d-text); word-break: keep-all; }
+.say[data-tone="ok"] { color: var(--d-ok); }
+.issue { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 12px; margin: 0; padding: 10px 12px; border-radius: 10px; background: rgba(255, 107, 107, 0.12); font: 500 12.5px/1.5 var(--mono); }
+.issue dt { color: var(--d-mute); }
+.issue dd { margin: 0; color: var(--d-bad-ink); overflow-wrap: anywhere; }
+.err { margin: 0; padding: 10px 12px; border-radius: 10px; background: rgba(255, 107, 107, 0.12); color: var(--d-bad-ink); font: 500 12.5px/1.55 var(--mono); overflow-wrap: anywhere; }
+.off { margin: 0; padding: 10px 12px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--rail); color: var(--d-mute); font: 500 13.5px/1.55 var(--sans); word-break: keep-all; }
+
+/* the trainer card of the list screen, drawn small */
+.card { display: grid; gap: 2px; max-width: 260px; padding: 11px 14px 12px; border-radius: 8px; background: #f5f7fa; color: #191f28; }
+.card p { min-height: 27px; margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--d-acc); font: 600 13.5px/20px var(--sans); color: #515157; }
+.card p[data-blank] { background: repeating-linear-gradient(135deg, rgba(240, 68, 82, 0.14) 0 6px, transparent 6px 12px); border-bottom-color: #e5484d; border-radius: 4px 4px 0 0; }
+.card b { font: 600 16px/1.35 var(--sans); }
+.card span { font: 400 13px/1.4 var(--sans); color: #515157; }
+
+@keyframes tpDot { from { opacity: 0.35; transform: scale(0.6); } }
+@keyframes tpLine { from { transform: scaleY(0); } }
+@keyframes tpIn { from { opacity: 0; transform: translateY(35%); } }
+
+@media (hover: hover) and (pointer: fine) {
+  .picks button:not([aria-pressed="true"]):hover { background: var(--d-soft); color: var(--d-ink); }
+}
+
+/* below 1000px the code and what happened stack under the step name */
+@media (max-width: 999px) {
+  .step { grid-template-columns: 24px minmax(0, 1fr) auto; grid-template-rows: auto; grid-template-areas: "mark name chip" ". code code" ". out out"; row-gap: 10px; }
+  .chip { margin-top: 0; align-self: center; }
+  .say { padding-top: 0; }
+}
+
+@media (max-width: 760px) {
+  .wrap { gap: 10px; }
+  .title { font-size: 16px; }
+  /* on a phone the group keeps its name for screen readers only, and the first step shows the response without the sentence */
+  .picks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .picks > span { display: none; }
+  .picks button { min-height: 44px; padding: 5px 6px; font-size: 12.5px; }
+  .trace { gap: 8px; }
+  .step { grid-template-columns: 22px minmax(0, 1fr) auto; column-gap: 10px; row-gap: 8px; padding: 10px 12px 10px 10px; }
+  .step:first-child { grid-template-areas: "mark name chip" ". code code"; }
+  .step:first-child > .out { display: none; }
+  .mark { width: 22px; height: 22px; font-size: 11px; }
+  /* padding 10 + half of 22 - 1; padding 10 + 22; the 8px gap and the next step's 10px padding */
+  .line { left: 20px; top: 32px; bottom: -18px; }
+  .file { margin-top: 4px; }
+  .name { font-size: 13.5px; line-height: 22px; }
+  .chip { padding: 3px 8px; font-size: 11.5px; }
+  .code { padding: 8px 10px 9px; }
+  .code code { font-size: 11px; }
+  .file { font-size: 10.5px; }
+  .w { display: none !important; }
+  .n { display: grid !important; }
+  .say { font-size: 13.5px; }
+  .issue, .err { padding: 9px 10px; font-size: 11.5px; gap: 2px 10px; }
+  .off { font-size: 13px; }
+  /* the trainer's name and phone share one line on a phone */
+  .card { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: 10px; max-width: none; padding: 9px 12px 10px; }
+  .card p { grid-column: 1 / -1; min-height: 25px; margin-bottom: 6px; padding-bottom: 5px; font-size: 13px; }
+  .card b { font-size: 15px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark, .line[data-on]::after, .chipOn { animation: none; }
+  .var, .var[data-on] { transform: none; transition: opacity 0.2s ease, visibility 0s; }
+}

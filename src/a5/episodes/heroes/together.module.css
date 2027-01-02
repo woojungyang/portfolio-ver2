@@ -1,56 +1,66 @@
-/* together hero: one code block in the case's own dark (--t-bg with --t-ink). Rows stand at fixed places and move by
-   transform only, so the block keeps one height: the five type rows slide onto the schema's line and fade as it fades in
-   there; the file names under the schema change in place. The case's orange goes only to the owner file at the end. */
-.scene { text-align: left; --lh: 32px; --code: 14px; --fw: 168px; --pad: 24px; --head: 54px; }
+/* together hero: one code block in the case's own dark (--t-bg with --t-ink). The block keeps the height of the 85 line
+   file all along; its dark face slides up out of the clip by the rows the file does not have yet, so the block grows by
+   transform only and the hero's height never changes. Rows stand at fixed places and move by transform: a row under a
+   new line slides down, the new line slides in at its place. The case's orange fills only the two import lines that
+   make the loop. */
+.scene { text-align: left; --lh: 26px; --code: 16px; --gut: 56px; --pad: 24px; --head: 52px; --ph: 0px; --pb: 16px; }
 
-.file { position: relative; padding-bottom: 18px; border-radius: 16px; background: var(--t-bg, #0f1b2d); color: var(--t-ink, #fff); }
+.file { position: relative; isolation: isolate; overflow: hidden; padding-bottom: var(--pb); border-radius: 16px; color: var(--t-ink, #fff); }
+.bg { position: absolute; inset: 0; z-index: -1; border-radius: 16px; background: var(--t-bg, #0f1b2d); transform: translateY(calc(-1 * var(--sw) * var(--lh))); transition: transform 750ms var(--io); }
 
-.head { display: flex; align-items: center; gap: 24px; height: var(--head); padding: 0 var(--pad); font-size: 14px; font-weight: 500; color: color-mix(in srgb, var(--t-ink, #fff) 66%, transparent); }
+.head { position: relative; display: flex; align-items: center; gap: 28px; height: var(--head); padding: 0 var(--pad); font-size: 14px; font-weight: 600; color: color-mix(in srgb, var(--t-ink, #fff) 70%, transparent); }
 .name { font-family: var(--monof); font-variant-ligatures: none; white-space: nowrap; }
-.count { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.count { margin-left: auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .count > span { justify-self: end; }
-.count b { font-weight: 700; color: var(--t-ink, #fff); }
 
-/* the rows, every one at (its line) x (line height) */
-.body { position: relative; height: calc(5 * var(--lh)); margin: 0 var(--pad); }
-.row {
-  position: absolute; left: 0; right: 0; top: 0; display: grid; grid-template-columns: var(--fw) minmax(0, 1fr); column-gap: 14px; align-items: center;
-  height: var(--lh); transform: translateY(calc(var(--yw) * var(--lh)));
-  transition: transform 750ms var(--io), opacity 300ms ease;
-}
-.fname, .fname > span { font-family: var(--monof); font-variant-ligatures: none; font-size: 13px; line-height: 20px; white-space: nowrap; }
-.fname { color: color-mix(in srgb, var(--t-ink, #fff) 52%, transparent); }
-.home { font-family: var(--monof); font-variant-ligatures: none; justify-self: start; padding: 0 6px; margin-left: -6px; border-radius: 4px; transition: background-color 240ms ease 300ms, color 240ms ease 300ms; }
-.home[data-owner] { background: var(--t-accent, #ff7a1a); color: var(--t-on, #0f1b2d); font-weight: 600; }
+/* memberReservation.ts's import of common.ts: beside the title, shown once common.ts imports memberReservation.ts */
+.partner { display: flex; align-items: center; gap: 12px; min-width: 0; opacity: 0; transform: translateX(-10px); transition: opacity 180ms ease, transform 180ms ease; }
+.partner[data-on] { opacity: 1; transform: none; transition: opacity 420ms var(--out) 560ms, transform 560ms var(--out) 560ms; }
+.pname { font-family: var(--monof); font-variant-ligatures: none; font-size: 13px; font-weight: 500; white-space: nowrap; }
+.head .pline { padding: 0 10px; font-size: 14px; line-height: 28px; font-weight: 500; white-space: pre; background: var(--t-accent, #ff7a1a); color: var(--t-on, #0f1b2d); }
 
-/* 1: the five rows slide onto the schema's line, one after another from the top, and fade as they arrive */
-.row[data-type][data-gone] { opacity: 0; transition: transform 750ms var(--io) calc(var(--k) * 40ms), opacity 260ms ease calc(420ms + var(--k) * 40ms); }
-/* the schema and its importer come in where the rows arrive */
-.row[data-schema], .row[data-user] { opacity: 0; }
-.row[data-schema][data-on] { opacity: 1; transition: opacity 360ms var(--out) 560ms; }
-.row[data-user][data-on] { opacity: 1; transition: opacity 360ms var(--out) 900ms; }
+/* the rows: every one at (its place in lines) x (line height) from the top */
+.body { position: relative; height: calc(var(--hw) * var(--lh) + var(--ph)); }
+.row { position: absolute; left: 0; right: 0; top: 0; transform: translateY(calc(var(--yw) * var(--lh) + var(--pon) * var(--ph))); transition: transform 750ms var(--io); }
+
+.in { display: grid; grid-template-columns: var(--gut) minmax(0, 1fr); align-items: start; padding-right: var(--pad); opacity: 0; transform: translateX(-14px); transition: opacity 200ms ease, transform 200ms ease; }
+/* a line that comes in waits until the rows under it have started to make room; lines that come in together follow
+   each other from the top */
+.row[data-on] .in { opacity: 1; transform: none; transition: opacity 420ms var(--out) calc(380ms + var(--k) * 40ms), transform 620ms var(--out) calc(380ms + var(--k) * 40ms); }
+.row[data-hot] .in { background: var(--t-accent, #ff7a1a); color: var(--t-on, #0f1b2d); }
+
+.num { padding-right: 16px; text-align: right; font-family: var(--monof); font-size: 13px; line-height: var(--lh); font-variant-numeric: tabular-nums; color: color-mix(in srgb, currentColor 42%, transparent); animation: tgNum 360ms ease both; }
 
 /* the case page shrinks every code to 0.88em; these keep their own size */
-.row code { font-size: var(--code); line-height: var(--lh); white-space: pre; }
-.row .w, .row .n { overflow: hidden; }
-.row .n { display: none; }
-.row .n > span { display: block; }
-.row .code { min-width: 0; }
+.in .w, .in .n { font-size: var(--code); line-height: var(--lh); white-space: pre; overflow: hidden; }
+.in .n { display: none; }
+.in .n > span { display: block; }
 .kw { color: color-mix(in srgb, currentColor 56%, transparent); }
-.str { color: color-mix(in srgb, currentColor 80%, transparent); }
+.str { color: color-mix(in srgb, currentColor 78%, transparent); }
+/* on the orange fill the dimmed tones turn brown: there every part of the line is the fill's own ink */
+[data-hot] .kw, [data-hot] .str, .pline .kw, .pline .str { color: inherit; }
+[data-hot] .num { color: color-mix(in srgb, currentColor 64%, var(--t-accent, #ff7a1a)); }
 
-/* phone: each row puts its file above its code, and long code takes a second line */
+@keyframes tgNum { from { opacity: 0; } }
+
+/* phone: rows take their narrow form, and the other file's line gets a row of its own under the title; the rows slide
+   down to make room for it when it comes */
 @media (max-width: 720px) {
-  .scene { --lh: 18px; --code: 12px; --pad: 14px; --head: 42px; }
-  .file { padding-bottom: 12px; border-radius: 12px; }
-  .head { gap: 10px; font-size: 12px; }
-  .body { height: calc(var(--nh) * var(--lh)); }
-  .row { display: block; height: auto; transform: translateY(calc(var(--yn) * var(--lh))); }
-  .fname { display: block; font-size: 11.5px; line-height: var(--lh); }
-  .row .w { display: none; }
-  .row .n { display: block; }
+  .scene { --lh: 18px; --code: 12px; --gut: 30px; --pad: 10px; --head: 40px; --ph: 52px; --pb: 10px; }
+  .file, .bg { border-radius: 12px; }
+  .bg { transform: translateY(calc(-1 * (var(--sn) * var(--lh) + (1 - var(--pon)) * var(--ph)))); }
+  .head { gap: 12px; font-size: 12px; }
+  .partner { position: absolute; left: var(--pad); right: var(--pad); top: var(--head); flex-direction: column; align-items: flex-start; gap: 4px; }
+  .pname { font-size: 12px; line-height: 18px; }
+  .head .pline { padding: 0 8px; font-size: 12px; line-height: 24px; }
+  .body { height: calc(var(--hn) * var(--lh) + var(--ph)); }
+  .row { transform: translateY(calc(var(--yn) * var(--lh) + var(--pon) * var(--ph))); }
+  .num { padding-right: 8px; font-size: 12px; }
+  .in .w { display: none; }
+  .in .n { display: block; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .row, .row[data-type][data-gone], .row[data-schema][data-on], .row[data-user][data-on], .home { transition: none; }
+  .bg, .row, .in, .row[data-on] .in, .partner, .partner[data-on] { transition: none; }
+  .num { animation: none; }
 }

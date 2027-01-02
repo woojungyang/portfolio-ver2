@@ -98,7 +98,8 @@ function List({ st }: { st: State }) {
 
 export function CycleTrail() {
   const root = useRef<HTMLDivElement>(null);
-  const [at, setAt] = useState(0);
+  /* with reduced motion the demo does not play: it rests on its last state, the end of the story */
+  const [at, setAt] = useState(() => (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? STATES.length - 1 : 0));
   useAutoplay(root, PLAY, { first: 2400 });
   const st = STATES[at];
   const n = st.pairs.length;

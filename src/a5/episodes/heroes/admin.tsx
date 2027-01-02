@@ -25,11 +25,9 @@ const LINES = [
   { at: "room", screen: "재고와 요금", n: 1 },
 ];
 
-/* 0 rest; 1 to 5 one field turns red and its line runs out; 6 the end scene: the other fields calm, and the guide bar
-   docked over 등록 says why the account field is blocked and opens the screen that fixes it, in the words of the case's
-   drawer demo at its last step (adminProxy.tsx:28, :305-313; admin.tsx:74, :105) */
-const MS = [700, 1000, 1000, 1000, 1000, 1000, 3400];
-const BAR = { title: "계정 미발급 (수분양자 상세에서 계정 발급 필요)", go: "수분양자 상세 열기" };
+/* 0 rest; 1 to 5 one field turns red and its line runs out; 6 the end scene: the reasons fixed inside the drawer (4 by
+   changing a field, 2 by refreshing, admin.tsx:44) show in grey in its footer, and only the lines out keep the accent */
+const MS = [700, 1000, 1000, 1000, 1000, 1000, 3000];
 
 type Seg = { x: number; y: number; len: number; a: number };
 /** each line from the edge of its field's select (the side facing its name) to the name's dot, in px inside `box` */
@@ -78,8 +76,7 @@ function Scene() {
   const box = useRef<HTMLDivElement>(null);
   const segs = useSegs(box);
   const drawn = (k: number) => i >= k + 1;
-  const end = i === 6;
-  const bad = (at: string) => (end ? at === "account" : LINES.some((o, k) => o.at === at && drawn(k)));
+  const bad = (at: string) => LINES.some((o, k) => o.at === at && drawn(k));
   /* a drawer row: the field in the middle, the screens it leads to beside it (수분양 관리 left, 부킹엔진 right) */
   const row = (r: number, at: string | null, side: "l" | "r", field: ReactNode) => {
     const outs = at ? LINES.map((o, k) => ({ ...o, k })).filter((o) => o.at === at) : [];
@@ -110,13 +107,10 @@ function Scene() {
         {row(3, "ticket", "l", <span className={s.info} data-a="ticket" data-bad={bad("ticket") || undefined}><span>잔여</span><b>숙박권 12장</b></span>)}
         {row(4, "account", "l", <F at="account" label="예약 계정" v="연결된 회원 없음" off bad={bad("account")} />)}
         {row(5, "room", "r", <F at="room" label="객실" v="객실 선택" ph bad={bad("room")} />)}
-        {/* the guide bar over 등록, in its place from the start so the drawer never changes height */}
-        <div className={s.bar} data-on={end || undefined}>
-          <i>!</i>
-          <b>{BAR.title}</b>
-          <span className={s.go}>{BAR.go}</span>
-        </div>
-        <footer className={s.foot}><span className={s.ghost}>취소</span><span className={s.primary}>등록</span></footer>
+        <footer className={s.foot}>
+          <span className={s.inner} data-on={i >= 6 || undefined}><span>칸 고치기 4개</span><span>새로고침 2개</span></span>
+          <span className={s.ghost}>취소</span><span className={s.primary}>등록</span>
+        </footer>
         {segs.map((g, k) => (
           <i key={k} className={s.line} data-on={drawn(k) || undefined} style={vars({ left: g.x, top: g.y, width: g.len, "--a": `${g.a}rad` })} />
         ))}
@@ -131,7 +125,7 @@ const Admin = (p: HeroProps) => (
     size="full"
     layout="side"
     big
-    label="예약 등록 창의 막힌 칸이 하나씩 빨갛게 바뀌고, 그 칸에서 창 밖의 계약 목록, 숙박권 지급, 수분양자 목록, 객실 관리, 재고와 요금까지 선이 이어지며 화면마다 고치는 사유 수가 붙어요. 마지막에 등록 단추 위 안내 바가 ‘연결된 회원 없음’ 칸의 사유 ‘계정 미발급 (수분양자 상세에서 계정 발급 필요)’와 ‘수분양자 상세 열기’ 단추를 띄우는 장면"
+    label="예약 등록 창의 막힌 칸이 하나씩 빨갛게 바뀌고, 그 칸에서 창 밖의 계약 목록, 숙박권 지급, 수분양자 목록, 객실 관리, 재고와 요금까지 선이 이어지며 화면마다 고치는 사유 수가 붙는 장면. 끝에는 창 안에서 고치는 칸 고치기 4개와 새로고침 2개가 회색으로 남아요."
     note="선이 닿은 다섯 화면의 사유를 더하면 22개예요."
     scene={<Scene />}
   />

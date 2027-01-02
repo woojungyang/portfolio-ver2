@@ -1,0 +1,66 @@
+/* 사수래 act 3 demo (sasureaVariants.tsx): three kinds of field on one error value. The frame is the case's demo theme;
+   each screen inside is the enterprise app's own look (input.scss, table.scss, set/userInfo.scss): .input 30px with a
+   1px #b5b7bf line and 4px corners, .default_input_container 40px with a 1px #b5b7bf outline, .error_border 1px #f35959,
+   th #f1f4f9 in #b5b7bf, .from-wrap .input-box 42px with a 1px #e3e6eb line. Only colours cross (0.18s) and .tx text
+   arrives; every state keeps one size. Paragraphs are named through .card to win over [data-ep="sasurea"] main p. */
+.card { --wolf: #b5b7bf; --dark: #515157; --ui: #e3e6eb; --river: #f1f4f9; --err: #f35959; text-align: left; }
+.card input, .card button { font-family: inherit; }
+
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.col { display: grid; grid-template-rows: auto 1fr auto; gap: 10px; min-width: 0; }
+.card .kind { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0; font-size: 14px; line-height: 20px; color: var(--d-ink, #10264d); }
+.kind b { font-weight: 700; }
+.kind small { font-size: 12.5px; color: var(--d-mute, #5a6f96); }
+
+.screen { box-sizing: border-box; padding: 20px; border-radius: 10px; background: #fff; color: var(--dark); font-size: 14px; box-shadow: 0 0 0 1px rgba(16, 38, 77, 0.08); }
+.card .label { margin: 0 0 6px; font-size: 14px; line-height: 24px; font-weight: 500; color: var(--dark); }
+
+/* .input */
+.input { box-sizing: border-box; display: block; width: 100%; height: 30px; padding: 0 10px; border: 1px solid var(--wolf); border-radius: 4px; background: #fff; color: var(--dark); font-size: 14px; outline: none; transition: border-color 180ms ease; }
+.input::placeholder, .pwInput::placeholder { color: var(--wolf); font-weight: 400; }
+/* .default_input_container: the outline is the box's, the input inside drops its own line */
+.dic { box-sizing: border-box; display: flex; align-items: center; width: 100%; height: 40px; padding-right: 10px; border-radius: 4px; outline: 1px solid var(--wolf); outline-offset: -1px; transition: outline-color 180ms ease; }
+.dic:focus-within { outline-color: rgba(44, 56, 74, 0.95); }
+.errorBorder, .errorBorder:focus-within { outline-color: var(--err); }
+.inDic { flex: 1; min-width: 0; height: 100%; border-color: transparent; background: transparent; }
+.inCell:focus { border-color: var(--dark); }
+
+/* 이용자 정보: .table-bordered rows in .set.user-info */
+.tableScreen { padding: 14px; }
+.table { width: 100%; border-collapse: collapse; }
+.table tr { height: 50px; }
+.table th { width: 30%; padding: 0 10px; border-top: 1px solid var(--ui); border-bottom: 1px solid var(--ui); background: var(--river); color: var(--wolf); font-size: 13px; font-weight: 400; text-align: left; white-space: nowrap; }
+.table td { padding: 0 10px; border-top: 1px solid var(--ui); border-bottom: 1px solid var(--ui); }
+
+/* 비밀번호 변경: .from-wrap .input-box */
+.fromWrap { display: grid; align-content: start; gap: 12px; }
+.inputBox { box-sizing: border-box; display: flex; align-items: center; height: 42px; padding: 10px 16px 10px 20px; border: 1px solid var(--ui); border-radius: 4px; background: #fff; transition: border-color 180ms ease; }
+.inputBox:focus-within { outline: 1px solid var(--dark); }
+.tit { flex: none; width: 36%; margin-right: 10px; font-weight: 700; line-height: 22px; white-space: nowrap; }
+.pwInput { flex: 1 1 auto; min-width: 0; max-width: 145px; height: 24px; padding: 0; border: 0; background: transparent; color: var(--dark); font-size: 14px; outline: none; }
+.iconBox { display: flex; flex: none; align-items: center; margin-left: auto; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.iconBox svg { fill: none; stroke: #b5b7bf; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.iconBox:focus-visible { outline: 2px solid var(--d-btn, #1b64da); outline-offset: 2px; border-radius: 4px; }
+
+/* where the red goes, one line under each screen */
+.card .says { margin: 0; font: 600 12px/18px var(--mono, ui-monospace, "SF Mono", Menlo, monospace); color: var(--d-mute, #5a6f96); transition: color 180ms ease; }
+.card .says[data-on] { color: #d63c3c; }
+
+.card .constant { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 18px 0 0; font-size: 13.5px; line-height: 20px; color: var(--d-mute, #5a6f96); }
+.constant i { width: 14px; height: 14px; border-radius: 4px; background: var(--err); }
+.constant code { font: 600 13px/20px var(--mono, ui-monospace, "SF Mono", Menlo, monospace); color: var(--d-ink, #10264d); }
+.card .note { font-size: 13px; line-height: 1.6; }
+
+@media (max-width: 900px) {
+  .grid { grid-template-columns: 1fr; gap: 18px; }
+  .col { grid-template-rows: auto auto auto; }
+}
+@media (max-width: 720px) {
+  .screen { padding: 16px; }
+  .tableScreen { padding: 10px; }
+  .inputBox { padding: 10px 12px 10px 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .input, .dic, .inputBox, .says { transition: none; }
+}

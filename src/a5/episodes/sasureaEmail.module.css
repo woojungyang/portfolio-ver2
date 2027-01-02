@@ -1,0 +1,77 @@
+/* 사수래 act 1 demo (sasureaEmail.tsx): two email change modals side by side. The frame takes the case's demo theme
+   (episode.module.css [data-ep="sasurea"] .demo); each modal is the apps' own look before the shared component:
+   popup.scss .change-popup (365px, 20px padding, 8px corners), .box (1px #b5b7bf, 4px corners), btn-grey, btn-thr,
+   btn-prm (#4757f3, #b5b7bf when disabled), body text #515157, placeholders #2e2e36 ($input-placeholder-color), the
+   number-confirm line #3c4c84, the <Err> line #f35959. The red of each modal's error comes from its inline style.
+   Paragraphs are named through .card to win over [data-ep="sasurea"] main p (18px). Every state keeps one size:
+   the timer rows and the error lines hold their room. Only colours cross (0.18s) and .tx text arrives. */
+.card { --wolf: #b5b7bf; --dark: #515157; --deep: #2e2e36; --prm: #4757f3; --tory: #3c4c84; --red: #f35959; text-align: left; }
+.card input, .card button { font-family: inherit; }
+
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.side { display: grid; justify-items: center; gap: 10px; min-width: 0; }
+.card .app { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; width: 100%; max-width: 365px; margin: 0; font-size: 14px; line-height: 20px; color: var(--d-ink, #10264d); }
+.app b { font-weight: 700; }
+.app small { overflow: hidden; font: 500 12px/20px var(--mono, ui-monospace, "SF Mono", Menlo, monospace); color: var(--d-mute, #5a6f96); white-space: nowrap; text-overflow: ellipsis; }
+
+.modal { position: relative; box-sizing: border-box; width: 100%; max-width: 365px; padding: 20px; border-radius: 8px; background: #fff; color: var(--dark); font-size: 14px; line-height: 1.4; box-shadow: 0 1px 2px rgba(16, 38, 77, 0.06), 0 10px 28px rgba(16, 38, 77, 0.1); }
+.close { display: flex; align-items: center; justify-content: flex-end; height: 28px; margin: 0 6px 14px 0; font-size: 24px; line-height: 1; color: var(--dark); }
+.titleBox { margin-bottom: 28px; }
+.card .titleBox p { margin: 0 0 5px; font-size: 16px; line-height: 24px; font-weight: 700; color: var(--dark); }
+.titleBox span { display: block; font-size: 14px; line-height: 20px; font-weight: 400; word-break: keep-all; }
+
+.inputWrap { margin-bottom: 10px; font-size: 12px; }
+.row { display: flex; align-items: center; gap: 10px; }
+/* CFormInput: a form-control with no focus ring ($input-focus-width 0) */
+.email { box-sizing: border-box; flex: 0 1 250px; min-width: 0; height: 38px; padding: 0 12px; border: 1px solid var(--wolf); border-radius: 6px; background: #fff; color: var(--dark); font-size: 14px; outline: none; }
+.email::placeholder, .code::placeholder { color: var(--deep); }
+/* 65px, padding 5px 0, btn-grey */
+.auth { flex: none; box-sizing: border-box; width: 65px; height: 30px; padding: 5px 0; border: 1px solid var(--wolf); border-radius: 4px; background: #fff; color: var(--dark); font-size: 13px; line-height: 18px; cursor: pointer; transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1); }
+.auth:active { transform: scale(0.96); }
+.auth:disabled { cursor: default; opacity: 0.6; }
+
+/* div.box around the code field; its border colour is the inline style the modal sets */
+.box { box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; height: 38px; padding-right: 10px; border: 1px solid var(--wolf); border-radius: 4px; background: #fff; transition: border-color 180ms ease; }
+.code { box-sizing: border-box; flex: 0 1 250px; min-width: 0; height: 100%; padding: 0 12px; border: 0; background: transparent; color: var(--dark); font-size: 14px; outline: none; }
+.status { flex: none; font-size: 12px; line-height: 16px; transition: color 180ms ease; }
+
+/* rows that come and go in the app; here each holds one line of room */
+.mErr { height: 18px; margin-top: 8px; }
+.mTimer { display: flex; align-items: center; justify-content: space-between; height: 18px; margin: 8px 0 0; font-size: 14px; line-height: 18px; }
+.confirm { display: flex; align-items: center; justify-content: space-between; height: 18px; margin-top: 10px; color: var(--tory); font-size: 12px; line-height: 18px; }
+.ico { display: inline-flex; align-items: center; gap: 5px; }
+.ico svg, .err svg { flex: none; width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
+.time { font-variant-numeric: tabular-nums; }
+
+.card .txt { margin: 18px 0 0; font-size: 12px; line-height: 18px; word-break: keep-all; color: var(--dark); }
+.eErr { height: 18px; margin-top: 8px; }
+.err { display: inline-flex; align-items: center; gap: 5px; color: var(--red); font-size: 13px; line-height: 18px; white-space: nowrap; }
+.err code { font: 600 12.5px/18px var(--mono, ui-monospace, "SF Mono", Menlo, monospace); }
+
+.btnBox { display: flex; gap: 8px; margin-top: 22px; }
+.cancel, .change { box-sizing: border-box; height: 40px; padding: 10px 20px; border: 1px solid; border-radius: 4px; font-size: 13px; line-height: 18px; cursor: pointer; transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), background-color 180ms ease, border-color 180ms ease; }
+.cancel { width: 25%; padding: 10px 0; border-color: var(--dark); background: #fff; color: var(--dark); }
+.change { flex: 1; border-color: var(--prm); background: var(--prm); color: #fff; }
+.change:disabled { border-color: var(--wolf); background: var(--wolf); cursor: default; }
+.cancel:active, .change:not(:disabled):active { transform: scale(0.97); }
+.auth:focus-visible, .cancel:focus-visible, .change:focus-visible { outline: 2px solid var(--d-btn, #1b64da); outline-offset: 2px; }
+
+/* what the modal holds, under it */
+.card .probe { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; max-width: 365px; margin: 2px 0 0; }
+.probe code { display: inline-flex; align-items: baseline; gap: 4px; padding: 3px 8px; border-radius: 6px; background: rgba(16, 38, 77, 0.06); font: 600 12px/18px var(--mono, ui-monospace, "SF Mono", Menlo, monospace); color: var(--d-ink, #10264d); transition: color 180ms ease; }
+.probe code[data-on] { color: #d63c3c; }
+.card .note { font-size: 13px; line-height: 1.6; }
+
+@media (max-width: 720px) {
+  .pair { grid-template-columns: 1fr; gap: 22px; }
+  .modal { padding: 16px; }
+  .close { position: absolute; top: 12px; right: 14px; height: 22px; margin: 0; font-size: 22px; }
+  .titleBox { margin-bottom: 18px; padding-right: 28px; }
+  .email, .code { flex: 1 1 auto; }
+  .card .txt { margin-top: 14px; }
+  .btnBox { margin-top: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .box, .status, .auth, .cancel, .change, .probe code { transition: none; }
+}

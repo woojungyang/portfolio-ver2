@@ -1,53 +1,73 @@
-/* sasurea hero (heroes/sasurea.tsx): four apps' 1:1 inquiry screens on the page colour, each a white sheet one step off
-   it. Everything is grey ink except the one thing that changes: the title field's outline and the line under it take the
-   component's error red #f35959 (.error_border and .err-txt in input.scss and common.scss). Only transform and opacity
-   move; the outline colour crosses in 0.18s. Every state keeps one size, so the scene never changes height. */
-.stage { position: relative; --err: #f35959; --grey: #b5b7bf; color: var(--hp-ink, #191f28); text-align: left; }
-.apps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.apps[data-reset] { animation: sReset 450ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+/* sasurea hero (heroes/sasurea.tsx), board pick B after WorkOS AuthKit: a 340px area under the centred title, a 400x300
+   card in the middle and two 340x260 cards behind it that slide out and stay half hidden (170px showing each). Only
+   transform and opacity move. The side cards keep their content in the 170px that shows. Every state keeps one size. */
+.frame h1 > span { display: block; }
 
-.app { display: flex; flex-direction: column; box-sizing: border-box; min-width: 0; padding: 16px 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
-.name { display: grid; gap: 2px; margin-bottom: 14px; }
-.name b { font-size: 14px; line-height: 18px; font-weight: 700; letter-spacing: -0.01em; }
-.name span { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--hp-sub, #6b7684); }
-.label { margin-bottom: 6px; font-size: 12.5px; line-height: 16px; font-weight: 600; }
+.stage { position: relative; height: 340px; --err: #f35959; --red: #ff0000; --grey: #b5b7bf; color: var(--hp-ink, #191f28); text-align: left; }
 
-/* DefaultInput: a 40px box with a 1px outline, 4px corners; the error outline is the same line in red */
-.field { box-sizing: border-box; display: flex; align-items: center; height: 40px; margin-bottom: 12px; padding: 0 10px; border-radius: 4px; background: #fff; outline: 1px solid var(--grey); outline-offset: -1px; transition: outline-color 180ms ease; }
-.field span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; color: var(--grey); }
-.app[data-error] .field { outline-color: var(--err); }
+.mid, .side { position: absolute; top: 0; left: 50%; box-sizing: border-box; border: 1px solid var(--line, #e5e8eb); border-radius: 14px; background: #fff; }
+.mid { z-index: 2; width: 400px; height: 300px; margin-left: -200px; padding: 30px 28px; box-shadow: 0 18px 48px rgba(25, 31, 40, 0.12), 0 2px 6px rgba(25, 31, 40, 0.06); }
+.side { z-index: 1; top: 44px; width: 340px; height: 260px; margin-left: -170px; padding: 24px 20px; box-shadow: 0 10px 30px rgba(25, 31, 40, 0.08); transition: transform 500ms cubic-bezier(0.23, 1, 0.32, 1), opacity 240ms ease; }
+.side[data-side="l"] { transform: translateX(-200px); }
+.side[data-side="r"] { transform: translateX(200px); }
+/* the content sits in the outer 170px, the part the middle card leaves showing */
+.in { width: 136px; }
+.side[data-side="r"] .in { margin-left: auto; }
 
-.area { box-sizing: border-box; height: 56px; margin-bottom: 10px; padding: 8px 10px; overflow: hidden; border: 1px solid var(--grey); border-radius: 4px; font-size: 12.5px; line-height: 1.5; word-break: keep-all; }
+/* 0: the middle card rises; the side cards wait behind it, unseen */
+.stage[data-step="0"] .mid { animation: sRise 500ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+.stage[data-step="0"] .side { transform: none; opacity: 0; transition: none; }
+/* 5: everything fades, then the loop starts again */
+.stage[data-step="5"] > * { opacity: 0; transition: opacity 300ms ease; }
 
-/* the screen's <Err> line: always laid out, shown when the field is wrong */
-.err { display: flex; align-items: center; gap: 5px; height: 18px; margin-bottom: 10px; font-size: 12px; line-height: 18px; font-weight: 500; color: var(--err); white-space: nowrap; opacity: 0; transform: translateY(3px); transition: opacity 160ms ease, transform 160ms ease; }
-.err svg { flex: none; width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
-.app[data-error] .err { opacity: 1; transform: none; transition: opacity 300ms cubic-bezier(0.23, 1, 0.32, 1) 60ms, transform 300ms cubic-bezier(0.23, 1, 0.32, 1) 60ms; }
+.midTitle { margin: 0 0 56px; font-size: 18px; line-height: 24px; font-weight: 700; letter-spacing: -0.02em; }
+.title { margin: 0 0 22px; font-size: 13px; line-height: 18px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+.label { margin: 0 0 6px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--hp-sub, #6b7684); }
 
-.btn { align-self: center; display: grid; place-items: center; height: 32px; padding: 0 18px; border-radius: 6px; background: var(--hp-ink, #191f28); color: var(--hp-bg, #fff); font-size: 13px; font-weight: 600; transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1); }
-.btn[data-down] { transform: scale(0.95); }
+/* a field: 40px box, 4px corners, the value on the left, what sits inside on the right */
+.box { box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 40px; padding: 0 6px 0 10px; border: 1px solid var(--grey); border-radius: 4px; background: #fff; font-size: 13px; white-space: nowrap; }
+.mid .box { height: 44px; padding: 0 8px 0 14px; font-size: 14px; }
+.val { color: var(--hp-ink, #191f28); }
+.end { display: flex; align-items: center; gap: 6px; }
+.bad, .red { font-size: 12px; font-weight: 600; }
+.bad { color: var(--err); }
+.red { color: var(--red); }
+.btn { display: grid; place-items: center; height: 26px; padding: 0 8px; border-radius: 4px; background: var(--hp-ink, #191f28); color: #fff; font-size: 11.5px; font-weight: 600; }
+.mid .btn { height: 30px; padding: 0 12px; font-size: 12.5px; }
 
-/* where the pointer waits between loops: on the last sheet, between its content box and its button */
-.rest { position: absolute; right: 3%; bottom: 64px; width: 1px; height: 1px; pointer-events: none; }
+.box[data-kind="after"] { border-color: var(--err); }
+.box[data-app="mentor"] { border-color: var(--red); }
+.box[data-app="company"] { border-color: var(--err); }
 
-@keyframes sReset { from { opacity: 0.35; } }
+/* before and after share one cell; only the current one shows */
+.swap, .code { display: grid; }
+.swap > *, .code > * { grid-area: 1 / 1; transition: opacity 220ms ease; }
+.swap > [data-kind="after"], .code > [data-kind="after"] { opacity: 0; }
+.side[data-done] .swap > [data-kind="before"], .side[data-done] .code > [data-kind="before"] { opacity: 0; }
+.side[data-done] .swap > [data-kind="after"], .side[data-done] .code > [data-kind="after"] { opacity: 1; }
+.code { margin-top: 8px; }
+.code > span { display: grid; gap: 2px; }
+.code code { font: 500 11px/16px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--hp-sub, #6b7684); white-space: nowrap; }
+.code .msg { color: var(--err); }
 
+@keyframes sRise { from { opacity: 0; transform: translateY(18px); } }
+
+/* phone: no room to overlap; the three cards stack top to bottom, the middle card first */
 @media (max-width: 860px) {
-  .apps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .app { padding: 12px 12px 14px; border-radius: 10px; }
-  .name { margin-bottom: 10px; }
-  .name b { font-size: 13px; }
-  .label { font-size: 12px; margin-bottom: 4px; }
-  .field { height: 36px; margin-bottom: 10px; padding: 0 8px; }
-  .field span { font-size: 12px; }
-  .area { height: 52px; padding: 6px 8px; font-size: 12px; }
-  .err { gap: 4px; font-size: 12px; }
-  .err svg { width: 12px; height: 12px; }
-  .btn { height: 30px; padding: 0 14px; font-size: 12.5px; }
-  .rest { right: 6%; bottom: 56px; }
+  .stage { height: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .mid, .side { position: static; margin: 0; width: auto; transform: none; }
+  .mid { grid-row: 1; height: auto; padding: 22px 18px; }
+  .side, .side[data-side="l"], .side[data-side="r"] { height: auto; padding: 16px 16px; transform: none; }
+  .side[data-side="l"] { grid-row: 2; }
+  .side[data-side="r"] { grid-row: 3; }
+  .side[data-side="r"] .in { margin-left: 0; }
+  .in { width: auto; }
+  .midTitle { margin-bottom: 22px; font-size: 16px; }
+  .title { margin-bottom: 14px; font-size: 12px; white-space: normal; }
+  .stage[data-step="0"] .side { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .field, .err, .app[data-error] .err, .btn { transition: none; }
-  .apps[data-reset] { animation: none; }
+  .side, .swap > *, .code > *, .stage[data-step="5"] > * { transition: none; }
+  .stage[data-step="0"] .mid { animation: none; }
 }

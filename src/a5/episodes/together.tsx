@@ -17,9 +17,13 @@
 // Pair counts: the import lines of src/models at every commit that touched it (83 commits, commented-out imports left out),
 // re-counted for this rewrite with scratchpad/w3-pairs.cjs. 37 commits before 578a497 and 37 from ce543f4 to 2025-02-17 have none.
 // Onemove (same company): first code commit 9c11e0e (2025-01-14, mine) has franchiseSummarySchema in franchise.ts and no common.ts.
+// Act 1 demo (togetherParse.tsx): at 2505866 the trainer list hook returned the response as any and trainers/page.tsx:142 read
+//   franchiseTrainer.franchise.name from the response object (no model, no ?.); ffbd3a3 (2024-12-19, mine) made the hook's select
+//   Trainer.fromArray(…), and the same line sits at :140. Error texts from the repo's zod 3.24.1 (scratchpad/together/zod-issues.cjs).
 // Quoted code is wrapped for a 390px column and cut where it shows "…".
 import type { Episode } from "./EpisodeCase";
 import { CycleTrail } from "./togetherCycles";
+import { ParseTrace } from "./togetherParse";
 
 export const together: Episode = {
   slug: "together",
@@ -45,9 +49,10 @@ export const together: Episode = {
       t: "p",
       c: (
         <>
-          getter 는 응답에서 값을 꺼내 <code>as</code> 로 이 타입을 붙여 돌려줘요. <code>as</code> 는 컴파일러에게 그렇다고 알릴 뿐 실행 중에는 아무것도 확인하지 않아요. 서버가 지점 칸을 다른 모양으로 보내도 모델은
-          그대로 만들어지고, 문제는 강사 목록 같은 화면이 지점 이름을 읽는 줄에 가서야 드러나요. 지점이 null 로 오면 그 줄에서 에러가 나고, name 칸 이름이 바뀌면 지점 칸이 비어요. 개발자는 그
-          화면에서부터 거꾸로 원인을 찾아야 해요.
+          getter 는 응답에서 값을 꺼내 <code>as</code> 로 이 타입을 붙여 돌려줘요. <code>as</code> 는 컴파일러에게 그렇다고 알릴 뿐 실행 중에는 아무것도 확인하지 않아요. 강사 목록 화면은 강사 모델을
+          만들지도 않았어요. 목록 훅이 돌려준 응답 객체를 그대로 강사 목록으로 쓰고, 강사 카드 맨 윗줄에서 <code>franchiseTrainer.franchise.name</code> 으로 지점 이름을 읽었어요. 그래서 서버가 지점
+          칸을 다른 모양으로 보내면 문제는 이 줄에 가서야 드러나요. 지점이 null 로 오면 이 줄에서 TypeError 가 나고, name 칸 이름이 바뀌면 지점 칸이 비어요. 개발자는 그 화면에서부터 거꾸로 원인을
+          찾아야 해요.
         </>
       ),
     },
@@ -102,8 +107,24 @@ export const together: Episode = {
       t: "p",
       c: (
         <>
-          지점 타입 다섯 벌이 <code>franchiseSummarySchema</code> 하나가 됐고, zod 스키마를 쓰는 모델 파일은 3개에서 16개가 됐어요. 강사 목록 응답에서 지점 칸이 다른 모양으로 오면, 이제 화면이
-          지점 이름을 읽기 전에 강사 모델을 만드는 순간 zod 가 franchise 칸이 틀렸다는 오류를 내요. 남은 일은 합친 스키마를 어느 파일에 두느냐였어요.
+          지점 타입 다섯 벌이 <code>franchiseSummarySchema</code> 하나가 됐고, zod 스키마를 쓰는 모델 파일은 3개에서 16개가 됐어요. 스키마는 모델을 만들 때만 응답을 검사해요. 그래서 강사 목록
+          훅도 응답을 받으면 <code>Trainer.fromArray</code> 로 강사 모델부터 만들게 바꿨어요. 이제 지점 칸이 다른 모양으로 오면, 화면이 지점 이름을 읽기 전에 강사 모델을 만드는 순간 zod 가
+          오류를 내요.
+        </>
+      ),
+    },
+    {
+      t: "demo",
+      wide: true,
+      el: <ParseTrace />,
+      cap: "응답을 고르면 같은 강사 한 건이 세 곳을 차례로 지나고, 걸린 곳이 빨갛게 바뀌어요. 코드는 저장소의 해당 줄이고, 오류 문구는 저장소의 zod 3.24.1 로 같은 스키마를 parse 해서 얻었어요. 강사, 지점, 전화번호와 title 이라는 칸 이름은 데모용이에요.",
+    },
+    {
+      t: "p",
+      c: (
+        <>
+          지점 이름을 읽는 줄은 정리 전과 정리 뒤에 똑같아요. 바뀐 것은 잘못된 응답이 걸리는 곳이에요. 정리 뒤에 나는 ZodError 에는 틀린 칸의 path 가 <code>franchise</code> 나{" "}
+          <code>franchise.name</code> 으로 붙어 있어서, 화면에서 거꾸로 따라가지 않아도 어느 칸이 틀렸는지 알 수 있어요. 남은 일은 합친 스키마를 어느 파일에 두느냐였어요.
         </>
       ),
     },
@@ -247,6 +268,9 @@ export const together: Episode = {
         ["커밋 ce543f4 (2024-12-16)", "program.ts 의 ReservationState import 수정, ProgramCategoryState 를 programCategory.ts 로"],
         ["src/models import 집계 (모델을 고친 커밋 83개)", "커밋마다 import 문(주석 제외)으로 서로 import 하는 쌍과 순환에 걸린 파일을 셈 (데모). 578a497 전 37개, ce543f4 부터 37개는 0"],
         ["src/features/member/MemberTable.tsx, trainers/page.tsx, MemberPassCard.tsx", "회원, 강사, 수강권 화면의 지점 이름 표시"],
+        ["trainers/page.tsx, 커밋 2505866 (2024-12-11) 과 ffbd3a3", "강사 카드가 지점 이름을 읽는 줄(142행, 140행)은 ?. 없이 두 커밋에서 같음. 2505866 에서는 목록 훅이 응답을 any 로 돌려주고 화면이 응답 객체를 그대로 씀 (데모)"],
+        ["커밋 ffbd3a3 (2024-12-19), useInfiniteFranchiseTrainersQuery.ts", "목록 훅의 select 에서 Trainer.fromArray 로 응답을 강사 모델로 만듦 (데모)"],
+        ["저장소 node_modules: zod 3.24.1, @tanstack/query-core 5.59.13", "데모의 오류 문구는 같은 스키마로 세 응답을 parse 해서 얻음. select 안에서 난 오류는 query 오류가 되고 강사 목록은 빈 배열이 됨"],
         ["Onemove 저장소, 커밋 9c11e0e (2025-01-14)", "첫 코드 커밋, franchiseSummarySchema 는 franchise.ts 에, common.ts 없음"],
       ],
     },

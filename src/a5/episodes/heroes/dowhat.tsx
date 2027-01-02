@@ -3,8 +3,7 @@
 //   cells   one cell for each of the 37 failure codes the first tool /dd had its judging agent check (DowhatCase.tsx:51,
 //           :127, the v3.6 commit f0e06811). The case names none of the codes, so the cells carry no names. A few cells
 //           light while the agent judges, then the manifest run hands it 0 contracts and the agent says clean
-//           (DowhatCase.tsx:178-179, :185): all 37 turn to pass at once, with nothing checked, and the verdict shows as
-//           the case and the title word it, ‘위반 0건’ (DowhatCase.tsx:166). The legend names only the
+//           (DowhatCase.tsx:178-179, :185): all 37 turn to pass at once, with nothing checked. The legend names only the
 //           two states of the reference's kind that the case has: waiting and pass.
 //   output  0.8s after the pass the cells fade, and in their place the exit gate of /ds-fix (step "4 종료 게이트",
 //           dowhatPhases.tsx:32) prints its four outputs (DowhatCase.tsx:290-293) one line at a time, top to bottom. The
@@ -20,7 +19,7 @@ const CODES = 37;
 const LIT = [[3, 9, 16, 22, 30, 35], [6, 12, 19, 27, 32], [1, 14, 20, 25, 33, 36]];
 const GATES = [["재스캔 위반", "0"], ["인라인 style", "0"], ["잠근 대상 밖 변경", "0줄"], ["tsc 신규 오류", "0"]];
 
-/* 0 to 2 the agent judges, a few cells lit each beat; 3 계약 0종, then all 37 pass at once with clean;
+/* 0 to 2 the agent judges, a few cells lit each beat; 3 계약 0종, then all 37 pass at once;
    4 the cells fade 0.8s after the pass, the header turns to /ds-fix and the four lines print one by one;
    5 the result line comes in and takes the yellow (end scene) */
 const MS = [480, 480, 480, 1300, 1700, 3000];
@@ -44,8 +43,6 @@ function Scene() {
                 <b><Check /></b>
               </i>
             ))}
-            {/* the judging agent's verdict, clean, as the case words that report (DowhatCase.tsx:166, :185) */}
-            <span className={s.clean}>‘위반 0건’</span>
           </div>
           <div className={s.legend}>
             <span><i className={s.key} />대기</span>
@@ -71,9 +68,9 @@ const hero: HeroComponent = (p) => (
     p={p}
     size="full"
     big
-    label="1차 도구의 실패 코드 37종이 계약 0종을 받고 한꺼번에 통과로 바뀌며 ‘위반 0건’이 뜬 뒤 흐려지고, 그 자리에 /ds-fix 종료 게이트의 출력 네 줄이 한 줄씩 생긴 뒤 잠근 파일 12개 중 2개 수정 줄에 노랑이 들어가는 장면"
+    label="1차 도구의 실패 코드 37종이 계약 0종을 받고 한꺼번에 통과로 바뀌었다가 흐려지고, 그 자리에 /ds-fix 종료 게이트의 출력 네 줄이 한 줄씩 생긴 뒤 잠근 파일 12개 중 2개 수정 줄에 노랑이 들어가는 장면"
     scene={<Scene />}
-    note="칸 하나는 1차 도구가 판정하던 실패 코드 하나예요. 칸이 흐려진 뒤 뜨는 네 줄은 /ds-fix 가 끝나기 전에 도는 명령 네 개의 출력이에요."
+    note="칸 하나는 1차 도구가 판정하던 실패 코드 하나예요."
   />
 );
 export default hero;

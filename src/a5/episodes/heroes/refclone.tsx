@@ -11,7 +11,7 @@
 // Every box is laid out twice in design units, side by side (desktop) and stacked (720px and below), and placed in % of
 // its group box, so the scene scales with its column. A kept candidate is one element the size of its thumbnail: in the
 // grid it is moved onto its cell and scaled down to it, and it grows by dropping that transform.
-import { Frame, Stack, useLoop, vars, type HeroProps } from "./core";
+import { Frame, useLoop, vars, type HeroProps } from "./core";
 import s from "./refclone.module.css";
 
 /** x, y, width, height in % of a thumbnail */
@@ -127,41 +127,20 @@ function Cells({ g, block, grow }: { g: Group; block: boolean; grow: boolean }) 
   );
 }
 
-/* the title's second half, from the case's act 3 (refclone.tsx:138-165 and the gate demo, refcloneBoard.tsx:298-320):
-   the agent tries to end its turn, the Stop hook ui-gate.sh finds no verify/score.json and blocks it; verify.sh renders
-   each screen, pairs it with the picked kit's image and writes score.json; the hook finds the file, the image and build
-   file hashes matching, and the turn ends */
-const VERDICTS = [
-  <><i data-m="no">✗</i><b>‘다 했습니다’</b><span>ui-gate.sh 가 score.json 을 찾지 못해 턴이 막혀요</span></>,
-  <><i data-m="run">$</i><code>verify.sh</code><span>화면을 렌더해 고른 키트 이미지와 비교하고 score.json 을 써요</span></>,
-  <><i data-m="ok">✓</i><code>ui-gate.sh</code><span>score.json 과 빌드 파일 해시가 맞아 턴이 끝나요</span></>,
-];
-
 /* 0 every candidate; 1 the 13 blocked ones fade; 2 the back office keeps five and they grow into thumbnails; 3 the
-   guest app does the same; 4 A, C and F take a blue border and the answer is added; 5 the agent says it is done and the
-   Stop hook blocks the turn; 6 verify.sh runs; 7 the hook lets the turn end (end scene); 8 the scene fades out and
-   everything returns to the grid unseen */
-const MS = [1000, 1200, 1500, 1500, 2000, 1700, 1700, 2800, 400];
+   guest app does the same; 4 A, C and F take a blue border and the answer is added (end scene); 5 the scene fades out
+   and everything returns to the grid unseen */
+const MS = [1000, 1200, 1500, 1500, 3000, 400];
 
 function Scene() {
-  const i = useLoop(MS, 7);
+  const i = useLoop(MS, 4);
   return (
     <div className={s.panel} aria-hidden="true">
-      <div className={s.field} data-out={i === 8 || undefined} data-pick={i >= 4 || undefined}>
+      <div className={s.field} data-out={i === 5 || undefined} data-pick={i >= 4 || undefined}>
         <div className={s.groups}>
           {GROUPS.map((g, n) => <Cells key={g.name} g={g} block={i >= 1} grow={i >= 2 + n} />)}
         </div>
-        {/* who decides what: the reference row is my answer, the done row is the scripts' verdict */}
-        <div className={s.ledger}>
-          <div className={s.row} data-on={i >= 4 || undefined}>
-            <p className={s.key}>레퍼런스</p>
-            <p className={s.said}>‘백오피스에서 A, C, 고객용은 F’<span className={s.by}>제가 고름</span></p>
-          </div>
-          <div className={s.row} data-on={i >= 5 || undefined} data-ok={i === 7 || undefined}>
-            <p className={s.key}>완료</p>
-            <Stack className={s.verdict} at={i >= 5 ? Math.min(i, 7) - 5 : -1} items={VERDICTS} />
-          </div>
-        </div>
+        <p className={s.said}>‘백오피스에서 A, C, 고객용은 F’</p>
       </div>
     </div>
   );
@@ -172,7 +151,7 @@ const Refclone = (p: HeroProps) => (
     p={p}
     size="full"
     big
-    label="키트 후보 137칸 가운데 끝까지 막힌 13칸이 흐려지고, 무리마다 다섯 칸만 남아 보드 썸네일로 커진 뒤, A, C, F 세 장에 파란 테두리가 생기고 ‘백오피스에서 A, C, 고객용은 F’가 붙어요. 이어서 에이전트가 ‘다 했습니다’라고 하면 ui-gate.sh 가 score.json 이 없어 턴을 막고, verify.sh 가 고른 키트와 비교해 score.json 을 쓴 뒤에야 턴이 끝나는 장면"
+    label="키트 후보 137칸 가운데 끝까지 막힌 13칸이 흐려지고, 백오피스와 고객 웹앱 무리마다 다섯 칸만 남아 보드 썸네일로 커진 뒤, A, C, F 세 장에 파란 테두리가 생기고 ‘백오피스에서 A, C, 고객용은 F’가 붙는 장면"
     note="칸 하나는 스크립트가 모은 키트 후보 하나예요. 백오피스 73개, 고객 웹앱 64개이고 먼저 흐려지는 13칸은 끝까지 막힌 후보예요."
     scene={<Scene />}
   />
