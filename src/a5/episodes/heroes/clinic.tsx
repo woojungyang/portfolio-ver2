@@ -27,8 +27,9 @@ export default function Clinic(p: HeroProps) {
   return (
     <Frame
       p={p}
-      size="wide"
-      first
+      size="full"
+      layout="band"
+      big
       label="병원 사이트 주소 다섯 개의 미리보기 카드가 처음에는 모두 홈 카드로 같다가, 왼쪽부터 한 장씩 주소에 맞는 카드로 바뀌어요."
       scene={
         <ol className={s.row} aria-hidden="true">

@@ -54,6 +54,17 @@
 }
 .field[data-pick] .said { opacity: 1; transform: none; transition: opacity 240ms ease 520ms, transform 460ms var(--out) 520ms; }
 
+/* wide screens: the thumbnails are large, as in the reference's gallery. The two groups stack at one scale: the guest
+   group keeps its design width's share of the back office's (279 of 583) */
+@media (min-width: 721px) {
+  .panel { padding: 32px 32px 28px; }
+  .groups { grid-template-columns: minmax(0, 1fr); row-gap: 26px; }
+  .group:nth-child(2) .box { width: 47.856%; }
+  .box .letter { font-size: 13px; line-height: 16px; }
+  .thumb { border-radius: 10px; }
+  .thumb::after { inset: -5px; border-radius: 14px; }
+}
+
 @media (max-width: 720px) {
   .panel { padding: 18px 16px 18px; }
   .groups { grid-template-columns: minmax(0, 1fr); row-gap: 20px; }

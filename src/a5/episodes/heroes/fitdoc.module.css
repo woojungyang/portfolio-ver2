@@ -1,15 +1,27 @@
-/* fitdoc hero (heroes/fitdoc.tsx): one inspector window on the page colour. Left, the member app's WebView in the
-   WebView's own look (white, 14px/1.6, #222, the report's default margins); right, a narrow styles pane on the neutral
-   panel. What changes: the pointer (transform), the outline and tag of the picked table (a state: outline colour and
-   opacity), the pane's rows (opacity and a short rise). Orange is the inspector's and nothing else's. */
+/* fitdoc hero (heroes/fitdoc.tsx): one window on the page colour. The member app's report screen in its own look (the
+   app's stack header, then the WebView: white, 14px/1.6, #222, 16px body padding, the browser's figure margins), every
+   app length times --z. The styles pane sits in the same grid cell at the window's right edge, pushed out of the window
+   until it opens; on a phone it has its own row under the WebView. What changes: the pointer (transform), the outline and
+   tag of the picked table (a state: outline colour, tag opacity), the pane (transform and opacity). Orange is the
+   inspector's and nothing else's. */
 .fd {
-  position: relative; display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr); overflow: hidden;
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden;
+  background: #fff; color: #222;
   border: 1px solid color-mix(in srgb, var(--hp-ink, #191f28) 12%, transparent); border-radius: 16px;
 }
+.app, .pane { grid-area: 1 / 1; min-width: 0; }
 
-/* ---- the WebView, cropped close: every WebView length times --z (1.15 on a wide screen, as is on a phone) ---- */
-.app { --z: 1.15; background: #fff; }
-.fd .doc { padding: calc(24px * var(--z)) calc(24px * var(--z)) calc(30px * var(--z)); font-size: calc(14px * var(--z)); line-height: 1.6; color: #222; }
+/* ---- the app screen ---- */
+.app { --z: 1.2; }
+/* the stack header of RootStackNavigation.jsx: centred bold title, back image on the left, #F2F2F2 bottom border */
+.fd .bar { position: relative; display: flex; align-items: center; justify-content: center; height: calc(44px * var(--z)); border-bottom: 1px solid #f2f2f2; }
+.fd .bar b { font-size: calc(16px * var(--z)); line-height: 1.3; font-weight: 700; letter-spacing: 0; color: #222; }
+.fd .back {
+  position: absolute; left: calc(16px * var(--z)); top: 50%; width: calc(18px * var(--z)); height: calc(16px * var(--z)); transform: translateY(-50%);
+  fill: none; stroke: #222; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+/* the WebView's text runs in the part of the window the pane never covers */
+.fd .doc { width: 62%; padding: calc(16px * var(--z)) calc(16px * var(--z)) calc(32px * var(--z)); font-size: calc(14px * var(--z)); line-height: 1.6; color: #222; }
 .fd .doc h2 { margin: 0 0 calc(8px * var(--z)); font-size: calc(17px * var(--z)); line-height: 1.6; font-weight: 700; letter-spacing: 0; color: #222; word-break: keep-all; }
 .fd .doc p { margin: 0; font-size: calc(14px * var(--z)); line-height: 1.6; font-weight: 400; color: #222; word-break: keep-all; }
 /* figure keeps the browser's own margin in the WebView (the app cleared it later) */
@@ -24,7 +36,7 @@
 .fd .doc td { padding: calc(1px * var(--z)); border: 0; vertical-align: middle; text-align: left; font-size: inherit; line-height: 1.6; font-weight: 400; color: #222; word-break: keep-all; }
 .fd[data-pick] .doc table { outline-color: var(--t-bg, #ff5a36); transition-delay: 560ms; }
 
-/* the inspector's tag over the picked element, in the theme's orange with its ink */
+/* the inspector's tag under the picked element, in the theme's orange with its ink */
 .fd .tag {
   position: absolute; left: -5px; top: calc(100% + 6px); padding: 3px 7px; border-radius: 4px;
   background: var(--t-bg, #ff5a36); color: var(--t-ink, #1a0b06);
@@ -33,35 +45,41 @@
 }
 .fd[data-pick] .tag { opacity: 1; transform: none; transition: opacity 200ms ease 560ms, transform 260ms var(--out) 560ms; }
 
-/* ---- the styles pane ---- */
-.pane { display: grid; align-content: start; gap: 14px; padding: 28px 24px 24px; background: var(--panel); }
-.fd .pane code { font-size: 13px; line-height: 20px; }
-/* the click reloads the pane: its rows come in again, one after another */
-[data-step="2"] .sel, [data-step="2"] .rule { animation: fReload 360ms var(--out) calc(var(--n) * 60ms) both; }
-.fd .sel { font-size: 13px; line-height: 20px; font-weight: 600; color: var(--hp-ink, #191f28); }
-.rule { display: grid; gap: 6px; font-size: 13px; line-height: 20px; color: var(--hp-ink, #191f28); }
+/* ---- the styles pane: out of the window until the click, then in from the right; it fades out when the loop ends ---- */
+/* positioned, so the app header (position: relative) never paints over it once its transform is none */
+.pane {
+  position: relative; z-index: 1; justify-self: end; width: 38%; display: grid; align-content: start; gap: 18px; padding: 22px 18px;
+  background: var(--panel); border-left: 1px solid color-mix(in srgb, var(--hp-ink, #191f28) 12%, transparent);
+  transform: translateX(100%); opacity: 0; transition: opacity 200ms ease, transform 0s linear 200ms;
+}
+.fd[data-open] .pane { transform: none; opacity: 1; transition: transform 480ms var(--out), opacity 160ms ease; }
+.rule { display: grid; gap: 6px; min-width: 0; }
+.fd .pane code { display: block; font-size: 12.5px; line-height: 19px; font-weight: 500; color: var(--hp-ink, #191f28); word-break: normal; overflow-wrap: normal; }
+.fd .pane code span { white-space: nowrap; }
 .fd .src { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--hp-sub, #6b7684); }
-/* the rule the editor's stylesheet would have brought: an empty slot, marked in ink at the end */
+/* the rule the editor's stylesheet would have brought: an empty slot */
 .fd .slot {
   display: flex; align-items: center; justify-content: center; height: 40px; border-radius: 8px;
-  border: 1.5px dashed color-mix(in srgb, var(--hp-ink, #191f28) 24%, transparent);
-  font-size: 13px; font-weight: 600; color: var(--hp-sub, #6b7684);
-  transition: border-color 200ms ease, color 200ms ease;
+  border: 1.5px dashed color-mix(in srgb, var(--hp-ink, #191f28) 40%, transparent);
+  font-size: 12.5px; line-height: 16px; font-weight: 600; color: var(--hp-ink, #191f28);
 }
-.fd .slot[data-on] { border-color: color-mix(in srgb, var(--hp-ink, #191f28) 72%, transparent); color: var(--hp-ink, #191f28); transition-delay: 240ms; }
 
-@keyframes fReload { from { opacity: 0; transform: translateY(6px); } }
-
-@media (max-width: 860px) {
-  .fd { grid-template-columns: minmax(0, 1fr); border-radius: 14px; }
+@media (min-width: 861px) and (max-width: 1199px) {
   .app { --z: 1; }
-  .fd .doc { padding: 20px 16px 28px; }
-  .pane { gap: 12px; padding: 18px 16px 16px; }
-  .fd .pane code, .fd .sel, .rule { font-size: 12px; line-height: 18px; }
+  .pane { width: 40%; gap: 14px; padding: 18px 14px; }
+  .fd .pane code { font-size: 12px; line-height: 18px; }
+}
+
+/* a phone: the pane has its own row under the WebView, kept empty (white, like the WebView under its text) until it opens */
+@media (max-width: 860px) {
+  .fd { grid-template-rows: auto auto; border-radius: 14px; }
+  .app { grid-area: 1 / 1; --z: 1; }
+  .pane { grid-area: 2 / 1; justify-self: stretch; width: auto; gap: 14px; padding: 16px; border-left: 0; border-top: 1px solid color-mix(in srgb, var(--hp-ink, #191f28) 12%, transparent); }
+  .fd .doc { width: auto; padding-bottom: 30px; }
+  .fd .pane code { font-size: 12px; line-height: 18px; }
   .fd .slot { height: 36px; font-size: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fd .doc table, .fd .tag, .fd .slot { transition: none; }
-  [data-step] .sel, [data-step] .rule { animation: none; }
+  .fd .doc table, .fd .tag, .pane, .fd[data-open] .pane { transition: none; }
 }

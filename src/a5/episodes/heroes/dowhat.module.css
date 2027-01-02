@@ -1,67 +1,85 @@
-/* dowhat hero: 37 cells on the neutral panel, then the four output rows of /ds-fix in the same place. The cells and the
-   rows share one grid cell, so the panel keeps one height. Ink goes to the cells while they move; the one yellow is the
-   result row of the end scene. */
-.panel { display: grid; gap: 22px; padding: 28px 32px 32px; border-radius: 16px; background: var(--panel); --cell: 22px; --idle: color-mix(in srgb, var(--hp-ink, #191f28) 10%, var(--hp-bg, #fff)); }
+/* dowhat hero: on the neutral panel, a small header, 37 cells across the full width of the panel and a legend of the two
+   cell states under them, like the reference's figure. Then the five output lines of /ds-fix in the same place. The grid
+   and the lines share one grid cell, so the panel keeps the height of the taller one. Ink goes to the cells while they
+   move; the one yellow is the result line of the end scene. */
+/* like the reference's figure: a white sheet with a hairline edge, a small mono header, small cells far apart, a rule
+   over the legend, and full ink on the cells that are lit */
+.panel {
+  display: grid; gap: 34px; padding: 30px 40px 28px; border-radius: 6px; background: var(--hp-bg, #fff);
+  box-shadow: 0 0 0 1px var(--line), 0 0 0 10px var(--panel), 0 0 0 11px var(--line);
+  margin: 11px;
+  --idle: color-mix(in srgb, var(--hp-ink, #191f28) 12%, var(--hp-bg, #fff));
+  --lit: var(--hp-ink, #191f28);
+}
 
-.head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; font-size: 15px; line-height: 22px; }
-.head .tool { font-weight: 700; color: var(--hp-ink, #191f28); }
-.head .state { font-weight: 500; color: var(--hp-sub, #6b7684); font-variant-numeric: tabular-nums; text-align: right; }
+/* the small header over the figure */
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--hp-sub, #6b7684); }
+.panel .head, .panel .head * { font-family: var(--monof); }
+.head .state { font-variant-numeric: tabular-nums; text-align: right; }
 .head .state b { font-weight: 700; color: var(--hp-ink, #191f28); }
-/* the case's `.root code` shrinks code to 0.88em; the hero's code keeps its row's size */
+/* the case's `.root code` shrinks code to 0.88em; the hero's code keeps its line's size */
 .panel .head code, .panel .area code { font-size: inherit; font-weight: inherit; letter-spacing: 0; }
 
-.area { display: grid; align-items: center; }
+.area { display: grid; }
 .area > * { grid-area: 1 / 1; min-width: 0; }
 
-/* the cells: squares spread over the full width, like the reference's grid */
-.cells {
-  display: grid; grid-template-columns: repeat(13, var(--cell)); justify-content: space-between; row-gap: 26px; align-items: center;
-  transition: opacity 300ms ease 260ms, transform 500ms var(--out) 260ms;
-}
-.cells[data-gone] { opacity: 0; transform: scale(0.98); transition: opacity 260ms ease, transform 420ms var(--out); }
-.cells i { position: relative; display: block; width: var(--cell); height: var(--cell); border-radius: 5px; background: var(--idle); }
+/* the grid stage: the cells, then the legend */
+.board { display: grid; gap: 30px; align-content: start; transition: opacity 300ms ease 260ms, transform 500ms var(--out) 260ms; }
+.board[data-gone] { opacity: 0; transform: scale(0.98); transition: opacity 260ms ease, transform 420ms var(--out); }
+
+/* the cells: small squares spread across the panel's width, 13 to a row, far apart as in the reference */
+.cells { display: grid; grid-template-columns: repeat(13, 22px); justify-content: space-between; row-gap: 38px; align-items: center; }
+.cells i { position: relative; display: block; width: 22px; height: 22px; border-radius: 3px; background: var(--idle); }
 /* judging: a lit layer on the grey */
-.cells i::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: color-mix(in srgb, var(--hp-ink, #191f28) 42%, var(--hp-bg, #fff)); opacity: 0; transition: opacity 160ms ease; }
+.cells i::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--lit); opacity: 0; transition: opacity 160ms ease; }
 .cells i[data-lit]::before { opacity: 1; }
 /* pass: an ink square with a check, all at once after 계약 0종 */
-.cells b { position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit; background: var(--hp-ink, #191f28); opacity: 0; transform: scale(0.8); transition: opacity 160ms ease, transform 160ms ease; }
-.cells[data-pass] b { opacity: 1; transform: none; transition: opacity 180ms ease, transform 360ms var(--out); transition-delay: calc(480ms + var(--i) * 5ms); }
-.cells b svg { width: 14px; height: 14px; fill: none; stroke: var(--hp-bg, #fff); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.cells b { position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit; background: var(--hp-ink, #191f28); opacity: 0; transform: scale(0.9); transition: opacity 160ms ease, transform 160ms ease; }
+.cells[data-pass] b { opacity: 1; transform: none; transition: opacity 180ms ease, transform 360ms var(--out); transition-delay: calc(480ms + var(--i) * 3ms); }
+.cells b svg { width: 64%; height: 64%; fill: none; stroke: var(--hp-bg, #fff); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 /* the verdict, in the empty end of the last row */
-.panel .cells .clean { grid-column: span 2; justify-self: end; font-size: 15px; line-height: 22px; font-weight: 700; color: var(--hp-ink, #191f28); opacity: 0; transform: translateX(-6px); transition: opacity 160ms ease; }
+.panel .cells .clean { grid-column: span 2; justify-self: end; font-size: 16px; line-height: 22px; font-weight: 700; color: var(--hp-ink, #191f28); opacity: 0; transform: translateX(-6px); transition: opacity 160ms ease; }
 .cells[data-pass] .clean { opacity: 1; transform: none; transition: opacity 200ms ease 760ms, transform 420ms var(--out) 760ms; }
 
-/* the output of /ds-fix: four gate rows, then the result */
-.out { display: grid; gap: 16px; }
-.gates { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 48px; }
-.gates li {
-  display: flex; align-items: baseline; justify-content: space-between; gap: 16px; font-size: 15px; line-height: 24px;
-  opacity: 0; transform: translateY(8px); transition: opacity 160ms ease, transform 160ms ease;
+/* the legend: the two states, drawn as the cells are */
+.legend { display: flex; gap: 24px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; line-height: 20px; font-weight: 500; color: var(--hp-sub, #6b7684); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.key { display: grid; place-items: center; width: 14px; height: 14px; border-radius: 4px; background: var(--idle); }
+.key[data-pass] { background: var(--hp-ink, #191f28); }
+.key svg { width: 10px; height: 10px; fill: none; stroke: var(--hp-bg, #fff); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* the output of /ds-fix: one line under another, stretched to the grid stage's height */
+.out { display: grid; grid-template-rows: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.out li {
+  position: relative; isolation: isolate; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  margin: 0 -16px; padding: 0 16px; border-radius: 10px; font-size: 17px; line-height: 24px;
+  opacity: 0; transform: translateY(6px); transition: opacity 160ms ease, transform 160ms ease;
 }
-/* the rows start as the cells finish fading */
-.gates li[data-on] { opacity: 1; transform: none; transition: opacity 200ms ease, transform 420ms var(--out); transition-delay: calc(220ms + var(--n) * 230ms); }
-.gates span { font-weight: 500; color: var(--hp-ink, #191f28); }
-.panel .gates code { font-size: 16px; font-weight: 700; color: var(--hp-ink, #191f28); font-variant-numeric: tabular-nums; }
-.result {
-  display: flex; align-items: center; height: 46px; padding: 0 16px; border-radius: 10px; background: var(--t-accent, #ffee00); color: var(--t-on, #191f28);
-  font-size: 16px; font-weight: 700; letter-spacing: -0.01em; opacity: 0; transform: translateY(8px); transition: opacity 160ms ease, transform 160ms ease;
-}
-.result[data-on] { opacity: 1; transform: none; transition: opacity 220ms ease 120ms, transform 460ms var(--out) 120ms; }
+/* the four lines print one at a time, top to bottom, as the cells finish fading */
+.out li[data-on] { opacity: 1; transform: none; transition: opacity 200ms ease, transform 300ms var(--out); transition-delay: calc(300ms + var(--n) * 320ms); }
+.out span { font-weight: 500; color: var(--hp-ink, #191f28); }
+.panel .out code { font-size: 18px; font-weight: 700; color: var(--hp-ink, #191f28); font-variant-numeric: tabular-nums; }
+/* the result line comes in like the others, then the yellow goes in behind it */
+.out .result { font-weight: 700; letter-spacing: -0.01em; color: var(--t-on, #191f28); }
+.out .result[data-on] { transition-delay: 100ms; }
+.out .result::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--t-accent, #ffee00); opacity: 0; transition: opacity 160ms ease; }
+.out .result[data-on]::before { opacity: 1; transition: opacity 240ms ease 420ms; }
 
 @media (max-width: 720px) {
-  .panel { gap: 18px; padding: 20px 18px 22px; --cell: 16px; }
-  .head { font-size: 14px; line-height: 20px; }
-  .cells { grid-template-columns: repeat(10, var(--cell)); row-gap: 18px; }
-  .cells i { border-radius: 4px; }
-  .cells b svg { width: 11px; height: 11px; }
-  .panel .cells .clean { grid-column: span 3; font-size: 14px; }
-  .out { gap: 12px; }
-  .gates { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-  .gates li { font-size: 14px; line-height: 22px; }
-  .panel .gates code { font-size: 15px; }
-  .result { height: 42px; padding: 0 14px; font-size: 15px; }
+  .panel { gap: 20px; padding: 20px 18px 18px; margin: 7px; box-shadow: 0 0 0 1px var(--line), 0 0 0 6px var(--panel), 0 0 0 7px var(--line); }
+  .head { font-size: 12px; line-height: 18px; }
+  .board { gap: 20px; }
+  .cells { grid-template-columns: repeat(8, 18px); row-gap: 20px; }
+  .cells i { width: 18px; height: 18px; }
+  .cells b svg { width: 46%; height: 46%; stroke-width: 1.7; }
+  .panel .cells .clean { grid-column: span 3; font-size: 14px; line-height: 20px; }
+  .legend { gap: 18px; font-size: 13px; line-height: 18px; }
+  .key { width: 12px; height: 12px; border-radius: 3px; }
+  .key svg { width: 9px; height: 9px; }
+  .out li { margin: 0 -12px; padding: 0 12px; border-radius: 8px; font-size: 14.5px; line-height: 20px; }
+  .panel .out code { font-size: 15px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cells, .cells i::before, .cells b, .cells .clean, .gates li, .result { transition: none !important; }
+  .board, .cells i::before, .cells b, .cells .clean, .out li, .out .result::before { transition: none !important; }
 }

@@ -34,7 +34,30 @@
 .scene { position: relative; width: 100%; margin-top: clamp(32px, 3.6vw, 48px); animation: fRise 0.9s 0.2s var(--out) backwards; }
 .scene[data-size="narrow"] { max-width: 760px; }
 .scene[data-size="wide"] { max-width: 960px; }
+.scene[data-size="full"] { max-width: 1200px; }
 [data-first] .scene { margin: 0 0 clamp(32px, 3.6vw, 48px); animation-delay: 0s; }
+
+/* layouts taken from the case's reference on the hero board (see Frame) */
+.hero[data-size="full"] .wrap { width: min(1200px, calc(100% - 48px)); }
+.hero[data-size="full"] .head { width: min(1200px, 100%); }
+.hero[data-big] .h1 { font-size: clamp(36px, 4.6vw, 66px); line-height: 1.1; letter-spacing: -0.045em; }
+.hero[data-big] .meta { margin-top: 20px; font-size: 15px; }
+.hero[data-layout="center"] .head { text-align: center; }
+.hero[data-layout="center"] .h1 span { text-wrap: balance; }
+.hero[data-layout="center"] .scene { margin-top: clamp(40px, 4.4vw, 64px); }
+.band { width: 100%; background: var(--panel); border-bottom: 1px solid var(--line); }
+.bandIn { width: min(1200px, calc(100% - 48px)); margin: 0 auto; padding: clamp(32px, 4vw, 56px) 0; display: grid; justify-items: center; }
+.hero[data-layout="band"] .scene { margin: 0; animation-delay: 0s; }
+.hero[data-layout="band"] .head { width: min(960px, 100%); text-align: center; }
+.hero[data-layout="band"] .wrap { padding-top: clamp(32px, 3.6vw, 52px); }
+@media (min-width: 861px) {
+  .hero[data-layout="side"] .wrap { width: min(1200px, calc(100% - 48px)); grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(32px, 4vw, 64px); align-items: center; justify-items: stretch; }
+  .hero[data-layout="side"] .head { width: auto; }
+  .hero[data-layout="side"] .scene { margin-top: 0; max-width: none; }
+  .hero[data-layout="side"][data-big] .h1 { font-size: clamp(34px, 3.9vw, 56px); text-wrap: balance; }
+  /* the title column is narrow: the two lines run on as one sentence and balance, so no word is left alone on a line */
+  .hero[data-layout="side"] .h1 span { display: inline; }
+}
 .hero .note { margin-top: 12px; font-size: 13.5px; line-height: 1.5; font-weight: 500; color: var(--hp-sub, #6b7684); word-break: keep-all; }
 
 /* one text, several states in one cell */
@@ -59,7 +82,7 @@
 @media (max-width: 860px) {
   .wrap { width: calc(100% - 48px); padding: 32px 0 24px; }
   /* 6.9vw keeps the longest title line (fitdoc's) on one row down to a 360px screen */
-  .hero .h1 { font-size: clamp(24px, 6.9vw, 30px); line-height: 1.22; }
+  .hero .h1, .hero[data-big] .h1 { font-size: clamp(24px, 6.9vw, 30px); line-height: 1.22; letter-spacing: -0.035em; }
   .hero .meta { margin-top: 12px; font-size: 13px; }
   .scene { margin-top: 28px; }
   [data-first] .scene { margin: 0 0 28px; }

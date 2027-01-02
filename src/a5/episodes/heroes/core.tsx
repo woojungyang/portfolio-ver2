@@ -49,10 +49,17 @@ export function Cursor({ x, y, down = false, hidden = false, jump = false, kind 
   );
 }
 
-/** The hero: title, one line of facts, then the scene. `size` is the scene's column, `first` puts the scene above the
- *  title (only for a gesture that should be seen before it is read), `note` is one short line under the scene. */
-export function Frame({ p, scene, size = "narrow", first = false, note, className = "", label }: {
-  p: HeroProps; scene: ReactNode; size?: "narrow" | "wide"; first?: boolean; note?: ReactNode; className?: string; label?: string;
+/** The hero: title, one line of facts, then the scene. `size` is the scene's column (narrow 760, wide 960, full 1200),
+ *  `first` puts the scene above the title (only for a gesture that should be seen before it is read), `note` is one
+ *  short line under the scene. `layout` takes the composition of the case's reference on the hero board:
+ *    stack   title, then the scene under it (Warp, Shiki)
+ *    center  a large centred title, the scene under it across the column (Nx, Juxtapose)
+ *    side    the title on the left, the scene on the right at the same height (Stripe Connect, LocatorJS)
+ *    band    the scene first on a band as wide as the page, a centred title under it (samwho)
+ *  `big` sets the title large, as the reference does. On a phone every layout stacks title and scene. */
+export function Frame({ p, scene, size = "narrow", first = false, note, className = "", label, layout = "stack", big = false }: {
+  p: HeroProps; scene: ReactNode; size?: "narrow" | "wide" | "full"; first?: boolean; note?: ReactNode; className?: string; label?: string;
+  layout?: "stack" | "center" | "side" | "band"; big?: boolean;
 }) {
   const head = (
     <div className={f.head}>
@@ -66,8 +73,16 @@ export function Frame({ p, scene, size = "narrow", first = false, note, classNam
       {note && <figcaption className={f.note}>{note}</figcaption>}
     </figure>
   );
+  if (layout === "band") {
+    return (
+      <div className={`${f.hero} ${className}`} data-layout="band" data-big={big || undefined} data-size={size}>
+        <div className={f.band}><div className={f.bandIn}>{body}</div></div>
+        <div className={f.wrap}>{head}</div>
+      </div>
+    );
+  }
   return (
-    <div className={`${f.hero} ${className}`} data-first={first || undefined} data-size={size}>
+    <div className={`${f.hero} ${className}`} data-first={first || undefined} data-size={size} data-layout={layout} data-big={big || undefined}>
       <div className={f.wrap}>{first ? <>{body}{head}</> : <>{head}{body}</>}</div>
     </div>
   );

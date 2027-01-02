@@ -1,13 +1,17 @@
-// The fitdoc hero, a product screen under an element inspector, after locatorjs.com (hero build v4, option C). The member
-// app's WebView as it was before the fixes: the report HTML of fitdocDemo.tsx (REPORT: h2, the first paragraph, then
-// figure.table > table.ck-table-resized with the rows of the editor demo) inside the app's own document, whose only rule
-// for editor content was `table{display:flex;font-size:14px}` (fitdocDemo START, fit-doc-client d33a53c, quoted in
-// fitdoc.tsx under "table 선택자에 준 display:flex", title ReportDetailScreen.jsx). The table gets that very rule here, so
-// it draws the way the WebView drew it: no borders, the rows shrunk to their text. The pointer picks the table; the
-// inspector's tag shows the class name the editor saved, and the styles pane shows what reached the WebView: the app's
-// table rule, and no .ck-content rule (fitdoc.tsx: "CKEditor 5 는 … 규칙을 모두 .ck-content 아래에 적어 두고 …
-// 그 이름을 꾸미는 스타일시트는 관리자 웹에만 있어요"). The h2 and paragraph text are the demo's example report, marks
-// dropped. The theme's orange goes to the inspector's outline and tag only, the tag's text in the theme's ink.
+// The fitdoc hero, a product screen under an element inspector, after locatorjs.com (hero board, option C; v7 fixes).
+// One window: the member app's report screen, cropped large, with the app's own stack header (fit-doc-client
+// navigations/RootStackNavigation.jsx: title '리포트 상세', centred bold 16px, a back image 18 × 15.97 on the left, a
+// 1px #F2F2F2 bottom border) over the WebView as it was before the fixes: the report HTML of fitdocDemo.tsx (REPORT: h2,
+// the first paragraph, then figure.table > table.ck-table-resized with the rows of the editor demo), whose only rule
+// for editor content was `table{display:flex;font-size:14px}` (fitdocDemo START, fit-doc-client d33a53c, written for
+// the member-info table: fitdoc.tsx "회원 정보 표에 쓴 table 규칙이 에디터의 표에도 걸렸어요"). The table gets that very
+// rule here, so it draws the way the WebView drew it: no borders, the rows shrunk to their text.
+// The pointer goes to the table at 0.8s: the inspector's orange outline and the class name the editor saved. At 1.6s it
+// clicks and a narrow styles pane slides in from the window's right edge: the app's table rule is the one rule that
+// reached the table, and the slot for CKEditor's `.ck-content .table td` is empty (fitdoc.tsx: "CKEditor 5 는 … 규칙을
+// 콘텐츠 스타일시트에 .ck-content 아래로 적어 두고 …"; the slot is named as the hero board's scene names it, and the
+// case's editor demo styles the same cell as `.table td`, fitdocEditor.module.css:64). Then it holds for 3s. The theme's orange goes to the outline and the
+// tag only, the tag's text in the theme's ink. On a phone the pane opens under the WebView, in a place kept for it.
 import { useLayoutEffect, useRef, useState } from "react";
 import { Cursor, Frame, useLoop, type HeroProps } from "./core";
 import s from "./fitdoc.module.css";
@@ -16,13 +20,13 @@ const ROWS = [["운동", "세트", "횟수", "메모"], ["힙 브릿지", "3", "
 const COLS = [34, 16, 16, 34];
 const TAG = "table.ck-table-resized";
 
-/*  step  what happens                                                        ms
-    0     the WebView: a report table with no borders, nothing hovered        800
-    1     the pointer goes to the table: outline and class tag               1000
-    2     it clicks: the styles pane reloads, the app's table rule first     1200
-    3     the empty .ck-content slot is marked (end scene)                   3000
-    4     the hover clears                                                    400 */
-const MS = [800, 1000, 1200, 3000, 400];
+/*  step  what happens                                                              ms   starts at
+    0     the app screen alone: a report table with no borders, nothing hovered     800   0
+    1     the pointer goes to the table: orange outline and the class tag           800   0.8s
+    2     it clicks: the styles pane starts to slide in from the right              240   1.6s
+    3     the pane is open: one app rule, an empty .ck-content .table td (end)      3260  1.84s (open by 2.1s, then 3s)
+    4     the hover clears, the pane closes                                         500   5.1s */
+const MS = [800, 800, 240, 3260, 500];
 const END = 3;
 
 type Pt = { x: number; y: number };
@@ -31,17 +35,16 @@ function Scene() {
   const step = useLoop(MS, END);
   const ref = useRef<HTMLDivElement>(null);
   const [pt, setPt] = useState<{ from: Pt; to: Pt } | null>(null);
-  // the pointer starts low on the WebView and goes to the table's rows, wherever the layout has put them
+  // the pointer starts low on the right of the window and goes to the table's rows, wherever the layout has put them
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     const set = () => {
       const root = el.getBoundingClientRect();
       const rows = el.querySelector("tbody")?.getBoundingClientRect();
-      const pane = el.querySelector(`.${s.app}`)?.getBoundingClientRect();
-      if (!rows || !pane) return;
+      if (!rows) return;
       setPt({
-        from: { x: Math.round(pane.right - root.left - 72), y: Math.round(pane.bottom - root.top - 44) },
+        from: { x: Math.round(root.width - 84), y: Math.round(root.height - 56) },
         to: { x: Math.round(rows.left - root.left + rows.width * 0.62), y: Math.round(rows.top - root.top + rows.height * 0.56) },
       });
     };
@@ -50,11 +53,16 @@ function Scene() {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const on = step >= 1 && step <= 3;
-  const at = step >= 1 && step <= 4 ? pt?.to : pt?.from;
+  const pick = step >= 1 && step <= 3;
+  const open = step === 2 || step === 3;
+  const at = step >= 1 ? pt?.to : pt?.from;
   return (
-    <div ref={ref} className={s.fd} data-step={step} data-pick={on || undefined} aria-hidden="true">
+    <div ref={ref} className={s.fd} data-step={step} data-pick={pick || undefined} data-open={open || undefined} aria-hidden="true">
       <div className={s.app}>
+        <div className={s.bar}>
+          <svg className={s.back} viewBox="0 0 18 16"><path d="M8 1.5 1.5 8 8 14.5M2 8h14.5" /></svg>
+          <b>리포트 상세</b>
+        </div>
         <div className={s.doc}>
           <h2>주간 운동 처방 (예시)</h2>
           <p>이번 주는 하체 가동성을 먼저 회복하고, 근력 운동은 주 3회로 시작합니다.</p>
@@ -67,16 +75,16 @@ function Scene() {
           </figure>
         </div>
       </div>
-      {/* like a browser's styles pane, it keeps showing the picked element between picks; a click reloads it */}
+      {/* the styles pane of the picked table: the rule that reached it, and the editor's rule that did not */}
       <div className={s.pane}>
-        <p className={s.sel} style={{ ["--n" as string]: 0 }}><code>{TAG}</code></p>
-        <div className={s.rule} style={{ ["--n" as string]: 1 }}>
-          <code>table {"{"} display:flex; font-size:14px {"}"}</code>
+        <div className={s.rule}>
+          {/* one rule; in a narrow pane it breaks between declarations, never inside font-size */}
+          <code><span>table {"{"}</span> <span>display:flex;</span> <span>font-size:14px {"}"}</span></code>
           <span className={s.src}>ReportDetailScreen.jsx</span>
         </div>
-        <div className={s.rule} style={{ ["--n" as string]: 2 }}>
-          <code>.ck-content</code>
-          <span className={s.slot} data-on={step === END || undefined}>규칙 없음</span>
+        <div className={s.rule}>
+          <code>.ck-content .table td</code>
+          <span className={s.slot}>규칙 없음</span>
         </div>
       </div>
       {pt && at && <Cursor x={at.x} y={at.y} down={step === 2} hidden={step === 4} jump={step === 0} />}
@@ -88,8 +96,10 @@ export default function FitdocHero(p: HeroProps) {
   return (
     <Frame
       p={p}
-      size="wide"
-      label="회원 앱 WebView 의 리포트 표를 검사하면 table.ck-table-resized 클래스 이름은 붙어 있는데, 걸린 규칙은 앱의 table 규칙 하나뿐이고 .ck-content 규칙은 없어요."
+      layout="side"
+      big
+      size="full"
+      label="회원 앱 WebView 의 리포트 표를 검사하면 table.ck-table-resized 클래스 이름은 붙어 있는데, 걸린 규칙은 앱이 회원 정보 표에 쓴 table 규칙 하나뿐이고 .ck-content .table td 자리는 비어 있어요."
       scene={<Scene />}
     />
   );

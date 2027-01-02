@@ -127,8 +127,9 @@ export default function WooteekHero(p: HeroProps) {
   return (
     <Frame
       p={p}
-      size="wide"
-      first
+      size="full"
+      layout="band"
+      big
       label="상품 카드 줄을 손가락으로 64px 끌었다 놓는 장면. 끄는 거리가 기준 10px 을 넘으면 숫자가 분홍으로 바뀌어요. 수정 전에는 놓는 순간 상품 페이지가 열리고, 수정 뒤에는 줄만 멈춰요."
       scene={<Scene />}
     />

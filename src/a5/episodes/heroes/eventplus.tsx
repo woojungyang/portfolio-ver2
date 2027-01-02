@@ -187,7 +187,9 @@ function Scene() {
 const Eventplus = (p: HeroProps) => (
   <Frame
     p={p}
-    size="wide"
+    size="full"
+    layout="center"
+    big
     label="공용 블록 정산, 상세 견적 협의, 행사 기본 정보를 차례로 누르면 그 블록을 쓰는 관리자와 파트너사 상세 화면이 함께 켜져요. 4개, 8개, 18개예요."
     note="칸 하나가 단계별 상세 화면 하나예요. 블록 목록은 제 마지막 커밋의 화면 코드 그대로예요."
     scene={<Scene />}

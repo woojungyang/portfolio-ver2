@@ -149,7 +149,8 @@ function Scene() {
 const Refclone = (p: HeroProps) => (
   <Frame
     p={p}
-    size="wide"
+    size="full"
+    big
     label="키트 후보 137칸 가운데 끝까지 막힌 13칸이 흐려지고, 백오피스와 고객 웹앱 무리마다 다섯 칸만 남아 보드 썸네일로 커진 뒤, A, C, F 세 장에 파란 테두리가 생기고 ‘백오피스에서 A, C, 고객용은 F’가 붙는 장면"
     note="칸 하나는 스크립트가 모은 키트 후보 하나예요. 백오피스 73개, 고객 웹앱 64개이고 먼저 흐려지는 13칸은 끝까지 막힌 후보예요."
     scene={<Scene />}

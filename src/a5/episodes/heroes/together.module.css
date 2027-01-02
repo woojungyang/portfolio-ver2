@@ -1,25 +1,35 @@
-/* together hero: one code block in the case's own dark (--t-bg with --t-ink), and under it the one line of the other
-   file. Rows stand at fixed places and move by transform only: a row under a new line slides down, the new line fades
-   in at its place. The case's orange only fills the two import lines that make the new loop. */
-.scene { display: grid; gap: 10px; text-align: left; --lh: 28px; --code: 16px; --gut: 60px; --pad: 24px; }
+/* together hero: one code block in the case's own dark (--t-bg with --t-ink). The block keeps the height of the 85 line
+   file all along; its dark face slides up out of the clip by the rows the file does not have yet, so the block grows by
+   transform only and the hero's height never changes. Rows stand at fixed places and move by transform: a row under a
+   new line slides down, the new line slides in at its place. The case's orange fills only the two import lines that
+   make the loop. */
+.scene { text-align: left; --lh: 26px; --code: 16px; --gut: 56px; --pad: 24px; --head: 52px; --ph: 0px; --pb: 16px; }
 
-.file { padding: 4px 0 14px; border-radius: 16px; background: var(--t-bg, #0f1b2d); color: var(--t-ink, #fff); }
-.file[data-partner] { padding-bottom: 12px; }
-.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 44px; padding: 0 var(--pad); font-size: 14px; font-weight: 600; color: color-mix(in srgb, var(--t-ink, #fff) 70%, transparent); }
-.head > span:first-child { font-family: var(--monof); font-variant-ligatures: none; }
-.count { font-variant-numeric: tabular-nums; }
+.file { position: relative; isolation: isolate; overflow: hidden; padding-bottom: var(--pb); border-radius: 16px; color: var(--t-ink, #fff); }
+.bg { position: absolute; inset: 0; z-index: -1; border-radius: 16px; background: var(--t-bg, #0f1b2d); transform: translateY(calc(-1 * var(--sw) * var(--lh))); transition: transform 750ms var(--io); }
+
+.head { position: relative; display: flex; align-items: center; gap: 28px; height: var(--head); padding: 0 var(--pad); font-size: 14px; font-weight: 600; color: color-mix(in srgb, var(--t-ink, #fff) 70%, transparent); }
+.name { font-family: var(--monof); font-variant-ligatures: none; white-space: nowrap; }
+.count { margin-left: auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .count > span { justify-self: end; }
 
-/* the rows: every one at (its place in lines) x (line height) from the top */
-.body { position: relative; height: calc(var(--hw) * var(--lh)); }
-.row { position: absolute; left: 0; right: 0; top: 0; transform: translateY(calc(var(--yw) * var(--lh))); transition: transform 560ms var(--io); }
+/* memberReservation.ts's import of common.ts: beside the title, shown once common.ts imports memberReservation.ts */
+.partner { display: flex; align-items: center; gap: 12px; min-width: 0; opacity: 0; transform: translateX(-10px); transition: opacity 180ms ease, transform 180ms ease; }
+.partner[data-on] { opacity: 1; transform: none; transition: opacity 420ms var(--out) 560ms, transform 560ms var(--out) 560ms; }
+.pname { font-family: var(--monof); font-variant-ligatures: none; font-size: 13px; font-weight: 500; white-space: nowrap; }
+.head .pline { padding: 0 10px; font-size: 14px; line-height: 28px; font-weight: 500; white-space: pre; background: var(--t-accent, #ff7a1a); color: var(--t-on, #0f1b2d); }
 
-.in { display: grid; grid-template-columns: var(--gut) minmax(0, 1fr); align-items: start; padding-right: var(--pad); opacity: 0; transform: translateX(-10px); transition: opacity 160ms ease, transform 160ms ease; }
-/* a line that comes in waits until the rows under it have started to make room */
-.row[data-on] .in { opacity: 1; transform: none; transition: opacity 360ms ease 200ms, transform 520ms var(--out) 200ms; }
+/* the rows: every one at (its place in lines) x (line height) from the top */
+.body { position: relative; height: calc(var(--hw) * var(--lh) + var(--ph)); }
+.row { position: absolute; left: 0; right: 0; top: 0; transform: translateY(calc(var(--yw) * var(--lh) + var(--pon) * var(--ph))); transition: transform 750ms var(--io); }
+
+.in { display: grid; grid-template-columns: var(--gut) minmax(0, 1fr); align-items: start; padding-right: var(--pad); opacity: 0; transform: translateX(-14px); transition: opacity 200ms ease, transform 200ms ease; }
+/* a line that comes in waits until the rows under it have started to make room; lines that come in together follow
+   each other from the top */
+.row[data-on] .in { opacity: 1; transform: none; transition: opacity 420ms var(--out) calc(380ms + var(--k) * 40ms), transform 620ms var(--out) calc(380ms + var(--k) * 40ms); }
 .row[data-hot] .in { background: var(--t-accent, #ff7a1a); color: var(--t-on, #0f1b2d); }
 
-.num { padding-right: 18px; text-align: right; font-family: var(--monof); font-size: 13px; line-height: var(--lh); font-variant-numeric: tabular-nums; color: color-mix(in srgb, currentColor 42%, transparent); animation: tgNum 360ms ease both; }
+.num { padding-right: 16px; text-align: right; font-family: var(--monof); font-size: 13px; line-height: var(--lh); font-variant-numeric: tabular-nums; color: color-mix(in srgb, currentColor 42%, transparent); animation: tgNum 360ms ease both; }
 
 /* the case page shrinks every code to 0.88em; these keep their own size */
 .in .w, .in .n { font-size: var(--code); line-height: var(--lh); white-space: pre; overflow: hidden; }
@@ -28,28 +38,29 @@
 .kw { color: color-mix(in srgb, currentColor 56%, transparent); }
 .str { color: color-mix(in srgb, currentColor 78%, transparent); }
 /* on the orange fill the dimmed tones turn brown: there every part of the line is the fill's own ink */
-[data-hot] .kw, [data-hot] .str { color: inherit; }
+[data-hot] .kw, [data-hot] .str, .pline .kw, .pline .str { color: inherit; }
 [data-hot] .num { color: color-mix(in srgb, currentColor 64%, var(--t-accent, #ff7a1a)); }
-
-/* the other file's line: there all along, orange once common.ts imports it back */
-.line .in { opacity: 1; transform: none; transition: background-color 320ms ease, color 320ms ease; }
-.line[data-hot] .in { background: var(--t-accent, #ff7a1a); color: var(--t-on, #0f1b2d); }
 
 @keyframes tgNum { from { opacity: 0; } }
 
+/* phone: rows take their narrow form, and the other file's line gets a row of its own under the title; the rows slide
+   down to make room for it when it comes */
 @media (max-width: 720px) {
-  .scene { --lh: 20px; --code: 12px; --gut: 38px; --pad: 14px; gap: 8px; }
-  .file { padding: 2px 0 10px; border-radius: 14px; }
-  .file[data-partner] { padding-bottom: 8px; }
-  .head { height: 38px; font-size: 12px; }
-  .body { height: calc(var(--hn) * var(--lh)); }
-  .row { transform: translateY(calc(var(--yn) * var(--lh))); }
-  .num { padding-right: 10px; font-size: 12px; }
+  .scene { --lh: 18px; --code: 12px; --gut: 30px; --pad: 10px; --head: 40px; --ph: 52px; --pb: 10px; }
+  .file, .bg { border-radius: 12px; }
+  .bg { transform: translateY(calc(-1 * (var(--sn) * var(--lh) + (1 - var(--pon)) * var(--ph)))); }
+  .head { gap: 12px; font-size: 12px; }
+  .partner { position: absolute; left: var(--pad); right: var(--pad); top: var(--head); flex-direction: column; align-items: flex-start; gap: 4px; }
+  .pname { font-size: 12px; line-height: 18px; }
+  .head .pline { padding: 0 8px; font-size: 12px; line-height: 24px; }
+  .body { height: calc(var(--hn) * var(--lh) + var(--ph)); }
+  .row { transform: translateY(calc(var(--yn) * var(--lh) + var(--pon) * var(--ph))); }
+  .num { padding-right: 8px; font-size: 12px; }
   .in .w { display: none; }
   .in .n { display: block; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .row, .in, .row[data-on] .in, .line .in { transition: none; }
+  .bg, .row, .in, .row[data-on] .in, .partner, .partner[data-on] { transition: none; }
   .num { animation: none; }
 }

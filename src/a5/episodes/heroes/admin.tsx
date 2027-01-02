@@ -118,7 +118,9 @@ function Scene() {
 const Admin = (p: HeroProps) => (
   <Frame
     p={p}
-    size="wide"
+    size="full"
+    layout="side"
+    big
     label="예약 등록 창의 막힌 칸이 하나씩 빨갛게 바뀌고, 그 칸에서 창 밖의 계약 목록, 숙박권 지급, 수분양자 목록, 객실 관리, 재고와 요금까지 선이 이어지며 화면마다 고치는 사유 수가 붙는 장면"
     note="선이 닿은 다섯 화면의 사유를 더하면 22개예요."
     scene={<Scene />}

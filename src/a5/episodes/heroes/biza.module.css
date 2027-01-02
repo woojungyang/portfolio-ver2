@@ -7,7 +7,8 @@
   height: 520px; padding-top: 40px; overflow: hidden;
   border-radius: 20px; background: var(--panel);
 }
-.phone { width: 360px; height: 560px; padding: 10px; border-radius: 48px; background: #040507; }
+/* the screen itself is 320px wide, as the board's scene has it: 10px of bezel on each side */
+.phone { width: 340px; height: 560px; padding: 10px; border-radius: 48px; background: #040507; }
 .scr {
   display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; overflow: hidden;
   border-radius: 38px; background: var(--hp-bg, #0b0d12);

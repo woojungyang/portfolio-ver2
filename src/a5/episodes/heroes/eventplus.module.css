@@ -26,11 +26,12 @@
 /* the count for screen readers: the stack above holds every state at once */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.grid { display: grid; grid-template-columns: var(--g) repeat(10, minmax(0, 1fr)); grid-auto-rows: 64px; column-gap: var(--gap); row-gap: 8px; align-items: center; }
+/* the figure under the centred title is as large as the reference's: each screen a tall card, near square */
+.grid { display: grid; grid-template-columns: var(--g) repeat(10, minmax(0, 1fr)); grid-auto-rows: 108px; column-gap: var(--gap); row-gap: 8px; align-items: center; }
 .grid .lab, .grid .cell { grid-column: var(--dc); grid-row: var(--dr); }
 .cell {
-  display: block; box-sizing: border-box; align-self: stretch; padding: 10px 10px 0; border-radius: 8px;
-  background: var(--panel); color: var(--hp-sub, #6b7684); font-size: 13px; font-weight: 500; line-height: 18px;
+  display: block; box-sizing: border-box; align-self: stretch; padding: 14px 12px 0; border-radius: 10px;
+  background: var(--panel); color: var(--hp-sub, #6b7684); font-size: 14px; font-weight: 600; line-height: 20px;
   transition: background-color 160ms ease, color 160ms ease;
 }
 .cell > span { display: block; white-space: nowrap; }
