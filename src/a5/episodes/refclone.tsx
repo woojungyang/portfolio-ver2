@@ -12,6 +12,7 @@
 import type { Episode } from "./EpisodeCase";
 import { BoardDemo, DayLog, GateDemo } from "./refcloneBoard";
 import { AppDemo, ConsoleDemo } from "./refcloneResult";
+import { TryDemo } from "./refcloneTry";
 
 export const refclone: Episode = {
   slug: "refclone",
@@ -22,10 +23,10 @@ export const refclone: Episode = {
   crew: "1명 (지시와 검수는 저, 스크립트 작성은 에이전트)",
   share: "100%",
   stack: ["Claude Code 스킬", "Stop 훅", "Playwright", "bash", "Node", "디자인 시스템 npm 패키지"],
+  about: "ref-clone 은 제품 화면 시안을 Claude Code 에이전트에게 맡길 때 쓰는 제 개인 스킬이에요. 회사 저장소가 아니라 제 컴퓨터의 스킬 폴더에 있어요. 스킬 문서와 스크립트는 같은 대화에서 에이전트가 썼고, 제가 한 일은 어느 판단을 사람이 맡고 어느 판단을 기계 검사로 바꿀지 정한 것이에요.",
   intro: [
     "호텔 셀프 체크인의 관리자 콘솔과 투숙객 웹앱 시안을 Claude Code 에이전트에게 맡겼어요. 레퍼런스를 찾는 일부터 다 됐다고 보고하는 일까지 에이전트가 했고, 시안을 열 때마다 제 질문은 같았어요. ‘지금 레퍼런스 그대로 따라간 거 맞아?’ 에이전트가 고른 레퍼런스는 로그인 없이 열리는 범용 템플릿 몇 개였고, 레퍼런스를 봤는지 확인하는 검사는 에이전트가 파일에 주석 한 줄을 써 넣어 통과했어요.",
     "그래서 두 판단을 에이전트에게서 뺐어요. 어느 키트를 따를지는 제품마다 후보 다섯 개를 올린 보드에서 제가 고르고, 다 됐는지는 화면을 재는 스크립트와 Claude Code 의 Stop 훅이 정해요. 그 뒤로 같은 질문은 다시 나오지 않았고, 나온 시안을 보고는 ‘제일 잘 나온 것 같은데’라고 했어요.",
-    "이 방식을 정리한 것이 개인 Claude Code 스킬 ref-clone 이에요. 회사 저장소가 아니라 제 컴퓨터의 스킬 폴더에 있어요. 스킬 문서와 스크립트는 같은 대화에서 에이전트가 썼고, 제가 한 일은 어느 판단을 사람이 맡고 어느 판단을 기계 검사로 바꿀지 정한 것이에요.",
   ],
   blocks: [
     { t: "act", n: 1, title: "시안의 기준도, 합격도 에이전트가 스스로 정했어요", log: "ref-clone 전에 쓰던 atelier 스킬의 회차들이에요." },
@@ -205,6 +206,11 @@ export const refclone: Episode = {
       t: "p",
       c: "두 화면에서 앞의 규칙을 직접 확인할 수 있어요. 모바일 체크인의 색 테마를 바꾸면 토큰 이름은 그대로이고 브랜드 값만 바뀌어요. 묵는 분 확인에서 ‘다른 분, 빈 칸’을 열고 이름에 한 글자만 쓴 뒤 칸을 벗어나면, 오류는 그때 처음 나오고 그다음부터는 고치는 대로 다시 검사해요. 콘솔의 결제 내역 필터는 적용 칩과 점선 ‘필터 추가’이고, 표는 머리글이 고정된 채 본문만 스크롤돼요. 색은 제가 고른 키트에서, 나머지는 결정 문서에서 온 값이에요.",
     },
+    {
+      t: "p",
+      c: "보드에서 키트를 고르는 일부터 Stop 훅이 턴을 끝내게 두는 일까지, 아래에서 한 제품으로 직접 해 볼 수 있어요.",
+    },
+    { t: "demo", wide: true, el: <TryDemo /> },
     { t: "h2", c: "이 글의 근거" },
     {
       t: "evidence",
