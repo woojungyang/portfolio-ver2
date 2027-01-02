@@ -12,9 +12,13 @@
 // Sources: design-system repo git history (own commits by author name), dd.md and scripts/dd-gate.mjs at 90097a95,
 // commit bodies f0e06811 b9b11069 c3b1686b b598721e, CHANGELOG 5.0.0, ds-fix.md and package.json at f0e70d39,
 // docs/evidence/2026-12-15/*, career description v3.1 (background, causes, team lead's part).
-// Instruction line totals (git ls-tree + line count of dd.md, .claude/dd/*.md, .claude/agents/*.md):
-// 6,389 before b9b11069, 4,342 after it (2026-06-05), 6,261 at 8d93fecd (06-19), 6,638 at 8b51fc79~1 (09-15);
-// 210 at f0e70d39 (ds-fix.md 103 + ds-make.md 65 + ds-fix-owner.md 42).
+// Instruction line totals (git ls-tree + line count of dd.md, top-level .claude/dd/*.md, .claude/agents/*.md; the
+// .claude/dd/archive copies, 1,714 lines no agent reads, are left out): 6,389 before b9b11069, 4,342 after it, 7,353 at
+// 8b489462 (v5.6), 4,547 at 8d93fecd (v6.3), 4,924 at 8b51fc79~1; 210 at f0e70d39 (ds-fix.md 103 + ds-make.md 65 +
+// ds-fix-owner.md 42). With the archive the last two would be 6,261 and 6,638; Act 2 uses the same count as Act 1 (4,924).
+// Act 1 numbers on runs come from docs/analysis/14 and 15 (another developer's commits, measured runs): 19 to 26 agents
+// per run, a 670k-token main session, phase 4 ending at 82.4 minutes. The split into phase files and the first dd-gate
+// (v6.0, 7a9c2201) are another developer's; the gate checks added after it and the self-report rules are own commits.
 // Editing notes (not repeated in captions): the quiz code is shortened from ds-fix.diff and split for phones; the chat
 // bubbles are shortened from ds-fix-1.log; the empty-packet table leaves out the app name and screen path.
 // Kept off the page (limits, not the story): the rule scanner has no inline-style or hard-coded colour rule; /ds-make and
@@ -25,13 +29,15 @@ import a from "./case/article.module.css";
 import c from "./case/case.module.css";
 import { useHead } from "./case/DocShell";
 import { Chat, ViolationQuiz } from "./case/Immersive";
-import { Cap, Count, Rise, useReveal } from "./case/motion";
+import { Cap, Count, Replay, Rise, useReveal } from "./case/motion";
 import { Anatomy, FixDemo, FixEvidence, JsdocChain, MakeDemo, MakeEvidence } from "./case/SkillDemos";
 import s from "./case/story.module.css";
 import e from "./episodes/episode.module.css";
 import { Hero } from "./episodes/heroes";
 import { Act } from "./episodes/acts";
 import { DowhatCompare, DowhatPhases } from "./episodes/dowhatPhases";
+import { DowhatGate } from "./episodes/dowhatGate";
+import { DowhatLines } from "./episodes/dowhatLines";
 import ph from "./episodes/dowhatPhases.module.css";
 import Terminal from "./case/Terminal";
 import { TRACES } from "./case/traces";
@@ -49,13 +55,19 @@ const SYMPTOMS = ["타입을 일부만 인용", "판정이 실행마다 다름",
 const EVIDENCE: [string, string][] = [
   ["git log, 디자인 시스템 저장소", "전체 커밋 1,294개 중 본인 커밋 1,055개 (작성자 이름 기준)"],
   ["커밋 f0e06811 (2026-06-02)", "v3.6, 원칙 “말(Word)을 믿지 말고, 형태(Code)를 믿어라”, 실패 코드 37종"],
-  ["커밋 b9b11069 (2026-06-05)", "명령 파일 3,054줄 → 1,007줄, 총괄은 에이전트 호출과 결과 받기만"],
+  ["커밋 b9b11069 (2026-06-05)", "명령 파일 3,054줄 → 1,007줄, 실행 절차 2,203줄 삭제, 총괄은 에이전트 호출과 결과 받기만"],
+  ["커밋 5b29b3c5 (2026-06-09)", "에이전트 정의 11개에 규약 문서 원문 자동 삽입"],
+  ["커밋 7a9c2201 (2026-06-10, 다른 개발자)", "v6.0, 명령 파일을 단계 파일로 분리, dd-gate.mjs 첫 버전"],
+  ["docs/analysis/14-dd-context-blowup.md (다른 개발자 커밋)", "실행 1회에 에이전트 19개에서 26개, 메인 세션 컨텍스트 67만 토큰, 압축과 품질 저하로 최종 산출 미완"],
+  ["커밋 ff14167a, 736b9dcc (2026-06-11)", "코드를 쓰는 단계의 게이트에 diff 0줄, 찾을 수 없는 grep 근거, 빠진 필수 규칙 검사 추가"],
   [".claude/commands/dd.md, scripts/dd-gate.mjs (90097a95)", "단계 표 11줄과 Setup, 단계마다 에이전트가 쓴 yaml 을 게이트가 키 존재만 검사"],
+  [".claude/dd/phase-8-verify.md, dd-gate.mjs phase8() (7a9c2201, 90097a95)", "verify.yaml 스키마와 예시, phase8() 은 v6.0 부터 바뀌지 않고 verify_result 와 missing 두 키의 정규식만 검사, 총괄의 grep 재검증과 보고는 지시문"],
+  ["docs/analysis/15-dd-timing-vs-handoff.md (다른 개발자 커밋)", "dd-gate --timing 실측, 4단계 종료까지 82.4분, 사용자 확인 대기를 포함한 전체 105.9분"],
   ["커밋 c3b1686b (2026-08-07)", "dev 서버 검증의 실제 실행 분석, 50분"],
   ["커밋 b598721e (2026-08-19)", "같은 화면이 폴더로는 계약 17종, 매니페스트로는 0종, 경고 없이 exit 0, 판정은 clean. 앱 래퍼 안의 오버레이 누락, 대상 0개에서 complete 참까지 결함 3건"],
   ["CHANGELOG 5.0.0, 커밋 8b51fc79 (2026-09-15, 다른 개발자)", "1차 도구 삭제: 에이전트, 명령 6개, bin 11개, devtools export 2개"],
   ["커밋 f0e70d39 (2026-09-17)", "ds-fix.md 103줄, ds-make.md 65줄, ds-fix-owner.md 42줄, package.json files 와 dependencies"],
-  ["git ls-tree, 지시문 줄 수", "6,389 → 4,342 (06-05), 6,261 (06-19), 6,638 (09-15 삭제 직전), 210 (09-17)"],
+  ["git ls-tree, 지시문 줄 수", "명령 파일, 단계 파일, 에이전트 정의 합계 6,389 → 4,342 (06-05) → 7,353 (06-10) → 4,547 (06-19) → 4,924 (09-15 삭제 직전, 보관 폴더 사본 1,714줄을 더하면 6,638), 210 (09-17)"],
   ["docs/evidence/2026-12-15", "ds-skills-test.md, ds-make.log, ds-fix-1.log, ds-fix-2.log, ds-fix.diff"],
 ];
 
@@ -64,7 +76,7 @@ const REVEAL = `main > *, .${a.steps} > li, .${a.show} > a, .${a.layers} > div, 
 function Fig({ children, wide, cap }: { children: React.ReactNode; wide?: boolean; cap?: React.ReactNode }) {
   return (
     <figure className={a.fig} data-wide={wide || undefined}>
-      {children}
+      <Replay>{children}</Replay>
       {cap && <figcaption><Cap>{cap}</Cap></figcaption>}
     </figure>
   );
@@ -92,6 +104,20 @@ export default function DowhatCase() {
       <Hero slug="dowhat" no="01" company="두왓" name="Design System" period="2025.10 – 진행 중, v5.0.3" title={["‘위반 0건’이라는 보고 대신", "명령 네 개가 완료를 정한다"]} />
 
       <main className={a.col}>
+        {/* the project overview, as on every other case page (경력기술서 v3.1 개요, 투입인원, 기여도, 기술스택) */}
+        <div className={e.meta}>
+          <p className={e.about}>
+            <span>프로젝트</span>
+            <b>
+              호텔 운영 어드민이 쓰는 사내 React 디자인 시스템 패키지예요. Radix UI 프리미티브와 CSS Modules, 두 층으로 나눈 CSS 변수 토큰으로 만들었고, 사설 npm
+              레지스트리에 버전을 붙여 배포해요. 패키지에 정적 분석 스크립트와 Claude Code 명령 /ds-fix, /ds-make 를 함께 넣어서, 어드민 화면이 디자인 시스템 규칙을
+              지키는지 명령 출력으로 확인해요.
+            </b>
+          </p>
+          <div><span>투입</span><b>프론트엔드 1명 (본인), 팀장과 원인 분석과 문서 정리를 함께 함</b></div>
+          <div><span>기여도</span><b>80% (커밋 1,294건 중 1,055건)</b></div>
+          <div><span>스택</span><b>React, TypeScript, Radix UI, CSS Modules, Vite, Storybook, vitest, Chromatic, ts-morph, Claude Code</b></div>
+        </div>
 
         {/* ---------- opening: the quiz ---------- */}
         <div className={a.intro}>
@@ -137,23 +163,43 @@ export default function DowhatCase() {
           스킬도 여러 종 붙였어요. 전문가와 스킬이 하나 늘 때마다 에이전트가 읽을 지시문도 같이 늘었어요.
         </p>
         <p className={a.p}>
-          만들어진 화면은 헤더, 목록, 버튼 같은 <b>구성은 맞아도 기능 배치가 틀린</b> 경우가 많았어요. 에이전트는 대화가 길어지면 앞 내용을 줄여
-          요약하는 컨텍스트 압축을 반복하다 멈추기도 했고, 한 페이지에 수십 분이 걸렸어요. 개발자는 그만큼 기다린 뒤에도 기능 배치를 다시
-          손봐야 했어요.
+          만들어진 화면은 헤더, 목록, 버튼 같은 <b>구성은 맞아도 기능 배치가 틀린</b> 경우가 많았어요. <code>/dd</code> 는 실행 한 번에 에이전트를 19개에서
+          26개까지 띄웠어요. 한 실행에서는 총괄 세션의 컨텍스트가 67만 토큰까지 찼고, 앞 내용을 줄여 요약하는 컨텍스트 압축이 일어나면서 최종 결과를
+          끝까지 내지 못했어요. 단계마다 걸린 시간을 잰 실행에서는 코드를 쓰기도 전에, 배치를 정해 사람에게 확인받는 단계에 이르기까지만
+          82분이 걸렸어요. 개발자는 그만큼 기다린 뒤에도 기능 배치를 다시 손봐야 했어요.
         </p>
 
         <h3 className={a.h3}>명령 파일을 줄여도 지시문은 다시 늘었어요</h3>
         <p className={a.p}>
-          읽을 양을 줄이려고 명령 파일을 3,054줄에서 1,007줄로 다시 썼어요. 총괄 에이전트에게는 전문가를 부르고 결과를 받는 일만 남기고, 분석과
-          검토는 모두 전문가에게 넘겼어요. 그런데 넘긴 내용이 단계마다 규칙 파일로 새로 생겼어요. 명령 파일과 단계 파일, 에이전트 정의를 합친
-          지시문은 다시 줄이기 전과 비슷한 분량이 됐어요. 명령 파일에서 뺀 분량이 단계 파일로 옮겨 갔을 뿐이었어요.
+          읽을 양을 줄이려고 명령 파일을 3,054줄에서 1,007줄로 다시 썼어요. 총괄 에이전트에게는 전문가를 부르고 결과를 받는 순서만 남기고,
+          분석과 검토는 모두 전문가에게 넘겼어요. 그런데 에이전트가 읽는 지시문은 명령 파일 말고도 단계 파일과 에이전트 정의에 있었어요. 아래
+          막대는 이 셋을 나눠 센 줄 수예요.
+        </p>
+        <Fig wide cap="막대 하나가 한 시점의 지시문이에요. 에이전트 정의는 같은 폴더에 있던 다른 명령의 에이전트까지 셌고, 보관 폴더에 남겨 둔 옛 명령 파일 사본은 에이전트가 읽지 않아 뺐어요.">
+          <DowhatLines />
+        </Fig>
+        <p className={a.p}>
+          다시 쓴 직후에는 합계가 4,342줄로 줄었어요. 그런데 에이전트가 단계를 건너뛰거나 순서를 어길 때마다 그걸 막는 규칙을 명령 파일에
+          더했고, 에이전트 정의에는 규약 문서 원문을 그대로 넣었어요. 그러자 지시문은 다시 쓰기 전보다 길어졌어요. v6.0 에서 다른 개발자가
+          단계별 규칙을 단계 파일로 나누면서 명령 파일은 150줄까지 줄었지만, 규칙은 단계 파일로 옮겨 갔을 뿐이에요. 저도 그 뒤로 단계 파일에
+          규칙을 계속 더했어요. 1차 도구를 빼기 직전까지 에이전트가 읽는 지시문은 처음의 4분의 3 정도로 남아 있었어요.
         </p>
 
         <h3 className={a.h3}>게이트가 검사한 건 에이전트가 쓴 보고였어요</h3>
         <p className={a.p}>
-          단계가 끝날 때마다 검사 스크립트(게이트)를 돌려서, 통과해야 다음 단계로 넘어가게 했어요. 명령 파일에도 에이전트의 자기 보고를 그대로
-          믿지 말라는 규칙을 넣었어요. 하지만 게이트가 읽은 건 그 단계의 에이전트가 직접 써 낸 yaml 파일이었고, 파일이 있는지와 정해 둔 키가 들어
-          있는지만 확인했어요. 파일에 적힌 판단이 맞는지는 아무도 확인하지 않았어요. 원칙과 달리, 완료는 여전히 에이전트의 말이었어요.
+          v6.0 부터는 단계가 끝날 때마다 검사 스크립트(게이트)를 돌리고, 통과해야 다음 단계로 넘어가게 되어 있었어요. 저는 코드를 쓰는
+          단계의 게이트에 실제 diff 가 없거나 에이전트가 적어 낸 근거가 코드에 없으면 실패하는 검사를 더했고, 명령 파일에는 에이전트가 스스로
+          한 보고만 받고 통과시키지 말라는 규칙을 넣었어요. 하지만 완료를 정하는 마지막 이중 검수 단계의 게이트는 그대로였어요. 이 게이트가
+          읽은 건 planner 에이전트가 직접 써 낸 <code>verify.yaml</code> 한 파일이었고, 그 파일이 있는지와 그 안에{" "}
+          <code>verify_result</code> 와 <code>missing</code> 두 키가 있는지만 확인했어요.
+        </p>
+        <Fig wide cap="verify.yaml 의 값은 8단계 규칙 파일에 있는 예시를 줄인 데모용이에요. 게이트가 쓰는 두 정규식과 출력 문구는 dd-gate.mjs 그대로예요.">
+          <DowhatGate />
+        </Fig>
+        <p className={a.p}>
+          판단을 틀리게 적어도 게이트는 <code>GATE PASS</code> 를 냈고, <code>missing</code> 줄 하나가 빠져야만 실패했어요. 적힌 판단을 다시
+          확인하는 일은 총괄 에이전트에게 직접 grep 해 보라는 지시문으로만 남았고, 그 결과도 총괄 에이전트가 스스로 보고했어요. 원칙과 달리,
+          완료는 여전히 에이전트의 말이었어요.
         </p>
 
         <h3 className={a.h3}>dev 서버로 옮겨도 완료는 서버의 응답이었어요</h3>
@@ -232,10 +278,10 @@ export default function DowhatCase() {
         </p>
         <div className={a.big}>
           <strong>
-            <Count to={6638} ms={700} />줄 <em>→</em> <Count to={210} from={6638} ms={1600} />줄
+            <Count to={4924} ms={700} />줄 <em>→</em> <Count to={210} from={4924} ms={1600} />줄
           </strong>
           <p>
-            v5.0.0 직전 1차 도구의 지시문은 명령 파일과 단계 파일, 에이전트 정의를 합쳐 6,638줄이었어요. 다시 짠 두 명령과 에이전트 하나는
+            v5.0.0 직전 1차 도구의 지시문은 명령 파일과 단계 파일, 에이전트 정의를 합쳐 4,924줄이었어요. 다시 짠 두 명령과 에이전트 하나는
             합쳐 210줄이에요.
           </p>
         </div>

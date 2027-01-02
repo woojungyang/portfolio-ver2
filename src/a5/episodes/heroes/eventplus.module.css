@@ -1,16 +1,16 @@
-/* eventplus hero (heroes/eventplus.tsx): three shared blocks above, the stage detail screens of the two roles below,
-   all on the page colour in --panel cells. The pointer is the one thing that moves; a chosen block and the screens that
-   render it take the accent (a fill, the ink on it --t-on). Wide screens: a label column and ten screen columns, the
-   partner row under the last eight. Narrow screens: the two roles side by side, one screen per row. */
-.ep { --g: 76px; --gap: 6px; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; text-align: left; }
+/* eventplus hero (heroes/eventplus.tsx): what was suspected and what was called above, four query cells with their keys
+   below, all on the page colour in --panel cells. The pointer is the one thing that moves; a chosen button and the query it
+   finds take the accent (a fill, the ink on it --t-on). Everything a press shows (the stale badges, the filter beside slot 0)
+   sits out of the flow, so no cell changes height. Wide screens: two cells to a row. Narrow screens: one cell per row. */
+.ep { --gap: 8px; --mono: ui-monospace, SFMono-Regular, Menlo, monospace; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; text-align: left; }
 
-.top { display: grid; grid-template-columns: var(--g) auto minmax(0, 1fr); align-items: center; column-gap: var(--gap); }
+.top { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; column-gap: 12px; }
 .lab { font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--hp-sub, #6b7684); white-space: nowrap; }
 
 .btns { display: flex; gap: 8px; }
 .ep .btn {
-  appearance: none; margin: 0; border: 0; height: 40px; padding: 0 15px; border-radius: 10px;
-  background: var(--panel); color: var(--hp-ink, #191f28); font-size: 14px; font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer;
+  appearance: none; margin: 0; border: 0; height: 40px; padding: 0 14px; border-radius: 10px;
+  background: var(--panel); color: var(--hp-ink, #191f28); font-family: var(--mono); font-size: 13px; font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer;
   transition: background-color 200ms ease, color 200ms ease, transform 160ms var(--out);
 }
 .ep .btn[aria-pressed="true"] { background: var(--t-accent, #3ddc97); color: var(--t-on, #06281f); }
@@ -20,38 +20,76 @@
   .ep .btn:hover:not([aria-pressed="true"]) { background: color-mix(in srgb, var(--hp-ink, #191f28) 9%, var(--hp-bg, #fff)); }
 }
 
-/* how many screens render the chosen block, of the 18 */
-.count { justify-self: end; display: flex; align-items: baseline; gap: 4px; font-size: 13.5px; font-weight: 500; line-height: 1.4; color: var(--hp-sub, #6b7684); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* how many of the four queries the press requested again; it shows from the first press on */
+.count { justify-self: end; display: flex; align-items: baseline; gap: 4px; font-size: 13.5px; font-weight: 500; line-height: 1.4; color: var(--hp-sub, #6b7684); white-space: nowrap; font-variant-numeric: tabular-nums; transition: opacity 200ms ease; }
+.count[data-off] { opacity: 0; }
 .count b { font-weight: 700; color: var(--hp-ink, #191f28); }
 /* the count for screen readers: the stack above holds every state at once */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* the figure under the centred title is as large as the reference's: each screen a tall card, near square */
-.grid { display: grid; grid-template-columns: var(--g) repeat(10, minmax(0, 1fr)); grid-auto-rows: 108px; column-gap: var(--gap); row-gap: 8px; align-items: center; }
-.grid .lab, .grid .cell { grid-column: var(--dc); grid-row: var(--dr); }
+/* four query cells, two to a row, as tall as the reference's cards */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 108px; gap: var(--gap); }
 .cell {
-  display: block; box-sizing: border-box; align-self: stretch; padding: 14px 12px 0; border-radius: 10px;
-  background: var(--panel); color: var(--hp-sub, #6b7684); font-size: 14px; font-weight: 600; line-height: 20px;
+  position: relative; display: grid; align-content: start; gap: 10px; box-sizing: border-box; min-width: 0; padding: 14px 16px 12px; border-radius: 10px; overflow: hidden;
+  background: var(--panel); color: var(--hp-sub, #6b7684);
   transition: background-color 160ms ease, color 160ms ease;
 }
-.cell > span { display: block; white-space: nowrap; }
-/* a lit screen: the accent mixed into the page colour, so the chosen block (the full accent) stays the strongest thing.
-   Lights from the right end: the stages every block reaches come first */
-.cell[data-on] { background: color-mix(in srgb, var(--t-accent, #3ddc97) 42%, var(--hp-bg, #fff)); color: var(--t-on, #06281f); transition-duration: 220ms; transition-delay: calc(var(--k) * 20ms); }
+/* the query the filter found: the accent mixed into the page colour, so the chosen button (the full accent) stays the strongest */
+.cell[data-on] { background: color-mix(in srgb, var(--t-accent, #3ddc97) 42%, var(--hp-bg, #fff)); color: var(--t-on, #06281f); transition-duration: 220ms; }
+.name { padding-right: 84px; font-size: 14px; font-weight: 600; line-height: 20px; white-space: nowrap; }
+
+/* the key, slot by slot; slot 0 is bold. The page's own type rules reach spans, so the code face is set on each piece */
+.key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 12.5px; line-height: 22px; }
+.ep .key, .ep .key span, .ep .key code, .ep .key i { font-family: var(--mono); }
+.br { color: var(--hp-sub, #6b7684); }
+.cell[data-on] .br { color: inherit; }
+.slot { position: relative; display: inline-flex; align-items: center; white-space: nowrap; }
+.slot[data-first] { font-weight: 700; color: var(--hp-ink, #191f28); }
+.cell[data-on] .slot[data-first] { color: var(--t-on, #06281f); }
+.rest { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; transition: opacity 180ms ease; }
+.key[data-probe] .rest { opacity: 0; transition-duration: 120ms; }
+
+/* the filter's slot 0, put beside the key's slot 0 for a moment where the rest of the key was: = when they match,
+   ≠ when they do not */
+.probe {
+  position: absolute; left: calc(100% + 8px); top: 50%; display: inline-flex; align-items: center; gap: 8px;
+  font-weight: 700; white-space: nowrap; pointer-events: none;
+  opacity: 0; transform: translate(-4px, -50%); transition: opacity 160ms ease, transform 220ms var(--out);
+}
+.key[data-probe] .probe { opacity: 1; transform: translate(0, -50%); transition-delay: 60ms; }
+.probe i { font-style: normal; font-size: 14px; font-weight: 600; color: var(--hp-sub, #6b7684); }
+.probe code { padding: 0 6px; border: 1.5px dashed currentColor; border-radius: 6px; color: var(--hp-ink, #191f28); font-size: inherit; line-height: 19px; }
+.probe[data-res="hit"] i, .probe[data-res="hit"] code { color: var(--t-on, #06281f); }
+.probe[data-res="hit"] code { border-style: solid; }
+
+.note { font-size: 12px; font-weight: 500; line-height: 16px; color: var(--hp-sub, #6b7684); }
+.cell[data-on] .note { color: inherit; }
+
+/* what the press did to the query, at the cell's top right */
+.badge {
+  position: absolute; top: 12px; right: 12px; padding: 2px 8px; border-radius: 999px;
+  border: 1px solid currentColor; font-size: 11.5px; font-weight: 600; line-height: 16px; color: var(--hp-sub, #6b7684);
+  opacity: 0; transition: opacity 180ms ease;
+}
+.ep .badge[data-mono] { font-family: var(--mono); }
+.badge[data-show] { opacity: 1; }
+.badge[data-tone="on"] { color: var(--t-on, #06281f); }
 
 @media (max-width: 860px) {
   .ep { gap: 20px; }
   .top { grid-template-columns: minmax(0, 1fr); row-gap: 10px; }
   .btns { flex-wrap: wrap; gap: 6px; }
-  .ep .btn { height: 38px; padding: 0 12px; font-size: 13px; }
+  .ep .btn { height: 36px; padding: 0 11px; font-size: 12px; }
   .count { justify-self: start; font-size: 13px; }
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 29px; column-gap: 8px; row-gap: 4px; }
-  .grid .lab, .grid .cell { grid-column: var(--mc); grid-row: var(--mr); }
-  .grid .lab { align-self: end; padding-bottom: 2px; }
-  .cell { padding: 0 10px; border-radius: 7px; line-height: 29px; font-size: 13px; }
-  .cell > span { display: inline; }
+  .grid { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; gap: 6px; }
+  .cell { gap: 6px; padding: 10px 12px; }
+  .name { padding-right: 76px; font-size: 13px; }
+  .key, .rest { font-size: 11px; line-height: 20px; gap: 3px; }
+  .probe { left: calc(100% + 6px); gap: 5px; }
+  .probe code { padding: 0 5px; line-height: 17px; }
+  .badge { top: 9px; right: 10px; font-size: 11px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ep .btn, .cell, .cell[data-on] { transition: none; }
+  .ep .btn, .cell, .cell[data-on], .count, .probe, .key[data-probe] .probe, .rest, .badge { transition: none; }
 }

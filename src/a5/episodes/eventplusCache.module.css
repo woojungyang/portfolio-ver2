@@ -1,0 +1,81 @@
+/* EventPlus cache demo: one press under the code before and after the sidebar key changed.
+   Colours come from the shared demo frame ([data-ep="eventplus"] .demo). Motion is transform and opacity only. */
+.board { display: grid; grid-template-columns: 188px minmax(0, 1fr) minmax(0, 330px); gap: 14px; align-items: start; }
+
+.cap { margin: 0 0 6px; font-size: 12px; font-weight: 700; color: var(--d-mute); }
+
+/* sidebar */
+.side { display: grid; gap: 4px; padding: 12px; border-radius: 12px; background: var(--d-panel); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 8px; font-size: 13px; color: var(--d-text); }
+.row[data-on] { background: var(--d-panel-on); color: var(--d-strong); }
+.count { position: relative; min-width: 26px; padding: 1px 7px; border-radius: 999px; background: var(--d-chip); color: var(--d-strong); text-align: center; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* the number differs from the server: a red chip fades in over the grey one */
+.count::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #f04452; opacity: 0; transition: opacity 0.2s ease; }
+.count[data-stale]::after { opacity: 1; }
+.count span { position: relative; z-index: 1; display: inline-block; }
+.count[data-bump] span { animation: bump 0.42s cubic-bezier(0.23, 1, 0.32, 1); }
+.server { margin: 8px 2px 0; font-size: 11.5px; line-height: 1.5; color: var(--d-mute); word-break: keep-all; }
+
+/* the list page */
+.main { display: grid; gap: 12px; min-width: 0; }
+.list { padding: 14px 16px; border-radius: 12px; background: #fff; color: #191f28; }
+.listHead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 10px; font-size: 14px; font-weight: 700; }
+.listHead small { font-size: 12px; font-weight: 500; color: #8b95a1; }
+.rows { display: grid; align-content: start; gap: 6px; min-height: 144px; }
+.item { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 44px; padding: 0 6px 0 12px; border-radius: 10px; background: #f2f4f6; font-size: 13px; animation: itemIn 0.34s cubic-bezier(0.23, 1, 0.32, 1) backwards; animation-delay: calc(var(--i, 0) * 45ms); }
+.assign { height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--d-btn); color: var(--d-on-btn); font-family: inherit; font-size: 12.5px; font-weight: 700; line-height: 1; white-space: nowrap; cursor: pointer; transition: transform 0.16s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.2s ease; }
+.assign:active { transform: scale(0.97); }
+.assign:disabled { opacity: 0.45; cursor: default; }
+.empty { display: grid; place-items: center; height: 44px; margin: 0; font-size: 13px; color: #8b95a1; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* what ran after the PATCH */
+.hold { display: grid; }
+.hold > * { grid-area: 1 / 1; align-self: start; min-width: 0; }
+.log { display: grid; align-content: start; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--d-panel); font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace); font-size: 12px; font-weight: 500; line-height: 1.55; color: var(--d-text); overflow-wrap: break-word; }
+.hold > .log:last-child { align-self: stretch; }
+.log > div { font: inherit; animation: lineIn 0.28s cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+.log [data-k="bad"] { color: var(--d-bad-ink, #ff8a8a); }
+.log [data-k="ok"] { color: var(--d-ok-ink, #7ee2a8); }
+
+/* the cache and the filter, slot by slot */
+.cache { display: grid; gap: 8px; padding: 12px; border-radius: 12px; background: var(--d-panel); }
+.filter { display: flex; align-items: flex-end; gap: 10px; min-height: 44px; padding: 0 2px 6px; font-size: 12px; color: var(--d-mute); }
+.wait { align-self: center; font-size: 12px; line-height: 1.5; color: var(--d-mute); word-break: keep-all; animation: lineIn 0.28s cubic-bezier(0.23, 1, 0.32, 1); }
+.key { position: relative; display: grid; gap: 6px; padding: 10px; border-radius: 10px; background: var(--d-panel2); }
+.key small { font-size: 11.5px; font-weight: 600; color: var(--d-mute); }
+.slots { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px; font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace); font-size: 11.5px; line-height: 1.3; color: var(--d-text); }
+.slot { position: relative; display: grid; gap: 2px; justify-items: start; min-width: 0; font: inherit; }
+.slot i { font-style: normal; font-size: 10px; color: var(--d-mute); }
+.slot code { position: relative; padding: 4px 6px; border-radius: 6px; background: var(--d-chip); color: var(--d-strong); font: inherit; overflow-wrap: anywhere; }
+.slot code::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1.5px solid transparent; opacity: 0; transition: opacity 0.18s cubic-bezier(0.23, 1, 0.32, 1); pointer-events: none; }
+.slot[data-cmp="probe"] { animation: lineIn 0.28s cubic-bezier(0.23, 1, 0.32, 1); }
+.slot[data-cmp="probe"] code { background: var(--d-acc-soft); }
+.slot[data-cmp="hit"] code::after { border-color: var(--d-acc); opacity: 1; }
+.slot[data-cmp="miss"] code::after { border-color: #ff6b6b; opacity: 1; }
+.slot[data-echo] code::after { border-color: var(--d-mute); border-style: dashed; opacity: 1; }
+.verdict { min-height: 18px; font-size: 12px; font-weight: 600; color: var(--d-mute); word-break: keep-all; }
+.verdict[data-res="hit"] { color: var(--d-ok-ink, #7ee2a8); }
+.verdict[data-res="miss"] { color: var(--d-bad-ink, #ff8a8a); }
+/* the entry asked for again: one soft flash */
+.pulse { position: absolute; inset: 0; border-radius: inherit; background: var(--d-acc-soft); opacity: 0; pointer-events: none; animation: pulse 0.9s ease-out; }
+
+@keyframes bump { 40% { transform: scale(1.28); } }
+@keyframes itemIn { from { opacity: 0; transform: translateY(6px); } }
+@keyframes lineIn { from { opacity: 0; transform: translateY(4px); } }
+@keyframes pulse { 25% { opacity: 1; } }
+
+@media (hover: hover) and (pointer: fine) {
+  .assign:not(:disabled):hover { opacity: 0.88; }
+}
+
+@media (max-width: 960px) {
+  .board { grid-template-columns: minmax(0, 1fr); }
+  .side { grid-template-columns: 1fr 1fr; column-gap: 6px; }
+  .side .cap, .side .server { grid-column: 1 / -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item, .log > div, .count[data-bump] span, .pulse, .slot[data-cmp="probe"], .wait { animation: none; }
+  .count::after, .slot code::after, .assign { transition: none; }
+}

@@ -1,76 +1,145 @@
-// The sasurea hero, written to the approved board pick B (reference WorkOS AuthKit: a large centred two-line title, then a
-// 400px card rises and, about a second later, two cards slide out from behind it to the left and right and stop half
-// hidden). The middle card is the shared input component with one verification-code field: #F35959 outline, '불일치' and
-// '인증하기' inside it on the right (DefaultInput: .button_wrapper holds the comment, then the button). The side cards are
-// the email change modals of the mentor and enterprise apps before the move, whose buttons sat outside the field:
-//   mentor (sasureaMentor src/components/modal/change/email.js before 9dbf624): the box and the '불일치' span take the CSS
-//   name red (138, 150).
-//   enterprise (sasureaEnterprise src/components/modal/userInfoModal/email.js before 7629b68): the box takes
-//   '1px solid #F35959' (157). Its '불일치' span (176-183, top 30%, right 3%) is written as {errorBorder?.email && …} while
-//   the error path sets errorBorder to true (85), so it never showed; the card draws the outline and the <Err> line with
-//   the server's err.message (its text is unknown, so it reads err.message, as in the act 1 demo).
-// Timeline (ms): 0 the middle card rises (0.5s) | 1000 the side cards slide out (0.5s) | 2800 the left field turns into
-// the middle one | 3200 the right one | 3600 three same fields for 3s | 6600 fade 0.3s, back to the start.
-import { Frame, useLoop, type HeroProps } from "./core";
+// The sasurea hero, after setosa.io's Image Kernels (hero board, option C): a big title, then a row you can point at.
+// One cell per hook that all four role repositories have under src/hooks (HOOKS in sasureaMatrix, generated from the
+// four repositories at the author's last commit: 41). Under the row, one line shows the cell the pointer rests on: the
+// file, its line count in each repository (멘티, 멘토, 기업, 슈퍼관리자) and what kind of difference it is, since a file
+// can have the same count in all four and still differ (the board's risk note, useMentoringQuery 28 x 4).
+// A pointer rests on httpClient/useHttpClient (38 38 38 38), httpClient/useApiClient (91 91 91 88) and
+// queryString/useQueryString (38 38 51 38), the board's three; then it leaves, and only the 17 cells whose file is the
+// same bytes in all four take the case's blue. After the loop a visitor can point at (or tap) any cell.
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { HOOKS } from "../sasureaMatrix";
+import { Cursor, Frame, useLoop, vars, type HeroProps } from "./core";
 import s from "./sasurea.module.css";
 
-const MS = [1000, 1800, 400, 400, 3000, 300];
-const END = 4;
+const REPOS = ["멘티", "멘토", "기업", "슈퍼관리자"];
+const KIND: Record<string, string> = { s: "바이트까지 같아요", r: "API 주소만 달라요", q: "따옴표와 빈 줄만 달라요", c: "코드가 달라요" };
+const CELLS = HOOKS.map(([name, , why, ...lines], i) => ({ name, why, lines, i }));
+const SAME = CELLS.filter((c) => c.why === "s");
+/** a same cell's rank among the same cells, for the stagger of the blue */
+const RANK = new Map(SAME.map((c, k) => [c.i, k]));
+const at = (name: string) => CELLS.findIndex((c) => c.name === name);
+const TOUR = [at("httpClient/useHttpClient"), at("httpClient/useApiClient"), at("queryString/useQueryString")];
 
-/** the shared component's field: the value, then '불일치' and '인증하기' inside the box on the right */
-function After() {
-  return (
-    <span className={s.box} data-kind="after">
-      <span className={s.val}>1234</span>
-      <span className={s.end}><span className={s.bad}>불일치</span><span className={s.btn}>인증하기</span></span>
-    </span>
-  );
+/*  step  what happens                                         ms    pointer on
+    0     the row, nothing shown, the pointer comes in         400   start, under the row
+    1     it glides to useHttpClient                           650   TOUR[0]
+    2     the line shows 38 38 38 38, 바이트까지 같아요        1500   TOUR[0]
+    3     it glides to useApiClient                            450   TOUR[1]
+    4     91 91 91 88, 코드가 달라요                          1500   TOUR[1]
+    5     it glides to useQueryString                          900   TOUR[2]
+    6     38 38 51 38, 코드가 달라요                          1500   TOUR[2]
+    7     it leaves: the 17 same cells turn blue (end scene)  3000   hidden
+    8     all back to grey                                     400   hidden */
+const MS = [400, 650, 1500, 450, 1500, 900, 1500, 3000, 400];
+const END = 7;
+const AIM = [-1, 0, 0, 1, 1, 2, 2, -1, -1];
+const SHOWN = [-1, -1, 0, 0, 1, 1, 2, -1, -1];
+
+const NARROW = "(max-width: 860px)";
+function useNarrow() {
+  const [n, setN] = useState(() => typeof window !== "undefined" && window.matchMedia(NARROW).matches);
+  useEffect(() => {
+    const m = window.matchMedia(NARROW);
+    const on = () => setN(m.matches);
+    m.addEventListener("change", on);
+    return () => m.removeEventListener("change", on);
+  }, []);
+  return n;
 }
 
-/** one side card: the modal's title, the code field before the move and after it, and the value under it */
-function Side({ side, app, before, was, msg, done }: { side: "l" | "r"; app: string; before: JSX.Element; was: string; msg?: string; done: boolean }) {
-  return (
-    <div className={s.side} data-side={side} data-done={done || undefined}>
-      <div className={s.in}>
-        <p className={s.title}>{app} 이메일 변경 창</p>
-        <p className={s.label}>인증번호</p>
-        <span className={s.swap}>
-          {before}
-          <After />
-        </span>
-        <span className={s.code}>
-          <span data-kind="before">{msg && <code className={s.msg}>{msg}</code>}<code>{was}</code></span>
-          <span data-kind="after"><code>error: true</code></span>
-        </span>
-      </div>
-    </div>
-  );
+type Box = { l: number; t: number; w: number; h: number };
+/** the cells' boxes in px from the scene's top left, and the scene's width; measured again on resize and font load */
+function useBoxes(root: RefObject<HTMLDivElement | null>) {
+  const [m, setM] = useState<{ w: number; at: Box[] } | null>(null);
+  useLayoutEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    let alive = true;
+    const measure = () => {
+      if (!alive) return;
+      const r = el.getBoundingClientRect();
+      const boxes = Array.from(el.querySelectorAll<HTMLElement>("[data-cell]")).map((b) => {
+        const q = b.getBoundingClientRect();
+        return { l: Math.round(q.left - r.left), t: Math.round(q.top - r.top), w: Math.round(q.width), h: Math.round(q.height) };
+      });
+      const next = { w: Math.round(r.width), at: boxes };
+      setM((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+    };
+    measure();
+    document.fonts?.ready.then(measure);
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => { alive = false; ro.disconnect(); };
+  }, [root]);
+  return m;
 }
 
 function Scene() {
   const step = useLoop(MS, END);
+  const narrow = useNarrow();
+  const root = useRef<HTMLDivElement>(null);
+  const boxes = useBoxes(root);
+  // a visitor's own pointing ends the replay: the cell they rest on shows, and the 17 stay blue
+  const [touched, setTouched] = useState(false);
+  const [own, setOwn] = useState<number | null>(null);
+  const point = (i: number) => { setTouched(true); setOwn(i); };
+
+  const shown = touched ? own ?? -1 : SHOWN[step] < 0 ? -1 : TOUR[SHOWN[step]];
+  const blue = touched || step === END;
+  const c = shown >= 0 ? CELLS[shown] : null;
+  const summary = !c && blue;
+
+  let cur: { x: number; y: number } | null = null;
+  if (boxes && boxes.at.length === CELLS.length) {
+    const spot = (b: Box) => (narrow ? { x: b.l + b.w / 2, y: b.t + b.h / 2 } : { x: b.l + b.w * 0.7, y: b.t + b.h * 0.72 });
+    const home = boxes.at[TOUR[0]];
+    const aim = AIM[step];
+    cur = aim < 0 ? { x: Math.min(home.l + 90, boxes.w - 24), y: home.t + home.h + 46 } : spot(boxes.at[TOUR[aim]]);
+  }
+
   return (
-    <div className={s.stage} data-step={step} aria-hidden="true">
-      <Side
-        side="l"
-        app="멘토 앱"
-        was="borderColor: 'red'"
-        done={step >= 2}
-        before={<span className={s.box} data-kind="before" data-app="mentor"><span className={s.val}>1234</span><span className={s.end}><span className={s.red}>불일치</span></span></span>}
-      />
-      <Side
-        side="r"
-        app="기업 앱"
-        was="1px solid #F35959"
-        msg="err.message"
-        done={step >= 3}
-        before={<span className={s.box} data-kind="before" data-app="company"><span className={s.val}>1234</span></span>}
-      />
-      <div className={s.mid}>
-        <p className={s.midTitle}>공통 입력 컴포넌트</p>
-        <p className={s.label}>인증번호</p>
-        <After />
+    <div className={s.ss} ref={root} data-step={step}>
+      <p className={s.head}>
+        <span>네 저장소에 모두 있는 훅 <b>{CELLS.length}</b>개</span>
+        <span className={s.legend} data-on={blue || undefined}><i /><span>네 곳 모두 바이트까지 같은 파일 <b>{SAME.length}</b>개</span></span>
+      </p>
+
+      <div className={s.row} role="group" aria-label="훅 파일" onPointerLeave={() => setOwn(null)}>
+        {CELLS.map((x) => (
+          <button
+            key={x.name}
+            type="button"
+            className={s.cell}
+            data-cell=""
+            data-on={shown === x.i || undefined}
+            data-blue={(blue && x.why === "s") || undefined}
+            style={vars({ "--k": RANK.get(x.i) ?? 0 })}
+            aria-label={`${x.name}, ${x.lines.join(", ")}줄, ${KIND[x.why]}`}
+            onPointerEnter={() => point(x.i)}
+            onFocus={() => point(x.i)}
+            onBlur={() => setOwn(null)}
+            onClick={() => point(x.i)}
+          />
+        ))}
       </div>
+
+      <div className={s.info} aria-hidden="true">
+        <div className={s.file} data-off={summary || undefined}>
+          <span className={s.name}>{c ? `${c.name}.js` : ""}</span>
+          {REPOS.map((r, k) => (
+            <span key={r} className={s.n}>
+              <small>{r}</small>
+              <b>{c ? c.lines[k] : ""}</b>
+            </span>
+          ))}
+          <span className={s.kind} data-same={c?.why === "s" || undefined}>{c ? KIND[c.why] : ""}</span>
+        </div>
+        <p className={s.sum} data-off={!summary || undefined}>
+          <span>{CELLS.length}개 가운데 <b>{SAME.length}</b>개만 네 저장소에서 바이트까지 같아요</span>
+        </p>
+      </div>
+
+      {cur && <Cursor kind={narrow ? "touch" : "arrow"} x={cur.x} y={cur.y} hidden={touched || step >= END} jump={step === 0} />}
     </div>
   );
 }
@@ -78,10 +147,10 @@ function Scene() {
 const Sasurea = (p: HeroProps) => (
   <Frame
     p={p}
-    layout="center"
-    size="narrow"
-    className={s.frame}
-    label="가운데에 공통 입력 컴포넌트 카드가 떠오르고, 그 뒤에서 멘토 앱과 기업 앱의 옮기기 전 이메일 변경 창이 양옆으로 나와요. 멘토 칸은 red 테두리와 불일치, 기업 칸은 #F35959 테두리와 서버가 보낸 문구예요. 두 칸이 차례로 가운데 칸과 같은 모양이 되고, 아래 글자는 error: true 로 바뀌어요."
+    size="wide"
+    big
+    label={`네 저장소에 모두 있는 훅 ${CELLS.length}개를 칸으로 둔 줄이에요. 칸에 커서를 올리면 네 저장소의 줄 수가 나와요. useHttpClient 는 38, 38, 38, 38, useApiClient 는 91, 91, 91, 88, useQueryString 은 38, 38, 51, 38 이에요. 커서가 떠나면 바이트까지 같은 ${SAME.length}칸만 파랑으로 남아요.`}
+    note="칸 하나가 네 저장소에 모두 있는 훅 파일 하나예요. 줄 수는 제 마지막 커밋의 네 저장소 그대로예요."
     scene={<Scene />}
   />
 );

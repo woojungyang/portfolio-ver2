@@ -1,4 +1,7 @@
-// Demos for the clinic case (병원 브랜드 웹사이트). Only clinic.tsx imports this file.
+// Demos for the clinic case (병원 브랜드 웹사이트). Only clinic.tsx imports this file; it shows PreviewDemo (act 1 of the SEO
+// story). The right side of PreviewDemo draws a search result from the head's <title> and <meta name="description">, which
+// generateMetadata's title and description produce; the result's look is a drawing, not any search engine's page.
+// OgMetaDemo is kept but no longer shown.
 // Facts behind them (first clinic repository, read-only):
 //   - every route's page.tsx starts with 'use client'; until f4954c5 / ce0f774 (9/17) only src/app/layout.tsx exported
 //     metadata, so every address carried the same <head>.
@@ -36,23 +39,27 @@ function html(split: boolean, r: Route) {
   return [
     { t: "<head>" },
     { t: `  <title>${h.title}</title>`, head: 1 },
+    { t: `  <meta name="description"`, head: 1 },
+    { t: `        content="${h.desc}">`, head: 1 },
     { t: `  <meta property="og:title"`, head: 1 },
     { t: `        content="${h.title}">`, head: 1 },
-    { t: `  <meta property="og:description"`, head: 1 },
-    { t: `        content="${h.desc}">`, head: 1 },
-    { t: `  <meta property="og:image" content="…">`, head: 1 },
     { t: "</head>" },
     { t: "<body>" },
     { t: `  <h4>${r.body}</h4>`, body: 1 },
   ];
 }
 const ALL_STATES = [false, true].flatMap((sp) => ROUTES.map((r) => ({ sp, r })));
+const URL_OF = (p: string) => `https://병원-주소${p === "/" ? "" : p}`;
+
+/* with reduced motion nothing plays: the demo rests where the script ends, every address fixed and all five seen */
+const still = () => typeof window === "undefined" || typeof IntersectionObserver === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function PreviewDemo() {
   const root = useRef<HTMLDivElement>(null);
-  const [split, setSplit] = useState(false);
-  const [path, setPath] = useState("/");
-  const [seen, setSeen] = useState<string[]>(["/"]);
+  const rest = useRef(still()).current;
+  const [split, setSplit] = useState(rest);
+  const [path, setPath] = useState(rest ? "/questionnaire" : "/");
+  const [seen, setSeen] = useState<string[]>(rest ? ["/event", "/", "/introduce", "/clinic", "/questionnaire"] : ["/"]);
   const r = ROUTES.find((x) => x.path === path) ?? ROUTES[0];
   const h = headOf(split, r);
 
@@ -65,10 +72,10 @@ export function PreviewDemo() {
     setSplit(sp);
     setSeen([path]);
   };
-  const cards = seen.map((p) => headOf(split, ROUTES.find((x) => x.path === p) ?? ROUTES[0]));
-  const kinds = new Set(cards.map((c) => c.title)).size;
-  const count = `붙인 주소 ${seen.length}개, 서로 다른 카드 ${kinds}장`;
-  const COUNTS = [1, 2, 3, 4, 5].flatMap((n) => [1, 2, 3, 4, 5].filter((k) => k <= n).map((k) => `붙인 주소 ${n}개, 서로 다른 카드 ${k}장`));
+  const results = seen.map((p) => ({ p, h: headOf(split, ROUTES.find((x) => x.path === p) ?? ROUTES[0]) }));
+  const kinds = new Set(results.map((c) => c.h.title)).size;
+  const count = `읽어 간 주소 ${seen.length}개, 서로 다른 제목 ${kinds}개`;
+  const COUNTS = [1, 2, 3, 4, 5].flatMap((n) => [1, 2, 3, 4, 5].filter((k) => k <= n).map((k) => `읽어 간 주소 ${n}개, 서로 다른 제목 ${k}개`));
 
   const seg = (label: string) => root.current?.querySelector<HTMLButtonElement>(`[data-mode="${label}"]`);
   useAutoplay(root, [
@@ -88,13 +95,13 @@ export function PreviewDemo() {
   return (
     <div className={e.demo} ref={root}>
       <div className={e.demoHead}>
-        <span className={e.demoTitle}>메신저에 붙인 주소와, 서버가 그 주소에 보낸 HTML</span>
+        <span className={e.demoTitle}>주소마다 서버가 보낸 HTML 과, 그 head 로 만든 검색 결과</span>
         <div className={e.seg} role="group" aria-label="고치기 전과 고친 뒤">
           <button type="button" data-mode="before" aria-pressed={!split} onClick={() => mode(false)}>고치기 전</button>
           <button type="button" data-mode="after" aria-pressed={split} onClick={() => mode(true)}>고친 뒤</button>
         </div>
       </div>
-      <div className={s.routes} role="group" aria-label="붙일 주소" data-stage="">
+      <div className={s.routes} role="group" aria-label="크롤러가 읽을 주소" data-stage="">
         {ROUTES.map((x) => (
           <button key={x.path} type="button" aria-pressed={x.path === path} onClick={() => paste(x.path)}>{x.path}</button>
         ))}
@@ -117,27 +124,20 @@ export function PreviewDemo() {
           </div>
         </div>
         <div className={s.right} data-stage="">
-          <div className={s.bubble}>
-            <Held show={`https://병원-주소${path === "/" ? "" : path}`} all={ROUTES.map((x) => `https://병원-주소${x.path === "/" ? "" : x.path}`)} />
+          <div className={s.serp} aria-label="지금 주소의 검색 결과">
+            <cite><Held show={URL_OF(path)} all={ROUTES.map((x) => URL_OF(x.path))} /></cite>
+            <b><Held show={h.title} all={[SITE.title, ...ROUTES.map((x) => x.title)]} className={s.swap} /></b>
+            <span><Held show={h.desc} all={[SITE.desc, ...ROUTES.map((x) => x.desc)]} className={s.swap} /></span>
           </div>
-          <div className={s.card}>
-            <div className={s.cardImg}>
-              <Held show={h.img} all={[SITE.img, ...ROUTES.map((x) => x.img)]} className={s.swap} />
-            </div>
-            <div className={s.cardBody}>
-              <b><Held show={h.title} all={[SITE.title, ...ROUTES.map((x) => x.title)]} className={s.swap} /></b>
-              <span><Held show={h.desc} all={[SITE.desc, ...ROUTES.map((x) => x.desc)]} className={s.swap} /></span>
-            </div>
-          </div>
-          <ol className={s.thumbs} aria-label="지금까지 받은 카드">
+          <ol className={s.list} aria-label="지금까지 읽어 간 주소의 검색 결과 제목">
             {ROUTES.map((_, i) => {
-              const c = cards[i];
+              const c = results[i];
               return (
                 <li key={i} data-on={c ? "" : undefined}>
                   {c && (
-                    <span key={c.title + i} className={s.thumb}>
-                      <i>{c.img}</i>
-                      <b>{c.title}</b>
+                    <span key={c.h.title + c.p} className={s.item}>
+                      <b>{c.h.title}</b>
+                      <i>{c.p}</i>
                     </span>
                   )}
                 </li>
@@ -150,7 +150,7 @@ export function PreviewDemo() {
         </div>
       </div>
       <p className={e.note}>
-        병원 이름은 ‘{NAME}’으로 바꿨어요. body 의 문구는 각 페이지 첫 화면에 실제로 있는 문구예요. 제목과 설명은 예시이고, 실제 값은 백엔드 메타태그 데이터에 있어요.
+        병원 이름은 ‘{NAME}’으로 바꿨어요. body 의 문구는 각 페이지 첫 화면에 실제로 있는 문구예요. 제목과 설명은 예시이고, 실제 값은 백엔드 메타태그 데이터에 있어요. 검색 결과는 head 의 title 과 description 으로 그린 모양이에요.
       </p>
     </div>
   );

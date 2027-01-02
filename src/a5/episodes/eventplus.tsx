@@ -1,253 +1,396 @@
-// EventPlus: the event detail blocks that the admin app and the partner app each kept a copy of, merged into one folder.
-// Story: the opening scene is the same settlement seen by the partner and the admin through two files of the same name;
-// act 1 the two copies drifted apart, act 2 the admin copy kept as the base and the names the partner pages pass made
-// the same, act 3 the role differences moved inside the block (isAdmin, standardState) so the pages never ask the role,
-// act 4 what came after: fixes land once for both roles, and new screens by another developer reuse the blocks.
-// Sources, all in read-only repositories; every commit named as the author's is by the author (git log %an):
-//   event-plus-company 2ce69ac (2024-01-05), e90e96a (01-08): the detail blocks first built in the partner app.
-//   event-plus-admin c54fd31 (2024-01-16, "기존 작업된 파일들 추가"): 18 files, every blob the same as event-plus-company ecfdfd6.
-//   event-plus-customer, where both apps were moved:
-//     698c9e6f^ tree: components/admin/events 25 files, components/company/events 18 files, 16 same-name pairs (index.js
-//       not counted), 5 identical, 11 different. The only partner file with no admin counterpart is MyBidContent; 8 admin
-//       files have no partner counterpart. AdditionalInfoContent: partner `content || '-'`, admin `description` (blank);
-//       AdditionalManagerContent chip '파트너사 공유' vs '파트너 공유'; SettlementContent 148 vs 371 lines, reLoad vs eventReload;
-//       EstimateConsultationContent prop estimate vs contract, CompanyEventStates.Matching vs EventState.CompletedMatching.
-//     698c9e6f (02-22) the 25 admin files copied to components/events/event with Event names; 26bd4fa9 admin pages switch;
-//     818f96a0, 0ab0433b EventReference rename, EventMyBid; fa635b01 partner pages switch (reLoad -> eventReload,
-//     estimate -> contract), 0 pages left on the old folders; 4e6b400d (02-22) isAdmin branch in EventSettlement and
-//     primaryValues in EventEstimateConsultation, role read from the first path segment; 212be83b (02-23) isAdmin toasts and
-//     confirm texts, primaryValues renamed standardState; 0cc029a0, e00645cb (02-23) old folders deleted (-2,423, -2,148);
-//     b26e5e0f (03-04) role read with User.checkUser() from the one stored login; 4db51050 (03-28) the author's last commit.
-//     Another developer: cc060a9f, 713dd47a, f4b1791e, bc4142bb (02-26) empty values shown as '-' in the shared blocks;
-//     f694c545..e652bd4b (03-18 to 03-26) customer progress-case detail with 6 shared blocks; 8f3bcb80, 9710c51b, 46d607c3
-//     (03-29) admin cancelled, partner applied, partner cancelled details with 10, 7, 7 shared blocks.
-//     f28fdb02 (2025-05-15, the repository's last commit): the folder still 27 files, 22 pages import it.
-// Code excerpts keep only the lines that show the point; indentation and line breaks are adjusted.
-// staleTime and invalidateQueries, which the career description mentions, are in none of the three repositories.
+// EventPlus: "Cache 이슈의 흑막은 URL?" (경력기술서 v3.1). The sidebar's per-stage counts stayed the same after a stage
+// change because every query key started with the URL; a key that starts with the name of the data found it.
+// Story (the 1fef5c8 version's topic and acts, facts re-checked): act 1 the list came back and the sidebar did not,
+// act 2 staleTime only marks a query stale and the sidebar had no trigger, act 3 the name filters compared slot 0 and
+// slot 0 was the URL, act 4 a key starting with the data name ('adminEventCount', another developer) was found by the
+// author's one line, and the author built the notification badge the same way.
+// Sources, all read only; "author" means git %an woojungyang:
+//   event-plus-admin 85b579b (2024-02-06, author): sidebar count useAdminEventsQuery({ state, limit: 1, offset: 1 }).
+//   event-plus-customer: useHttpQuery.js useQuery([url, config, ...extraQueryKey]) (in the first setup commit of all three
+//     repositories); queryClient.js refetchOnWindowFocus: false; VerticalLayout.js + _app.js getLayout (the sidebar sits in
+//     the layout that wraps every page); confirmed-request/index.js (queryKey 'events', stateCount in the title,
+//     eventReLoad={refetch}); ecadfb94 (2024-02-27, author) resetQueries('events') + eventReLoad() after assigning;
+//     git log -S resetQueries: every commit that added one is the author's, the one other-developer commit (343f7894)
+//     removed two; 32 calls in src today, filters 'event', 'events', 'reference', 'references'; the only keys whose slot 0
+//     is a name are ['adminEventCount', state] and ['headerNotifications'].
+//     94d3535d (2024-03-05, another developer) sidebar key ['adminEventCount', state], state follows the path,
+//     refetchQueries after the tax invoice; 4c306945 (2024-03-06, author) refetchQueries(['adminEventCount']) after
+//     assigning; d41ec2a0 (2024-03-13, author) ['headerNotifications'] badge and refetchQueries in the alarm pages.
+//   react-query 3.39.3 (the repository's node_modules): queryObserver.js 547-566 (staleTime is read only by isStale),
+//     utils.js 251-271 (partialMatchKey from slot 0), useMutation.js 56-58 (mutate returns nothing), queryClient.js 131-194.
+// Not in any repository, so not told as the author's work: the staleTime 0 attempt (told as a thought), invalidateQueries,
+// and redefining the key convention (the sidebar key change is another developer's commit).
 import type { Episode } from "./EpisodeCase";
-import { EventplusBoard, EventplusSettlement } from "./eventplusBlocks";
+import { EventplusCache } from "./eventplusCache";
 
 export const eventplus: Episode = {
   slug: "eventplus",
   company: "허그소프트",
   name: "EventPlus",
   period: "2023.12.13 – 2024.02.22",
-  title: ["관리자와 파트너사의 행사 블록을", "한 벌로 합쳐 화면 18개가 쓴다"],
+  title: ["staleTime: 0 은", "다시 가져오라는 뜻이 아니었다"],
   crew: "프론트엔드 2명, 백엔드 1명",
   share: "40%",
   stack: ["Next.js 13", "react-query 3", "axios", "SCSS", "CKEditor 5"],
+  about: "EventPlus 는 고객이 행사를 의뢰하면 파트너사가 입찰해서 맡아 진행하는 매칭 플랫폼이에요. 저는 슈퍼관리자와 파트너사 화면을 만들었어요. 행사는 의뢰 접수부터 정산 완료까지 열 단계를 거치고, 단계마다 목록 화면과 상세 화면이 따로 있어요.",
   intro: [
-    "파트너사 담당자는 행사 정산 화면에서 계약서를 올리고 세금계산서를 요청해요. 관리자는 같은 행사의 정산 화면에서 그 요청을 받아 발급을 완료로 처리해요. 그런데 두 사람이 보는 정산 블록은 이름만 같은 다른 파일이었어요. 다른 블록도 마찬가지여서, 추가 정보 칸이 비어 있으면 파트너사 화면에는 ‘-’ 가, 관리자 화면에는 빈칸이 나왔어요.",
-    "저는 두 벌을 관리자 쪽 블록을 기준으로 한 폴더에 합치고, 역할마다 다른 단추와 문구는 블록이 로그인한 역할을 읽어서 나누게 했어요. 관리자 상세 화면 10개와 파트너사 상세 화면 8개가 같은 블록을 쓰게 됐고, 그 뒤 다른 개발자가 만든 새 화면 4개는 블록 파일을 하나도 새로 만들지 않았어요.",
-    "EventPlus 는 고객이 행사를 의뢰하면 파트너사가 입찰해서 맡아 진행하는 매칭 플랫폼이에요. 행사는 의뢰 접수부터 정산 완료까지 단계를 거치고, 단계마다 상세 화면이 따로 있어요. 저는 관리자 화면과 파트너사 화면을 맡았어요.",
+    "행사를 다음 단계로 넘겼는데, 사이드바의 숫자가 움직이지 않았어요. 관리자 화면 왼쪽 사이드바에는 단계마다 행사 개수가 떠 있는데, 의뢰 접수 목록에서 담당자를 배정해 행사를 구체화 진행으로 넘긴 뒤에도 두 단계의 숫자가 그대로였어요.",
+    "원인은 query key 의 첫 칸에 들어 있던 URL 이었어요. 저장할 때마다 이름을 넘겨 resetQueries 를 불렀지만, 첫 칸이 주소인 key 는 그 이름으로 하나도 찾히지 않았어요. 다른 개발자가 사이드바 개수의 key 를 ‘adminEventCount’ 라는 데이터 이름으로 시작하게 바꾸자, 제가 담당자 배정 함수에 넣은 한 줄이 그 이름으로 사이드바 개수를 찾아 다시 요청했어요.",
   ],
   blocks: [
-    { t: "act", n: 1, title: "같은 일을 하는 두 벌이 따로 달라졌어요", log: "파트너사 화면과 관리자 화면은 같은 행사 데이터를 받아도 다르게 보였어요." },
+    { t: "act", n: 1, title: "목록은 다시 가져왔고, 사이드바는 그대로였어요", log: "배정 뒤에 부른 refetch 는 목록 query 하나만 다시 가져왔어요." },
+    { t: "demo", wide: true, el: <EventplusCache /> },
     {
       t: "p",
-      c: "행사 상세 블록은 파트너사 앱 저장소에서 먼저 만들었고, 관리자 앱은 그 블록 18개를 그대로 복사해서 시작했어요. 두 저장소의 블록은 모두 제가 만들었어요. 두 앱이 한 저장소로 옮겨졌을 때 두 폴더를 비교하니, 이름이 같은 파일 16쌍 가운데 내용까지 같은 건 5쌍뿐이었어요.",
+      c: "데모의 ‘당시 코드’ 는 담당자 배정 함수가 배정 요청 뒤에 부르던 두 줄을 그대로 돌려요. 목록 제목의 숫자와 사이드바의 숫자는 같은 API 가 돌려주는 stateCount 에서 와요. 그런데 캐시에서는 둘이 서로 다른 query 였어요.",
     },
     {
-      t: "pairs",
-      head: ["파트너사 블록", "관리자 블록"],
-      rows: [
-        ["추가 정보가 비었을 때", "‘-’ 를 보여 줘요", "빈칸으로 둬요"],
-        ["매니저 메모의 공유 표시", "‘파트너사 공유’", "‘파트너 공유’"],
-        ["정산 블록", "148줄, 화면을 다시 불러오는 함수를 reLoad 로 받아요", "371줄, 같은 함수를 eventReload 로 받아요"],
-        ["견적 협의 블록이 받는 데이터", "estimate", "contract"],
+      t: "code",
+      title: "의뢰 접수 목록과 사이드바",
+      src: "confirmed-request/index.js 외 1",
+      lines: [
+        { t: "// 의뢰 접수 목록 화면" },
+        { t: "const { body: events, refetch } =" },
+        { t: "  useAdminEventsQuery(" },
+        { t: "    { state, type, search, limit, offset, orderBy }," },
+        { t: "    { queryKey: 'events' })" },
+        { t: "subTitle={`의뢰 접수 (${formatNumber(" },
+        { t: "  events?.stateCount?.confirmedRequest)})`}", m: "hit" },
+        { t: "<ModalAssignManager … eventReLoad={refetch} />", m: "hit" },
+        { t: "" },
+        { t: "// 사이드바: 모든 관리자 화면을 감싸는 레이아웃 안에 있어요" },
+        { t: "const [state, setState] =" },
+        { t: "  useState(EventState.CanceledContract)" },
+        { t: "const { body: events } = useAdminEventsQuery({" },
+        { t: "  state: state || EventState.CanceledContract," },
+        { t: "  limit: 1, offset: 1" },
+        { t: "})" },
+        { t: "<span>{events?.stateCount?.[naviItem.count]}</span>", m: "hit" },
       ],
-    },
-    {
-      t: "p",
-      c: "어려운 점은 차이의 성격이 섞여 있다는 것이었어요. 정산 블록의 단추가 다른 건 역할이 달라서예요. 파트너사는 세금계산서를 요청하고, 관리자는 발급을 처리하니까요. 빈칸 표시, 공유 표시 문구, 함수 이름이 다른 건 두 벌을 따로 고치다 생긴 차이였어요. 파일만 봐서는 어느 차이를 남겨야 하는지 알 수 없었고, 한쪽을 고치면 다른 쪽은 그대로 남았어요.",
-    },
-    {
-      t: "p",
-      c: "그래서 합칠 때 할 일은 둘이었어요. 따로 고치다 생긴 차이는 하나로 맞추고, 역할 때문에 생긴 차이는 한 파일 안에 남기는 거예요.",
-    },
-
-    { t: "act", n: 2, title: "기준은 관리자 블록, 이름은 파트너사 화면이 맞췄어요", log: "관리자 블록 전부를 공용 폴더로 옮기고, 파트너사 쪽에서는 블록 하나만 가져왔어요." },
-    {
-      t: "p",
-      c: "기준은 관리자 블록 폴더로 정했어요. 파트너사 블록 가운데 관리자 폴더에 같은 이름이 없는 건 나의 입찰 내용 블록 하나였어요. 관리자 폴더에는 입찰 업체 목록, 선정 파트너 정보처럼 관리자만 쓰는 블록이 여럿 더 있었고, 정산 블록도 관리자 쪽에 기능이 더 많았어요. 관리자 쪽을 살리면 파트너사 쪽에서 가져올 것은 블록 하나와 파트너사 단추 몇 개로 줄었어요.",
+      cap: "사이드바는 다른 개발자가 고치기 전 코드이고, 처음 만든 건 제 커밋이에요. 줄을 나누고 마크업과 쓰지 않는 변수는 줄였어요.",
     },
     {
       t: "p",
       c: (
         <>
-          관리자 블록 전부를 새 공용 폴더 <code>src/components/events/event</code> 로 복사하고, 파일 이름 앞에 Event 를 붙였어요. 나의 입찰 내용 블록은 EventMyBid 로 들어왔어요. 옮기는
-          동안에는 옛 폴더 두 곳과 새 폴더가 같이 있었고, 상세 화면은 관리자 화면부터 차례로 새 폴더로 넘어갔어요. 옛 폴더는 그 폴더를 가져오는 화면이 하나도 남지 않은 뒤에 지웠어요.
+          두 query 는 URL 이 같고 params 가 달라서 캐시에 따로 저장돼요. 배정 뒤에 부른 <code>eventReLoad</code> 는 목록 화면이 넘긴 <code>refetch</code> 라서, 목록 query 하나만 다시 가져왔어요.
+          사이드바 query 를 부르는 줄은 없었어요.
         </>
       ),
     },
+
+    { t: "act", n: 2, title: "캐시가 너무 오래 남는 줄 알았어요", log: "staleTime 을 의심했고, 저장이 끝나면 resetQueries 와 refetch 를 함께 불렀어요." },
+    { t: "p", c: "처음엔 캐시가 너무 오래 남는다고 봤어요. staleTime 을 0 으로 두면 매번 새로 가져올 거라고 생각했어요." },
     {
       t: "p",
-      c: "블록이 하나가 되면 블록이 받는 prop 이름도 하나여야 해요. 새 정산 블록은 관리자 코드라서, 요청이 끝나면 eventReload 로 받은 함수를 불러 화면을 다시 불러와요. 파트너사 화면이 예전처럼 reLoad 로 넘기면 블록은 그 함수를 받지 못해요. 그래서 파트너사 화면에서 reLoad 는 eventReload 로, 견적 협의 블록에 넘기던 estimate 는 contract 로 바꿨어요. 블록 코드가 관리자 쪽이라 관리자 화면은 prop 을 고칠 필요가 없었어요.",
+      c: "react-query 코드를 읽고 나서 그게 오해라는 걸 알았어요. staleTime 은 데이터가 stale 인지 가르는 데만 쓰여요. stale 인 query 를 실제로 다시 요청하는 건 정해진 계기가 있을 때뿐이에요.",
+    },
+    {
+      t: "code",
+      title: "react-query 3.39.3 이 staleTime 을 읽는 곳",
+      src: "lib/core/queryObserver.js",
+      lines: [
+        { t: "function shouldFetchOn(query, options, field) {" },
+        { t: "  if (options.enabled !== false) {" },
+        { t: "    var value = typeof field === 'function'" },
+        { t: "      ? field(query) : field;" },
+        { t: "    return value === 'always' ||" },
+        { t: "      value !== false && isStale(query, options);", m: "hit" },
+        { t: "  }" },
+        { t: "  return false;" },
+        { t: "}" },
+        { t: "" },
+        { t: "function isStale(query, options) {" },
+        { t: "  return query.isStaleByTime(options.staleTime);", m: "hit" },
+        { t: "}" },
+      ],
+      cap: "staleTime 은 isStale 안에서만 읽혀요. isStale 은 마운트, key 변경, 창 포커스, 재연결 때 다시 요청할지 정하는 데 쓰여요. 줄을 나눴어요.",
+    },
+    { t: "h3", c: "stale query 를 다시 요청하는 계기와 사이드바" },
+    {
+      t: "lessons",
+      items: [
+        ["그 key 를 쓰는 컴포넌트가 마운트될 때", <>사이드바는 모든 관리자 화면을 감싸는 레이아웃 안에 있어서, 페이지를 옮겨도 다시 마운트되지 않았어요. <b>✗</b></>],
+        ["query 의 key 가 바뀔 때", <>사이드바 key 의 <code>state</code> 는 사이드바 메뉴를 누를 때만 바뀌었어요. 담당자 배정은 메뉴를 누르지 않아요. <b>✗</b></>],
+        ["창에 다시 포커스가 갈 때", <>QueryClient 기본값이 <code>refetchOnWindowFocus: false</code> 였어요. <b>✗</b></>],
+        ["네트워크가 다시 연결될 때", <>배정하는 동안에는 일어나지 않아요. <b>✗</b></>],
+        ["refetchInterval 주기가 돌아올 때", <>사이드바 query 에는 주기를 정하지 않았어요. <b>✗</b></>],
+        ["코드에서 그 query 를 직접 부를 때", <>배정 뒤에 부른 건 목록의 <code>refetch</code> 와 <code>resetQueries('events')</code> 였어요.</>],
+      ],
+    },
+    {
+      t: "p",
+      c: "새로고침하면 레이아웃부터 다시 마운트되니 그때는 숫자가 맞았어요. 같은 화면에 머무는 동안 사이드바를 다시 요청하게 할 방법은 마지막 줄, 코드에서 그 query 를 직접 부르는 것뿐이었어요.",
+    },
+    {
+      t: "p",
+      c: "제가 담당자 배정 뒤에 넣은 코드는 resetQueries 와 refetch 두 줄이었어요.",
     },
     {
       t: "diff",
-      title: "파트너사 정산 진행 상세",
-      labels: ["합치기 전", "합친 뒤"],
+      title: "담당자 배정 함수",
+      labels: ["수정 전", "수정 뒤"],
       before: [
-        { t: "import {" },
-        { t: "  EstimateConsultationContent," },
-        { t: "  SettlementContent" },
-        { t: "} from 'src/components/company/events'", m: "del" },
+        { t: "toast('담당자 배정 완료')" },
         { t: "" },
-        { t: "<SettlementContent", m: "del" },
-        { t: "  settlement={event?.information?.settlement}" },
-        { t: "  reLoad={refetch} />", m: "del" },
-        { t: "<EstimateConsultationContent", m: "del" },
-        { t: "  estimate={{ ...event?.information?.estimate,", m: "del" },
-        { t: "    eventState: event.state }} />" },
+        { t: "eventReLoad?.()", m: "del" },
+        { t: "router.push('/admin/events/confirmed-request')", m: "del" },
+        { t: "setVisible(false)" },
       ],
       after: [
-        { t: "import {" },
-        { t: "  EventEstimateConsultation," },
-        { t: "  EventSettlement" },
-        { t: "} from 'src/components/events/event'", m: "add" },
-        { t: "" },
-        { t: "<EventSettlement", m: "add" },
-        { t: "  settlement={event?.information?.settlement}" },
-        { t: "  eventReload={refetch} />", m: "add" },
-        { t: "<EventEstimateConsultation", m: "add" },
-        { t: "  contract={{ ...event?.information?.estimate,", m: "add" },
-        { t: "    eventState: event.state }} />" },
+        { t: "toast('담당자 배정 완료')" },
+        { t: "queryClient.resetQueries('events')", m: "add" },
+        { t: "eventReLoad()", m: "add" },
+        { t: "// router.push('/admin/events/confirmed-request')", m: "add" },
+        { t: "setVisible(false)" },
       ],
-      cap: "가져오는 폴더와 함께 prop 이름이 관리자 화면과 같아지는 곳이에요.",
+      cap: "커밋 제목에 ‘새로고침 이슈 수정’ 이 들어간 제 커밋이에요.",
     },
-    {
-      t: "p",
-      c: "합친 뒤 상세 화면마다 그리는 블록이에요. 단계를 누르면 그 화면이 고르는 블록이 켜지고, 역할을 바꾸면 다른 역할의 같은 이름 단계로 넘어가요.",
-    },
-    { t: "demo", wide: true, el: <EventplusBoard /> },
-    {
-      t: "p",
-      c: "두 역할이 같은 파일을 쓰는 블록이 12개, 관리자 화면만 쓰는 블록이 8개, 파트너사 화면만 쓰는 블록이 3개예요.",
-    },
-
-    { t: "act", n: 3, title: "역할에 따른 차이는 블록 안에서 나눠요", log: "정산 블록과 견적 협의 블록이 로그인한 역할을 읽고 API, 문구, 단계 번호를 골라요." },
-    {
-      t: "p",
-      c: "남은 것은 역할 때문에 생긴 차이였어요. 역할마다 파일을 따로 두면 합치기 전처럼 두 벌이 따로 달라져요. 블록은 자기가 어느 화면에 놓였는지 모르기 때문에, 로그인 정보에서 역할을 직접 읽어 isAdmin 값 하나를 만들고 그 값으로 부를 API, 토스트, 확인 문구를 골라요.",
-    },
-    {
-      t: "code",
-      title: "정산 블록의 역할 분기",
-      src: "EventSettlement.js",
-      lines: [
-        { t: "export const EventSettlement = ({ settlement = {}, eventReload }) => {" },
-        { t: "  const isAdmin = User.checkUser() == RoleState.Admin", m: "hit" },
-        { t: "" },
-        { t: "  async function requestCompletedIssuedSettlement() {" },
-        { t: "    if (isAdmin)", m: "hit" },
-        { t: "      await adminResponsibleForEvent.mutateAsync({" },
-        { t: "        data: { state: EventState.CompletedSettlement, settlement: settlement?.id }" },
-        { t: "      })" },
-        { t: "    else await companyEventSettlement.mutateAsync()" },
-        { t: "    toast(isAdmin ? '세금 계산서 발급 완료' : '세금 계산서 요청 완료')", m: "hit" },
-        { t: "  }" },
-        { t: "" },
-        { t: "  // 파트너사의 세금계산서 요청 단추" },
-        { t: "  if (!settlement?.attachments?.length) toast('계약서를 먼저 첨부해주세요.')" },
-        { t: "  else setIssuedSettlementModal(true)" },
-        { t: "" },
-        { t: "  <ModalConfirm" },
-        { t: "    content={isAdmin ? '세금계산서 발급을 완료로 처리할까요?' : '세금계산서를 요청할까요?'}", m: "hit" },
-        { t: "  />" },
-      ],
-      cap: "isAdmin 값 하나가 부를 API 와 보여 줄 문구를 같이 고르는 곳이에요.",
-    },
-    {
-      t: "p",
-      c: "파트너사 정산 블록에만 있던 ‘계약서를 먼저 첨부해주세요.’ 검사도 이 분기 안으로 옮겼어요. 그래서 상세 화면은 역할을 묻지 않아요. 관리자 정산 진행 화면과 파트너사 정산 진행 화면이 정산 블록에 넘기는 건 정산 데이터와 eventReload 로 같아요. 파트너사 단추의 문구를 바꿀 때 고치는 파일은 정산 블록 하나예요.",
-    },
-    {
-      t: "p",
-      c: "아래는 같은 정산 블록을 파트너사로 먼저 보고, 관리자로 바꿔서 다시 보는 데모예요. 블록 아래 줄에는 누른 단추가 실행한 분기를 적었어요.",
-    },
-    { t: "demo", wide: true, el: <EventplusSettlement /> },
     {
       t: "p",
       c: (
         <>
-          단계 번호는 문구보다 까다로웠어요. 같은 계약 진행 단계가 관리자 API 에서는 <code>EventState.ProcessingContract</code> 인 40 으로 오고, 파트너사 API 에서는{" "}
-          <code>CompanyEventStates.Contract</code> 인 5 로 와요. 매칭 완료는 50 과 6 이에요. 상세 화면은 받은 번호를 그대로 블록에 넘기니까, 번호를 해석하는 일도 블록이 해요.
+          저장하는 화면마다 같은 두 줄을 넣어서, 지금 저장소에 <code>resetQueries</code> 가 32곳 있어요. 이 줄을 넣은 커밋은 모두 제 커밋이에요. 두 줄 가운데 어느 쪽이 실제로 query 를 찾는지는 key
+          를 보면 알 수 있어요.
+        </>
+      ),
+    },
+
+    { t: "act", n: 3, title: "이름을 넘겼지만, key 의 첫 칸은 URL 이었어요", log: "필터는 key 를 0번 칸부터 비교하는데, 이름은 마지막 칸에 들어 있었어요." },
+    { t: "p", c: "조회 훅은 모두 useHttpQuery 를 거쳐요. key 는 이 함수가 만들어요." },
+    {
+      t: "code",
+      title: "모든 조회 훅이 거치는 key 생성",
+      src: "useHttpQuery.js",
+      lines: [
+        { t: "export default function useHttpQuery(" },
+        { t: "  url, config = {}, options = {}, client = Axios" },
+        { t: ") {" },
+        { t: "  const { queryKey, ...otherOptions } = options;" },
+        { t: "  const extraQueryKey = wrapArray(queryKey);" },
+        { t: "  …" },
+        { t: "  const queryResult = useQuery(" },
+        { t: "    [url, config, ...extraQueryKey], otherOptions);", m: "hit" },
+        { t: "  …" },
+        { t: "}" },
+      ],
+      cap: "프로젝트 처음부터 있던 함수예요. 줄을 나누고 타입 주석과 가운데 몇 줄은 줄였어요.",
+    },
+    {
+      t: "p",
+      c: (
+        <>
+          <code>queryKey</code> 로 넘긴 이름은 key 의 마지막 칸에 들어가요. 의뢰 접수 목록의 key 는 <code>['/api/v1/admin/events', {"{ params }"}, 'events']</code>, 사이드바의 key 는{" "}
+          <code>['/api/v1/admin/events', {"{ params }"}]</code> 예요. 0번 칸은 언제나 URL 이에요. <code>resetQueries('events')</code> 에 넘긴 <code>'events'</code> 는 <code>['events']</code> 로
+          바뀌어서 캐시의 key 와 이렇게 비교돼요.
+        </>
+      ),
+    },
+    {
+      t: "code",
+      title: "react-query 3.39.3 의 key 비교",
+      src: "lib/core/utils.js",
+      lines: [
+        { t: "function partialMatchKey(a, b) {" },
+        { t: "  return partialDeepEqual(" },
+        { t: "    ensureQueryKeyArray(a), ensureQueryKeyArray(b));" },
+        { t: "}" },
+        { t: "// a 는 캐시의 key, b 는 필터" },
+        { t: "function partialDeepEqual(a, b) {" },
+        { t: "  if (a === b) return true;" },
+        { t: "  …" },
+        { t: "  return !Object.keys(b).some(function (key) {" },
+        { t: "    return !partialDeepEqual(a[key], b[key]);", m: "hit" },
+        { t: "  });" },
+        { t: "}" },
+      ],
+      cap: "줄을 나누고 타입을 확인하는 줄은 줄였어요. 주석은 제가 붙였어요.",
+    },
+    {
+      t: "p",
+      c: (
+        <>
+          <code>Object.keys(['events'])</code> 는 <code>['0']</code> 이라서, 필터는 캐시 key 의 0번 칸하고만 비교돼요. 0번 칸이 URL 인 key 는 하나도 맞지 않아요. 목록 key 의 2번 칸에{" "}
+          <code>'events'</code> 가 있어도 그 칸은 비교하지 않아요.
         </>
       ),
     },
     {
       t: "p",
-      c: "견적 협의 블록은 견적이 확정되고 행사가 매칭 완료 단계에 이르면 ‘히스토리 보기’ 를 보여 줘요. 이 단계 조건을 숫자 하나로 쓰면 한쪽 화면이 틀려요. 50 과 비교하면 파트너사 화면의 번호는 어느 단계에서도 50 에 닿지 않고, 6 과 비교하면 관리자 화면은 구체화 진행 단계인 10 부터 조건을 넘어요. 그래서 블록 첫머리에서 그 역할의 매칭 완료 번호를 standardState 로 한 번 정하고, 비교는 그 이름으로 해요.",
+      c: (
+        <>
+          32곳의 필터는 <code>'event'</code>, <code>'events'</code>, <code>'reference'</code>, <code>'references'</code> 네 가지인데, 0번 칸이 이 이름인 key 는 저장소에 없어요. 그래서 32곳 모두 찾는
+          query 가 0개예요. 목록을 다시 가져온 건 바로 다음 줄의 <code>refetch</code> 였어요.
+        </>
+      ),
+    },
+    {
+      t: "p",
+      c: "사이드바 key 에는 이름조차 없었어요. 행사의 단계가 바뀔 때 같이 바뀌는 데이터는 단계별 개수인데, key 에는 그 데이터를 가리키는 말이 없고 주소와 params 만 있었어요. 같은 URL 을 쓰는 단계별 목록 화면이 여럿이라, 주소로 부르면 단계별 개수 하나만 골라 부를 수도 없었어요.",
+    },
+
+    { t: "act", n: 4, title: "데이터 이름으로 시작하는 key 가 사이드바를 찾았어요", log: "사이드바 key 가 ‘adminEventCount’ 로 시작하게 바뀌었고, 저는 배정 함수와 알림 배지에서 이름으로 key 를 불렀어요." },
+    {
+      t: "p",
+      c: (
+        <>
+          사이드바는 다른 개발자가 고쳤어요. 커밋 제목은 ‘관리자 사이드바동기화’ 예요. 개수 조회를 useHttpQuery 대신 <code>useQuery</code> 로 바로 부르면서 key 를 <code>['adminEventCount', state]</code> 로
+          바꿨어요. 같은 커밋에는 경로가 바뀌면 <code>state</code> 를 그 단계로 맞추는 코드와, 세금계산서 발급 뒤 이 key 를 다시 요청하는 줄도 있어요.
+        </>
+      ),
     },
     {
       t: "code",
-      title: "견적 협의 블록의 단계 비교",
-      src: "EventEstimateConsultation.js",
+      title: "사이드바 개수 조회 (다른 개발자)",
+      src: "Navigation.js",
       lines: [
-        { t: "const isAdmin = User.checkUser() == RoleState.Admin" },
-        { t: "const standardState = isAdmin ? EventState.CompletedMatching : CompanyEventStates.Matching", m: "hit" },
+        { t: "const { data: events, isLoading } = useQuery(" },
+        { t: "  ['adminEventCount', state],", m: "hit" },
+        { t: "  async () => {" },
+        { t: "    const res = await axios.get(`…/api/v1/admin/events`, {" },
+        { t: "      …" },
+        { t: "      params: { state: state || EventState.CanceledContract," },
+        { t: "                limit: 1, offset: 1 }" },
+        { t: "    })" },
+        { t: "    return res?.data" },
+        { t: "  }," },
+        { t: "  …" },
+        { t: ")" },
         { t: "" },
-        { t: "// 확정된 견적의 히스토리 보기" },
-        { t: "estimate.state == ContractState.Completed && contract?.eventState >= standardState", m: "hit" },
-        { t: "" },
-        { t: "// 상세 견적 제목에 차수를 붙이는 조건" },
-        { t: "(isAdmin && contract.eventState == EventState.ProcessingContract) ||" },
-        { t: "(!isAdmin && contract.eventState == CompanyEventStates.Contract)" },
+        { t: "// 경로가 바뀌면 그 경로의 단계로 state 를 맞춰요" },
+        { t: "useEffect(() => { … setState(e?.state) … }, [currentPath])", m: "hit" },
       ],
-      cap: "같은 단계를 가리키는 비교는 standardState 한 이름으로, 한 단계에서만 갈리는 조건은 역할마다 한 줄씩 적었어요.",
+      cap: "줄을 나누고 주소 앞부분, 요청 헤더, 옵션, 경로를 찾는 부분은 줄였어요. 주석은 제가 붙였어요.",
     },
     {
       t: "p",
-      c: "합치기 전에는 관리자 블록이 50 과, 파트너사 블록이 6 과 비교했어요. 숫자가 다른 두 파일이 하던 일을 이제는 한 파일이 역할을 보고 해요.",
+      c: (
+        <>
+          이 key 의 0번 칸은 주소가 아니라 사이드바의 단계별 개수를 가리키는 데이터 이름이에요. 행사의 단계를 바꾸는 화면이면 어디서든 이 이름 하나로 사이드바를 부를 수 있어요. 경로가 바뀌면{" "}
+          <code>state</code> 가 바뀌어 key 도 바뀌니, 다른 단계의 화면으로 옮길 때도 사이드바가 다시 요청해요.
+        </>
+      ),
     },
-
-    { t: "act", n: 4, title: "그 뒤의 수정과 새 화면은 블록 한 벌로 끝났어요", log: "빈 값 표시를 고친 수정은 두 역할에 같이 들어갔고, 새 화면 4개는 블록을 가져다 만들었어요." },
+    { t: "p", c: "저는 담당자 배정 함수에 이 이름을 부르는 줄을 더했어요." },
+    {
+      t: "diff",
+      title: "담당자 배정 함수",
+      labels: ["수정 전", "수정 뒤"],
+      before: [
+        { t: "toast('담당자 배정 완료')" },
+        { t: "queryClient.resetQueries('events')" },
+        { t: "" },
+        { t: "// queryClient.removeQueries('events')" },
+        { t: "eventReLoad()" },
+      ],
+      after: [
+        { t: "toast('담당자 배정 완료')" },
+        { t: "queryClient.resetQueries('events')" },
+        { t: "queryClient.refetchQueries(['adminEventCount'])", m: "add" },
+        { t: "// queryClient.removeQueries('events')" },
+        { t: "eventReLoad()" },
+      ],
+    },
     {
       t: "p",
-      c: "상세 화면이 모두 공용 폴더를 가져오게 된 뒤 옛 폴더 두 곳을 지웠어요. 이제 행사 상세 블록은 공용 폴더에만 있어요.",
+      c: (
+        <>
+          필터 <code>['adminEventCount']</code> 의 0번 칸이 사이드바 key 의 0번 칸과 같아서, 이 줄은 사이드바 query 를 찾아 다시 요청해요. 데모의 ‘바뀐 코드’ 가 이 상태예요. 같은 함수의{" "}
+          <code>resetQueries('events')</code> 는 여전히 0개를 찾아요.
+        </>
+      ),
     },
     {
       t: "p",
-      c: "합친 효과는 그 뒤의 수정에서 보였어요. 다른 개발자가 비어 있는 값을 ‘-’ 로 보이게 고칠 때, 참여 인원이나 1인당 단가 같은 칸은 블록 파일에서 한 번씩만 고쳤어요. 그 수정은 관리자 화면과 파트너사 화면에 같이 들어갔어요. 합치기 전처럼 한쪽 화면에만 ‘-’ 가 나오는 차이는 더 생기지 않았어요.",
+      c: (
+        <>
+          알림 배지를 만들 때는 처음부터 이름을 0번 칸에 두었어요. 파트너사와 고객 화면의 내비게이션에 새 알림 수를 띄우면서 key 를 <code>['headerNotifications']</code> 로 정했고, 알림 페이지가 알림 목록을
+          받으면 <code>onSuccess</code> 에서 이 key 를 다시 요청하게 했어요.
+        </>
+      ),
+    },
+    {
+      t: "code",
+      title: "알림 배지",
+      src: "Navigation.js 외 1",
+      lines: [
+        { t: "// 내비게이션의 알림 배지" },
+        { t: "const notificationsQuery = useQuery(" },
+        { t: "  ['headerNotifications'],", m: "hit" },
+        { t: "  async () => { … }," },
+        { t: "  { enabled: … }" },
+        { t: ")" },
+        { t: "" },
+        { t: "// 알림 페이지" },
+        { t: "useNotificationsQuery(" },
+        { t: "  { role: RoleState.Company, read: true, offset, limit }," },
+        { t: "  {" },
+        { t: "    enabled: …," },
+        { t: "    onSuccess: res => {" },
+        { t: "      queryClient.refetchQueries('headerNotifications')", m: "hit" },
+        { t: "    }" },
+        { t: "  }" },
+        { t: ")" },
+      ],
+      cap: "요청 함수와 조건, 결과를 받는 변수는 줄이고 줄을 나눴어요.",
     },
     {
       t: "p",
-      c: "새 화면도 블록을 가져다 만들었어요. 다른 개발자가 만든 관리자 취소 상세, 파트너사 지원 내역 상세, 파트너사 취소 상세는 공용 폴더의 블록을 골라 행사 정보를 그려요. 고객이 보는 진행 사례 상세도 같은 폴더의 블록을 써요. 이 화면들이 생기는 동안 공용 폴더에 새 블록 파일은 하나도 생기지 않았어요.",
+      c: (
+        <>
+          <code>'headerNotifications'</code> 도 <code>['headerNotifications']</code> 로 바뀌어 key 의 0번 칸과 비교되고, 같아서 찾혀요. 0번 칸이 데이터 이름인 key 는 이 저장소에 사이드바와 알림 배지
+          둘뿐이에요. 사이드바 key 는 다른 개발자가 바꿨고, 저는 그 key 를 부르는 한 줄과 같은 방식의 알림 배지를 만들었어요.
+        </>
+      ),
     },
     {
       t: "p",
-      c: "저장소의 마지막 커밋에서도 공용 폴더는 파일 27개 그대로이고, 이 폴더를 가져오는 화면은 22개예요. 같은 행사를 그리는 블록은 한 벌만 두고 역할에 따른 차이는 블록 안에서 나누는 구조가, 제 마지막 커밋 뒤로도 바뀌지 않았어요.",
+      c: (
+        <>
+          담당자 배정 함수에는 지금도 남아 있는 문제가 하나 있어요. PATCH 를 <code>await patchAdminEvent.mutate(...)</code> 로 보내는데, react-query 3 의 <code>mutate</code> 는 아무것도 돌려주지 않아서{" "}
+          <code>await</code> 이 응답을 기다리지 않아요. 그래서 사이드바와 목록을 다시 요청하는 줄이 PATCH 응답보다 먼저 실행되고, 서버가 조회를 먼저 처리하면 바뀌기 전 숫자를 받아요. 응답을 기다리려면{" "}
+          <code>mutateAsync</code> 를 써야 해요.
+        </>
+      ),
     },
+    {
+      t: "p",
+      c: (
+        <>
+          지금 다시 만든다면 useHttpQuery 가 데이터 이름을 key 의 0번 칸에 받게 하겠어요. key 가 <code>['events', url, config]</code> 순서가 되면 이름으로 부르는 호출이 query 를 찾아요. 단계를 바꾸는 요청은{" "}
+          <code>mutateAsync</code> 로 응답을 기다린 뒤 <code>invalidateQueries</code> 로 그 이름의 query 를 무효화하겠어요. <code>resetQueries</code> 는 찾은 query 의 데이터를 비우고 다시 가져와서 화면이
+          로딩 상태로 돌아가고, <code>invalidateQueries</code> 는 데이터를 둔 채 다시 가져와요.
+        </>
+      ),
+    },
+    { t: "quote", c: "query key 는 주소가 아니라 데이터가 바뀌는 단위로 잡는다. 함께 다시 가져올 데이터의 이름은 0번 칸에 둔다." },
 
     { t: "h3", c: "이 글의 근거" },
     {
       t: "evidence",
       items: [
-        ["파트너사 앱 저장소 커밋 2ce69ac, e90e96a, 2024-01-05, 2024-01-08", "행사 상세 블록을 처음 만든 커밋"],
-        ["관리자 앱 저장소 커밋 c54fd31, 2024-01-16", "src/components/events 파일 18개가 파트너사 앱 저장소 ecfdfd6 과 내용까지 같음"],
-        ["고객 앱 저장소 698c9e6f 직전 트리", "관리자 블록 25개 2,367줄, 파트너사 블록 18개 1,339줄, 이름이 같은 16쌍 중 5쌍만 같음, 파트너사에만 있는 파일은 MyBidContent 하나, 관리자에만 있는 파일 8개"],
-        ["같은 트리의 AdditionalInfoContent, AdditionalManagerContent, SettlementContent, EstimateConsultationContent", "빈 값 표시, 공유 표시 문구, 정산 블록 148줄과 371줄, reLoad 와 eventReload, estimate 와 contract, 비교 단계 6 과 50"],
-        ["고객 앱 저장소 커밋 698c9e6f, 26bd4fa9, 818f96a0, 0ab0433b, 2024-02-22", "관리자 블록 25개를 공용 폴더로 복사, 관리자 상세 화면 10개 전환, EventReference 이름 정리, EventMyBid 추가"],
-        ["고객 앱 저장소 커밋 fa635b01, 2024-02-22", "파트너사 상세 화면 8개 전환, reLoad 를 eventReload 로, estimate 를 contract 로, 옛 폴더를 가져오는 화면 0개"],
-        ["고객 앱 저장소 커밋 4e6b400d, 2024-02-22, 212be83b, 2024-02-23", "정산 블록의 isAdmin 분기와 파트너사 단추, 토스트와 확인 문구 분기, standardState"],
-        ["고객 앱 저장소 커밋 0cc029a0, e00645cb, 2024-02-23", "옛 폴더 삭제, 파일 28개 2,423줄과 파일 33개 2,148줄"],
-        ["고객 앱 저장소 커밋 b26e5e0f, 2024-03-04", "역할 확인을 User.checkUser() == RoleState.Admin 으로 바꿈"],
-        ["고객 앱 저장소 커밋 4db51050, 2024-03-28, 제 마지막 커밋", "상세 화면 18개의 블록 목록, 공용 폴더 파일 27개"],
-        ["고객 앱 저장소 커밋 cc060a9f, 713dd47a, f4b1791e, bc4142bb, 2024-02-26, 다른 개발자", "빈 값을 ‘-’ 로 보이게 한 수정, 공용 블록 파일에서만 고침"],
-        ["고객 앱 저장소 커밋 f694c545 부터 e652bd4b 까지, 2024-03-18 부터 2024-03-26 까지, 다른 개발자", "고객 진행 사례 상세, 공용 블록 6개"],
-        ["고객 앱 저장소 커밋 8f3bcb80, 9710c51b, 46d607c3, 2024-03-29, 다른 개발자", "관리자 취소 상세 블록 10개, 파트너사 지원 내역 상세와 취소 상세 블록 7개씩"],
-        ["고객 앱 저장소 커밋 f28fdb02, 2025-05-15, 저장소 마지막 커밋", "공용 폴더 파일 27개, 새 파일 없음, 가져오는 화면 22개"],
-        ["경력기술서 v3.1, EventPlus", "기간과 담당 범위. staleTime 과 invalidateQueries 서술은 저장소에서 확인되지 않아 쓰지 않음"],
+        ["경력기술서 v3.1, EventPlus", "문제 상황, 원인 분석, 배운 점. staleTime 0 시도, invalidateQueries 구현, key 컨벤션 재정의는 저장소에서 확인되지 않아 본인 작업으로 쓰지 않음"],
+        ["관리자 앱 저장소 커밋 85b579b, 2024-02-06", "사이드바 단계별 개수를 useAdminEventsQuery({ state, limit: 1, offset: 1 }) 로 처음 만든 본인 커밋"],
+        ["고객 앱 저장소 src/hooks/query/useHttpQuery.js", "useQuery([url, config, ...extraQueryKey]), 세 저장소 모두 첫 파일 정리 커밋부터 있음"],
+        ["고객 앱 저장소 src/layouts/providers/queryClient.js", "retry: 0, refetchOnWindowFocus: false"],
+        ["고객 앱 저장소 src/pages/_app.js, src/components/common/VerticalLayout.js", "사이드바가 모든 화면을 감싸는 레이아웃 안에 있음"],
+        ["고객 앱 저장소 src/pages/admin/events/confirmed-request/index.js", "목록 key 의 'events', 제목의 stateCount.confirmedRequest, eventReLoad={refetch}"],
+        ["고객 앱 저장소 커밋 ecadfb94, 2024-02-27", "담당자 배정 뒤 resetQueries('events') 와 eventReLoad()"],
+        ["고객 앱 저장소 git log -S resetQueries, 현재 src", "resetQueries 32곳, 필터 'event', 'events', 'reference', 'references'. 추가한 커밋은 모두 본인 커밋, 다른 개발자 커밋 343f7894 는 두 곳을 지움"],
+        ["react-query 3.39.3 lib/core/queryObserver.js 547-566행", "shouldFetchOnMount, shouldFetchOn, shouldFetchOptionally, isStale"],
+        ["react-query 3.39.3 lib/core/utils.js 251-271행", "partialMatchKey, partialDeepEqual: 필터의 칸마다 key 의 같은 칸과 비교"],
+        ["react-query 3.39.3 lib/react/useMutation.js 56-58행", "mutate 는 오류를 noop 으로 버리고 아무것도 돌려주지 않음"],
+        ["react-query 3.39.3 lib/core/queryClient.js 131-194행", "resetQueries 는 query.reset() 뒤 다시 요청, invalidateQueries 는 invalidate() 뒤 다시 요청"],
+        ["고객 앱 저장소 커밋 94d3535d, 2024-03-05, 다른 개발자", "사이드바 key ['adminEventCount', state], 경로에 맞춘 state, 세금계산서 발급 뒤 refetchQueries"],
+        ["고객 앱 저장소 커밋 4c306945, 2024-03-06", "담당자 배정 뒤 refetchQueries(['adminEventCount'])"],
+        ["고객 앱 저장소 커밋 d41ec2a0, 2024-03-13", "알림 배지 key ['headerNotifications'] 와 알림 페이지 onSuccess 의 refetchQueries"],
       ],
     },
   ],
   omitted: [
-    "경력기술서의 staleTime 과 invalidateQueries 서술: 세 저장소의 이력에 없어서 뺌",
-    "두 앱을 고객 앱 저장소로 옮긴 작업: 다른 개발자의 파일 이동 커밋과 함께 한 일이라 배경으로만 씀",
-    "Event 접두어를 붙인 이유: 커밋과 주석에 적힌 이유가 없어 본문에 이유를 쓰지 않음",
-    "합친 뒤의 정산 모달 문구 수정 같은 후속 수정: 주제와 달라서 뺌",
-    "StateSynchronizeLayout: 처음 만든 건 본인이지만 다른 개발자가 여러 번 고쳐서 이 글의 주제로 쓰지 않음",
-    "목록 정렬, 더블클릭 방지, resetQueries 호출: 이 글의 주제와 달라서 뺌",
+    "경력기술서의 staleTime 0 시도: 저장소에 남은 코드가 없어 당시 생각으로만 씀",
+    "경력기술서의 invalidateQueries 구현과 key 컨벤션 재정의: 세 저장소 이력에 없고 사이드바 key 는 다른 개발자 커밋이라 본인 작업으로 쓰지 않음, invalidateQueries 는 다시 만든다면의 방안으로만 씀",
+    "시나리오 테스트와 팀 공유: 근거 자료가 없어 뺌",
+    "행사 블록 합치기, 단계별 상세 페이지 복사, 정렬 key, StateSynchronizeLayout, 더블클릭 방지: 캐시 주제가 아니라 뺌",
   ],
 };

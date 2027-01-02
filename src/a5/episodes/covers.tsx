@@ -342,43 +342,28 @@ function Wooteek() {
   );
 }
 
-/* eventplus: the event detail blocks in the customer app (eventplus.tsx). Just before 698c9e6f components/admin/events
-   held 25 files and components/company/events 18, with 16 same-name pairs of which 11 differed; at the author's last
-   commit 4db51050 one folder, components/events/event, holds 27 files and the 18 stage detail pages import it */
-const EP_ROWS: [string, number][] = [["components/admin/events", 25], ["components/company/events", 18]];
-const EP_CAP = ["관리자 앱은 파트너사 앱의 블록을 복사해서 시작했어요", "이름이 같은 16쌍 가운데 11쌍은 내용이 달랐어요", "역할 차이는 블록 안의 isAdmin 으로 나눠요"];
+/* eventplus: three query keys of the customer app (eventplus.tsx). useHttpQuery builds [url, config, ...extraQueryKey], so
+   the list's key and the sidebar's first key start with the URL; another developer's sidebar key starts with the data name.
+   Two filters take turns: resetQueries('events') matches no key's slot 0, refetchQueries(['adminEventCount']) matches one. */
+const EP_KEYS: [string, string][] = [
+  ["의뢰 접수 목록", "[url, config, 'events']"],
+  ["사이드바 개수", "[url, config]"],
+  ["사이드바 개수, 바뀐 key", "['adminEventCount', state]"],
+];
+const EP_CAP = ["resetQueries('events') 가 찾은 query 0개", "refetchQueries(['adminEventCount']) 가 찾은 query 1개"];
 function EventPlus() {
-  const [i, ref] = useRun(1300, 7);
-  const bad = i >= 1 && i < 3;
-  const one = i >= 3;
-  const cap = one ? 2 : bad ? 1 : 0;
+  const i = useTick(1800, 2);
   return (
-    <div ref={ref} className={k.tally}>
-      <div className={k.tallyNums}>
-        <p>
-          <span>블록 폴더</span>
-          <b className={k.swap}><span data-on={!one || undefined}>2개</span><span data-on={one || undefined}>1개</span></b>
-        </p>
-        <p>
-          <span>공용 폴더를 쓰는 상세{" "}화면</span>
-          <b className={k.swap}><span data-on={!one || undefined}>0개</span><span data-on={one || undefined}>18개</span></b>
-        </p>
-      </div>
-      {EP_ROWS.map(([path, count]) => (
-        <div key={path} className={k.tallyRow} data-off={one || undefined}>
-          <code>{path}</code>
-          <small>{count}</small>
-          <span>{Array.from({ length: count }, (_, j) => <i key={j} data-on={!one || undefined} data-bad={(bad && j < 11) || undefined} />)}</span>
+    <div className={k.paths}>
+      {EP_KEYS.map(([label, key], j) => (
+        <div key={label} data-on={(i === 1 && j === 2) || undefined}>
+          <span>{label}</span>
+          <code>{key}</code>
         </div>
       ))}
-      <div className={k.tallyRow} data-new="" data-off={!one || undefined}>
-        <code>components/events/event</code>
-        <small>27</small>
-        <span>{Array.from({ length: 27 }, (_, j) => <i key={j} data-on={one || undefined} style={{ ["--j" as string]: j }} />)}</span>
-      </div>
       <p className={k.tallyCap}>
         <span className={k.swap}>
-          {EP_CAP.map((t, j) => <span key={t} data-on={cap === j || undefined}>{t}</span>)}
+          {EP_CAP.map((t, j) => <span key={t} data-on={i === j || undefined}>{t}</span>)}
         </span>
       </p>
     </div>

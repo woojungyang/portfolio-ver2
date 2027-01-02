@@ -51,6 +51,8 @@ export type Episode = {
   crew: string;
   share: string;
   stack: string[];
+  /** what the project is and what the author did in it, shown first under the hero (the career description's 개요) */
+  about?: ReactNode;
   intro: ReactNode[];
   blocks: Block[];
   /** what in the career description the repo does not confirm, kept off the page */
@@ -277,6 +279,7 @@ export default function EpisodeCase({ ep }: { ep: Episode }) {
 
       <main className={a.col}>
         <div className={e.meta}>
+          {ep.about && <p className={e.about}><span>프로젝트</span><b>{ep.about}</b></p>}
           <div><span>투입</span><b>{plain(ep.crew)}</b></div>
           <div><span>기여도</span><b>{plain(ep.share)}</b></div>
           <div><span>스택</span><b>{ep.stack.join(", ")}</b></div>

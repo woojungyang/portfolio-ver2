@@ -9,8 +9,8 @@
 // onemove: the header checkbox beside the value the chapter turns on (page 2 picked, the [isPageSelected] dependency,
 //   the three writers of isPageSelected, the value computed from the selection)
 // wooteek: the product slider dragged and let go on one card; the code that decides about the click (card, .slick-list, card's own 10px check)
-// eventplus: the block folder or line the chapter turns on (two folders → the shared folder → the isAdmin stage line
-//   → the old folders struck through)
+// eventplus: the query key or call the chapter turns on (two keys starting with the URL → staleTime → resetQueries
+//   finding none → the key starting with the data name)
 // sasurea: a markdown heading, the log as its quote
 // fitdoc: raw HTML that gets its styles a moment after it scrolls in
 // biza: the path or value each chapter turns on (wallet/bizauto/, [token]=BizAuto, infoText[name], +22 lines for BIZAMHK),
@@ -137,13 +137,13 @@ function Board({ n, title, log }: P) {
 
 /* clinic: link preview. The image carries the title, the way a generated og:image does; the last line is the address.
    1 the card stays the same while the address rolls through all five (every route took the root layout's metadata),
-   2 /clinic, one of the four folders given a layout.tsx, 3 /questionnaire, whose layout passes only its page name to the
-   helper, 4 the five addresses again, now each with its own head (the routes are the ones in clinic.tsx). */
+   2 /clinic, one of the four folders given a layout.tsx, 3 /sitemap.xml and /robots.txt, now route handlers returning the
+   backend's list, 4 /clinic again, the page whose five background images come in a phone file and a PC file. */
 const PATHS: Record<N, string[]> = {
   1: ["/", "/introduce", "/clinic", "/questionnaire", "/event"],
   2: ["/clinic"],
-  3: ["/questionnaire"],
-  4: ["/", "/introduce", "/clinic", "/questionnaire", "/event"],
+  3: ["/sitemap.xml", "/robots.txt"],
+  4: ["/clinic"],
 };
 function Preview({ n, title, log }: P) {
   const p = PATHS[n];
@@ -221,10 +221,10 @@ function Pick({ n, title, log }: P) {
    the card, so the card has already navigated; 3 the card remembers where the press began and ignores a click past 10px;
    4 every card and the slider draw the line at the same 10px. The second card is the one under the pointer. */
 const DRAG: Record<N, [string, string]> = {
-  1: ["onClick → /items/:id", "끌기만 했는데 열림"],
-  2: [".slick-list", "카드 바깥에서 막음"],
-  3: ["ItemCard", "10px 넘게 움직이면 click 무시"],
-  4: ["> 10px", "카드와 슬라이더가 같은 기준"],
+  1: ["빈 배열 21칸", "화면을 먼저"],
+  2: ["delayResponse: 1000", "주소와 localStorage"],
+  3: ["> 10px", "끌기와 클릭을 가름"],
+  4: ["rewrites → /index.html", "Firebase Hosting"],
 };
 function Drag({ n, title, log }: P) {
   const [code, tag] = DRAG[n];
@@ -246,21 +246,21 @@ function Drag({ n, title, log }: P) {
   );
 }
 
-/* eventplus: the folder or line each chapter turns on (eventplus.tsx). 1 the two block folders just before 698c9e6f, 25 and
-   18 files with 16 same-name pairs; 2 the shared folder the 25 admin files were copied into; 3 the line in
-   EventEstimateConsultation that reads one stage by role (매칭 완료 is 50 for the admin, 6 for the partner); 4 the two old
-   folders deleted in 0cc029a0 and e00645cb, struck through as they go. */
+/* eventplus: the query key or call each chapter turns on (eventplus.tsx). 1 the list's key and the sidebar's key, both
+   starting with the URL (useHttpQuery's [url, config, ...extraQueryKey]), and the list's refetch that reached one of them;
+   2 staleTime, which only marks a query stale; 3 resetQueries('events'), which finds none because slot 0 is the URL;
+   4 the sidebar key that starts with the data name, which refetchQueries(['adminEventCount']) finds. */
 const FOLDER: Record<N, [[string, string][], string]> = {
-  1: [[["components/admin/events", "25개"], ["components/company/events", "18개"]], "이름이 같은 파일 16쌍"],
-  2: [[["components/events/event", "25개"]], "상세 화면 18개가 가져다 씀"],
-  3: [[["isAdmin ? EventState.CompletedMatching : CompanyEventStates.Matching", ""]], "같은 매칭 완료가 50과 6"],
-  4: [[["components/admin/events", "-2,423줄"], ["components/company/events", "-2,148줄"]], "옛 폴더 삭제"],
+  1: [[["[url, config, 'events']", "목록"], ["[url, config]", "사이드바"]], "refetch 는 목록 하나만"],
+  2: [[["staleTime: 0", ""]], "stale 표시만 바뀜"],
+  3: [[["resetQueries('events')", "0개"]], "0번 칸은 URL"],
+  4: [[["['adminEventCount', state]", "1개"]], "0번 칸이 데이터 이름"],
 };
 function Folder({ n, title, log }: P) {
   const [rows, tag] = FOLDER[n];
   return (
     <>
-      <div className={k.folder} data-gone={n === 4 || undefined} aria-hidden="true">
+      <div className={k.folder} aria-hidden="true">
         {rows.map(([path, count], i) => (
           <p key={path} style={v({ "--i": i })}>
             <code>{path}</code>

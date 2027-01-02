@@ -1,0 +1,161 @@
+/* WOOTEEK fake-server demo. Frame colours come from the case's .demo variables (episode.module.css); inside the screen
+   the shop's own colours (black text, grey #6b6b6b names, orange rgb(254,99,32) discounts, #f89b00 spinner).
+   Every part keeps its height whatever the state, so the figure never changes height. Only transform and opacity move. */
+/* nothing in the demo is picked as the page's scroll anchor: its lists are remounted per request and the page must not follow them */
+.md { --e: cubic-bezier(0.23, 1, 0.32, 1); text-align: left; overflow-anchor: none; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.head > b { font-size: 15px; font-weight: 700; }
+
+.cols { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px; margin-top: 16px; }
+
+/* ---------- the screen ---------- */
+.screen { display: grid; grid-template-rows: auto 1fr; min-width: 0; overflow: hidden; border-radius: 14px; background: #fff; color: #000; }
+.addr { display: flex; align-items: center; height: 38px; margin: 0; padding: 0 14px; overflow: hidden; background: #f1f0ea; font-family: var(--mono); font-size: 12.5px; font-weight: 500; line-height: 1; white-space: nowrap; color: #1c1b18; font-variant-ligatures: none; }
+.path { color: #8a877e; }
+.qp { flex: none; }
+.qk { position: relative; isolation: isolate; display: inline-block; padding: 3px 1px; }
+/* the part of the address that just changed lights up and fades (behind the text) */
+.hl { position: absolute; inset: 0 -2px; z-index: -1; border-radius: 5px; background: rgba(225, 29, 99, 0.2); opacity: 0; animation: hl 1.6s ease-out; pointer-events: none; }
+@keyframes hl { 0%, 35% { opacity: 1; } 100% { opacity: 0; } }
+
+.page { position: relative; padding: 16px 18px 14px; }
+.page[data-loading] .pageIn { visibility: hidden; }
+.pageIn { display: grid; gap: 12px; }
+.search { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 6px 0 12px; background: rgba(182, 181, 181, 0.12); }
+.search svg { flex: none; width: 18px; height: 18px; fill: #1c1b18; }
+.search input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: transparent; color: #000; font: inherit; font-size: 14px; }
+.search input::placeholder { color: #9a968b; }
+.search button { flex: none; height: 26px; padding: 0 9px; border: 1px solid #d6d4cb; border-radius: 6px; background: #fff; color: #4a4842; font-family: var(--mono); font-size: 11.5px; font-weight: 600; line-height: 1; cursor: pointer; transition: transform 0.16s var(--e); }
+.search button:active { transform: scale(0.97); }
+.count { margin: 0; text-align: center; font-size: 15px; line-height: 1.4; }
+.count b { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.body { display: grid; gap: 12px; }
+.body[data-off] { visibility: hidden; }
+.filters { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 11px; border-top: 1px solid #6b6b6b; font-size: 13px; }
+.check { display: inline-flex; align-items: center; gap: 7px; padding: 0; border: 0; background: none; color: #000; font: inherit; font-size: 13px; cursor: pointer; }
+.check > i { display: grid; place-items: center; width: 17px; height: 17px; border: 1.5px solid #000; border-radius: 3px; background: #fff; transition: transform 0.16s var(--e); }
+.check > i svg { width: 13px; height: 13px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.check[aria-checked="true"] > i { background: #000; }
+.check[aria-checked="true"] > i svg { opacity: 1; }
+.check:active > i { transform: scale(0.94); }
+.sorts { display: flex; gap: 10px; }
+.sorts button { padding: 2px 0; border: 0; background: none; color: #b6b5b5; font: inherit; font-size: 13px; cursor: pointer; transition: transform 0.16s var(--e); }
+.sorts button[aria-pressed="true"] { color: #000; font-weight: 600; }
+.sorts button:active { transform: scale(0.97); }
+.check:focus-visible, .sorts button:focus-visible, .pager button:focus-visible, .search button:focus-visible { outline: 2px solid var(--d-acc); outline-offset: 2px; }
+
+/* room for two rows of four, whatever the page holds */
+.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: start; gap: 14px 10px; margin: 0; padding: 0; list-style: none; }
+.card { position: relative; display: grid; gap: 7px; align-content: start; min-width: 0; animation: cardIn 0.3s var(--e) backwards; animation-delay: calc(var(--i) * 35ms); }
+.card[data-slot] { visibility: hidden; animation: none; }
+@keyframes cardIn { from { opacity: 0; transform: translateY(8px); } }
+.tile { display: block; aspect-ratio: 4 / 3; background: linear-gradient(160deg, hsl(var(--h) 30% 90%), hsl(var(--h) 24% 82%)); }
+.info { display: grid; gap: 3px; min-width: 0; font-size: 12px; line-height: 1.35; }
+.info b { overflow: hidden; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+.name { display: -webkit-box; height: 2.7em; overflow: hidden; color: #6b6b6b; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.price { display: flex; justify-content: space-between; gap: 6px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.price em { font-style: normal; color: rgb(254, 99, 32); }
+.sold { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(182, 181, 181, 0.4); }
+.sold span { padding: 6px 8px; background: #000; color: #fff; font-size: 11px; line-height: 1; }
+.pager { display: flex; justify-content: center; gap: 4px; height: 30px; }
+.pager button { width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: none; color: #1c1b18; font: inherit; font-size: 13px; font-variant-numeric: tabular-nums; cursor: pointer; transition: transform 0.16s var(--e); }
+.pager button[aria-current="page"] { background: rgba(0, 0, 0, 0.08); font-weight: 600; }
+.pager button:active { transform: scale(0.95); }
+
+/* LoadingLayer covers the whole page while the first answer for a request is on its way */
+.loader { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; background: #fff; animation: fade 0.18s ease-out backwards; }
+.loader i { width: 44px; height: 44px; border: 4px solid rgba(248, 155, 0, 0.18); border-top-color: #f89b00; border-radius: 50%; animation: spin 0.8s linear infinite; }
+.loader span { font-family: var(--mono); font-size: 11.5px; font-weight: 500; color: #9a968b; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes fade { from { opacity: 0; } }
+
+/* ---------- the fake server ---------- */
+.server { display: grid; align-content: start; gap: 12px; min-width: 0; padding: 14px 16px; border-radius: 14px; background: #1c1b18; color: #e8e7df; }
+.server code { font-family: var(--mono); font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.sHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 22px; margin: 0; }
+.sHead b { font-size: 13px; font-weight: 700; }
+.sHead code { font-size: 11.5px; color: #8a877e; }
+.sHead em { flex: none; padding: 4px 7px; border-radius: 6px; background: rgba(225, 29, 99, 0.22); color: #ffb3cd; font-size: 11.5px; font-style: normal; font-weight: 600; line-height: 1; animation: fade 0.24s ease-out backwards; }
+.reqLine { display: grid; grid-template-columns: auto minmax(36px, 1fr) auto; align-items: center; gap: 10px; height: 24px; }
+.reqLine code { font-size: 13px; font-weight: 600; white-space: nowrap; }
+.reqLine code span { margin-right: 6px; color: #7ee2a8; }
+.params { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0; }
+.params div { display: flex; align-items: baseline; gap: 6px; min-width: 0; padding: 6px 8px; border-radius: 7px; background: rgba(255, 255, 255, 0.06); }
+.params div[data-wide] { grid-column: 1 / -1; }
+.params dt { flex: none; font-family: var(--mono); font-size: 11.5px; color: #8a877e; }
+.params dd { overflow: hidden; margin: 0; font-family: var(--mono); font-size: 12px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; color: #fff; }
+.bar { position: relative; height: 6px; overflow: hidden; border-radius: 3px; background: rgba(255, 255, 255, 0.1); }
+/* the delay is the handler's 1000ms, drawn as a fill that grows from the left (scale, not width) */
+.bar i { position: absolute; inset: 0; border-radius: 3px; background: #f89b00; transform-origin: left center; animation: grow 1s linear both; }
+.reqLine[data-done] .bar i { background: #7ee2a8; }
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.waitText { font-family: var(--mono); font-size: 11.5px; color: #c9c6bb; }
+.pipe { display: grid; margin: 0; padding: 0; list-style: none; }
+.pipe li { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); align-items: center; gap: 10px; height: 30px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.pipe li code { font-size: 12px; color: #c9c6bb; white-space: nowrap; }
+.pipe li span { overflow: hidden; font-size: 12.5px; font-weight: 600; text-align: right; white-space: nowrap; text-overflow: ellipsis; color: #fff; }
+.pipe[data-done] li span { animation: step 0.3s var(--e) backwards; }
+.pipe[data-done] li:nth-child(2) span { animation-delay: 60ms; }
+.pipe[data-done] li:nth-child(3) span { animation-delay: 120ms; }
+.pipe[data-done] li:nth-child(4) span { animation-delay: 180ms; }
+.pipe[data-done] li:nth-child(5) span { animation-delay: 240ms; }
+@keyframes step { from { opacity: 0; transform: translateX(-6px); } }
+.resp { display: flex; align-items: center; height: 34px; margin: 0; padding: 0 10px; overflow: hidden; border-radius: 8px; background: rgba(255, 255, 255, 0.06); }
+.resp code { overflow: hidden; font-size: 12px; white-space: nowrap; text-overflow: ellipsis; color: #8a877e; }
+.resp[data-done] code { color: #7ee2a8; }
+
+.say { margin: 14px 0 0; padding: 13px 16px; border-radius: 12px; background: var(--d-soft); color: var(--d-ink); font-size: 15px; line-height: 1.5; word-break: keep-all; }
+.swap { animation: rise 0.24s var(--e) backwards; }
+@keyframes rise { from { opacity: 0; transform: translateY(5px); } }
+
+@media (max-width: 720px) {
+  .cols { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 12px; }
+  .head > b { font-size: 14px; }
+  .addr { height: 32px; padding: 0 10px; font-size: 11px; }
+  .page { padding: 10px 10px 8px; }
+  .pageIn, .body { gap: 8px; }
+  .search { height: 34px; padding-left: 10px; }
+  .search input { font-size: 13px; }
+  .count { font-size: 13px; }
+  .filters { padding-top: 8px; font-size: 12px; }
+  .check, .sorts button { font-size: 12px; }
+  .sorts { gap: 8px; }
+  /* two columns of small cards side by side: the picture left, the words right */
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, 40px); gap: 6px 8px; min-height: 0; }
+  .card { grid-template-columns: 40px minmax(0, 1fr); gap: 7px; align-items: center; }
+  .tile { aspect-ratio: 1; }
+  .info { gap: 1px; font-size: 11px; line-height: 1.25; }
+  .info b { display: none; }
+  .name { display: block; height: auto; white-space: nowrap; text-overflow: ellipsis; color: #1c1b18; }
+  .price { justify-content: flex-start; font-size: 11px; }
+  /* the badge sits on the 40px picture, as it sits on the photo in the shop, and leaves the name and price readable */
+  .sold { place-items: center start; }
+  .sold span { width: 40px; padding: 4px 0; font-size: 8.5px; text-align: center; white-space: nowrap; }
+  .pager { height: 26px; }
+  .pager button { width: 26px; height: 26px; font-size: 12px; }
+  .server { gap: 7px; padding: 10px 12px; }
+  .sHead { height: 20px; }
+  .sHead b { font-size: 12.5px; }
+  .sHead code, .params dt, .waitText { font-size: 10.5px; }
+  .sHead em { padding: 3px 6px; font-size: 10.5px; }
+  .reqLine { height: 20px; gap: 8px; }
+  .reqLine code { font-size: 12px; }
+  .params { gap: 4px; }
+  .params div { padding: 4px 7px; }
+  .params dd { font-size: 11px; }
+  .pipe li { height: 22px; }
+  .pipe li code { font-size: 11px; }
+  .pipe li span { font-size: 11.5px; }
+  .resp { height: 26px; }
+  .resp code { font-size: 11px; }
+  .say { margin-top: 10px; padding: 10px 12px; font-size: 13.5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hl, .card, .loader, .sHead em, .pipe[data-done] li span, .swap { animation: none; }
+  .hl { opacity: 0; }
+  .loader i { animation-duration: 2.4s; }
+  .bar i { animation: none; transform: none; }
+  .search button, .check > i, .sorts button, .pager button { transition: none; }
+}

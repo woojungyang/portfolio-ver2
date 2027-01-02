@@ -1,0 +1,66 @@
+/* Act 1 demo of /case/dowhat: the yaml an agent wrote and the gate's output (dowhatGate.tsx).
+   Colours follow the case's other dark figures: black box, code panels #16191f, yellow for what changed, the gate green
+   (#00e08a, as the case's gate tiles) for PASS and red for FAIL. Every panel holds a fixed number of lines and the
+   changing sentences are held by Held, so the demo keeps its height whatever state it shows. */
+
+.box {
+  --e: cubic-bezier(0.23, 1, 0.32, 1); --line: 1.75;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: "file term" "acts acts";
+  gap: 16px 20px; padding: 28px; border-radius: 16px; background: #000; color: #fff;
+}
+.file { grid-area: file; }
+.term { grid-area: term; }
+.acts { grid-area: acts; }
+.file, .term { display: flex; flex-direction: column; min-width: 0; border: 1px solid #23272f; border-radius: 10px; background: #16191f; overflow: hidden; }
+
+.box .tab { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; padding: 10px 14px; border-bottom: 1px solid #23272f; }
+.tab code { color: #e6e8ec; font: 500 12.5px/1.4 var(--mono); }
+.box .tab span { color: #6b7684; font-size: 12px; line-height: 1.4; white-space: nowrap; }
+
+.code, .out { margin: 0; padding: 14px 0; font: 12.5px/var(--line) var(--mono); }
+.code code, .out code { display: block; padding: 0 14px; white-space: pre-wrap; overflow-wrap: anywhere; color: #c9ced6; font: inherit; }
+.code { flex: 1; }
+.code code { transition: background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease; }
+.code code[data-hit] { color: #fff; background: rgba(255, 238, 0, 0.16); box-shadow: inset 3px 0 0 #ffee00; }
+.code code[data-gone] { color: #ff8a80; background: rgba(255, 82, 82, 0.1); box-shadow: inset 3px 0 0 #ff5b5b; text-decoration: line-through; text-decoration-color: rgba(255, 138, 128, 0.7); }
+
+.box .fact { display: flex; align-items: baseline; gap: 10px; margin: 0; padding: 10px 14px; border-top: 1px solid #23272f; }
+.box .fact span { color: #6b7684; font-size: 12px; }
+.fact code { color: #ff8a80; font: 500 12.5px/1.4 var(--mono); }
+
+/* the command and four lines of output always take their room; the longest line (the FAIL line) may wrap, so the
+   panel keeps the height of the wrapped case */
+.out { flex: 1; min-height: calc(6 * var(--line) * 12.5px + 28px); }
+.out code[data-cmd] { color: #8b95a1; }
+.out code[data-k] { animation: gateIn 0.24s var(--e) backwards; animation-delay: calc(80ms + var(--i) * 90ms); }
+.out code[data-k="bad"] { color: #ff8a80; }
+.out code[data-k="pass"] { color: #00e08a; font-weight: 700; }
+.out code[data-k="fail"] { color: #ff5b5b; font-weight: 700; }
+@keyframes gateIn { from { opacity: 0; transform: translateY(4px); } }
+
+.box .say { margin: 0; padding: 12px 14px; border-top: 1px solid #23272f; color: #c9cdd2; font-size: 13.5px; line-height: 1.55; word-break: keep-all; }
+
+.acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.box .btn {
+  height: 38px; padding: 0 14px; border: 1px solid #2a2d33; border-radius: 10px; background: #15171a; color: #e6e8ec;
+  font-size: 13.5px; font-weight: 600; line-height: 1; white-space: nowrap;
+  transition: transform 0.16s var(--e), border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+.box .btn:active { transform: scale(0.97); }
+.box .btn:focus-visible { outline: 2px solid #ffee00; outline-offset: 2px; }
+.box .btn[aria-pressed="true"] { border-color: #ffee00; color: #fff; }
+.box .btn[data-main] { border-color: #ffee00; background: #ffee00; color: #000; }
+.box .btn[data-ghost] { background: transparent; color: #9ea6b1; }
+@media (hover: hover) and (pointer: fine) {
+  .box .btn:not([data-main]):hover { border-color: #6b7684; color: #fff; }
+}
+
+@media (max-width: 720px) {
+  .box { grid-template-columns: minmax(0, 1fr); grid-template-areas: "file" "acts" "term"; gap: 12px; padding: 18px 14px; }
+  .code, .out { padding: 12px 0; font-size: 12px; }
+  .code code, .out code { padding: 0 12px; }
+  .out { min-height: calc(6 * var(--line) * 12px + 24px); }
+  .acts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .box .btn { padding: 0 8px; font-size: 12.5px; }
+}

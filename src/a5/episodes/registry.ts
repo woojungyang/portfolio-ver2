@@ -21,12 +21,12 @@ export const EPISODES: EpisodeMeta[] = [
   },
   {
     slug: "clinic", name: "병원 브랜드 웹사이트", company: "스타닥", period: "2025.05 – 2025.09",
-    line: "한 장이던 미리보기 카드를 주소마다 따로 만들었다",
+    line: "마케팅 회사에서 개발자의 KPI는 검색 순위였다",
     theme: { bg: "#e3f4ec", ink: "#0b3b2e", sub: "#3f6b5c", accent: "#0f9d6e", onAccent: "#ffffff" },
   },
   {
     slug: "together", name: "같이운동", company: "아멕스지 코리아", period: "2024.10.15 – 2025.02.28",
-    line: "타입 다섯 벌을 스키마 하나로, 스키마는 주인 파일에 두었다",
+    line: "지점 스키마가 왜 회원 파일에 있어요?",
     theme: { bg: "#0f1b2d", ink: "#ffffff", sub: "#9fb0c6", accent: "#ff7a1a", onAccent: "#0f1b2d" },
   },
   {
@@ -36,12 +36,12 @@ export const EPISODES: EpisodeMeta[] = [
   },
   {
     slug: "wooteek", name: "WOOTEEK", company: "개인 프로젝트", period: "2024.05.16 – 2024.09.16",
-    line: "끌어 넘기기와 눌러 열기를 슬라이더의 10px 로 갈랐다",
+    line: "서버 없이 혼자 기획하고 목데이터로 완성한 쇼핑몰",
     theme: { bg: "#f2f2ee", ink: "#111111", sub: "#5c5c57", accent: "#ff3d7f", onAccent: "#ffffff" },
   },
   {
     slug: "eventplus", name: "EventPlus", company: "허그소프트", period: "2023.12.13 – 2024.02.22",
-    line: "관리자와 파트너사의 행사 블록을 한 벌로 합쳐 화면 18개가 쓴다",
+    line: "staleTime: 0 은 다시 가져오라는 뜻이 아니었다",
     theme: { bg: "#06281f", ink: "#ffffff", sub: "#9cc5b6", accent: "#3ddc97", onAccent: "#06281f" },
   },
   {

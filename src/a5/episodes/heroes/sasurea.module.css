@@ -1,73 +1,54 @@
-/* sasurea hero (heroes/sasurea.tsx), board pick B after WorkOS AuthKit: a 340px area under the centred title, a 400x300
-   card in the middle and two 340x260 cards behind it that slide out and stay half hidden (170px showing each). Only
-   transform and opacity move. The side cards keep their content in the 170px that shows. Every state keeps one size. */
-.frame h1 > span { display: block; }
+/* sasurea hero (heroes/sasurea.tsx), after setosa.io's Image Kernels: a row of 41 cells on --panel, one line under it
+   for the cell the pointer rests on. The pointer is the one thing that moves; the cell it rests on gets an ink frame (the
+   reference's marker), and at the end the 17 same files take the case's blue. The line under the row keeps one height
+   whatever it shows, so nothing below moves. Narrow screens: the row wraps into three rows of 14. */
+.ss { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; text-align: left; }
 
-.stage { position: relative; height: 340px; --err: #f35959; --red: #ff0000; --grey: #b5b7bf; color: var(--hp-ink, #191f28); text-align: left; }
+.head { margin: 0; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 13.5px; font-weight: 600; line-height: 1.4; color: var(--hp-sub, #6b7684); white-space: nowrap; }
+.head b { color: var(--hp-ink, #191f28); font-variant-numeric: tabular-nums; }
+.legend { display: inline-flex; align-items: center; gap: 7px; opacity: 0.35; transition: opacity 200ms ease; }
+.legend[data-on] { opacity: 1; }
+.legend i { width: 11px; height: 11px; border-radius: 3px; background: var(--t-accent, #1b64da); }
 
-.mid, .side { position: absolute; top: 0; left: 50%; box-sizing: border-box; border: 1px solid var(--line, #e5e8eb); border-radius: 14px; background: #fff; }
-.mid { z-index: 2; width: 400px; height: 300px; margin-left: -200px; padding: 30px 28px; box-shadow: 0 18px 48px rgba(25, 31, 40, 0.12), 0 2px 6px rgba(25, 31, 40, 0.06); }
-.side { z-index: 1; top: 44px; width: 340px; height: 260px; margin-left: -170px; padding: 24px 20px; box-shadow: 0 10px 30px rgba(25, 31, 40, 0.08); transition: transform 500ms cubic-bezier(0.23, 1, 0.32, 1), opacity 240ms ease; }
-.side[data-side="l"] { transform: translateX(-200px); }
-.side[data-side="r"] { transform: translateX(200px); }
-/* the content sits in the outer 170px, the part the middle card leaves showing */
-.in { width: 136px; }
-.side[data-side="r"] .in { margin-left: auto; }
+.row { display: grid; grid-template-columns: repeat(41, minmax(0, 1fr)); gap: 4px; }
+.ss .cell {
+  appearance: none; margin: 0; padding: 0; border: 0; height: 52px; border-radius: 5px; background: var(--panel); cursor: pointer;
+  outline: 2px solid transparent; outline-offset: 2px;
+  transition: background-color 220ms ease, outline-color 120ms ease;
+}
+.ss .cell[data-on], .ss .cell:focus-visible { outline-color: var(--hp-ink, #191f28); }
+.ss .cell[data-blue] { background: var(--t-accent, #1b64da); transition-delay: calc(var(--k) * 24ms), 0ms; }
+@media (hover: hover) and (pointer: fine) {
+  .ss .cell:hover:not([data-blue]) { background: color-mix(in srgb, var(--hp-ink, #191f28) 14%, var(--hp-bg, #fff)); }
+}
 
-/* 0: the middle card rises; the side cards wait behind it, unseen */
-.stage[data-step="0"] .mid { animation: sRise 500ms cubic-bezier(0.23, 1, 0.32, 1) both; }
-.stage[data-step="0"] .side { transform: none; opacity: 0; transition: none; }
-/* 5: everything fades, then the loop starts again */
-.stage[data-step="5"] > * { opacity: 0; transition: opacity 300ms ease; }
+.info { position: relative; height: 92px; border-radius: 12px; background: var(--panel); }
+.file, .sum { position: absolute; inset: 0; margin: 0; box-sizing: border-box; transition: opacity 200ms ease; }
+.file[data-off], .sum[data-off] { opacity: 0; }
+.file { display: grid; grid-template-columns: minmax(0, 1fr) repeat(4, 76px) 176px; column-gap: 12px; align-items: center; padding: 0 22px; }
+.name { font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace); font-size: 14px; color: var(--hp-ink, #191f28); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.n { display: grid; gap: 5px; }
+.n small { font-size: 12px; font-weight: 600; line-height: 1.2; color: var(--hp-sub, #6b7684); white-space: nowrap; }
+.n b { display: block; min-height: 24px; font-size: 24px; font-weight: 700; line-height: 1; color: var(--hp-ink, #191f28); font-variant-numeric: tabular-nums; }
+.n b:empty { width: 30px; border-radius: 4px; background: color-mix(in srgb, var(--hp-ink, #191f28) 7%, transparent); }
+.kind { font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--hp-sub, #6b7684); white-space: nowrap; }
+.kind[data-same] { color: var(--t-accent, #1b64da); }
+.sum { display: flex; align-items: center; padding: 0 22px; font-size: 16px; font-weight: 600; line-height: 1.4; color: var(--hp-ink, #191f28); }
+.sum b { color: var(--t-accent, #1b64da); font-variant-numeric: tabular-nums; }
 
-.midTitle { margin: 0 0 56px; font-size: 18px; line-height: 24px; font-weight: 700; letter-spacing: -0.02em; }
-.title { margin: 0 0 22px; font-size: 13px; line-height: 18px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
-.label { margin: 0 0 6px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--hp-sub, #6b7684); }
-
-/* a field: 40px box, 4px corners, the value on the left, what sits inside on the right */
-.box { box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 40px; padding: 0 6px 0 10px; border: 1px solid var(--grey); border-radius: 4px; background: #fff; font-size: 13px; white-space: nowrap; }
-.mid .box { height: 44px; padding: 0 8px 0 14px; font-size: 14px; }
-.val { color: var(--hp-ink, #191f28); }
-.end { display: flex; align-items: center; gap: 6px; }
-.bad, .red { font-size: 12px; font-weight: 600; }
-.bad { color: var(--err); }
-.red { color: var(--red); }
-.btn { display: grid; place-items: center; height: 26px; padding: 0 8px; border-radius: 4px; background: var(--hp-ink, #191f28); color: #fff; font-size: 11.5px; font-weight: 600; }
-.mid .btn { height: 30px; padding: 0 12px; font-size: 12.5px; }
-
-.box[data-kind="after"] { border-color: var(--err); }
-.box[data-app="mentor"] { border-color: var(--red); }
-.box[data-app="company"] { border-color: var(--err); }
-
-/* before and after share one cell; only the current one shows */
-.swap, .code { display: grid; }
-.swap > *, .code > * { grid-area: 1 / 1; transition: opacity 220ms ease; }
-.swap > [data-kind="after"], .code > [data-kind="after"] { opacity: 0; }
-.side[data-done] .swap > [data-kind="before"], .side[data-done] .code > [data-kind="before"] { opacity: 0; }
-.side[data-done] .swap > [data-kind="after"], .side[data-done] .code > [data-kind="after"] { opacity: 1; }
-.code { margin-top: 8px; }
-.code > span { display: grid; gap: 2px; }
-.code code { font: 500 11px/16px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--hp-sub, #6b7684); white-space: nowrap; }
-.code .msg { color: var(--err); }
-
-@keyframes sRise { from { opacity: 0; transform: translateY(18px); } }
-
-/* phone: no room to overlap; the three cards stack top to bottom, the middle card first */
 @media (max-width: 860px) {
-  .stage { height: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .mid, .side { position: static; margin: 0; width: auto; transform: none; }
-  .mid { grid-row: 1; height: auto; padding: 22px 18px; }
-  .side, .side[data-side="l"], .side[data-side="r"] { height: auto; padding: 16px 16px; transform: none; }
-  .side[data-side="l"] { grid-row: 2; }
-  .side[data-side="r"] { grid-row: 3; }
-  .side[data-side="r"] .in { margin-left: 0; }
-  .in { width: auto; }
-  .midTitle { margin-bottom: 22px; font-size: 16px; }
-  .title { margin-bottom: 14px; font-size: 12px; white-space: normal; }
-  .stage[data-step="0"] .side { opacity: 0; }
+  .ss { gap: 14px; }
+  .head { flex-direction: column; align-items: flex-start; gap: 4px; font-size: 13px; }
+  .row { grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 4px; }
+  .ss .cell { height: 28px; border-radius: 4px; }
+  .info { height: 132px; }
+  .file { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: auto auto auto; row-gap: 10px; align-content: center; padding: 0 16px; }
+  .name { grid-column: 1 / -1; font-size: 12.5px; }
+  .n b { font-size: 21px; min-height: 21px; }
+  .kind { grid-column: 1 / -1; font-size: 13px; }
+  .sum { padding: 0 16px; font-size: 15px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .side, .swap > *, .code > *, .stage[data-step="5"] > * { transition: none; }
-  .stage[data-step="0"] .mid { animation: none; }
+  .legend, .ss .cell, .ss .cell[data-blue], .file, .sum { transition: none; }
 }

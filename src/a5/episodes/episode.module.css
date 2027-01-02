@@ -6,6 +6,9 @@
 .meta { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.5fr); gap: 0; margin-top: 32px; border-top: 1px solid #e5e8eb; border-bottom: 1px solid #e5e8eb; }
 .meta div { padding: 14px 20px 14px 0; margin-right: 20px; }
 .meta div + div { padding-left: 20px; border-left: 1px solid #f2f4f6; }
+/* the project overview: a full row above 투입, 기여도, 스택 */
+.meta .about { grid-column: 1 / -1; margin: 0; padding: 16px 0; border-bottom: 1px solid #f2f4f6; }
+.meta .about b { max-width: 46em; font-size: 15px; line-height: 1.65; }
 .meta span { display: block; color: #8b95a1; font-size: 12px; font-weight: 600; }
 .meta b { display: block; margin-top: 4px; color: #333d4b; font-size: 14px; font-weight: 500; line-height: 1.5; word-break: keep-all; }
 

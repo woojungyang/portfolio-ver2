@@ -124,30 +124,24 @@ const CHAIN: ChainStep[] = [
 const HIT = /'sm'|compact|embedded contexts|"clause"/;
 const STEP_MS = 4200;
 
+/* Plays like the other demos: on arrival it presses each step button in turn (01 first, so the first step is seen too)
+   and starts over after the last. A press of the reader's own hands it over. With reduced motion it rests on the last
+   step, where the sentence is cited as the reason for the fix. */
+const CHAIN_PLAY: [string, number][] = CHAIN.map((_, i) => [`[data-k="${i}"]`, STEP_MS]);
 export function JsdocChain() {
-  const [at, setAt] = useState(0);
+  const [at, setAt] = useState(() => (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? CHAIN.length - 1 : 0));
   const [auto, setAuto] = useState(false);
   const root = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = root.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
-    const io = new IntersectionObserver(([e]) => setAuto(e.isIntersecting), { threshold: 0.35 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-  useEffect(() => {
-    if (!auto) return;
-    const t = setTimeout(() => setAt((i) => (i + 1) % CHAIN.length), STEP_MS);
-    return () => clearTimeout(t);
-  }, [auto, at]);
-  const pick = (i: number) => { setAt(i); setAuto(false); };
+  useAutoplay(root, CHAIN_PLAY);
+  /* the replay's presses keep the step timer showing; the reader's own press ends it */
+  const pick = (i: number, own: boolean) => { setAt(i); setAuto(!own); };
   return (
     <div ref={root} className={s.jpipe} style={{ ["--at" as string]: at, ["--ms" as string]: `${STEP_MS}ms` }}>
       <ol className={s.jpipeTrack} role="tablist" aria-label="JSDoc 한 문장이 수정 근거가 되기까지">
         <i className={s.jpipeRail}><b /><em /></i>
         {CHAIN.map((c, i) => (
           <li key={c.no} data-on={i === at || undefined} data-past={i < at || undefined}>
-            <button type="button" role="tab" aria-selected={i === at} onClick={() => pick(i)}>
+            <button type="button" role="tab" data-k={i} aria-selected={i === at} onClick={(ev) => pick(i, ev.isTrusted)}>
               <span className={s.jpipeDot}>{c.no}</span>
               <b>{c.name}</b>
               <em>{c.tag}</em>

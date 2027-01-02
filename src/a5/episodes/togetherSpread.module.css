@@ -1,0 +1,109 @@
+/* 같이운동: which model files are checked again when one changes, stage by stage (togetherSpread.tsx) */
+.wrap { --e: cubic-bezier(0.23, 1, 0.32, 1); --hit-line: rgba(255, 107, 107, 0.55); display: grid; gap: 16px; text-align: left; }
+.wrap * { box-sizing: border-box; }
+
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.title { margin: 0; font: 700 18px/1.4 var(--sans); letter-spacing: -0.02em; color: var(--d-ink); word-break: keep-all; }
+
+/* the five stages */
+.rail { display: grid; grid-template-columns: repeat(5, minmax(0, auto)); gap: 2px; padding: 3px; border-radius: 10px; background: var(--d-seg); }
+.rail button {
+  min-height: 34px; margin: 0; padding: 4px 12px; border: 0; border-radius: 8px; background: none; color: var(--d-text);
+  font: 600 13px/1.25 var(--sans); word-break: keep-all; cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.16s var(--e);
+}
+.rail button[aria-pressed="true"] { background: var(--d-seg-on); color: var(--d-seg-ink); }
+.rail button:active { transform: scale(0.97); }
+.rail button:focus-visible { outline: 2px solid var(--d-btn); outline-offset: 2px; }
+
+/* which file was changed, and how many model files follow it */
+.sum { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.what { min-width: 0; margin: 0; font: 500 14px/1.55 var(--sans); color: var(--d-text); white-space: nowrap; }
+.what code { padding: 0; background: none; color: var(--d-ink); font: 600 14px/1.55 var(--mono); }
+.count { display: flex; align-items: baseline; gap: 8px; margin: 0; flex: none; }
+.count b { display: inline-block; min-width: 1.2em; text-align: right; font: 700 34px/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--d-bad); animation: tsNum 0.32s var(--e) both; }
+.count b[data-zero] { color: var(--d-ok); }
+.count span { font: 500 12.5px/1.3 var(--sans); color: var(--d-mute); white-space: nowrap; }
+
+/* the model folder: one cell per file, in the same place at every stage */
+.grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.cell {
+  position: relative; display: grid; gap: 2px; min-width: 0; margin: 0; padding: 8px 10px 7px; border: 0; border-radius: 10px;
+  background: var(--d-panel2); color: var(--d-ink); text-align: left; cursor: pointer;
+  box-shadow: inset 0 0 0 1px transparent;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, opacity 0.2s ease, transform 0.16s var(--e);
+}
+/* red comes in one import step after another, so the change reads as travelling; it goes at once */
+.cell[data-hit] {
+  background: var(--d-bad-bg); color: var(--d-bad-on); box-shadow: inset 0 0 0 1px var(--hit-line);
+  transition-duration: 0.24s, 0.24s, 0.24s, 0.2s, 0.16s;
+  transition-delay: calc(var(--dl, 0) * 70ms), calc(var(--dl, 0) * 70ms), calc(var(--dl, 0) * 70ms), 0s, 0s;
+}
+.cell[aria-pressed="true"] { background: var(--d-panel-on); box-shadow: inset 0 0 0 1.5px var(--d-ink); }
+.cell[data-off] { background: none; box-shadow: inset 0 0 0 1px var(--d-soft); cursor: default; }
+.cell[data-off] .name { opacity: 0.3; }
+.cell:not([data-off]):active { transform: scale(0.97); }
+.cell:focus-visible { outline: 2px solid var(--d-btn); outline-offset: 2px; }
+
+/* the case page gives every span its sans font; the file names keep the code font */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+.name { display: block; min-width: 0; font: 600 12.5px/1.35 var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: opacity 0.2s ease; }
+.via { display: block; min-width: 0; min-height: 1.4em; font: 500 11px/1.4 var(--mono); color: var(--d-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0; transition: opacity 0.12s ease; }
+.cell[data-hit] .via { color: var(--d-bad-ink); opacity: 1; transition: opacity 0.24s ease calc(var(--dl, 0) * 70ms); }
+.cell[aria-pressed="true"] .via { color: var(--d-text); opacity: 1; font-family: var(--sans); font-weight: 600; }
+/* no taller than the name line, so a row keeps its height whichever files carry the tag */
+.def { flex: none; padding: 0 6px; border-radius: 999px; background: var(--d-acc-soft); color: var(--d-acc); font: 700 10.5px/1.35 var(--sans); font-style: normal; }
+
+/* every stage's note in one cell */
+.notes { display: grid; }
+.notes > * { grid-area: 1 / 1; min-width: 0; }
+.note { margin: 0; font: 400 14.5px/1.6 var(--sans); color: var(--d-text); word-break: keep-all; opacity: 0; transform: translateY(4px); visibility: hidden; transition: opacity 0.2s ease, transform 0.3s var(--e), visibility 0s linear 0.2s; }
+.note[data-on] { opacity: 1; transform: none; visibility: visible; transition: opacity 0.2s ease, transform 0.3s var(--e), visibility 0s; }
+
+@keyframes tsNum { from { opacity: 0; transform: translateY(30%); } }
+
+@media (hover: hover) and (pointer: fine) {
+  .rail button:not([aria-pressed="true"]):hover { background: var(--d-soft); color: var(--d-ink); }
+  .cell:not([data-off]):not([data-hit]):not([aria-pressed="true"]):hover { background: var(--d-panel); }
+}
+
+/* the longest names (programReservation.ts, ← memberReservation.ts) fit one line at every width down to 360px */
+@media (max-width: 999px) {
+  .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cell { padding: 8px 9px 7px; }
+  .name { font-size: 11px; }
+  .via { font-size: 10px; }
+  .def { font-size: 10px; }
+}
+
+@media (max-width: 760px) {
+  .wrap[data-stage] { gap: 10px; padding: 16px 14px; }
+  .title { font-size: 16px; }
+  .head { gap: 10px; }
+  .rail { width: 100%; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .rail button { min-height: 40px; padding: 4px 3px; font-size: 12px; }
+  .what, .what code { font-size: 13px; }
+  .count b { font-size: 30px; }
+  .count { flex-direction: column; align-items: flex-end; gap: 2px; }
+  .count span { font-size: 11.5px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .cell { padding: 5px 7px 4px; gap: 0; border-radius: 8px; }
+  .name { font-size: 10.5px; }
+  .via { font-size: 10px; }
+  .def { padding: 0 5px; }
+  .note { font-size: 13.5px; }
+}
+
+@media (max-width: 380px) {
+  .cell { padding: 5px 6px 4px; }
+  .name { font-size: 10px; }
+  .via { font-size: 9.5px; }
+  .def { font-size: 9.5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .count b { animation: none; }
+  .cell, .cell[data-hit], .cell[data-hit] .via { transition-delay: 0s; }
+  .cell:not([data-off]):active, .rail button:active { transform: none; }
+  .note, .note[data-on] { transform: none; transition: opacity 0.2s ease, visibility 0s; }
+}
