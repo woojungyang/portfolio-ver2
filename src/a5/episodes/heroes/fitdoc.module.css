@@ -24,8 +24,9 @@
 .fd .doc { width: 62%; padding: calc(16px * var(--z)) calc(16px * var(--z)) calc(32px * var(--z)); font-size: calc(14px * var(--z)); line-height: 1.6; color: #222; }
 .fd .doc h2 { margin: 0 0 calc(8px * var(--z)); font-size: calc(17px * var(--z)); line-height: 1.6; font-weight: 700; letter-spacing: 0; color: #222; word-break: keep-all; }
 .fd .doc p { margin: 0; font-size: calc(14px * var(--z)); line-height: 1.6; font-weight: 400; color: #222; word-break: keep-all; }
-/* figure keeps the browser's own margin in the WebView (the app cleared it later) */
-.fd .fig { position: relative; margin: calc(14px * var(--z)) calc(40px * var(--z)) 0; }
+/* figure keeps the browser's own margin in the WebView (the app cleared it later); it keeps one height for the table as
+   it was and as it is after the fix, so the window never changes height */
+.fd .fig { position: relative; min-height: calc(94px * var(--z)); margin: calc(14px * var(--z)) calc(40px * var(--z)) 0; }
 /* the app's one rule for editor content (d33a53c: display:flex; font-size:14px), and the browser's defaults for the
    rest: no borders */
 .fd .doc table {
@@ -35,6 +36,11 @@
 }
 .fd .doc td { padding: calc(1px * var(--z)); border: 0; vertical-align: middle; text-align: left; font-size: inherit; line-height: 1.6; font-weight: 400; color: #222; word-break: keep-all; }
 .fd[data-pick] .doc table { outline-color: var(--t-bg, #ff5a36); transition-delay: 560ms; }
+/* after the fix: the app's rules reach the editor's table, borders on every cell and the full width */
+.fd[data-fixed] .doc table { display: table; width: 100%; border-collapse: collapse; border-spacing: 0; transition-delay: 0ms; }
+.fd .doc td { transition: border-color 280ms ease 200ms; }
+/* cells keep one line, so the table keeps the height it had; past the figure's right margin it may run into the doc's */
+.fd[data-fixed] .doc td { padding: calc(2px * var(--z)) calc(6px * var(--z)); border: 1px solid #e0e0e0; white-space: nowrap; }
 
 /* the inspector's tag under the picked element, in the theme's orange with its ink */
 .fd .tag {
@@ -56,18 +62,38 @@
 .rule { display: grid; gap: 6px; min-width: 0; }
 .fd .pane code { display: block; font-size: 12.5px; line-height: 19px; font-weight: 500; color: var(--hp-ink, #191f28); word-break: normal; overflow-wrap: normal; }
 .fd .pane code span { white-space: nowrap; }
+/* the first rule keeps two lines' height: .user-info is longer than table and may push font-size to a second line */
+.fd .pane .rule:first-child code { min-height: 38px; }
 .fd .src { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--hp-sub, #6b7684); }
-/* the rule the editor's stylesheet would have brought: an empty slot */
+/* the first rule's selector: table, then .user-info after the fix, fading in as it changes */
+.fd .sel { display: inline-block; animation: fdSel 300ms var(--out) both; }
+.fd[data-fixed] .sel { font-weight: 700; }
+@keyframes fdSel { from { opacity: 0; transform: translateY(3px); } }
+/* the rule the editor's stylesheet would have brought: an empty slot, as tall as the rules that fill it after the fix */
+.fd .box { display: grid; }
+.fd .slot, .fd .fill { grid-area: 1 / 1; }
 .fd .slot {
-  display: flex; align-items: center; justify-content: center; height: 40px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; border-radius: 8px;
   border: 1.5px dashed color-mix(in srgb, var(--hp-ink, #191f28) 40%, transparent);
   font-size: 12.5px; line-height: 16px; font-weight: 600; color: var(--hp-ink, #191f28);
+  transition: opacity 200ms ease;
 }
+.fd .pane .fill code { font-size: 11px; line-height: 16px; white-space: pre; }
+.fd .fill {
+  display: grid; align-content: start; gap: 6px; padding: 9px 10px; border-radius: 8px;
+  border: 1.5px solid var(--hp-ink, #191f28); background: var(--hp-bg, #fff);
+  opacity: 0; transform: translateY(4px); transition: opacity 160ms ease, transform 160ms ease;
+}
+.fd[data-fixed] .slot { opacity: 0; }
+.fd[data-fixed] .fill { opacity: 1; transform: none; transition: opacity 300ms var(--out) 120ms, transform 420ms var(--out) 120ms; }
 
 @media (min-width: 861px) and (max-width: 1199px) {
   .app { --z: 1; }
-  .pane { width: 40%; gap: 14px; padding: 18px 14px; }
+  .pane { width: 40%; gap: 14px; padding: 18px 12px; }
   .fd .pane code { font-size: 12px; line-height: 18px; }
+  .fd .pane .rule:first-child code { min-height: 36px; }
+  .fd .pane .fill code { font-size: 10px; line-height: 15px; }
+  .fd .fill { padding: 8px; }
 }
 
 /* a phone: the pane has its own row under the WebView, kept empty (white, like the WebView under its text) until it opens */
@@ -77,9 +103,12 @@
   .pane { grid-area: 2 / 1; justify-self: stretch; width: auto; gap: 14px; padding: 16px; border-left: 0; border-top: 1px solid color-mix(in srgb, var(--hp-ink, #191f28) 12%, transparent); }
   .fd .doc { width: auto; padding-bottom: 30px; }
   .fd .pane code { font-size: 12px; line-height: 18px; }
-  .fd .slot { height: 36px; font-size: 12px; }
+  .fd .slot { font-size: 12px; }
+  .fd .pane .rule:first-child code { min-height: 36px; }
+  .fd .fill { gap: 5px; padding: 8px 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fd .doc table, .fd .tag, .pane, .fd[data-open] .pane { transition: none; }
+  .fd .doc table, .fd .doc td, .fd .tag, .pane, .fd[data-open] .pane, .fd .slot, .fd .fill, .fd[data-fixed] .fill { transition: none; }
+  .fd .sel { animation: none; }
 }

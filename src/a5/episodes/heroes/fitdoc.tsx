@@ -10,7 +10,10 @@
 // clicks and a narrow styles pane slides in from the window's right edge: the app's table rule is the one rule that
 // reached the table, and the slot for CKEditor's `.ck-content .table td` is empty (fitdoc.tsx: "CKEditor 5 는 … 규칙을
 // 콘텐츠 스타일시트에 .ck-content 아래로 적어 두고 …"; the slot is named as the hero board's scene names it, and the
-// case's editor demo styles the same cell as `.table td`, fitdocEditor.module.css:64). Then it holds for 3s. The theme's orange goes to the outline and the
+// case's editor demo styles the same cell as `.table td`, fitdocEditor.module.css:64). At 3.5s the app's fix lands, as the
+// case's act 2 code block has it (23933d5): `table` becomes `.user-info`, the slot fills with `td:not(.label , .user-info,
+// .content) { border: 1px solid #E0E0E0 }` and `table:not(.user-info) { width: 100% }`, and the table on the left takes
+// those borders and the full width; it holds for 3.4s. The theme's orange goes to the outline and the
 // tag only, the tag's text in the theme's ink. On a phone the pane opens under the WebView, in a place kept for it.
 import { useLayoutEffect, useRef, useState } from "react";
 import { Cursor, Frame, useLoop, type HeroProps } from "./core";
@@ -24,10 +27,13 @@ const TAG = "table.ck-table-resized";
     0     the app screen alone: a report table with no borders, nothing hovered     800   0
     1     the pointer goes to the table: orange outline and the class tag           800   0.8s
     2     it clicks: the styles pane starts to slide in from the right              240   1.6s
-    3     the pane is open: one app rule, an empty .ck-content .table td (end)      3260  1.84s (open by 2.1s, then 3s)
-    4     the hover clears, the pane closes                                         500   5.1s */
-const MS = [800, 800, 240, 3260, 500];
-const END = 3;
+    3     the pane is open: one app rule, an empty .ck-content .table td            1660  1.84s (open by 2.1s)
+    4     the app's fix (23933d5, fitdoc.tsx act 2 code block): the table rule      3400  3.5s
+          becomes .user-info, the empty slot fills with the app's own two rules,
+          and the report table takes borders and the full width (end)
+    5     the hover clears, the pane closes                                         500   6.9s */
+const MS = [800, 800, 240, 1660, 3400, 500];
+const END = 4;
 
 type Pt = { x: number; y: number };
 
@@ -53,11 +59,12 @@ function Scene() {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const pick = step >= 1 && step <= 3;
-  const open = step === 2 || step === 3;
+  const pick = step >= 1 && step <= 4;
+  const open = step >= 2 && step <= 4;
+  const fixed = step === 4;
   const at = step >= 1 ? pt?.to : pt?.from;
   return (
-    <div ref={ref} className={s.fd} data-step={step} data-pick={pick || undefined} data-open={open || undefined} aria-hidden="true">
+    <div ref={ref} className={s.fd} data-step={step} data-pick={pick || undefined} data-open={open || undefined} data-fixed={fixed || undefined} aria-hidden="true">
       <div className={s.app}>
         <div className={s.bar}>
           <svg className={s.back} viewBox="0 0 18 16"><path d="M8 1.5 1.5 8 8 14.5M2 8h14.5" /></svg>
@@ -75,19 +82,29 @@ function Scene() {
           </figure>
         </div>
       </div>
-      {/* the styles pane of the picked table: the rule that reached it, and the editor's rule that did not */}
+      {/* the styles pane of the picked table: the rule that reached it, and the editor's rule that did not; after the
+          fix the first rule names the member-info table only and the app's own rules fill the empty slot */}
       <div className={s.pane}>
         <div className={s.rule}>
           {/* one rule; in a narrow pane it breaks between declarations, never inside font-size */}
-          <code><span>table {"{"}</span> <span>display:flex;</span> <span>font-size:14px {"}"}</span></code>
+          <code>
+            <span><span className={s.sel} key={fixed ? "u" : "t"}>{fixed ? ".user-info" : "table"}</span> {"{"}</span> <span>display:flex;</span> <span>font-size:14px {"}"}</span>
+          </code>
           <span className={s.src}>ReportDetailScreen.jsx</span>
         </div>
         <div className={s.rule}>
           <code>.ck-content .table td</code>
-          <span className={s.slot}>규칙 없음</span>
+          <div className={s.box}>
+            <span className={s.slot}>규칙 없음</span>
+            {/* the app's two rules, lined as the case's code block lines them */}
+            <div className={s.fill}>
+              <code>{"td:not(.label, .user-info,\n  .content) {\n  border: 1px solid #E0E0E0 }\ntable:not(.user-info) {\n  width: 100% }"}</code>
+              <span className={s.src}>앱이 채운 규칙</span>
+            </div>
+          </div>
         </div>
       </div>
-      {pt && at && <Cursor x={at.x} y={at.y} down={step === 2} hidden={step === 4} jump={step === 0} />}
+      {pt && at && <Cursor x={at.x} y={at.y} down={step === 2} hidden={step === 5} jump={step === 0} />}
     </div>
   );
 }
@@ -99,7 +116,7 @@ export default function FitdocHero(p: HeroProps) {
       layout="side"
       big
       size="full"
-      label="회원 앱 WebView 의 리포트 표를 검사하면 table.ck-table-resized 클래스 이름은 붙어 있는데, 걸린 규칙은 앱이 회원 정보 표에 쓴 table 규칙 하나뿐이고 .ck-content .table td 자리는 비어 있어요."
+      label="회원 앱 WebView 의 리포트 표를 검사하면 걸린 규칙은 앱이 회원 정보 표에 쓴 table 규칙 하나뿐이고 에디터의 .ck-content .table td 자리는 비어 있어요. 이어서 그 규칙이 .user-info 로 좁혀지고, 빈 자리에 앱이 쓴 테두리와 너비 규칙이 들어오면서 표에 테두리가 생기고 화면 너비를 채워요."
       scene={<Scene />}
     />
   );

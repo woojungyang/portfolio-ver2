@@ -47,19 +47,39 @@
 .field[data-pick] .thumb[data-pick]::after { opacity: 1; transform: none; transition: opacity 200ms ease calc(var(--p) * 140ms), transform 420ms var(--out) calc(var(--p) * 140ms); }
 
 .group .name { margin-top: 12px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--hp-sub, #6b7684); }
-/* the answer, in its place from the start */
-.field .said {
-  margin-top: 20px; font-size: 16px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; color: var(--hp-ink, #191f28);
-  opacity: 0; transform: translateY(6px);
+
+/* the ledger under the board, in its place from the start: my answer, then the scripts' verdict. Each verdict sits in
+   one grid cell (Stack), so the row keeps the height of the longest */
+.ledger { display: grid; gap: 10px; margin-top: 22px; padding-top: 18px; border-top: 1px solid color-mix(in srgb, var(--hp-ink, #191f28) 10%, transparent); }
+.row { display: grid; grid-template-columns: 76px minmax(0, 1fr); column-gap: 16px; align-items: start; opacity: 0; transform: translateY(6px); transition: opacity 200ms ease; }
+.row[data-on] { opacity: 1; transform: none; transition: opacity 240ms ease 520ms, transform 460ms var(--out) 520ms; }
+.row + .row[data-on] { transition-delay: 0ms; }
+.field .key { font-size: 13px; line-height: 26px; font-weight: 500; color: var(--hp-sub, #6b7684); }
+.field .said { font-size: 16px; line-height: 26px; font-weight: 600; letter-spacing: -0.01em; color: var(--hp-ink, #191f28); }
+.field .by { margin-left: 10px; font-size: 13px; font-weight: 500; color: var(--hp-sub, #6b7684); }
+.verdict { font-size: 15px; line-height: 26px; color: var(--hp-ink, #191f28); }
+/* mark, command, then the sentence, which wraps in its own column */
+.verdict > span { display: grid; grid-template-columns: auto auto minmax(0, 1fr); column-gap: 10px; align-items: start; align-content: start; }
+.verdict b { font-weight: 600; white-space: nowrap; }
+.verdict i {
+  display: grid; place-items: center; width: 22px; height: 22px; margin-top: 2px; border-radius: 6px;
+  font-style: normal; font-size: 12px; font-weight: 700; line-height: 1;
+  background: color-mix(in srgb, var(--hp-ink, #191f28) 10%, transparent); color: var(--hp-ink, #191f28);
 }
-.field[data-pick] .said { opacity: 1; transform: none; transition: opacity 240ms ease 520ms, transform 460ms var(--out) 520ms; }
+.verdict i[data-m="run"] { font-family: var(--monof); }
+.verdict i[data-m="ok"] { background: var(--t-accent, #2563eb); color: #fff; }
+.verdict code { font-family: var(--monof); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.verdict span span { font-weight: 500; color: var(--hp-sub, #6b7684); }
 
 /* wide screens: the thumbnails are large, as in the reference's gallery. The two groups stack at one scale: the guest
    group keeps its design width's share of the back office's (279 of 583) */
+/* The ledger takes the room right of the guest group, so the scene keeps the height it had */
 @media (min-width: 721px) {
   .panel { padding: 32px 32px 28px; }
-  .groups { grid-template-columns: minmax(0, 1fr); row-gap: 26px; }
-  .group:nth-child(2) .box { width: 47.856%; }
+  .field { display: grid; grid-template-columns: 47.856% minmax(0, 1fr); column-gap: 44px; row-gap: 26px; }
+  .groups { display: contents; }
+  .group:first-child { grid-column: 1 / -1; }
+  .ledger { align-self: end; margin: 0 0 30px; padding: 0 0 0 24px; border-top: 0; border-left: 1px solid color-mix(in srgb, var(--hp-ink, #191f28) 10%, transparent); }
   .box .letter { font-size: 13px; line-height: 16px; }
   .thumb { border-radius: 10px; }
   .thumb::after { inset: -5px; border-radius: 14px; }
@@ -74,9 +94,18 @@
   .thumb::after { inset: -3px; border-radius: 9px; }
   .box .letter { left: var(--mx); top: var(--my); }
   .group .name { margin-top: 10px; }
-  .field .said { margin-top: 18px; font-size: 15px; line-height: 22px; }
+  .ledger { margin-top: 18px; padding-top: 14px; }
+  .row { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
+  .field .key { font-size: 12px; line-height: 18px; }
+  .field .said { font-size: 15px; line-height: 22px; }
+  .field .by { display: block; margin-left: 0; }
+  .verdict { font-size: 14px; line-height: 22px; }
+  .verdict > span { grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; }
+  .verdict span span { grid-column: 2; }
+  .verdict i { width: 20px; height: 20px; margin-top: 1px; }
+  .verdict code { font-size: 13px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .field, .cell, .thumb, .thumb::after, .sketch, .letter, .said { transition: none !important; }
+  .field, .cell, .thumb, .thumb::after, .sketch, .letter, .row { transition: none !important; }
 }
