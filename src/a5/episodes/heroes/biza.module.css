@@ -1,97 +1,81 @@
-/* biza hero (heroes/biza.tsx): a state chart on the dark page. Five boxes on one line, the allow list's way out to 404
-   below it, and under the last box the withdraw screen's label. The one thing that moves is the yellow ring, handed on
-   from box to box (opacity); a box it has passed keeps its value in ink, an arrow it has passed turns lighter. */
+/* biza hero (heroes/biza.tsx): one wallet screen in the middle of a --panel surface as wide as the title column, so the
+   title and the scene keep one left edge. The phone runs past the surface's bottom edge and is cut there. What moves:
+   the finger, and the list and detail screens swapping in one grid cell (transform and opacity only). The one colour
+   that changes is the detail screen's header, and it changes while that screen is away. */
 .bz {
-  display: grid; align-items: stretch;
-  grid-template-columns: minmax(0, 132fr) 28px minmax(0, 180fr) 28px minmax(0, 132fr) 28px minmax(0, 214fr) 28px minmax(0, 190fr);
-  grid-template-rows: auto 40px auto;
-  grid-template-areas:
-    "b0 a0 b1 a1 b2 a2 b3 a3 b4"
-    ".  .  .  .  d2 .  .  .  d4"
-    ".  .  .  .  m  .  o  o  o";
+  display: grid; justify-content: center; align-content: start;
+  height: 520px; padding-top: 40px; overflow: hidden;
+  border-radius: 20px; background: var(--panel);
 }
-.bz [data-at="b0"] { grid-area: b0; }
-.bz [data-at="b1"] { grid-area: b1; }
-.bz [data-at="b2"] { grid-area: b2; }
-.bz [data-at="b3"] { grid-area: b3; }
-.bz [data-at="b4"] { grid-area: b4; }
-.bz [data-at="a0"] { grid-area: a0; }
-.bz [data-at="a1"] { grid-area: a1; }
-.bz [data-at="a2"] { grid-area: a2; }
-.bz [data-at="a3"] { grid-area: a3; }
-.bz [data-at="d2"] { grid-area: d2; }
-.bz [data-at="d4"] { grid-area: d4; }
-.bz [data-at="m"] { grid-area: m; }
-.bz [data-at="o"] { grid-area: o; justify-self: end; }
+.phone { width: 360px; height: 560px; padding: 10px; border-radius: 48px; background: #040507; }
+.scr {
+  display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; overflow: hidden;
+  border-radius: 38px; background: var(--hp-bg, #0b0d12);
+}
 
-/* a box: what it is on top, the name as it is there below */
-.box, .miss, .out {
-  position: relative; display: grid; align-content: start; gap: 10px; min-width: 0; padding: 18px 20px;
-  border: 1px solid var(--line); border-radius: 10px; background: var(--panel);
+/* the address bar: the path, and the token's name after it */
+.url {
+  display: flex; align-items: center; height: 38px; margin: 14px 14px 0; padding: 0 14px; overflow: hidden; white-space: nowrap;
+  border-radius: 12px; background: color-mix(in srgb, var(--hp-ink, #fff) 8%, var(--hp-bg, #0b0d12));
+  font-size: 13px; line-height: 18px;
 }
-.box::after {
-  content: ""; position: absolute; inset: -1px; border: 2px solid var(--t-accent, #f5c400); border-radius: 11px; pointer-events: none;
-  opacity: 0; transition: opacity 180ms ease;
-}
-.box[data-on]::after { opacity: 1; transition: opacity 240ms ease 60ms; }
-
-.bz .t { font-size: 13px; line-height: 18px; font-weight: 500; white-space: nowrap; color: var(--hp-sub, #8d96a5); }
-.bz .t code { font-size: 13px; }
-.bz .v { display: grid; font-size: 16px; line-height: 22px; font-weight: 700; white-space: nowrap; color: var(--hp-sub, #8d96a5); transition: color 200ms ease; }
-.bz .v[data-code] { font-size: 15px; font-weight: 500; }
 /* the page's code style shrinks code; the scene keeps its own size */
-.bz .v code { font-size: 15px; line-height: 22px; }
-.box[data-on] .v, .box[data-past] .v { color: var(--hp-ink, #fff); }
+.bz .url code { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--hp-sub, #8d96a5); }
+.bz .seg code { font-weight: 600; color: var(--hp-ink, #fff); }
 
-/* the other way out of the allow list: dashed, not taken here */
-.miss { padding: 12px 16px; gap: 4px; border-style: dashed; background: none; }
-.bz .miss .t { font-size: 12px; line-height: 16px; }
-
-/* the label the withdraw screen shows */
-.out { padding: 12px 18px; gap: 4px; opacity: 0; transform: translateY(-6px); transition: opacity 160ms ease, transform 160ms var(--out); }
-.out[data-in] { opacity: 1; transform: none; transition: opacity 240ms ease 200ms, transform 360ms var(--out) 200ms; }
-.bz .out .v { color: var(--hp-ink, #fff); }
-
-/* arrows */
-.arrow { display: flex; align-items: center; justify-content: center; min-width: 0; }
-.arrow svg { display: block; flex: none; width: 24px; height: 12px; overflow: visible; }
-.arrow[data-dir="d"] svg { width: 32px; transform: rotate(90deg); }
-.arrow path { fill: none; stroke: color-mix(in srgb, var(--hp-ink, #fff) 26%, transparent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: stroke 200ms ease; }
-.arrow[data-lit] path { stroke: color-mix(in srgb, var(--hp-ink, #fff) 72%, transparent); }
-/* the arrow to the label comes with the label */
-.arrow[data-at="d4"] { transition: opacity 240ms ease 120ms; }
-.arrow[data-wait] { opacity: 0; transition: opacity 160ms ease; }
-
-/* a narrower row, between a tablet and a laptop: smaller boxes so every value stays inside its box */
-@media (max-width: 1040px) {
-  .box { padding: 14px; }
-  .bz .v { font-size: 14px; }
-  .bz .v[data-code], .bz .v code { font-size: 13px; }
-  .bz .t, .bz .t code { font-size: 12px; }
-  .miss { padding: 10px; }
+/* the two screens share one cell, so the phone never changes height */
+.area { position: relative; display: grid; min-height: 0; padding: 14px; }
+.list, .detail {
+  grid-area: 1 / 1; display: grid; align-content: start; min-width: 0;
+  opacity: 0; transition: opacity 160ms ease, transform 240ms var(--out);
 }
+.list { gap: 6px; transform: translateX(-20px); }
+.detail { gap: 8px; transform: translateX(28px); }
+.list[data-on], .detail[data-on] { opacity: 1; transform: none; transition: opacity 240ms ease 60ms, transform 420ms var(--out) 60ms; }
+
+/* the list screen */
+.bz .app { font-size: 15px; line-height: 20px; font-weight: 800; letter-spacing: 0.02em; color: var(--hp-ink, #fff); }
+.bz .sec { margin: 8px 0 4px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--hp-sub, #8d96a5); }
+.card {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 48px; padding: 0 16px;
+  border-radius: 14px; background: color-mix(in srgb, var(--hp-ink, #fff) 6%, var(--hp-bg, #0b0d12));
+  transition: transform 160ms var(--out);
+}
+.card[data-press] { transform: scale(0.97); }
+/* the name, underlined in its colour from the name table, as the app draws it */
+.bz .card b { padding-bottom: 3px; border-bottom: 2px solid var(--ln); font-size: 15px; line-height: 18px; font-weight: 600; white-space: nowrap; color: var(--hp-ink, #fff); }
+.bz .card code { font-size: 12.5px; line-height: 16px; white-space: nowrap; color: var(--hp-sub, #8d96a5); }
+
+/* the detail screen: the header takes the token's colour, everything under it is the same on every token */
+.head { display: grid; justify-items: center; padding: 14px 14px 16px; border-radius: 20px; background: var(--hc); }
+.top { position: relative; display: grid; place-items: center; width: 100%; height: 36px; }
+.back {
+  position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 36px; height: 36px;
+  border-radius: 12px; background: color-mix(in srgb, var(--hi) 14%, transparent);
+  transition: transform 160ms var(--out);
+}
+.back[data-press] { transform: scale(0.92); }
+.back svg { display: block; width: 16px; height: 16px; fill: none; stroke: var(--hi); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bz .ttl { font-size: 16px; line-height: 20px; font-weight: 700; white-space: nowrap; color: var(--hi); }
+.bz .bal { display: block; margin-top: 16px; font-family: var(--mono, ui-monospace, monospace); font-size: 22px; line-height: 34px; font-weight: 600; letter-spacing: 0.02em; color: var(--hi); background: none; padding: 0; }
+.btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin-top: 22px; }
+.bz .btns span {
+  display: grid; place-items: center; height: 40px; border-radius: 12px; background: color-mix(in srgb, var(--hi) 14%, transparent);
+  font-size: 14px; line-height: 1; font-weight: 600; color: var(--hi);
+}
+.row { display: block; height: 48px; border-radius: 14px; background: color-mix(in srgb, var(--hp-ink, #fff) 6%, var(--hp-bg, #0b0d12)); }
 
 @media (max-width: 860px) {
-  /* one column: the boxes down the page, the 404 branch beside the arrow under the allow list */
-  .bz {
-    grid-template-columns: minmax(0, 1fr); grid-template-rows: none;
-    grid-template-areas: "b0" "a0" "b1" "a1" "b2" "x" "b3" "a3" "b4" "d4" "o";
-  }
-  .bz [data-at="a2"], .bz [data-at="m"] { grid-area: x; }
-  .bz [data-at="d2"] { display: none; }
-  .bz [data-at="o"] { justify-self: stretch; }
-  .box, .out { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; }
-  .bz .v { display: flex; font-size: 14px; line-height: 20px; }
-  .bz .v[data-code], .bz .v code { font-size: 13px; line-height: 20px; }
-  .bz .t, .bz .t code { font-size: 12px; }
-  .arrow { justify-self: start; width: 48px; height: 24px; }
-  .arrow svg, .arrow[data-dir="d"] svg { width: 20px; transform: rotate(90deg); }
-  .bz [data-at="a2"] { height: auto; align-self: stretch; }
-  .bz [data-at="a2"] svg { width: 36px; }
-  .miss { display: flex; align-items: center; justify-content: space-between; margin: 10px 0 10px 64px; padding: 8px 14px; }
-  .miss::before { content: ""; position: absolute; left: -41px; top: 50%; width: 40px; border-top: 1.5px dashed color-mix(in srgb, var(--hp-ink, #fff) 26%, transparent); }
+  .bz { height: 500px; padding-top: 24px; border-radius: 16px; }
+  .phone { width: min(310px, calc(100vw - 80px)); height: 540px; padding: 8px; border-radius: 42px; }
+  .scr { border-radius: 34px; }
+  .url { height: 36px; margin: 12px 12px 0; padding: 0 12px; }
+  .area { padding: 12px; }
+  .card { height: 46px; padding: 0 14px; }
+  .bz .card b { font-size: 14px; }
+  .bz .card code { font-size: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .box::after, .bz .v, .out, .arrow path, .arrow[data-at="d4"] { transition: none; }
+  .list, .detail, .list[data-on], .detail[data-on], .card, .back { transition: none; }
 }

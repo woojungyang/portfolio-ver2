@@ -1,66 +1,71 @@
-/* refclone hero: a cropped screen of the guest web app on the left, the token list it reads into on the right, both on
-   the neutral panel. The screen keeps the kit's own colours (checkin.html :root). The one moving thing is the loupe. */
-.stage { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 44px; align-items: center; padding: 32px 36px; border-radius: 16px; background: var(--panel); }
-
-/* the screen: fixed px so the loupe's points hold at every width */
-.shot { position: relative; width: 300px; height: 300px; }
-.screen { position: relative; width: 300px; height: 300px; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: #212020; text-align: left; box-sizing: border-box; }
-.bar { position: relative; display: grid; place-items: center; height: 60px; background: #235dff; color: #fff; }
-.bar b { font-size: 16px; line-height: 1; font-weight: 700; }
-.lang { position: absolute; right: 14px; top: 15px; display: inline-flex; align-items: center; gap: 1px; height: 28px; padding: 0 5px 0 10px; border: 1px solid #6391ff; border-radius: 14px; box-sizing: border-box; font-size: 12px; font-weight: 600; }
-.lang svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.body { padding: 16px 18px 0; }
-.screen .cap { height: 17px; margin-bottom: 4px; font-size: 12px; line-height: 17px; font-weight: 600; color: #235dff; }
-.screen .h { height: 24px; font-size: 18px; line-height: 24px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
-.alert { display: flex; gap: 8px; height: 76px; margin-top: 14px; padding: 10px 12px; border-radius: 10px; background: #feeeed; color: #f4524d; box-sizing: border-box; font-size: 12px; line-height: 18px; font-weight: 500; word-break: keep-all; }
-.alert svg { flex: none; width: 16px; height: 16px; margin-top: 1px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
-.screen .lab { height: 18px; margin: 14px 0 6px; font-size: 13px; line-height: 18px; font-weight: 600; }
-.field { display: flex; align-items: center; height: 44px; padding: 0 14px; border: 2px solid #f4524d; border-radius: 10px; box-sizing: border-box; font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
-
-/* the loupe: a 5x copy of the screen, moved with the same timing as the loupe so its centre shows the pixels under it */
-.mag {
-  position: absolute; left: 0; top: 0; z-index: 2; width: 92px; height: 92px; border-radius: 50%; overflow: hidden;
-  transform: translate(calc(var(--x) * 1px - 46px), calc(var(--y) * 1px - 46px));
-  transition: transform 720ms var(--io), opacity 200ms var(--out);
+/* refclone hero: the kit candidates as small grey cells on the neutral panel, two groups, then five thumbnails per group
+   and three picks. Every box sits in % of its group box (heroes/refclone.tsx), so only transform and opacity move. The
+   one strong colour is the blue border of the picks in the end scene. */
+.panel {
+  padding: 28px 28px 24px; border-radius: 16px; background: var(--panel);
+  --cell: color-mix(in srgb, var(--hp-ink, #191f28) 13%, var(--hp-bg, #fff));
 }
-.zoom {
-  position: absolute; left: 0; top: 0; width: 300px; height: 300px; transform-origin: 0 0;
-  transform: translate(calc(46px - var(--x) * 5px), calc(46px - var(--y) * 5px)) scale(5);
-  transition: transform 720ms var(--io);
-}
-/* one square per screen pixel at 5x, as a colour picker's loupe shows them */
-.px { position: absolute; inset: 0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='5'%3E%3Cpath d='M4.5 0v5M0 4.5h5' fill='none' stroke='%23000' stroke-opacity='.07'/%3E%3C/svg%3E"); background-position: 1px 1px; }
-.ring { position: absolute; inset: 0; border: 3px solid #fff; border-radius: 50%; outline: 1px solid color-mix(in srgb, var(--hp-ink, #191f28) 38%, transparent); outline-offset: -1px; }
-.pix { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border: 2px solid #fff; outline: 1px solid rgba(0, 0, 0, 0.45); box-sizing: border-box; }
-/* between loops the loupe fades, then jumps back to its first point unseen */
-.mag[data-hide] { opacity: 0; transition: opacity 150ms ease, transform 0s linear 160ms; }
-.mag[data-hide] .zoom { transition: transform 0s linear 160ms; }
 
-/* the token list: the file's :root block, one line per colour as it is read */
-.code { display: grid; gap: 10px; min-width: 0; font-size: 14px; line-height: 22px; color: var(--hp-ink, #191f28); }
-/* the case's `.root code` shrinks code to 0.88em; these lines keep the list's size */
-.stage .code code { font-size: inherit; letter-spacing: 0; }
-.brace { color: var(--hp-sub, #6b7684); }
-.rows { display: grid; gap: 14px; padding-left: 18px; }
-.rows li {
-  display: grid; grid-template-columns: 14px minmax(0, 1fr); column-gap: 10px; align-items: center;
-  opacity: 0; transform: translateY(6px); transition: opacity 160ms ease, transform 160ms ease;
+/* the whole scene fades out at the end of a loop, then fades back in on the grid */
+.field { transition: opacity 360ms ease 140ms; }
+.field[data-out] { opacity: 0; transition: opacity 280ms ease; }
+
+/* the two groups share the row in their design widths (583 and 279), so both boxes scale alike and stay one height */
+.groups { display: grid; grid-template-columns: minmax(0, 583fr) minmax(0, 279fr); column-gap: 40px; align-items: start; }
+.group { min-width: 0; }
+.box { position: relative; aspect-ratio: var(--ar); }
+
+/* a candidate (an <i>, whose background the frame resets: the rule names its box) */
+.box .cell { position: absolute; left: var(--x); top: var(--y); width: var(--cw); height: var(--ch); border-radius: 2px; background: var(--cell); }
+/* 1: the 13 that stayed blocked fade, one after another */
+.group[data-block] .cell[data-b] { opacity: 0.22; transition: opacity 260ms ease calc(var(--k) * 45ms); }
+/* 2, 3: the group keeps five, every other cell goes */
+.group[data-grow] .cell,
+.group[data-grow] .cell[data-b] { opacity: 0; transition: opacity 200ms ease var(--r); }
+
+/* a kept candidate: thumbnail-sized, moved onto its cell and scaled down to it until the group grows */
+.thumb {
+  position: absolute; z-index: 1; left: var(--x); top: var(--y); width: var(--tw); height: var(--th);
+  border-radius: 8px; background: var(--cell); transform-origin: 0 0;
+  transform: translate(var(--dx), var(--dy)) scale(var(--s));
 }
-.rows li[data-on] { opacity: 1; transform: none; transition: opacity 200ms ease var(--d), transform 420ms var(--out) var(--d); }
-.rows li > i { width: 14px; height: 14px; border-radius: 4px; outline: 1px solid color-mix(in srgb, var(--hp-ink, #191f28) 14%, transparent); outline-offset: -1px; }
-.rows li > code { white-space: nowrap; }
-.rows li b { font-weight: 700; }
-.stage .rows .cmt { grid-column: 2; font-size: 13px; line-height: 20px; color: var(--hp-sub, #6b7684); }
+.group[data-grow] .thumb { transform: none; transition: transform 700ms var(--io) calc(260ms + var(--j) * 60ms); }
+.sketch { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; opacity: 0; }
+.sketch i { position: absolute; border-radius: 2px; background: color-mix(in srgb, var(--hp-bg, #fff) 72%, transparent); }
+.group[data-grow] .sketch { opacity: 1; transition: opacity 240ms ease calc(760ms + var(--j) * 60ms); }
+.box .letter {
+  position: absolute; left: var(--x); top: var(--y); font-size: 12px; line-height: 14px; font-weight: 700; color: var(--hp-ink, #191f28);
+  opacity: 0; transform: translateY(4px);
+}
+.group[data-grow] .letter { opacity: 1; transform: none; transition: opacity 200ms ease calc(820ms + var(--j) * 60ms), transform 400ms var(--out) calc(820ms + var(--j) * 60ms); }
+
+/* 4: the picks, a blue border one after another */
+.thumb::after {
+  content: ""; position: absolute; inset: -4px; border: 2px solid var(--t-accent, #2563eb); border-radius: 11px;
+  opacity: 0; transform: scale(1.04);
+}
+.field[data-pick] .thumb[data-pick]::after { opacity: 1; transform: none; transition: opacity 200ms ease calc(var(--p) * 140ms), transform 420ms var(--out) calc(var(--p) * 140ms); }
+
+.group .name { margin-top: 12px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--hp-sub, #6b7684); }
+/* the answer, in its place from the start */
+.field .said {
+  margin-top: 20px; font-size: 16px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; color: var(--hp-ink, #191f28);
+  opacity: 0; transform: translateY(6px);
+}
+.field[data-pick] .said { opacity: 1; transform: none; transition: opacity 240ms ease 520ms, transform 460ms var(--out) 520ms; }
 
 @media (max-width: 720px) {
-  .stage { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 20px 16px 22px; justify-items: start; }
-  .code { font-size: 12.5px; line-height: 19px; gap: 8px; width: 100%; }
-  .rows { gap: 10px; padding-left: 12px; }
-  .rows li { grid-template-columns: 12px minmax(0, 1fr); column-gap: 8px; }
-  .rows li > i { width: 12px; height: 12px; border-radius: 3px; }
-  .stage .rows .cmt { font-size: 12px; line-height: 18px; }
+  .panel { padding: 18px 16px 18px; }
+  .groups { grid-template-columns: minmax(0, 1fr); row-gap: 20px; }
+  .box { width: var(--mw); aspect-ratio: var(--mar); }
+  .box .cell { left: var(--mx); top: var(--my); width: var(--mcw); height: var(--mch); }
+  .thumb { left: var(--mx); top: var(--my); width: var(--mtw); height: var(--mth); border-radius: 7px; transform: translate(var(--mdx), var(--mdy)) scale(var(--ms)); }
+  .thumb::after { inset: -3px; border-radius: 9px; }
+  .box .letter { left: var(--mx); top: var(--my); }
+  .group .name { margin-top: 10px; }
+  .field .said { margin-top: 18px; font-size: 15px; line-height: 22px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mag, .zoom, .rows li { transition: none !important; }
+  .field, .cell, .thumb, .thumb::after, .sketch, .letter, .said { transition: none !important; }
 }
