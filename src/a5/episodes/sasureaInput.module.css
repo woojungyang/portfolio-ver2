@@ -1,0 +1,64 @@
+/* 사수래 notice demo (sasureaInput.tsx). The frame takes the case's demo theme (episode.module.css [data-ep="sasurea"] .demo);
+   the screen inside is the enterprise app's own look: white, 40px fields with a 1px #b5b7bf line and 4px corners
+   (input.scss .input and .default_input_container, writing.scss .title-box), the error red #f35959 (.error_border,
+   ERROR_COLOR), the screen's <Err> line under the form. Only transform and opacity move; colours cross in 0.18s.
+   The case page sets every paragraph in main to 18px ([data-ep="sasurea"] main p), so paragraphs here are named
+   through .card to win over it. Every state keeps one size: the error line and the value line hold their room. */
+.card { --err: #f35959; --grey: #b5b7bf; --dark: rgba(44, 56, 74, 0.95); --ink: #191f28; text-align: left; }
+.card input, .card textarea, .card button { font-family: inherit; }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.head b { font-size: 15px; font-weight: 700; }
+
+.screen { position: relative; padding: 24px 28px 26px; border-radius: 12px; background: #fff; color: var(--ink); box-shadow: 0 0 0 1px rgba(16, 38, 77, 0.08); }
+.card .crumb { margin: 0 0 14px; font-size: 17px; line-height: 1.4; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
+.row { margin-bottom: 15px; }
+.card .label { margin: 0; font-size: 14px; line-height: 30px; font-weight: 500; color: #3c4257; }
+
+/* DefaultInput: .default_input_container, :focus-within, and .error_border (the error outline wins over focus, as the
+   component's inline outlineColor does) */
+.dic { box-sizing: border-box; display: flex; align-items: center; width: 100%; height: 40px; padding-right: 10px; border-radius: 4px; background: #fff; outline: 1px solid var(--grey); outline-offset: -1px; transition: outline-color 180ms ease; }
+.dic:focus-within, .dic[data-focus] { outline-color: var(--dark); }
+.dic[data-error], .dic[data-error]:focus-within { outline-color: var(--err); }
+.input { flex: 1; min-width: 0; height: 100%; padding: 0 10px; border: 0; background: transparent; font-size: 14px; color: var(--ink); outline: none; }
+
+/* before: CFormInput className="input" in .title-box (40px, 1px border), which never marks an error */
+.plain { box-sizing: border-box; display: block; width: 100%; height: 40px; padding: 0 10px; border: 1px solid var(--grey); border-radius: 4px; background: #fff; font-size: 14px; color: var(--ink); outline: none; transition: border-color 180ms ease; }
+.plain:focus, .plain[data-focus] { border-color: var(--ink); }
+
+.area { box-sizing: border-box; display: block; width: 100%; height: 96px; padding: 14px 10px; border: 1px solid var(--grey); border-radius: 4px; background: #fff; resize: none; font-size: 14px; line-height: 1.6; color: var(--ink); outline: none; transition: border-color 180ms ease; }
+.area:focus { border-color: var(--ink); }
+.area[data-error] { border-color: var(--err); }
+.input::placeholder, .plain::placeholder, .area::placeholder { color: var(--grey); }
+
+/* the screen's <Err> line: .err-txt with .ico-err; always one line of room */
+.card .err { display: flex; align-items: center; height: 20px; margin: 4px 0 16px; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--err); white-space: nowrap; }
+.err span { display: inline-flex; align-items: center; gap: 6px; }
+.err svg { flex: none; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
+.card .err[data-ok] { color: var(--ink); font-weight: 600; }
+
+.actions { display: flex; justify-content: center; }
+.submit { height: 40px; padding: 0 20px; border: 0; border-radius: 4px; background: var(--d-btn, #1b64da); color: #fff; font-size: 14px; font-weight: 600; line-height: 1; cursor: pointer; transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1); }
+.submit:active, .submit[data-press] { transform: scale(0.96); }
+.submit:focus-visible { outline: 2px solid var(--d-btn, #1b64da); outline-offset: 2px; }
+
+/* the pointer of the replay: it moves with translate (a transform), its tip on the point it is given */
+.cursor { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; transition: translate var(--ms, 0ms) cubic-bezier(0.77, 0, 0.175, 1); }
+.cursor svg { display: block; margin: -3px 0 0 -5px; fill: #10264d; stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; transform-origin: 5px 3px; transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1); }
+.cursor[data-down] svg { transform: scale(0.86); }
+
+/* what the title field is given, one line under the screen */
+.card .prop { height: 22px; margin: 14px 2px 0; overflow: hidden; font-size: 13.5px; line-height: 22px; white-space: nowrap; text-overflow: ellipsis; color: var(--d-mute, #5a6f96); }
+.prop code { margin-left: 8px; font: 600 13px/22px var(--mono, ui-monospace, "SF Mono", Menlo, monospace); color: var(--d-ink, #10264d); }
+.prop code[data-on] { color: #d63c3c; }
+.card .note { font-size: 13px; line-height: 1.6; }
+
+@media (max-width: 720px) {
+  .screen { padding: 18px 16px 20px; }
+  .card .crumb { font-size: 16px; margin-bottom: 10px; }
+  .area { height: 88px; padding: 10px; }
+  .card .prop { font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dic, .plain, .area, .submit, .cursor, .cursor svg { transition: none; }
+}

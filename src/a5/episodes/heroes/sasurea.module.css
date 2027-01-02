@@ -1,62 +1,53 @@
-/* sasurea hero (heroes/sasurea.tsx): a decision tree drawn on the page colour. The branches and questions stay put; the
-   cells are the one thing that moves, each question sending one group down (transform only). The border of the
-   question being asked turns ink, and at the end the leaf of files that are the same gets the case's blue. Every
-   position comes from the geometry in the .tsx, so the scene keeps one size through the loop. */
-.field { position: relative; }
-.tree { position: relative; width: var(--w); height: var(--h); }
-.tree[data-k="phone"] { display: none; }
+/* sasurea hero (heroes/sasurea.tsx): four apps' 1:1 inquiry screens on the page colour, each a white sheet one step off
+   it. Everything is grey ink except the one thing that changes: the title field's outline and the line under it take the
+   component's error red #f35959 (.error_border and .err-txt in input.scss and common.scss). Only transform and opacity
+   move; the outline colour crosses in 0.18s. Every state keeps one size, so the scene never changes height. */
+.stage { position: relative; --err: #f35959; --grey: #b5b7bf; color: var(--hp-ink, #191f28); text-align: left; }
+.apps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.apps[data-reset] { animation: sReset 450ms cubic-bezier(0.23, 1, 0.32, 1) both; }
 
-.lines { position: absolute; left: 0; top: 0; overflow: visible; }
-.lines path { fill: none; stroke: color-mix(in srgb, var(--hp-ink, #191f28) 22%, transparent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.lines rect { fill: color-mix(in srgb, var(--hp-ink, #191f28) 6%, transparent); }
+.app { display: flex; flex-direction: column; box-sizing: border-box; min-width: 0; padding: 16px 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.name { display: grid; gap: 2px; margin-bottom: 14px; }
+.name b { font-size: 14px; line-height: 18px; font-weight: 700; letter-spacing: -0.01em; }
+.name span { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--hp-sub, #6b7684); }
+.label { margin-bottom: 6px; font-size: 12.5px; line-height: 16px; font-weight: 600; }
 
-/* a question: a box on its branch */
-.tree .ask {
-  position: absolute; left: 0; top: 0; box-sizing: border-box; display: flex; align-items: center; height: 32px; padding: 0 12px;
-  border: 1.5px solid color-mix(in srgb, var(--hp-ink, #191f28) 16%, transparent); border-radius: 8px; background: var(--hp-bg, #fff);
-  font-size: 14px; line-height: 1; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; color: var(--hp-ink, #191f28);
-  transform: translate(var(--x), var(--y)); transition: border-color 200ms ease;
-}
-.tree .ask[data-center] { transform: translate(calc(var(--x) - 50%), var(--y)); }
-.tree .ask[data-on] { border-color: var(--hp-ink, #191f28); }
+/* DefaultInput: a 40px box with a 1px outline, 4px corners; the error outline is the same line in red */
+.field { box-sizing: border-box; display: flex; align-items: center; height: 40px; margin-bottom: 12px; padding: 0 10px; border-radius: 4px; background: #fff; outline: 1px solid var(--grey); outline-offset: -1px; transition: outline-color 180ms ease; }
+.field span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; color: var(--grey); }
+.app[data-error] .field { outline-color: var(--err); }
 
-/* 예 and 아니요: on the branch's bar on a wide screen, beside the spine on a phone */
-.edge {
-  position: absolute; left: 0; top: 0; font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap; color: var(--hp-sub, #6b7684);
-  transform: translate(var(--x), calc(var(--y) - 50%));
-}
-.edge[data-center] { transform: translate(calc(var(--x) - 50%), calc(var(--y) - 100%)); }
+.area { box-sizing: border-box; height: 56px; margin-bottom: 10px; padding: 8px 10px; overflow: hidden; border: 1px solid var(--grey); border-radius: 4px; font-size: 12.5px; line-height: 1.5; word-break: keep-all; }
 
-/* how many cells a row or a leaf holds; a leaf's count comes once its cells have landed */
-.count {
-  position: absolute; left: 0; top: 0; font-size: 14px; line-height: 20px; font-weight: 700; color: var(--hp-ink, #191f28); font-variant-numeric: tabular-nums;
-  transform: translate(var(--x), calc(var(--y) - 50%)); opacity: 0; transition: opacity 160ms ease;
-}
-.count[data-on] { opacity: 1; transition: opacity 260ms ease 520ms; }
+/* the screen's <Err> line: always laid out, shown when the field is wrong */
+.err { display: flex; align-items: center; gap: 5px; height: 18px; margin-bottom: 10px; font-size: 12px; line-height: 18px; font-weight: 500; color: var(--err); white-space: nowrap; opacity: 0; transform: translateY(3px); transition: opacity 160ms ease, transform 160ms ease; }
+.err svg { flex: none; width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
+.app[data-error] .err { opacity: 1; transform: none; transition: opacity 300ms cubic-bezier(0.23, 1, 0.32, 1) 60ms, transform 300ms cubic-bezier(0.23, 1, 0.32, 1) 60ms; }
 
-/* a hook file */
-.cell {
-  position: absolute; left: 0; top: 0; width: var(--d); height: var(--d); border-radius: calc(var(--d) / 4);
-  background: color-mix(in srgb, var(--hp-ink, #191f28) 26%, transparent);
-  transform: translate(var(--x0), var(--y0));
-}
-/* back to the top row at the start of the loop: no flight back, the row fades in where it starts */
-[data-step="0"] .cell { animation: sIn 420ms var(--out) both; }
-[data-step="1"] .cell { transform: translate(var(--x1), var(--y1)); transition: transform 560ms var(--io) var(--t1); }
-[data-step="2"] .cell { transform: translate(var(--x2), var(--y2)); transition: transform 560ms var(--io) var(--t2); }
-[data-step="3"] .cell, [data-step="4"] .cell { transform: translate(var(--x3), var(--y3)); transition: transform 560ms var(--io) var(--t3), background-color 320ms ease var(--tc); }
-[data-step="4"] .cell[data-same] { background: var(--t-accent, #1b64da); }
+.btn { align-self: center; display: grid; place-items: center; height: 32px; padding: 0 18px; border-radius: 6px; background: var(--hp-ink, #191f28); color: var(--hp-bg, #fff); font-size: 13px; font-weight: 600; transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1); }
+.btn[data-down] { transform: scale(0.95); }
 
-@keyframes sIn { from { opacity: 0; } }
+/* where the pointer waits between loops: on the last sheet, between its content box and its button */
+.rest { position: absolute; right: 3%; bottom: 64px; width: 1px; height: 1px; pointer-events: none; }
+
+@keyframes sReset { from { opacity: 0.35; } }
 
 @media (max-width: 860px) {
-  .tree[data-k="wide"] { display: none; }
-  .tree[data-k="phone"] { display: block; }
-  .tree .ask { height: 30px; padding: 0 10px; font-size: 13px; }
-  .count { font-size: 13px; }
+  .apps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .app { padding: 12px 12px 14px; border-radius: 10px; }
+  .name { margin-bottom: 10px; }
+  .name b { font-size: 13px; }
+  .label { font-size: 12px; margin-bottom: 4px; }
+  .field { height: 36px; margin-bottom: 10px; padding: 0 8px; }
+  .field span { font-size: 12px; }
+  .area { height: 52px; padding: 6px 8px; font-size: 12px; }
+  .err { gap: 4px; font-size: 12px; }
+  .err svg { width: 12px; height: 12px; }
+  .btn { height: 30px; padding: 0 14px; font-size: 12.5px; }
+  .rest { right: 6%; bottom: 56px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cell, [data-step] .cell { animation: none; transition: none; }
-  .count, .count[data-on], .ask { transition: none; }
+  .field, .err, .app[data-error] .err, .btn { transition: none; }
+  .apps[data-reset] { animation: none; }
 }

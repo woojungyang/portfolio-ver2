@@ -17,8 +17,8 @@
 //     Super 4dfb182; 10-30 to 11-02).
 //   Files rendering <DefaultInput at each repo's HEAD: Super 14, Enterprise 12, Mentor 9, Mentee 6.
 // Code excerpts keep only the lines that show the point; indentation and line breaks are adjusted.
-// The old demos in sasureaDemos.tsx (hook copies, hook layers, four-repo matrix) belong to the previous topic and are not used.
 import type { Episode } from "./EpisodeCase";
+import { SasureaInput } from "./sasureaInput";
 
 export const sasurea: Episode = {
   slug: "sasurea",
@@ -161,6 +161,12 @@ export const sasurea: Episode = {
     {
       t: "p",
       c: "이제 기업 담당자가 제목을 비우고 등록을 누르면 제목 칸 테두리가 빨갛게 바뀌고 ‘제목은 필수입니다.’ 가 떠요. 제목을 다시 쓰기 시작하면 그 칸의 오류가 지워져 테두리가 원래대로 돌아와요.",
+    },
+    {
+      t: "demo",
+      wide: true,
+      el: <SasureaInput />,
+      cap: "위의 단추로 옮기기 전과 옮긴 뒤를 바꿔 볼 수 있어요. 옮기기 전에는 같은 동작에도 제목 칸은 그대로이고, 아래에 ‘제목과 내용은 필수입니다.’ 한 줄만 떠요.",
     },
     {
       t: "p",
