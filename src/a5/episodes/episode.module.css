@@ -235,6 +235,11 @@
 [data-ep="biza"] main > ol > li { background: none !important; }
 [data-ep="biza"] main > dl { background: #141821 !important; border-color: #262a33 !important; }
 [data-ep="biza"] main > dl > div { background: none !important; }
+[data-ep="biza"] main > .pairs > div:not(.pairsHead) { background: #141821; box-shadow: inset 0 0 0 1px #262a33; }
+[data-ep="biza"] main > .pairs > .pairsHead { color: #8d96a5; }
+[data-ep="biza"] main > .pairs b { color: #fff !important; }
+[data-ep="biza"] main > .pairs p:nth-of-type(1) { color: #8d96a5 !important; }
+[data-ep="biza"] main > .pairs p:nth-of-type(2) { color: #fff !important; }
 /* wooteek: a shop page; light grey ground, big uppercase-free headings with a pink underline */
 [data-ep][data-ep="wooteek"] { background: #f7f7f4; }
 [data-ep="wooteek"] main h2[class] { font-size: 30px; letter-spacing: -0.6px; }
