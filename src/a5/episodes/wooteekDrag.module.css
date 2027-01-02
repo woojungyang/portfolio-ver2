@@ -61,7 +61,7 @@
 .bar { position: relative; height: 10px; margin-top: 18px; border-radius: 5px; background: var(--d-soft); }
 /* the fill grows with the scale property from the left edge, so the frame loop does not touch layout (scale, not
    transform: under reduced motion the page forces transform: none on everything inside the article) */
-.bar span { position: absolute; inset: 0; border-radius: 5px; background: var(--d-ink); transform-origin: left center; }
+.bar span { position: absolute; inset: 0; border-radius: 5px; background: var(--d-ink); transform-origin: left center; transition: background-color 0.18s ease; }
 .bar span[data-over] { background: var(--d-acc); }
 .bar em { position: absolute; top: -22px; padding-left: 6px; font-size: 12px; font-style: normal; font-weight: 600; line-height: 1; color: var(--d-text); white-space: nowrap; }
 .bar em::before { content: ""; position: absolute; left: -1px; top: 0; width: 2px; height: 38px; border-radius: 1px; background: var(--d-ink); }
@@ -81,7 +81,8 @@
 /* "===" and "()" must read as typed, not as the mono font's ligatures */
 .path code { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
 .hop { display: grid; grid-template-columns: 10px minmax(0, max-content) minmax(0, 1fr); align-items: center; column-gap: 12px; height: 34px; padding-left: calc(var(--d) * 22px); }
-.hop > i { width: 8px; height: 8px; border-radius: 50%; background: #e3e1d8; transition: transform 0.22s var(--e); }
+.hop > i { width: 8px; height: 8px; border-radius: 50%; background: #e3e1d8; transition: transform 0.22s var(--e), background-color 0.18s ease; }
+.hopEl code { transition: color 0.18s ease; }
 .hop[data-on] > i { background: #1c1b18; }
 .hop[data-now] > i { background: var(--d-acc); transform: scale(1.5); }
 .hopEl { display: flex; align-items: baseline; gap: 8px; min-width: 0; white-space: nowrap; }
@@ -139,5 +140,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .card, .page, .page > div > *, .cursor, .cursor em, .state span, .hopRes, .verdict { animation: none; }
-  .track, .track[data-auto], .cursor, .hop > i { transition: none; }
+  .track, .track[data-auto], .cursor, .hop > i, .hopEl code, .bar span { transition: none; }
 }

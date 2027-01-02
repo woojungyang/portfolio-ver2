@@ -5,15 +5,15 @@
 // refclone: a board of five (the agent's few layouts again and again → A and C picked, as on 2026-11-13 → defects → checks passed)
 // clinic: the link preview card the story is about, its image carrying the title; the line under it is the address.
 //   Chapter 1 rolls through the five addresses under one unchanged card (every address shared the root layout's head)
-// together: an editor tab on the model file each chapter turns on (member.ts → new common.ts → 21, 30, 85 lines → deleted)
-// onemove: the header checkbox beside the value the chapter turns on (page 2 picked, the four page.tsx commits of 02-24,
-//   the [isPageSelected] dependency, then [isPageSelected, members])
+// together: an editor tab on the model file each chapter turns on (trainer.ts → member.ts → common.ts at 21, 30, 85 lines → deleted)
+// onemove: the header checkbox beside the value the chapter turns on (page 2 picked, the [isPageSelected] dependency,
+//   the three writers of isPageSelected, the value computed from the selection)
 // wooteek: the product slider dragged and let go on one card; the code that decides about the click (card, .slick-list, card's own 10px check)
 // eventplus: the block folder or line the chapter turns on (two folders → the shared folder → the isAdmin stage line
 //   → the old folders struck through)
-// sasurea: a markdown heading in the convention document, the log as its quote
+// sasurea: a markdown heading, the log as its quote
 // fitdoc: raw HTML that gets its styles a moment after it scrolls in
-// biza: the path or value each of its three chapters turns on (wallet/bizauto/, [token]=BizAuto, +22 lines for BIZAMHK),
+// biza: the path or value each chapter turns on (wallet/bizauto/, [token]=BizAuto, infoText[name], +22 lines for BIZAMHK),
 //   its characters drop in one after another
 // Motion is armed on mount (data-arm) and played once the opener is well inside the viewport (data-play).
 // Under reduced motion neither is set, so every opener rests in its final state.
@@ -137,13 +137,13 @@ function Board({ n, title, log }: P) {
 
 /* clinic: link preview. The image carries the title, the way a generated og:image does; the last line is the address.
    1 the card stays the same while the address rolls through all five (every route took the root layout's metadata),
-   2 the root address, whose layout now asks the meta-tag API, 3 /clinic, one of the four folders given a layout.tsx,
-   4 an event detail, which still takes the event list's card (the routes are the ones in clinic.tsx). */
+   2 /clinic, one of the four folders given a layout.tsx, 3 /questionnaire, whose layout passes only its page name to the
+   helper, 4 the five addresses again, now each with its own head (the routes are the ones in clinic.tsx). */
 const PATHS: Record<N, string[]> = {
   1: ["/", "/introduce", "/clinic", "/questionnaire", "/event"],
-  2: ["/"],
-  3: ["/clinic"],
-  4: ["/event/[id]"],
+  2: ["/clinic"],
+  3: ["/questionnaire"],
+  4: ["/", "/introduce", "/clinic", "/questionnaire", "/event"],
 };
 function Preview({ n, title, log }: P) {
   const p = PATHS[n];
@@ -165,8 +165,8 @@ function Preview({ n, title, log }: P) {
 
 /* together: editor tab. The file is the one the chapter turns on. */
 const FILES: Record<number, [string, ("new" | "big" | "gone")?]> = {
-  1: ["member.ts"],
-  2: ["common.ts", "new"],
+  1: ["trainer.ts"],
+  2: ["member.ts"],
   3: ["common.ts", "big"],
   4: ["common.ts", "gone"],
 };
@@ -193,13 +193,14 @@ function Editor({ n, title, log }: P) {
 }
 
 /* onemove: the member table's header checkbox, beside what the chapter turns on.
-   1 the header box pressed on page 2, whose selection held page 1's members; 2 the four commits of 2025-02-24, all on
-   members/page.tsx while MemberTable.tsx stayed as it was until the fifth; 3 the dependency array in MemberTable.tsx before d369ad3; 4 the array after it. */
+   1 the header box pressed on page 2, whose selection held page 1's members; 2 the dependency array in MemberTable.tsx
+   before d369ad3, which kept the old onClick; 3 the three places in page.tsx that wrote isPageSelected; 4 the value
+   computed from the selection after d369ad3. */
 const PICK: Record<N, [ReactNode, string]> = {
   1: ["2페이지 전체 선택", "선택 목록에는 1페이지 회원"],
-  2: [<>page.tsx <Roll items={["×1", "×2", "×3", "×4"]} ms={2600} /></>, "MemberTable.tsx 는 그대로"],
-  3: ["[isPageSelected]", "MemberTable.tsx, 고치기 전"],
-  4: ["[isPageSelected, members]", "MemberTable.tsx, 고친 뒤"],
+  2: ["[isPageSelected]", "MemberTable.tsx, 고치기 전"],
+  3: [<>setIsPageSelected <Roll items={["×1", "×2", "×3"]} ms={2600} /></>, "page.tsx, 고치기 전"],
+  4: ["useMemo(() => …, [selectedMembers])", "저장하지 않고 계산"],
 };
 function Pick({ n, title, log }: P) {
   const [val, tag] = PICK[n];
@@ -218,12 +219,12 @@ function Pick({ n, title, log }: P) {
 /* wooteek: the main page's product slider, dragged and let go on the same card, and the code that decides about the
    click that follows. 1 the card's onClick navigates to /items/:id; 2 react-slick's guard lives on .slick-list, outside
    the card, so the card has already navigated; 3 the card remembers where the press began and ignores a click past 10px;
-   4 that check now lives in every card. The second card is the one under the pointer. */
+   4 every card and the slider draw the line at the same 10px. The second card is the one under the pointer. */
 const DRAG: Record<N, [string, string]> = {
   1: ["onClick → /items/:id", "끌기만 했는데 열림"],
   2: [".slick-list", "카드 바깥에서 막음"],
   3: ["ItemCard", "10px 넘게 움직이면 click 무시"],
-  4: ["ItemCard × 카드 수", "판정도 카드마다"],
+  4: ["> 10px", "카드와 슬라이더가 같은 기준"],
 };
 function Drag({ n, title, log }: P) {
   const [code, tag] = DRAG[n];
@@ -296,13 +297,14 @@ function Html({ title, log }: P) {
   );
 }
 
-/* biza has three chapters: a coin's own copied folder (pages/wallet/bizauto/ at 3fab72e), the [token] segment that takes
-   the name for the one set of screens (375ede5, the name table of 46ab292), and the 22 lines naming BIZAMHK in 6cea41f
-   with no new screen file */
+/* biza: a coin's own copied folder (pages/wallet/bizauto/ at 3fab72e), the [token] segment that takes the name for the one
+   set of screens (375ede5), the infoText table looked up by name that leaves a blank for a name it lacks (46ab292), and the
+   22 lines naming BIZAMHK in 6cea41f with no new screen file */
 const AMOUNT: Partial<Record<N, [string, string, string]>> = {
   1: ["wallet/", "bizauto/", "코인마다 복사"],
   2: ["[token]", "=BizAuto", "화면 한 벌"],
-  3: ["+22", "줄", "새 화면 0개"],
+  3: ["infoText", "[name]", "없으면 빈칸"],
+  4: ["+22", "줄", "새 화면 0개"],
 };
 function Amount({ n, title, log }: P) {
   const [big, rest, tag] = AMOUNT[n] ?? ["", "", ""];

@@ -49,6 +49,11 @@
 .knob svg { width: 12px; height: 16px; fill: none; stroke: var(--hp-bg, #fafafa); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 .split[data-jump] .reveal, .split[data-jump] .counter, .split[data-jump] .rail { transition: none; }
+.split[data-reset] { animation: resetIn 420ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+/* the members land in selectedMembers one after another instead of all at once */
+.selIn { display: inline-block; animation: selIn 280ms cubic-bezier(0.23, 1, 0.32, 1) backwards; animation-delay: calc(var(--i, 0) * 60ms); }
+@keyframes selIn { from { opacity: 0; transform: translateX(-6px); } }
+@keyframes resetIn { from { opacity: 0.15; } }
 
 /* where the pointer waits between loops: beside the rows, on the right */
 .rest { position: absolute; right: 10%; top: 74%; width: 1px; height: 1px; pointer-events: none; }
@@ -65,4 +70,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .box svg, .reveal, .counter, .rail { transition: none; }
+  .split[data-reset], .selIn { animation: none; }
 }

@@ -212,17 +212,19 @@
 /* generic scroll reveal */
 /* (only opacity and transform move here. A figure used to open out of a clip-path as well: that is painted again on
    every frame, and a figure is the heaviest thing on the page, so each one stuttered as it scrolled in.) */
-.article [data-r] { transition: opacity 0.6s var(--ease), transform 0.9s var(--ease), clip-path 1s var(--ease); transition-delay: var(--d, 0ms); }
-.article[data-anim] [data-r]:not([data-in]) { opacity: 0; transform: translateY(24px); }
-.article[data-anim] .fig[data-r]:not([data-in]) { transform: translateY(32px) scale(0.98); }
+/* (2027-01-01: shortened from 0.6/0.9/1s with up to 720ms of stagger, which trailed the scroll and read as lag) */
+.article [data-r] { transition: opacity 0.45s var(--ease), transform 0.6s var(--ease), clip-path 0.6s var(--ease); transition-delay: var(--d, 0ms); }
+.article[data-anim] [data-r]:not([data-in]) { opacity: 0; transform: translateY(16px); }
+.article[data-anim] .fig[data-r]:not([data-in]) { transform: translateY(20px) scale(0.985); }
 .article .fig[data-r] { isolation: isolate; }
 .article[data-anim] .layers > div[data-r]:not([data-in]) { transform: translateY(12px) scale(0.97); }
 .article[data-anim] .verdicts > span[data-r]:not([data-in]) { transform: scale(0.92); }
 .article[data-anim] .h2[data-r]:not([data-in]) { transform: translateY(12px); }
 /* a heading split into words (Rise): the heading stays put and its words rise one after another */
 .article[data-anim] .h2[data-r]:not([data-in]):has([data-hw]) { opacity: 1; transform: none; filter: none; clip-path: inset(-60px -60px -60px -60px); }
-.article [data-hw] { display: inline-block; transition: opacity 0.5s ease, transform 0.7s var(--ease), filter 0.5s ease; transition-delay: calc(min(var(--w), 14) * 45ms + 120ms); }
-.article[data-anim] .h2[data-r]:not([data-in]) [data-hw] { opacity: 0; transform: translateY(0.5em); filter: blur(6px); }
+/* (no per-word blur: a filter on every word of every heading is a layer each, and cost the most while scrolling) */
+.article [data-hw] { display: inline-block; transition: opacity 0.4s ease, transform 0.5s var(--ease); transition-delay: calc(min(var(--w), 10) * 30ms + 60ms); }
+.article[data-anim] .h2[data-r]:not([data-in]) [data-hw] { opacity: 0; transform: translateY(0.4em); }
 
 /* problem diagram: documents drift, never settle */
 .article .scatter i { animation: drift 5s ease-in-out infinite; animation-delay: calc(var(--i) * -0.9s); }

@@ -185,7 +185,8 @@ export function useReveal(selector: string) {
     const els = Array.from(root.querySelectorAll<HTMLElement>(selector));
     els.forEach((el) => {
       const sib = el.parentElement ? Array.from(el.parentElement.children).indexOf(el) : 0;
-      if (el.parentElement?.tagName !== "MAIN") el.style.setProperty("--d", `${Math.min(sib, 8) * 90}ms`);
+      // siblings stagger by 60ms, at most 240ms: a longer tail trailed the scroll and read as lag
+      if (el.parentElement?.tagName !== "MAIN") el.style.setProperty("--d", `${Math.min(sib, 4) * 60}ms`);
       el.setAttribute("data-r", "");
     });
     root.setAttribute("data-anim", "");

@@ -76,7 +76,7 @@ function Sheet({ fixed, pressed }: { fixed: boolean; pressed: boolean }) {
           <span><i className={s.box} data-on={checked || undefined}><Check /></i></span>
           <span>{name}</span>
           <span data-more="">{branch}</span>
-          <span className={s.sel}>{list[r] && <>{list[r][0]}<small>{from}p</small></>}</span>
+          <span className={s.sel}>{list[r] && <span className={s.selIn} style={vars({ "--i": r })}>{list[r][0]}<small>{from}p</small></span>}</span>
         </div>
       ))}
       <div className={s.tr} data-bar="">
@@ -122,7 +122,8 @@ function Scene() {
 
   return (
     <div className={s.stage} ref={box}>
-      <div className={s.split} ref={sheet} data-jump={jump || undefined} style={vars({ "--p": line })}>
+      {/* data-reset: the loop's return to the start fades the sheet in again, so the line and the list do not cut back at once */}
+      <div className={s.split} ref={sheet} data-jump={jump || undefined} data-reset={(hand === null && i === 0) || undefined} style={vars({ "--p": line })}>
         <div aria-hidden="true"><Sheet fixed={false} pressed={pressed} /></div>
         <div className={s.reveal} aria-hidden="true">
           <div className={s.counter}><Sheet fixed pressed /></div>

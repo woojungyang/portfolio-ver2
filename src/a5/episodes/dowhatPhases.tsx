@@ -67,7 +67,7 @@ const AXES: [string, string, string][] = [
   ["완료 판정", "단계마다 에이전트가 쓴 yaml 과 서버의 applied 응답을 봤어요", "결과 코드에 대한 명령 출력 네 개가 통과해야 끝나요"],
   ["에이전트", "8개", "파일마다 1개"],
   ["외부 스킬", "7종", "0"],
-  ["서버", "소비 앱 dev 서버의 devtools", "없어요. 터미널 명령으로 돌아요"],
+  ["서버", "어드민 앱 dev 서버의 devtools", "없어요. 터미널 명령으로 돌아요"],
 ];
 
 export function DowhatCompare() {

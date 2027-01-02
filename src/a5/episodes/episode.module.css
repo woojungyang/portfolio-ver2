@@ -150,23 +150,22 @@
 
 .graphNoteFix {}
 
-/* Each case moves in its own way, taken from its subject.
-   clinic: content "renders" out of blur · together: spreads out from the centre
+/* Each case moves in its own way, taken from its subject. Only transform, opacity and (onemove) clip-path move:
+   filters on whole blocks and stepped timing read as stutter on a real screen (2027-01-01 "다 버벅여").
+   clinic: settles down into place like a card loading · together: spreads out from the centre
    onemove: drawn left to right like a hairline · eventplus: slides in from the sidebar
    sasurea: arrives from the side, one repository after another · fitdoc: rises like a phone screen
-   biza: ticks in in steps, like a counter */
-[data-ep="clinic"][data-anim] [data-r]:not([data-in]) { transform: none; filter: blur(8px); }
-[data-ep="clinic"] [data-r] { transition-property: opacity, transform, filter, clip-path; }
-[data-ep="together"][data-anim] [data-r]:not([data-in]) { transform: scale(0.94); }
+   biza: a short, plain rise */
+[data-ep="clinic"][data-anim] [data-r]:not([data-in]) { transform: translateY(-14px); }
+[data-ep="together"][data-anim] [data-r]:not([data-in]) { transform: scale(0.96); }
 [data-ep="onemove"] [data-r] { clip-path: inset(-60px -60px -60px -60px); }
 [data-ep="onemove"][data-anim] [data-r]:not([data-in]) { opacity: 1; transform: none; clip-path: inset(0 100% 0 0); }
 /* a clipped block hides its own parts from the observer, so they never started: a block with parts is not wiped, and its parts rise */
 [data-ep="onemove"][data-anim] [data-r]:has([data-r]):not([data-in]) { clip-path: none; }
 [data-ep="onemove"][data-anim] [data-r] [data-r]:not([data-in]) { opacity: 0; transform: translateY(12px); clip-path: none; }
-[data-ep="eventplus"][data-anim] [data-r]:not([data-in]) { transform: translateX(-32px); }
-[data-ep="sasurea"][data-anim] [data-r]:not([data-in]) { transform: translateX(40px); }
-[data-ep="fitdoc"][data-anim] [data-r]:not([data-in]) { transform: translateY(64px) scale(0.97); }
-[data-ep="biza"] [data-r] { transition-timing-function: steps(5, end); }
+[data-ep="eventplus"][data-anim] [data-r]:not([data-in]) { transform: translateX(-20px); }
+[data-ep="sasurea"][data-anim] [data-r]:not([data-in]) { transform: translateX(24px); }
+[data-ep="fitdoc"][data-anim] [data-r]:not([data-in]) { transform: translateY(28px) scale(0.98); }
 [data-ep="biza"][data-anim] [data-r]:not([data-in]) { transform: translateY(10px); }
 
 /* headings carry the case's accent */
@@ -242,13 +241,13 @@
 [data-ep="wooteek"] main h2::before { display: none; }
 /* the pink marker is drawn word by word (the words are inline-blocks, so an underline on the h2 would only show in the gaps) */
 [data-ep="wooteek"] main h2 [data-hw] {
-  --hd: calc(min(var(--w), 14) * 45ms + 120ms); padding-right: 0.27em; margin-right: -0.27em;
+  --hd: calc(min(var(--w), 10) * 30ms + 60ms); padding-right: 0.27em; margin-right: -0.27em;
   background: linear-gradient(color-mix(in srgb, var(--t-accent) 42%, transparent), color-mix(in srgb, var(--t-accent) 42%, transparent)) 0 86% / 100% 10px no-repeat;
-  transition: opacity 0.5s ease var(--hd), transform 0.7s cubic-bezier(0.23, 1, 0.32, 1) var(--hd), filter 0.5s ease var(--hd), background-size 0.55s cubic-bezier(0.77, 0, 0.175, 1) calc(var(--hd) + 260ms);
+  transition: opacity 0.4s ease var(--hd), transform 0.5s cubic-bezier(0.23, 1, 0.32, 1) var(--hd), background-size 0.5s cubic-bezier(0.77, 0, 0.175, 1) calc(var(--hd) + 200ms);
 }
 [data-ep="wooteek"] main h2 [data-hw]:last-child { padding-right: 0; margin-right: 0; }
 [data-ep="wooteek"][data-anim] main h2[data-r]:not([data-in]) [data-hw] { background-size: 0% 10px; }
-[data-ep="wooteek"][data-anim] [data-r]:not([data-in]) { transform: translateX(-28px); }
+[data-ep="wooteek"][data-anim] [data-r]:not([data-in]) { transform: translateX(-20px); }
 
 [data-ep] { overflow-x: clip; }
 

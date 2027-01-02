@@ -29,9 +29,11 @@
 .file:active { transform: scale(0.97); transition-delay: 0ms; }
 .swapIn { animation: rbIn 0.3s cubic-bezier(0.23, 1, 0.32, 1) backwards; }
 /* content that follows a state is keyed by that state, so the new value arrives instead of replacing the old one in place: .tx for a run of text, .txb for a row or a block. --i orders several that change together. */
-.tx { display: inline-block; animation: txIn 0.34s cubic-bezier(0.23, 1, 0.32, 1) backwards; animation-delay: calc(var(--i, 0) * 45ms); }
-.txb { animation: txIn 0.38s cubic-bezier(0.23, 1, 0.32, 1) backwards; animation-delay: calc(var(--i, 0) * 45ms); }
-@keyframes txIn { from { opacity: 0; transform: translateY(6px); filter: blur(3px); } }
+/* (the old value leaves at once, so the new one starts from a third of its opacity and moves only 3px: starting from 0 with a
+   blur made every swap blink, which read as stutter while a demo played) */
+.tx { display: inline-block; animation: txIn 0.26s cubic-bezier(0.23, 1, 0.32, 1) backwards; animation-delay: calc(var(--i, 0) * 30ms); }
+.txb { animation: txIn 0.3s cubic-bezier(0.23, 1, 0.32, 1) backwards; animation-delay: calc(var(--i, 0) * 30ms); }
+@keyframes txIn { from { opacity: 0.3; transform: translateY(3px); } }
 @media (prefers-reduced-motion: reduce) { .files .file, .swapIn, .tx, .txb { animation: none; } }
 .count { font: 700 28px/1 var(--sans, inherit); }
 .count[data-bad] { color: var(--d-bad); }
@@ -140,7 +142,7 @@
 .kakao[data-play] > .kakaoBody { animation: none; }
 .kakao[data-play] .kakaoBody > :nth-child(1) { animation-delay: 0.95s; }
 .kakao[data-play] .kakaoBody > :nth-child(2) { animation-delay: 1.05s; }
-@keyframes crawlFill { from { opacity: 0; transform: translateY(6px); filter: blur(3px); } }
+@keyframes crawlFill { from { opacity: 0; transform: translateY(6px); } }
 @keyframes crawlImg { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 
 @media (max-width: 860px) {

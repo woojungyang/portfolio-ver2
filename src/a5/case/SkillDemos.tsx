@@ -471,7 +471,7 @@ export function FixDemo() {
           </div>
         )}
       </div>
-      <p className={s.cap}>/ds-make 가 남긴 실수 1건과 일부러 넣은 위반 1건을 /ds-fix 가 고친 실제 기록이에요. 화면은 실제 컴포넌트로 다시 그렸어요.</p>
+      <p className={s.cap}>/ds-make 가 남긴 실수 1건과 일부러 넣은 위반 1건을 /ds-fix 가 고친 실제 결과예요. 화면은 실제 컴포넌트로 다시 그렸어요.</p>
       <div className={s.findings} data-stage="">
         {FINDINGS.map(([file, src, clause, action], i) => (
           <div key={file} data-done={after || undefined}>

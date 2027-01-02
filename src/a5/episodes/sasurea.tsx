@@ -1,369 +1,215 @@
-// 사수래 (경력기술서 v3.1). Four role repositories (sasureaMentee, Mentor, Enterprise, Super), read-only.
-// Sidebar labels are copied from each repo's src/locales/{ko,en}/translation.json (header.sidebar), route
-// paths and counts from src/app/routes.js, hooks from src/hooks at HEAD (2024-04-18, the user's last commit in each repo).
-// The Super repo has no locale files; its menu is taken from the career description. Spelling and translation drift are
-// shown exactly as in the repos. People in the commit log are not named: "훅 구조를 만든 개발자" is the author of the
-// hook layers (2023-03-29 to 2023-06-15), "새 개발자" are three later authors (first commits 2023-06-21, 2023-12-20, 2024-04-19).
-import { useRef, useState } from "react";
-import { useAutoplay } from "../case/motion";
+// 사수래 (경력기술서 v3.1). Topic: the shared input component (DefaultInput) the author built and moved the forms of the four
+// role apps onto, so that a wrong field is shown the same way everywhere. Four read-only repositories: sasureaMentee,
+// sasureaMentor, sasureaEnterprise, sasureaSuper. Every DefaultInput, PasswordInput and color-constant commit named here is
+// the author's (git log %an); other people are "다른 개발자" or "퍼블리셔".
+//   Mentor 9dbf624 (2023-09-08): the first DefaultInput; the email change modal moved to it (before: the code box painted
+//     borderColor 'red' and a span colored 'red'; that modal's earlier code is by other developers).
+//   Enterprise 7629b68 (09-11): DefaultInput and input.scss; the email modal moved to it (before: '1px  solid #F35959' written
+//     inline). 9857438 (09-12) login and password find. 8f0b57c (09-13) defaultOption, PasswordInput, notice writing with a
+//     per-field error (before: one line '제목과 내용은 필수입니다.'). d544ca9 (09-20) ERROR_COLOR and ERROR_BORDER in
+//     src/constants/color.js, 12 files.
+//   Mentor d78589a, 9b4b274, 439d211, e3c489d, d2be3d0 (09-11 to 09-15), ERROR_COLOR from e3c489d; Super 30bebbd, e2c446c
+//     (09-14); Mentee df701d8 (09-15); Mentee 2aabc36 (12-21) placeholder and button label passed through t() in DefaultInput.
+//   Enterprise user info settings (approval and notApproved) pass defaultOption={false} for the inputs inside table cells.
+//   The publisher's later commits (Mentee c40416c, 05ff788, Mentor 1d75cf1, 2023-10-13; Enterprise 7a54b04, 10-17; Super
+//     c9460b0, 10-18) add the 1:1 inquiry pages; their 8 writing pages draw the title field with DefaultInput. The author's
+//     commits add the title and content checks on those pages (Mentee 777c1c8, 19beec4; Enterprise c8488ba; Mentor 95e662b;
+//     Super 4dfb182; 10-30 to 11-02).
+//   Files rendering <DefaultInput at each repo's HEAD: Super 14, Enterprise 12, Mentor 9, Mentee 6.
+// Code excerpts keep only the lines that show the point; indentation and line breaks are adjusted.
+// The old demos in sasureaDemos.tsx (hook copies, hook layers, four-repo matrix) belong to the previous topic and are not used.
 import type { Episode } from "./EpisodeCase";
-import e from "./episode.module.css";
-import d from "./demos.module.css";
-import s from "./sasureaDemos.module.css";
-import { CopyDemo, LayerDemo, MatrixDemo } from "./sasureaDemos";
-
-type Role = {
-  key: string;
-  label: string;
-  repo: string;
-  routes: number;
-  commits: [number, number];
-  menu: [string, string, string][]; // key, ko, en
-  path: string;
-  drift?: string;
-};
-
-const ROLES: Role[] = [
-  {
-    key: "mentee", label: "멘티", repo: "sasureaMentee", routes: 60, commits: [316, 992],
-    menu: [["mentoring_manage", "멘토링 관리", "Mentoring mamt"], ["mentor_list", "멘토 리스트", "Mentor list"], ["group_contents", "그룹 Contents", "Group contents"], ["chatting", "채팅", "Chatting"], ["community", "커뮤니티", "Community"], ["settings", "설정", "Settings"]],
-    path: "/dashboard/mentoringmanagement/mentoringconfirm",
-  },
-  {
-    key: "mentor", label: "멘토", repo: "sasureaMentor", routes: 31, commits: [399, 935],
-    menu: [["mentoring_manage", "멘토링 관리", "Mentoring mamt"], ["calculate", "정산", "Settlement"], ["mentor_profile", "멘토 프로필", "Mentor profile"], ["community", "커뮤니티", "Community"], ["settings", "설정", "Settings"]],
-    path: "/dashboard/mentoingmanagement/mentoingconfirm",
-    drift: "mentoing",
-  },
-  {
-    key: "enterprise", label: "기업", repo: "sasureaEnterprise", routes: 83, commits: [394, 781],
-    menu: [["mentoring_manage", "멘토링 관리", "Mentoring management"], ["mentee_manage", "멘티 관리", "Mentee mamt"], ["mentor_manage", "멘토 관리", "Mentor mamt"], ["credit_manage", "크레딧 관리", "Credit mamt"], ["transaction", "거래", "Transaction"], ["settings", "설정", "Settings"]],
-    path: "/dashboard/mentoringmanagement/mentoringmanagementlist",
-  },
-  {
-    key: "super", label: "슈퍼관리자", repo: "sasureaSuper", routes: 55, commits: [341, 870],
-    menu: [["-", "대시보드", ""], ["-", "기업관리", ""], ["-", "알림", ""], ["-", "커뮤니티", ""], ["-", "설정", ""]],
-    path: "/mentoringmanagement/reservationlist",
-  },
-];
-
-/* the longest menu (the menu column keeps room for it under every role) */
-const LONGEST_MENU = ROLES.reduce((a, x) => (x.menu.length > a.menu.length ? x : a), ROLES[0]).menu;
-
-function RoleDemo() {
-  const [ri, setRi] = useState(0);
-  const [lang, setLang] = useState<"ko" | "en">("ko");
-  const r = ROLES[ri];
-  const hasEn = r.key !== "super";
-  // the address and the screen of one role in one language. Every other role and language is laid out under the shown one,
-  // hidden, so the browser frame keeps the height of the tallest and nothing under the demo moves while it plays
-  const url = (x: Role) => {
-    const p = x.drift ? x.path.split(x.drift) : [x.path];
-    return <><small>{x.repo}</small>{x.drift ? <>{p[0]}<mark>{x.drift}</mark>{p[1]}<mark>{x.drift}</mark>{p[2]}</> : x.path}</>;
-  };
-  const screen = (x: Role, l: "ko" | "en") => {
-    const en = l === "en" && x.key !== "super";
-    return (
-      <>
-        <nav className={d.roleNav}>
-          <p>{x.repo}</p>
-          <div className={d.hold}>
-            <ul aria-hidden="true" style={{ padding: 0, margin: 0, visibility: "hidden" }}>{LONGEST_MENU.map(([k, ko]) => <li key={k + ko}>{ko}</li>)}</ul>
-            <ul style={{ padding: 0, margin: 0 }}>
-              {x.menu.map(([k, ko, enText], i) => (
-                <li key={k + ko} style={{ ["--i" as string]: i }} data-drift={(l === "en" && k === "mentoring_manage") || undefined}>
-                  {l === "en" && enText ? enText : ko}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </nav>
-        <div className={d.roleMain}>
-          <h4>{en ? x.menu[0][2] : x.menu[0][1]}</h4>
-          <p>{x.label} 저장소의 사이드바와 ‘멘토링 관리’ 경로예요. 주소창의 경로를 역할끼리 비교해 보세요.</p>
-          <div className={d.roleCards}>
-            <div style={{ ["--i" as string]: 0 }}>라우트<b>{x.routes}개</b></div>
-            <div style={{ ["--i" as string]: 1 }}>제 커밋<b>{x.commits[0]}</b></div>
-            <div style={{ ["--i" as string]: 2 }}>전체 커밋<b>{x.commits[1]}</b></div>
-          </div>
-          {en && (
-            <p className={d.driftNote}>
-              같은 키 <code>mentoring_manage</code> 가 {x.key === "enterprise" ? "여기선 ‘Mentoring management’, 멘티와 멘토 저장소에선 ‘Mentoring mamt’" : "여기선 ‘Mentoring mamt’, 기업 저장소에선 ‘Mentoring management’"} 예요.
-            </p>
-          )}
-          {x.key === "super" && <p className={d.driftNote}>슈퍼관리자 저장소에는 번역 파일이 없어, 메뉴는 경력기술서 기준으로 적었어요.</p>}
-        </div>
-      </>
-    );
-  };
-  const others = ROLES.flatMap((x) => (["ko", "en"] as const).filter((l) => (l === "ko" || x.key !== "super") && !(x === r && l === lang)).map((l) => [x, l] as const));
-  // plays by itself while on screen: the four roles in turn, with the language switched once on the way
-  const root = useRef<HTMLDivElement>(null);
-  useAutoplay(root, [["멘토", 2800], ["EN", 2600], ["기업", 2800], ["KO", 2400], ["슈퍼관리자", 2800], ["멘티", 2600]]);
-  return (
-    <div className={`${e.demo} ${s.role}`} ref={root} data-stage="">
-      <div className={e.demoHead}>
-        <div className={e.seg} role="group" aria-label="역할">
-          {ROLES.map((x, i) => (
-            <button key={x.key} type="button" aria-pressed={ri === i} onClick={() => setRi(i)}>{x.label}</button>
-          ))}
-        </div>
-        <div className={e.seg} role="group" aria-label="언어">
-          <button type="button" aria-pressed={lang === "ko"} onClick={() => setLang("ko")}>KO</button>
-          <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")} disabled={!hasEn} style={!hasEn ? { opacity: 0.35 } : undefined}>EN</button>
-        </div>
-      </div>
-      <div className={d.bw} data-stage="">
-        <div className={d.bwBar} aria-hidden="true">
-          <i /><i /><i />
-          <span className={d.bwUrl}>
-            <span className={d.hold}>
-              {ROLES.filter((x) => x !== r).map((x) => <span key={x.key} style={{ visibility: "hidden" }}>{url(x)}</span>)}
-              <span key={"on" + r.key} className={d.tx}>{url(r)}</span>
-            </span>
-          </span>
-        </div>
-        <div className={d.hold}>
-          {others.map(([x, l]) => (
-            <div className={d.roles} key={"room-" + x.key + l} aria-hidden="true" style={{ visibility: "hidden" }}>{screen(x, l)}</div>
-          ))}
-          <div className={d.roles} key={r.key + lang} data-stage="" style={{ alignSelf: "stretch" }}>{screen(r, lang)}</div>
-        </div>
-      </div>
-      <p className={e.note}>메뉴 문구와 경로, 커밋 수는 네 저장소에서 그대로 옮겼어요. 표시한 철자와 번역 차이도 저장소에 있는 그대로예요.</p>
-    </div>
-  );
-}
 
 export const sasurea: Episode = {
   slug: "sasurea",
   company: "허그소프트",
   name: "사수래",
   period: "2023.02.21 – 2024.04.18",
-  title: ["네 저장소의 ‘같은’ 훅 41개,", "정말 같은 건 17개"],
+  title: ["입력 컴포넌트 하나를 만들어", "네 앱이 틀린 칸을 똑같이 알린다"],
   crew: "퍼블리셔 1명, 프론트엔드 3명, 백엔드 1명",
   share: "35%",
   stack: ["React", "Redux", "react-query", "axios", "SCSS", "i18n", "CometChat", "ApexCharts"],
   intro: [
-    "제가 마지막으로 커밋한 버전에서, 네 저장소의 src/hooks 에 같은 이름으로 있는 파일은 41개였어요. 그중 내용까지 바이트 단위로 같은 파일은 17개였어요.",
-    "사수래는 멘토와 멘티를 잇는 온라인 멘토링 플랫폼이에요. 멘티, 멘토, 기업, 슈퍼관리자 네 역할마다 저장소가 따로 있었고, 공통 훅은 저장소마다 한 벌씩 복사돼 있었어요. 네 저장소에 남긴 제 커밋은 1,450건이에요.",
-    "팀의 코드 컨벤션은 문서 없이 회의와 코드 리뷰로만 전해졌어요. 사람이 바뀌자 인수인계를 맡은 제가 그 규칙을 문서로 옮겼어요. 문서는 새로 온 사람에게 규칙을 알려 줬지만, 이미 복사된 파일을 같게 만들지는 못했어요.",
+    "기업 담당자가 공지사항을 쓰다가 제목을 비운 채 등록을 누르면, 화면 아래에 ‘제목과 내용은 필수입니다.’ 한 줄이 떴어요. 어느 칸이 비었는지는 표시되지 않았어요. 이메일을 바꾸는 창은 인증번호가 틀리면 칸을 빨갛게 칠했지만, 그 빨강은 멘토 앱에서는 CSS 이름 red 였고 기업 앱에서는 #F35959 였어요.",
+    "저는 입력칸, 칸 안에 붙는 단추, 단추 옆의 결과 문구를 옵션 세 묶음으로 받는 공통 입력 컴포넌트를 만들고, 네 역할 앱의 폼을 이 컴포넌트로 옮겼어요. 이제 틀린 칸은 어느 앱에서나 같은 빨간 테두리로 표시되고, 퍼블리셔가 나중에 새로 만든 1:1 문의 작성 화면 8개도 이 컴포넌트로 제목 칸을 그렸어요.",
+    "사수래는 멘토와 멘티를 잇는 온라인 멘토링 플랫폼이에요. 멘티, 멘토, 기업, 슈퍼관리자 네 역할마다 앱과 저장소가 따로 있었고, 퍼블리싱된 화면에 프론트엔드 개발자가 기능을 붙이는 방식으로 일했어요.",
   ],
   blocks: [
-    { t: "act", n: 1, title: "역할마다 저장소가 하나씩 있었어요", log: "역할을 바꿔 가며 ‘멘토링 관리’ 경로와 영어 메뉴를 비교해 보세요." },
-    { t: "demo", wide: true, el: <RoleDemo /> },
+    { t: "act", n: 1, title: "틀린 칸을 알리는 방식이 화면마다 달랐어요", log: "인증 단추의 위치와 오류를 칠하는 빨강이 창마다 달랐어요." },
     {
       t: "p",
-      c: (
-        <>
-          멘토 저장소의 경로만 <code>mentoingmanagement</code> 예요. 번역 키 <code>mentoring_manage</code> 도 멘티와 멘토 저장소에서는 ‘Mentoring mamt’, 기업
-          저장소에서는 ‘Mentoring management’ 를 가리켜요. 같은 메뉴의 경로와 문구가 저장소마다 따로 정해졌어요.
-        </>
-      ),
+      c: "사수래에는 입력칸이 있는 화면이 많았어요. 멘티와 멘토의 가입, 기업의 로그인과 비밀번호 찾기, 이메일과 전화번호 변경 창, 기업의 공지 작성, 슈퍼관리자의 관리자 추가와 쿠폰 발급이 모두 폼이에요. 이 화면들은 입력칸 옆의 인증 단추, 빨간 테두리, ‘불일치’ 같은 결과 문구를 화면마다 state 와 인라인 스타일로 따로 만들었어요.",
     },
     {
       t: "p",
-      c: "화면만 넷이 아니었어요. 훅 구조를 만든 개발자가 멘티 저장소의 공통 모듈을 나머지 세 저장소로 옮겼어요. 커밋 제목은 ‘멘티 리파지토리의 유틸리티성 모듈 마이그레이션’이에요. 그 뒤로 공통 훅은 패키지 하나가 아니라 저장소마다 한 벌씩 있었고, 한 곳을 고치면 나머지 세 곳은 사람이 옮겨야 같아졌어요.",
+      c: "이메일 변경 창을 보면 차이가 잘 보여요. 인증번호를 받는 단추는 두 앱 모두 입력칸 밖에 따로 놓였어요. 멘토 앱은 인증번호가 틀리면 상자 테두리와 ‘불일치’ 문구를 같은 red 로 칠했고, 기업 앱은 상자 테두리를 #F35959 로 칠하면서 결과 문구의 위치를 상자 안 위에서 30%, 오른쪽에서 3% 로 직접 잡았어요.",
     },
-    { t: "act", n: 2, title: "규칙은 회의와 리뷰로만 전해졌어요", log: "규칙을 정한 사람이 떠나고 새 사람이 들어온 순서가 커밋에 남아 있어요." },
     {
       t: "p",
-      c: "초반 프론트엔드 회의에서 함수명과 변수명 같은 기본 컨벤션을 정했고, 코드 리뷰로 지켰어요. 규칙은 프로젝트를 하며 여러 번 바뀌었지만 문서로 남지 않았어요. 네 저장소에 있는 마크다운 파일은 첫 커밋에 올라온 템플릿 문서뿐이에요.",
+      c: "기업 담당자는 등록이 안 된 이유를 읽고도 어느 칸을 고쳐야 하는지 다시 찾아야 했어요. 같은 인증번호 오류는 앱마다 다른 빨강으로 보였고, 새 폼을 만들 때마다 같은 state 와 스타일을 다시 써야 했어요.",
+    },
+    { t: "act", n: 2, title: "칸, 단추, 문구를 옵션 세 묶음으로 나눴어요", log: "칸은 늘 그리고, 단추와 문구는 넘겼을 때만 그리는 공통 입력 컴포넌트예요." },
+    {
+      t: "p",
+      c: "공통 입력 컴포넌트 DefaultInput 은 props 를 옵션 세 묶음으로 받아요. 네 앱은 저장소가 따로라서 같은 컴포넌트를 저장소마다 한 벌씩 두었고, 네 벌 모두 오류를 같은 #F35959 로 칠해요. inputOptions 에는 칸의 값, 안내 문구, 오류 여부, 입력 처리가 들어가고, buttonOptions 에는 칸 안에 붙는 단추의 문구와 동작이, commentOptions 에는 단추 옆에 띄울 결과 문구가 들어가요.",
     },
     {
       t: "code",
-      title: "커밋 기록으로 본 사람의 변화",
-      src: "저장소 네 곳",
-      // dates of these lines are in the evidence list (작성자별 첫 커밋과 마지막 커밋)
+      title: "공통 입력 컴포넌트",
+      src: "DefaultInput.js",
       lines: [
-        { t: "훅 구조를 만든 개발자 첫 커밋" },
-        { t: "제 첫 커밋" },
-        { t: "공통 모듈을 세 저장소로 복사" },
-        { t: "훅 구조를 만든 개발자 마지막 커밋", m: "hit" },
-        { t: "새 개발자 첫 커밋", m: "hit" },
-        { t: "새 개발자 첫 커밋" },
-        { t: "제 마지막 커밋" },
-        { t: "새 개발자 첫 커밋", m: "hit" },
-      ],
-      cap: "네 저장소의 커밋을 작성자별로 모아 첫 커밋과 마지막 커밋을 순서대로 놓았어요. 새 개발자 세 줄은 서로 다른 사람이에요.",
-    },
-    {
-      t: "p",
-      c: "훅 구조를 만든 개발자의 마지막 커밋은 공통 모듈을 옮긴 다음이에요. 새 개발자는 세 명이 왔고, 그중 한 명은 제가 떠난 뒤에 왔어요. 새로 온 개발자는 기획도 모르는 상태에서 가이드 없이 코드를 익혀야 했고, 인수인계는 제가 맡았어요.",
-    },
-    {
-      t: "p",
-      c: (
-        <>
-          새로 온 개발자가 멘토링 상세를 조회하는 훅 하나를 만든다고 해 볼게요. <code>useQuery</code> 와 axios 를 직접 쓸 수도, <code>useHttpQuery</code> 나{" "}
-          <code>useApiQuery</code> 를 부를 수도 있어요. 팀이 쓰던 방법은 <code>useApiQuery</code> 를 부르고 응답을 모델로 바꾸는 것이었는데, 그 사실은 코드를 읽어야만
-          알 수 있었어요.
-        </>
-      ),
-    },
-    { t: "act", n: 3, title: "같은 수정을 저장소마다 손으로 옮겼어요", log: "한 수정이 네 저장소에 어떻게 들어갔는지 커밋 세 건으로 봐요." },
-    {
-      t: "p",
-      c: "공통 훅을 한 곳에서 고치면 나머지 세 곳에도 같은 수정을 해야 했어요. 수정이 안 들어간 저장소를 알려 주는 도구는 없었어요. 제 커밋에도 그 모습이 그대로 남아 있어요.",
-    },
-    { t: "demo", wide: true, el: <CopyDemo /> },
-    {
-      t: "p",
-      c: "제가 고친 오타는 한 저장소에만 들어갔고, 제가 세 번 넣은 같은 줄은 세 저장소에서 모양이 달라졌어요. 규칙을 아는 사람이 직접 옮겨도 복사본은 조금씩 달라졌어요.",
-    },
-    {
-      t: "p",
-      c: (
-        <>
-          설정 파일에 적힌 규칙도 있었어요. 네 저장소의 prettier 설정은 작은따옴표였어요. 하지만 lint 설정에서 prettier 검사가 꺼져 있어서, 멘티 저장소의{" "}
-          <code>useLoginMutation</code> 처럼 import 줄을 큰따옴표로 써도 경고가 나오지 않았어요.
-        </>
-      ),
-    },
-    {
-      t: "code",
-      title: ".prettierrc.js 와 .eslintrc.js (줄임)",
-      src: "네 저장소 같음",
-      lines: [
-        { t: "// .prettierrc.js" },
-        { t: "semi: false," },
-        { t: "singleQuote: true,", m: "hit" },
-        { t: "" },
-        { t: "// .eslintrc.js" },
-        { t: "rules: {" },
-        { t: "  'prettier/prettier': 'off',", m: "bad" },
-      ],
-      cap: "작은따옴표 규칙은 설정 파일에 있었지만, 그 규칙을 검사하는 lint 규칙은 꺼져 있었어요.",
-    },
-    { t: "act", n: 4, title: "말로 전하던 규칙을 문서로 옮겼어요", log: "공통 훅, 상태 관리, 컴포넌트 구조를 문서로 쓰고, 팀장님 검토를 거쳐 온보딩 자료로 썼어요." },
-    {
-      t: "p",
-      c: "있던 컨벤션을 모아 공통 커스텀 훅, 상태 관리 방식, 컴포넌트 구조 규칙을 문서로 썼어요. 초안은 팀장님 검토를 거쳐 온보딩 자료가 됐고, 새로 온 개발자에게는 이 문서를 기준으로 구조와 규칙을 설명했어요.",
-    },
-    {
-      t: "p",
-      c: "문서 원본은 저장소에 없어요. 문서가 설명하던 코드는 저장소에 남아 있어서, 아래 두 규칙은 그 코드를 다시 읽고 적었어요. 컴포넌트 구조는 코드만으로 규칙을 되짚기 어려워 적지 않았어요.",
-    },
-    { t: "h2", c: "훅 규칙" },
-    {
-      t: "p",
-      c: (
-        <>
-          화면은 도메인 훅만 불러요. 도메인 훅은 <code>useApiQuery</code> 로 요청하고, 응답을 모델의 <code>from()</code> 으로 바꿔 돌려줘요. 화면에서{" "}
-          <code>useHttpQuery</code> 나 axios 를 직접 부르지 않아요. 앞의 세 방식이 얻는 것을 나란히 놓으면 이유가 보여요.
-        </>
-      ),
-    },
-    { t: "demo", wide: true, el: <LayerDemo /> },
-    {
-      t: "code",
-      title: "src/hooks/query/useMentoringQuery.js (주석 제외)",
-      src: "sasureaMentee",
-      lines: [
-        { t: "import useApiQuery from './useApiQuery'" },
-        { t: "import useHttpQueryResultBodyCasting" },
-        { t: "  from './useHttpQueryResultBodyCasting'" },
-        { t: "import { MentoringDetail }" },
-        { t: "  from 'src/models/mentoring'" },
-        { t: "" },
-        { t: "export default function useMentoringQuery(" },
-        { t: "  id, params = {}, options = {}) {" },
-        { t: "  const query = useApiQuery(", m: "hit" },
-        { t: "    `/api/v1/mentee/mentorings/${id}`,", m: "hit" },
-        { t: "    { params }, options)", m: "hit" },
-        { t: "  return useHttpQueryResultBodyCasting(", m: "hit" },
-        { t: "    query,", m: "hit" },
-        { t: "    (body) => MentoringDetail.from(body))", m: "hit" },
+        { t: "const DefaultInput = ({ inputOptions, buttonOptions, commentOptions, defaultOption = true }) => {" },
+        { t: "  return (" },
+        { t: "    <div className={classNames({" },
+        { t: "      error_border: inputOptions?.error && defaultOption,", m: "hit" },
+        { t: "      default_input_container: defaultOption," },
+        { t: "    })}>" },
+        { t: "      <CFormInput value={inputOptions.value} onChange={inputOptions.onChange} … />" },
+        { t: "      {buttonOptions && (", m: "hit" },
+        { t: "        <div className=\"button_wrapper\">" },
+        { t: "          {commentOptions && (", m: "hit" },
+        { t: "            <p className={classNames('comment', {" },
+        { t: "              error_comment: inputOptions?.error,", m: "hit" },
+        { t: "              success_comment: !inputOptions?.error })}>" },
+        { t: "              {commentOptions}" },
+        { t: "            </p>" },
+        { t: "          )}" },
+        { t: "          <button disabled={buttonOptions.disabled} onClick={…}>{buttonOptions.label}</button>" },
+        { t: "        </div>" },
+        { t: "      )}" },
+        { t: "    </div>" },
+        { t: "  )" },
         { t: "}" },
       ],
-      cap: "도메인 훅 하나가 주소와 모델만 정해요. 긴 줄은 나눠 적었어요.",
+      cap: "오류 여부 값 하나가 칸의 테두리와 결과 문구의 색을 같이 정하는 곳이에요.",
     },
-    { t: "h2", c: "상태 규칙" },
     {
       t: "p",
-      c: (
-        <>
-          멘티 앱은 계정의 승인 상태에 따라 열 수 있는 화면이 달라요. 화면마다 이 상태를 조회하지 않아요. 서버가 응답 헤더 <code>approval-status</code> 로 보내면,
-          모든 API 요청이 지나는 공통 클라이언트가 그 값을 Redux 와 브라우저 저장소에 넣어요.
-        </>
-      ),
+      c: "세 묶음으로 나눈 건 폼마다 필요한 부분이 달라서예요. 공지 제목 칸은 inputOptions 하나만 넘기고, 이메일 칸은 단추까지, 인증번호 칸은 결과 문구까지 셋을 다 넘겨요. 단추는 칸 테두리 안쪽 오른쪽에 붙고, 결과 문구는 오류면 빨강, 아니면 파랑으로 나와요.",
     },
     {
-      t: "code",
-      title: "useApiClient.js 의 응답 인터셉터 (줄임)",
-      src: "sasureaMentee",
-      lines: [
-        { t: "(response) => {" },
-        { t: "  if (response.headers['approval-status']", m: "hit" },
-        { t: "      != null) {", m: "hit" },
-        { t: "    const approvalStatus =" },
-        { t: "      response.headers['approval-status']" },
-        { t: "    dispatch(setApprovalStatus(approvalStatus))", m: "hit" },
-        { t: "    saveApprovalStatus(approvalStatus)", m: "hit" },
-        { t: "  }" },
-        { t: "  return response" },
-        { t: "}," },
-        { t: "(error) => {" },
-        { t: "  const { response } = error" },
-        { t: "  switch (response?.status) {" },
-        { t: "    case 401:" },
-        { t: "      dispatch(setSession(null))" },
-        { t: "      dispatch(setApprovalStatus(null))" },
-        { t: "      …" },
+      t: "diff",
+      title: "멘토 앱 이메일 변경 창의 인증번호 칸",
+      labels: ["옮기기 전", "옮긴 뒤"],
+      before: [
+        { t: "<div className=\"box\"" },
+        { t: "  style={emailAuthStatus === '불일치'" },
+        { t: "    ? { borderColor: 'red' } : {}}>", m: "del" },
+        { t: "  <CFormInput type=\"number\"" },
+        { t: "    placeholder=\"인증번호 입력\"" },
+        { t: "    value={verificationCode} … />" },
+        { t: "  <span style={emailAuthStatus === '불일치'" },
+        { t: "    ? { color: 'red' } : {}}>", m: "del" },
+        { t: "    {emailAuthStatus}" },
+        { t: "  </span>" },
+        { t: "</div>" },
       ],
-      cap: "client.interceptors.response.use 에 넘기는 두 함수예요. 401 이 오면 세션과 승인 상태를 같이 지워요. 들여쓰기를 줄이고 긴 줄은 나눠 적었어요.",
+      after: [
+        { t: "<DefaultInput" },
+        { t: "  inputOptions={{" },
+        { t: "    placeholder: '인증번호 입력'," },
+        { t: "    type: 'number'," },
+        { t: "    value: verificationCode," },
+        { t: "    error: errors.verificationCode,", m: "add" },
+        { t: "  }}" },
+        { t: "  buttonOptions={{ label: '인증하기'," },
+        { t: "    onClick: onCheckVerification }}", m: "add" },
+        { t: "  commentOptions={emailAuthStatus}", m: "add" },
+        { t: "/>" },
+      ],
+      cap: "칸이 테두리와 문구 색을 직접 칠하던 코드가, 값과 오류 여부만 넘기는 코드로 바뀌는 곳이에요.",
     },
     {
       t: "p",
-      c: (
-        <>
-          라우트 가드는 세션과 이 값만 읽어요. 대기, 거절, 차단 상태면 로그인 화면으로 보내고, <code>isProvisional</code> 이면 /free 로 시작하는 화면만 열어요. 화면
-          컴포넌트는 승인 상태를 묻지 않아요. 상태가 바뀌면 다음 API 응답에서 값이 바뀌고, 가드가 화면을 옮겨요.
-        </>
-      ),
+      c: "멘토가 인증번호를 잘못 넣으면 이제 칸 테두리가 빨갛게 바뀌고, 칸 안의 ‘인증하기’ 단추 옆에 빨간 ‘불일치’ 가 떠요. 맞으면 같은 곳에 파란 ‘인증 완료’ 가 뜨고 단추가 잠겨요. 기업 앱의 같은 창도 같은 컴포넌트로 옮겨서, 두 앱의 인증번호 칸이 같은 빨강과 같은 위치로 결과를 알려요.",
     },
-    { t: "h2", c: "네 저장소 비교" },
+    { t: "act", n: 3, title: "검사는 화면이, 표시는 컴포넌트가 맡아요", log: "확인 방법이 폼마다 달라서 컴포넌트는 error 값 하나만 받아요." },
     {
       t: "p",
-      c: "문서는 사람이 읽는 것이라, 이미 복사된 파일이 서로 같은지는 알려 주지 않았어요. 이 글을 쓰며, 제가 마지막으로 커밋한 버전의 네 저장소를 파일 내용으로 비교했어요.",
-    },
-    { t: "demo", wide: true, el: <MatrixDemo /> },
-    {
-      t: "p",
-      c: (
-        <>
-          같지 않은 훅 24개 가운데 11개는 API 주소만 달라요. 역할마다 주소가 다르니 달라야 하는 차이예요. 3개는 따옴표와 빈 줄만 달라요. 나머지 10개는 코드가 다르고,
-          이유는 제각각이에요. 슈퍼관리자 저장소의 <code>useApiQuery</code> 에 언어 줄이 없는 건 번역 파일이 없어서예요. 기업 저장소에서만 키 여러 개를 받도록 고친{" "}
-          <code>useQueryString</code> 은 어느 쪽이 기준인지 적힌 곳이 없었어요.
-        </>
-      ),
+      c: "컴포넌트는 무엇이 틀렸는지 판단하지 않아요. 인증번호가 맞는지는 서버에 물어봐야 알고, 이메일 형식은 정규식으로, 공지 제목은 비었는지로 확인해요. 이 확인은 그대로 화면에 두고, 화면이 결과를 error 값으로 넘기면 컴포넌트는 그 값대로 테두리와 문구 색만 바꿔요.",
     },
     {
+      t: "diff",
+      title: "기업 앱 공지 작성의 필수 칸 확인",
+      labels: ["옮기기 전", "옮긴 뒤"],
+      before: [
+        { t: "if (inputs.title == '' || inputs.content == '')" },
+        { t: "  setErrText('제목과 내용은 필수입니다.')", m: "del" },
+        { t: "else requestSaveNotice()" },
+        { t: "" },
+        { t: "<CFormInput" },
+        { t: "  className=\"input\"" },
+        { t: "  value={inputs?.title}" },
+        { t: "  name=\"title\"" },
+        { t: "  onChange={updateInputs} />", m: "del" },
+      ],
+      after: [
+        { t: "if (!inputs.title) {" },
+        { t: "  setErrText('제목은 필수입니다.')" },
+        { t: "  setErrors({ ...errors, title: true })", m: "add" },
+        { t: "} else if (!inputs.content) {" },
+        { t: "  setErrText('내용은 필수입니다.')" },
+        { t: "  setErrors({ ...errors, content: true })", m: "add" },
+        { t: "} else requestSaveNotice()" },
+        { t: "" },
+        { t: "<DefaultInput inputOptions={{" },
+        { t: "  name: 'title', value: inputs?.title," },
+        { t: "  error: errors?.title, onChange }} />", m: "add" },
+      ],
+      cap: "어느 칸이 틀렸는지는 화면이 확인해서 error 값으로 넘기는 곳이에요.",
+    },
+    {
       t: "p",
-      c: "문서는 새로 온 사람이 규칙을 익히는 데 썼어요. 하지만 네 벌의 복사본이 같은지 확인하는 일은 문서가 할 수 있는 일이 아니었어요. 그건 공통 패키지나, 네 저장소의 같은 파일을 비교하는 스크립트가 할 일이에요. 사수래에는 둘 다 없었고, 저도 만들지 못했어요.",
+      c: "이제 기업 담당자가 제목을 비우고 등록을 누르면 제목 칸 테두리가 빨갛게 바뀌고 ‘제목은 필수입니다.’ 가 떠요. 제목을 다시 쓰기 시작하면 그 칸의 오류가 지워져 테두리가 원래대로 돌아와요.",
+    },
+    {
+      t: "p",
+      c: "모든 칸이 같은 모양일 수는 없었어요. 기업 정보 설정 화면은 표로 짜여 있어서, 기업명, 대표자명, 주소, 담당자 칸이 표의 칸 안에 들어 있어요. 이런 칸에는 defaultOption 을 false 로 넘겨요. 그러면 컴포넌트는 칸과 단추를 감싸는 테두리를 그리지 않고, 입력칸 자체의 테두리만 오류일 때 빨갛게 바꿔요. 표의 모양은 그대로 두고 틀린 칸의 색만 맞춘 거예요.",
+    },
+    {
+      t: "p",
+      c: "비밀번호 칸은 칸 안에 제목이 있고 입력한 글자를 보이거나 가리는 아이콘이 붙는 다른 모양이라, PasswordInput 으로 따로 두었어요. 이 칸도 오류일 때는 같은 빨간 테두리를 써요. 그 빨강은 상수 ERROR_COLOR 하나로 모았어요. 기업 앱에서는 두 입력 컴포넌트 말고도 공지 본문 글상자와 세금계산서 발급 정보 입력이, 멘토 앱에서는 날짜 선택과 정산 정보 입력이 이 상수로 오류 테두리를 칠해요.",
+    },
+    { t: "act", n: 4, title: "나중에 만든 화면도 같은 칸으로 시작했어요", log: "퍼블리셔가 새로 만든 문의 화면과 멘티 앱 번역도 입력 컴포넌트를 그대로 썼어요." },
+    {
+      t: "p",
+      c: "제가 옮긴 폼과 그 뒤에 생긴 폼을 합쳐, 네 저장소에서 화면 파일 41개가 이 컴포넌트로 입력칸을 그려요.",
+    },
+    {
+      t: "p",
+      c: "퍼블리셔가 나중에 네 앱에 1:1 문의 화면을 새로 퍼블리싱했을 때, 문의 작성 화면 8개의 제목 칸은 처음부터 DefaultInput 이었어요. 그 화면에 기능을 붙일 때 저는 제목과 내용이 비었는지 확인해서 error 값을 넘겼고, 제목 칸의 빨간 테두리는 따로 만들지 않았어요.",
+    },
+    {
+      t: "p",
+      c: "멘티 앱에 한영 번역을 붙일 때도 입력칸은 한 곳에서 끝났어요. DefaultInput 안에서 칸의 안내 문구와 단추 문구를 번역 함수 t 로 한 번 감쌌고, 이 컴포넌트를 쓰는 화면의 안내 문구와 단추 문구는 그 두 줄을 거쳐 번역 파일을 따라요.",
+    },
+    {
+      t: "p",
+      c: "네 앱의 폼은 검사 규칙이 서로 달라요. 그래도 기업 담당자가 공지 제목을 비우든 멘토가 인증번호를 틀리든, 틀린 칸은 어느 화면에서나 같은 빨간 테두리와 같은 위치의 문구로 보여요.",
     },
     { t: "h3", c: "이 글의 근거" },
     {
       t: "evidence",
       items: [
-        ["git log, 저장소 네 곳 (모든 브랜치, merge 제외)", "제 커밋 1,450 (멘티 316, 멘토 399, 기업 394, 슈퍼관리자 341), 전체 3,578 (992, 935, 781, 870)"],
-        ["경력기술서 v3.1, 사수래", "주요업무와 기술적 난관: 컨벤션 문서화, 팀장 검토, 온보딩과 인수인계"],
-        ["작성자별 첫 커밋과 마지막 커밋", "훅 구조를 만든 개발자는 2023-03-29 부터 2023-06-15 까지, 저는 2023-03-30 부터 2024-04-18 까지. 새 개발자 세 명의 첫 커밋은 2023-06-21, 2023-12-20, 2024-04-19"],
-        ["공통 모듈 복사", "f64b709 (멘토, 2023-05-16), f68e321 (기업, 2023-05-17), 203efcb (슈퍼관리자, 2023-05-17)"],
-        ["오타 수정, 슈퍼관리자 저장소만", "d4b0b1c (2023-12-06)"],
-        ["언어 파라미터", "useApiQuery 6d4d9a2, 22c873d, a8b42bf (2023-12-21), useApiMutation 52f6a41, 99076a7, 497865f (2023-12-22)"],
-        ["‘ko’ 기본값 (2024-01-03)", "51a69bd, fc7b71b (다른 개발자), f6304bb (제 커밋)"],
-        [".prettierrc.js, .eslintrc.js", "singleQuote: true, 'prettier/prettier': 'off' (네 저장소 같음)"],
-        ["src/locales/*/translation.json, src/app/routes.js", "사이드바 문구, mentoring_manage 번역 차이, 라우트 60, 31, 83, 55개, mentoingmanagement 경로"],
-        ["src/hooks, utilities, components 비교 (2024-04-18)", "네 곳에 모두 있는 파일 41, 14, 40개 중 같은 파일 17, 9, 3개. 다른 훅 24개는 API 주소만 11, 따옴표와 빈 줄만 3, 코드 10"],
-        ["sasureaMentee useMentoringQuery.js, useApiClient.js, authGuard.js", "도메인 훅 구조, 승인 상태 헤더 저장, 상태별 화면 이동"],
+        ["경력기술서 v3.1, 사수래", "역할별 앱 구성, 투입 인원의 퍼블리셔 1명, 주요업무의 반복 입력 폼 공통 컴포넌트"],
+        ["멘토 저장소 9dbf624, 2023-09-08", "DefaultInput 첫 커밋, 이메일 변경 창의 인증번호 칸을 옮김. 전에는 상자 테두리와 문구를 red 로 칠함"],
+        ["기업 저장소 7629b68, 2023-09-11", "DefaultInput 과 입력 스타일, 이메일 변경 창을 옮김. 전에는 상자 테두리를 #F35959 로 칠함"],
+        ["기업 저장소 9857438, 8f0b57c, 2023-09-12, 2023-09-13", "로그인, 비밀번호 찾기, 공지 작성, 이용자 정보를 옮김. defaultOption 과 PasswordInput 추가, 공지 작성의 칸별 오류"],
+        ["기업 저장소 d544ca9, 2023-09-20", "ERROR_COLOR, ERROR_BORDER 상수, 파일 12개"],
+        ["멘토 저장소 d78589a, 9b4b274, 439d211, e3c489d, d2be3d0, 2023-09-11 부터 2023-09-15 까지", "가입, 로그인, 비밀번호 찾기, 멘토 신청, 이용자 정보, ERROR_COLOR"],
+        ["슈퍼관리자 저장소 30bebbd, e2c446c, 2023-09-14", "기업관리, 멘토관리, 이용자관리, 쿠폰관리의 입력칸"],
+        ["멘티 저장소 df701d8, 2023-09-15, 2aabc36, 2023-12-21", "가입, 이용자 정보, 이메일과 전화번호 변경 창을 옮김. 컴포넌트 안의 번역 함수"],
+        ["기업 저장소 src/page/approval/set/userInfo/userInfo.js", "표 안의 입력칸에 defaultOption={false}"],
+        ["퍼블리셔 커밋 c40416c, 05ff788, 1d75cf1, 7a54b04, c9460b0, 2023-10-13 부터 2023-10-18 까지", "네 앱의 1:1 문의 화면, 작성 화면 8개의 제목 칸이 DefaultInput"],
+        ["멘티 777c1c8, 19beec4, 기업 c8488ba, 멘토 95e662b, 슈퍼관리자 4dfb182, 2023-10-30 부터 2023-11-02 까지", "네 앱의 1:1 문의 작성에 제목과 내용 확인, 오류 테두리를 붙임"],
+        ["각 저장소 HEAD 의 <DefaultInput 사용 파일", "슈퍼관리자 14개, 기업 12개, 멘토 9개, 멘티 6개, 합계 41개"],
       ],
     },
   ],
   omitted: [
-    "컨벤션 문서 원본: 저장소에 없음. 저장소의 .md 는 2023-02-21 에 올라온 템플릿 문서이고, .github/COMMIT_CONVENTION.md 도 템플릿이라 근거로 쓰지 않음",
-    "‘새 개발자가 가장 자주 물은 것은 API 훅’: 경력기술서와 저장소에 근거가 없어 뺌",
-    "‘저장소를 합치지 않은 이유(운영 중, 담당자가 다름)’: 근거가 없어 뺌",
-    "채팅 파일 6주 이력, 확정 예약 표 클릭 수정, 입장 안내 문구: 주제(컨벤션 문서화)와 다른 이야기라 뺌",
+    "컨벤션 문서화와 온보딩: 문서 원본이 저장소에 없어 이 편의 주제로 쓰지 않음",
+    "네 저장소에 같은 훅이 복사된 문제: 사후에 센 숫자가 제목이 되고 실패로 끝나는 구성이라 주제에서 뺌",
+    "CometChat 실시간 채팅: 본인 작업이지만 연결 방식을 설명하면 운영 서비스의 보안 구성을 드러내게 되어 후보에서 뺌",
+    "한영 i18n: 언어 선택 표시가 다른 개발자 커밋으로 주석 처리된 채 끝나 주제로 쓰지 않음",
   ],
 };
