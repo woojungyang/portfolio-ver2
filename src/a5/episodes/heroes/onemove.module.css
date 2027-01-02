@@ -1,80 +1,80 @@
-/* onemove hero: the selectedMembers line and one member table on the page's own colour, drawn twice in one cell. The
-   fixed copy on top is shown only above the line, by two opposite transforms (the window moves down, its content moves
-   up by the same amount), so the split moves with transform alone. The stage spans the scene column with no margin, so
-   the list line and the table start at the title's left edge. Colour goes to the checked state only. */
-.stage { position: relative; width: 100%; margin: 0; color: var(--hp-ink, #191f28); font-size: 15px; line-height: 1.4; text-align: left; --r: 52px; }
+/* onemove hero (heroes/onemove.tsx): the divider's class, centred, and under it one band where the divider runs through,
+   drawn in device pixels twice in one cell. The monitor copy lies below; the retina copy on top is shown only left of
+   the split, by clip-path, and the split itself moves by transform, so the move needs no layout. Every size is a whole
+   number of CSS px (cells of 8px and 16px), so the band looks the same on any screen. Colour: the page's ink for the
+   split, the divider's own #ACACAC for the painted row. */
+.stage {
+  position: relative; width: 100%; text-align: left; color: var(--hp-ink, #191f28);
+  -webkit-user-select: none; user-select: none;
+  --g: color-mix(in srgb, var(--hp-ink, #191f28) 9%, transparent);
+}
 
-.split { position: relative; display: grid; }
-.split > div { grid-area: 1 / 1; min-width: 0; }
+/* the class, as the case quotes it */
+.code { margin: 0 0 28px; text-align: center; }
+.code code {
+  display: inline-block; padding: 7px 14px; border-radius: 8px; background: var(--panel);
+  font-size: 15px; line-height: 1.5; font-weight: 500; color: var(--hp-ink, #191f28); white-space: nowrap;
+}
 
-.sheet { background: var(--hp-bg, #fafafa); }
+/* the two screens, over the two ends of the band */
+.heads {
+  display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; height: 20px; margin-bottom: 10px;
+  font-size: 13px; font-weight: 600; line-height: 20px; color: var(--hp-sub, #6b7684); white-space: nowrap;
+}
+.head { transition: opacity 200ms ease; }
+.head b { color: var(--hp-ink, #191f28); font-variant-numeric: tabular-nums; }
+.head[data-off] { opacity: 0.35; }
 
-/* the list line above the table: the array's name, who is in it with the page they are on, and which code drew it */
-.list { box-sizing: border-box; display: flex; align-items: center; gap: 16px; height: var(--r); padding: 0 4px 0 0; }
-.list code { flex: none; font-size: 13px; font-weight: 600; color: var(--hp-sub, #6b7684); }
-.names { display: flex; gap: 16px; min-width: 0; font-weight: 600; white-space: nowrap; }
-.name small { margin-left: 5px; font-size: 12.5px; font-weight: 500; color: var(--hp-sub, #6b7684); }
-.empty { font-weight: 500; color: var(--hp-sub, #6b7684); }
-.list .tag { margin-left: auto; }
+/* the band: 11 monitor pixels high; both painted rows end 96px down, so the thin one sits just under the middle and
+   the thick one on it */
+.band { position: relative; height: 176px; container-type: inline-size; }
+.view { position: relative; display: grid; height: 100%; border-radius: 10px; overflow: hidden; }
+.view::after { content: ""; position: absolute; inset: 0; z-index: 1; border: 1px solid var(--line); border-radius: inherit; pointer-events: none; }
+.layer { grid-area: 1 / 1; position: relative; background: #fff; }
+.layer[data-ratio="1"] { --c: 16px; }
+.layer[data-ratio="2"] { --c: 8px; clip-path: inset(0 calc(100% - var(--p) * 100%) 0 0); transition: clip-path var(--dur) var(--io); }
+/* the device pixels: a 1px grid over every cell, the painted row included */
+.layer::after {
+  content: ""; position: absolute; inset: 0;
+  background-image: linear-gradient(90deg, var(--g) 1px, transparent 1px), linear-gradient(180deg, var(--g) 1px, transparent 1px);
+  background-size: var(--c) var(--c);
+}
+.row { position: absolute; left: 0; right: 0; top: calc(96px - var(--c)); height: var(--c); background: #acacac; }
 
-.tr { box-sizing: border-box; display: grid; grid-template-columns: 52px 1fr 1fr 1fr; align-items: center; height: var(--r); border-bottom: 1px solid var(--line); }
-.tr > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.tr:not([data-bar]) > span:first-child { display: grid; place-items: center; overflow: visible; }
-.tr[data-head] { border-top: 1px solid var(--line); color: var(--hp-sub, #6b7684); font-size: 13px; font-weight: 600; }
-.tr[data-on] { background: var(--soft); }
-
-/* the pager under the table, with the name of the code that drew this copy */
-.tr[data-bar] { display: flex; justify-content: space-between; gap: 12px; padding: 0 4px 0 0; border-bottom: 0; }
-.tag { flex: none; font-size: 13px; font-weight: 600; color: var(--hp-sub, #6b7684); }
-.sheet[data-fixed] .tag { color: var(--hp-ink, #191f28); }
-.pager { display: flex; gap: 6px; }
-.pager span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: var(--hp-sub, #6b7684); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.pager span[data-on] { background: var(--hp-ink, #191f28); color: var(--hp-bg, #fafafa); }
-
-.box { display: grid; place-items: center; box-sizing: border-box; width: 18px; height: 18px; border: 1.5px solid color-mix(in srgb, var(--hp-ink, #191f28) 30%, transparent); border-radius: 5px; background: #fff; }
-.box svg { width: 12px; height: 12px; fill: none; stroke: var(--t-on, #0b0b0c); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: scale(0.6); transition: opacity 160ms ease, transform 280ms var(--out); }
-.box[data-on] { background: var(--t-accent, #c6f432); border-color: color-mix(in srgb, var(--t-accent, #c6f432) 55%, #0b0b0c); }
-.box[data-on] svg { opacity: 1; transform: none; }
-
-/* the fixed copy: a window as tall as the sheet that comes down from above, its content going up by the same amount */
-.reveal { overflow: hidden; transform: translateY(calc(var(--p) * 100% - 100%)); transition: transform 1000ms var(--io); }
-.counter { transform: translateY(calc(100% - var(--p) * 100%)); transition: transform 1000ms var(--io); }
-
-/* the line and its handle */
-.rail { position: absolute; inset: 0; pointer-events: none; opacity: 0; transform: translateY(calc(var(--p) * 100%)); transition: transform 1000ms var(--io), opacity 200ms ease; }
-.rail[data-on], .rail:focus-within { opacity: 1; }
-.rule { position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: var(--hp-ink, #191f28); }
-.knob { position: absolute; left: 50%; top: 0; display: grid; place-items: center; width: 32px; height: 32px; margin: -16px 0 0 -16px; border-radius: 50%; background: var(--hp-ink, #191f28); cursor: grab; touch-action: none; }
-.rail[data-on] .knob { pointer-events: auto; }
+/* the split and its handle: a rail with no width, moved across the band's width (100cqw) so it adds no overflow */
+.rail {
+  position: absolute; left: 0; top: 0; bottom: 0; z-index: 2; width: 0; pointer-events: none;
+  transform: translateX(calc(var(--p) * 100cqw)); transition: transform var(--dur) var(--io);
+}
+.rule { position: absolute; left: -1px; top: 0; bottom: 0; width: 2px; background: var(--hp-ink, #191f28); }
+.knob {
+  position: absolute; left: 0; top: 50%; display: grid; place-items: center; width: 32px; height: 32px; margin: -16px 0 0 -16px;
+  border-radius: 50%; background: var(--hp-ink, #191f28); box-shadow: 0 0 0 2px #fff;
+  cursor: grab; touch-action: none; pointer-events: auto; transition: transform 160ms var(--out);
+}
+/* a larger target for a finger than the handle's drawing */
+.knob::before { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
+.knob:active, .knob[data-held] { transform: scale(0.9); }
 .knob:active { cursor: grabbing; }
 .knob:focus-visible { outline: 2px solid var(--hp-ink, #191f28); outline-offset: 3px; }
-.knob svg { width: 12px; height: 16px; fill: none; stroke: var(--hp-bg, #fafafa); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.knob svg { width: 16px; height: 12px; fill: none; stroke: var(--hp-bg, #fafafa); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-.split[data-jump] .reveal, .split[data-jump] .counter, .split[data-jump] .rail { transition: none; }
-.split[data-reset] { animation: resetIn 420ms cubic-bezier(0.23, 1, 0.32, 1) both; }
-/* the members land in the list line one after another instead of all at once */
-.name { display: inline-block; animation: nameIn 280ms cubic-bezier(0.23, 1, 0.32, 1) backwards; animation-delay: calc(var(--i, 0) * 60ms); }
-@keyframes nameIn { from { opacity: 0; transform: translateX(-6px); } }
+.band[data-jump] .layer, .band[data-jump] .rail { transition: none; }
+.band[data-reset] { animation: resetIn 420ms cubic-bezier(0.23, 1, 0.32, 1) both; }
 @keyframes resetIn { from { opacity: 0.15; } }
 
-/* where the pointer waits between loops: beside the rows, on the right */
-.rest { position: absolute; right: 10%; top: 74%; width: 1px; height: 1px; pointer-events: none; }
-
-/* on a phone the list line takes two lines: the array's name and the code on top, the members under them */
 @media (max-width: 860px) {
-  .stage { font-size: 14px; --r: 48px; }
-  .list { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; row-gap: 6px; column-gap: 12px; height: calc(var(--r) * 1.5); padding: 0; }
-  .list code { grid-area: 1 / 1; }
-  .list .tag { grid-area: 1 / 2; margin-left: 0; }
-  .names { grid-area: 2 / 1 / 3 / 3; gap: 12px; }
-  .name small { margin-left: 4px; font-size: 12px; }
-  .tr { grid-template-columns: 44px 1fr 1fr; }
-  .tr > [data-more] { display: none; }
-  .tr[data-bar] { padding: 0; }
-  .tag { font-size: 12.5px; }
+  .code { margin-bottom: 22px; }
+  .code code { padding: 6px 11px; font-size: 13px; }
+}
+/* on a phone each label takes two lines: the screen, then its value */
+@media (max-width: 520px) {
+  .heads { height: 36px; font-size: 12px; line-height: 18px; }
+  .head { display: grid; }
+  .head[data-side="right"] { text-align: right; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .box svg, .reveal, .counter, .rail { transition: none; }
-  .split[data-reset], .name { animation: none; }
+  .head, .layer, .rail, .knob { transition: none; }
+  .band[data-reset] { animation: none; }
 }

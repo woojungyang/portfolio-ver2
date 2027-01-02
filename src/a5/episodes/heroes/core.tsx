@@ -21,7 +21,8 @@ export function useLoop(ms: number[], rest = ms.length - 1) {
   const [i, setI] = useState(0);
   useEffect(() => {
     if (still()) { setI(rest); return; }
-    if (!live) return;
+    // out of sight: go back to the first step, so a reader who scrolls back sees the loop from its start
+    if (!live) { setI(0); return; }
     const t = window.setTimeout(() => setI((i + 1) % ms.length), ms[i]);
     return () => window.clearTimeout(t);
   }, [i, ms, rest, live]);
