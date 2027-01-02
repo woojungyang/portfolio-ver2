@@ -64,8 +64,8 @@
 .sceneHold > [aria-hidden="true"],
 .sceneHold > [aria-hidden="true"] * { visibility: hidden; pointer-events: none; animation: none; }
 .scene[data-dir="-1"] { animation-name: sceneBack; }
-@keyframes sceneIn { from { opacity: 0; transform: translateX(32px); } }
-@keyframes sceneBack { from { opacity: 0; transform: translateX(-32px); } }
+@keyframes sceneIn { from { opacity: 0; transform: translateX(20px); } }
+@keyframes sceneBack { from { opacity: 0; transform: translateX(-20px); } }
 
 /* ---------- act 2: the board ---------- */
 .boardBar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-top: 16px; }
@@ -82,8 +82,8 @@
 [data-m="n"] > i { color: var(--b-bad); }
 
 .cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 14px 0 0; padding: 8px 0 0; list-style: none; }
-.card { position: relative; display: grid; gap: 8px; align-content: start; width: 100%; padding: 10px; border: 0; border-radius: 16px; background: #fff; color: inherit; font: inherit; text-align: left; cursor: pointer; box-shadow: inset 0 0 0 1.5px transparent; transition: transform 0.34s var(--e); animation: cardIn 0.62s var(--e) backwards; animation-delay: calc(var(--i) * 70ms); }
-@keyframes cardIn { from { opacity: 0; transform: translateY(26px) scale(0.96); } }
+.card { position: relative; display: grid; gap: 8px; align-content: start; width: 100%; padding: 10px; border: 0; border-radius: 16px; background: #fff; color: inherit; font: inherit; text-align: left; cursor: pointer; box-shadow: inset 0 0 0 1.5px transparent; transition: transform 0.3s var(--e), box-shadow 0.2s ease; animation: cardIn 0.5s var(--e) backwards; animation-delay: calc(var(--i) * 50ms); }
+@keyframes cardIn { from { opacity: 0; transform: translateY(16px) scale(0.97); } }
 .card[data-focus] { box-shadow: inset 0 0 0 1.5px var(--b-ink); }
 .card[data-on] { box-shadow: inset 0 0 0 2px var(--b-acc); transform: translateY(-6px); }
 .card:active { transform: scale(0.98); }
@@ -180,7 +180,7 @@
 .tries button { height: 36px; padding: 0 14px; border: 0; border-radius: 10px; background: #fff; color: var(--b-sub); font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, transform 0.16s var(--e); }
 .tries button[aria-pressed="true"] { background: var(--b-ink); color: #fff; }
 .tries button:active { transform: scale(0.97); }
-.gateHold { display: grid; margin: 12px 0 0; border-radius: 12px; background: #0f172a; box-shadow: inset 3px 0 0 #f87171; }
+.gateHold { display: grid; margin: 12px 0 0; border-radius: 12px; background: #0f172a; box-shadow: inset 3px 0 0 #f87171; transition: box-shadow 0.24s ease; }
 .gateHold[data-ok] { box-shadow: inset 3px 0 0 #4ade80; }
 .gateHold[data-idle] { box-shadow: inset 3px 0 0 #475569; }
 .gateHold > * { grid-area: 1 / 1; min-width: 0; }

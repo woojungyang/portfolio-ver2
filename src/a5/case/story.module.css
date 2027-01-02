@@ -204,7 +204,7 @@
 .page .jpipeTrack li[data-on] .jpipeDot { background: var(--y); border-color: var(--y); color: #111; transform: scale(1.18); }
 .page .jpipeTrack b { font-size: 15px; font-weight: 700; color: #9aa0ab; transition: color 0.4s; }
 .page .jpipeTrack li[data-on] b { color: #fff; }
-.page .jpipeTrack em { font: 500 11.5px/1 var(--mono); font-style: normal; color: #6b7280; }
+.page .jpipeTrack em { font: 500 11.5px/1 var(--mono); font-style: normal; color: #6b7280; transition: color 0.3s ease; }
 .page .jpipeTrack li[data-on] em { color: var(--y); }
 .page .jpipeTimer { position: absolute; left: 20%; right: 20%; bottom: 2px; height: 2px; background: #262a33; text-decoration: none; }
 .page .jpipeTimer::after { content: ""; position: absolute; inset: 0; background: var(--y); transform-origin: left; animation: jpipeTimer var(--ms) linear forwards; }
@@ -392,7 +392,7 @@
 .page .seg { display: inline-flex; padding: 3px; border-radius: 8px; background: #eef0f3; }
 .page .seg button { height: 34px; padding: 0 16px; border: 0; border-radius: 6px; background: transparent; font-size: 14px; font-weight: 600; color: var(--ink-2); transition: background 0.15s, color 0.15s; }
 .page .seg button[aria-selected="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
-.page .switch { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; cursor: pointer; user-select: none; }
+.page .switch { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; cursor: pointer; user-select: none; transition: opacity 0.2s ease; }
 .page .switch[data-off] { opacity: 0.4; cursor: default; }
 .page .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .page .switch span { position: relative; width: 40px; height: 24px; border-radius: 999px; background: #d4d7dd; transition: background 0.2s; }

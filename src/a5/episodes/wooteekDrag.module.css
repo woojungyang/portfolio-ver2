@@ -55,7 +55,7 @@
 .judge { display: grid; grid-template-columns: auto minmax(0, 1fr) 190px; align-items: center; gap: 22px; margin-top: 16px; }
 .dist { display: grid; gap: 2px; margin: 0; }
 .dist span { font-size: 13px; color: var(--d-mute); }
-.dist b { min-width: 3.1em; font-size: 34px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--d-ink); }
+.dist b { min-width: 3.1em; font-size: 34px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--d-ink); transition: color 0.18s ease; }
 .dist b i { margin-left: 2px; font-size: 16px; font-style: normal; font-weight: 700; }
 .dist b[data-over] { color: var(--d-acc); }
 .bar { position: relative; height: 10px; margin-top: 18px; border-radius: 5px; background: var(--d-soft); }

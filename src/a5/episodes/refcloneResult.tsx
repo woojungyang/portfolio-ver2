@@ -7,6 +7,21 @@ import { reveal, tap, TAP_MS, useAutoplay, type AutoStep } from "../case/motion"
 import type { CSSProperties } from "react";
 import r from "./refcloneResult.module.css";
 
+// each prototype document is parsed on this page's own thread, and a parse that starts while the page is scrolling shows
+// as a stutter. So a document starts loading only once the page has been still for a moment
+let lastScroll = 0;
+if (typeof window !== "undefined") window.addEventListener("scroll", () => { lastScroll = performance.now(); }, { passive: true });
+function whenStill(fn: () => void, quiet = 260) {
+  let t = 0;
+  const check = () => {
+    const left = quiet - (performance.now() - lastScroll);
+    if (left > 0) t = window.setTimeout(check, left + 20);
+    else fn();
+  };
+  check();
+  return () => window.clearTimeout(t);
+}
+
 function useSeen(ref: { current: Element | null }) {
   const [seen, setSeen] = useState(false);
   useEffect(() => {
@@ -258,8 +273,9 @@ export function AppDemo() {
     const want = SCREENS.map((_, i) => i).filter((i) => !live[i] && near(i)).sort((a, b) => Math.abs(a - cur) - Math.abs(b - cur))[0];
     if (want === undefined) return;
     const loading = live.some((v, i) => v && !ready[`${theme}:${i}`]);
-    const t = window.setTimeout(() => setLive((p) => p.map((v, i) => v || i === want)), !live.some(Boolean) ? 0 : loading ? 3000 : 140);
-    return () => window.clearTimeout(t);
+    let stop = () => {};
+    const t = window.setTimeout(() => { stop = whenStill(() => setLive((p) => p.map((v, i) => v || i === want))); }, !live.some(Boolean) ? 0 : loading ? 3000 : 140);
+    return () => { window.clearTimeout(t); stop(); };
   }, [seen, geo, live, ready, theme, cur]);
 
   // the prototype moves between its own screens without touching the address, so watch which screen is on:
@@ -459,6 +475,8 @@ export function ConsoleDemo() {
   const [tab, setTab] = useState(0);
   const [zoom, setZoom] = useState<number | null | undefined>(undefined); // null: narrow, the console's own mobile layout at true size
   const [ready, setReady] = useState(false);
+  const [load, setLoad] = useState(false);
+  useEffect(() => { if (!seen || load) return; return whenStill(() => setLoad(true)); }, [seen, load]);
 
   useLayoutEffect(() => {
     const el = win.current;
@@ -554,7 +572,7 @@ export function ConsoleDemo() {
       </div>
       <p className={r.cnote} key={tab}>{tab < 0 ? "사이드바의 다른 화면도 그대로 동작해요." : TABS[tab].note}</p>
       <div className={r.win} ref={win} data-native={native || undefined}>
-        {seen && zoom !== undefined && (
+        {load && zoom !== undefined && (
           <iframe ref={frame} className={r.cframe} src="/refclone/console.html#/" title="호텔 셀프 체크인 관리자 콘솔 프로토타입" data-ready={ready || undefined} onLoad={onLoad}
             style={native ? undefined : ({ width: CON_W, height: CON_H, zoom } as CSSProperties)} />
         )}

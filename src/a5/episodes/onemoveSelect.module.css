@@ -24,7 +24,7 @@
 
 .screen { display: grid; gap: 12px; padding: 14px; border: 1px solid #e4e6eb; border-radius: 12px; background: #fff; }
 .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
-.act { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border: 1px solid #e4e6eb; border-radius: 6px; font: 500 12px/1 var(--sans); color: var(--g4); }
+.act { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border: 1px solid #e4e6eb; border-radius: 6px; font: 500 12px/1 var(--sans); color: var(--g4); transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease; }
 .act[data-on] { border-color: var(--g4); color: var(--g7); }
 .act[data-main][data-on] { border-color: var(--p); background: var(--p); color: #fff; }
 
@@ -51,7 +51,7 @@
 .pager button:active { transform: scale(0.97); }
 
 /* what the demo reads out of React: which page the header's handler holds, and the selection list */
-.probe { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 8px; background: var(--soft); font: 500 12.5px/1.4 var(--sans); color: var(--text); }
+.probe { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 8px; background: var(--soft); font: 500 12.5px/1.4 var(--sans); color: var(--text); transition: background-color 0.24s ease, color 0.24s ease; }
 .probe b { flex: none; font: 700 13px/1.3 var(--sans); color: var(--ink); animation: omPulse 0.3s var(--e); }
 .probe[data-bad] { background: var(--bad-soft); color: #b42318; }
 .probe[data-bad] b { color: var(--bad); }
